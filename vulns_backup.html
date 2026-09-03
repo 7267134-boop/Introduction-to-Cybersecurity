@@ -1,0 +1,70 @@
+﻿
+<div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+<header class="mb-12 border-b pb-6">
+<h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פגיעויות בלינוקס ו-Buffer Overflows</h2>
+</header>
+<section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+<p>
+                            אפילו אם הגדרנו הרשאות DAC מושלמות, חולשות קוד תמיד יכולות להפיל את ההגנות.
+                        </p>
+<div class="flex flex-col md:flex-row gap-4 mb-8 mt-6">
+<div class="bg-rose-50 p-6 rounded-xl flex-1 border border-rose-200">
+<span class="font-extrabold text-rose-700 text-xl block mb-2"><i class="fas fa-exclamation-triangle"></i> פגיעות (Vulnerability)</span>
+<span class="text-slate-700 text-base leading-relaxed block">חולשה פנימית או באג. "החור בגדר".</span>
+</div>
+<div class="bg-amber-50 p-6 rounded-xl flex-1 border border-amber-200">
+<span class="font-extrabold text-amber-700 text-xl block mb-2"><i class="fas fa-fire"></i> איום (Threat)</span>
+<span class="text-slate-700 text-base leading-relaxed block">תוקף המנצל את הפגיעות באמצעות נתיב תקיפה ממשי.</span>
+</div>
+</div>
+<h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">מתקפת שחיטת חוצץ (Buffer Overflow)</h3>
+<p class="text-slate-700 leading-relaxed mb-4">
+                            זוהי אולי מתקפת הלינוקס הקלאסית ביותר. מה קורה אם מתכנת מקצה מקום ל-50 תווים בזיכרון, אבל מאפשר למשתמש להזין 200 תווים בלי בדיקה? התווים הנוספים "יגלשו" וידרסו מידע חשוב במחסנית הזיכרון (Stack). 
+                            התוקף יכול לשכתב את <strong>כתובת החזרה (Return Address)</strong> כך שתצביע אל הקוד הזדוני שהוא עצמו הזריק!
+                        </p>
+<!-- SIMULATION 25.4 -->
+<div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+<div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+<h3 class="text-white font-bold text-lg"><i class="fas fa-memory text-red-500 mr-2"></i> סימולציה 25.4: פריצת Buffer Overflow</h3>
+<span class="bg-red-500/20 text-red-300 text-xs px-2 py-1 rounded border border-red-500/30">אינטראקטיבי</span>
+</div>
+<p class="text-slate-400 text-sm mb-4">
+                                הזינו מחרוזת ארוכה אל תוך חוצץ קטן. צפו בזיכרון נדרס בזמן אמת, וכיצד כתובת החזרה מוחלפת כדי להריץ Shellcode.
+                            </p>
+<div class="relative w-full h-[450px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700 flex items-center justify-center" id="sim_container_25_4"></div>
+</div>
+<div class="grid md:grid-cols-2 gap-6 mt-8">
+<div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+<h4 class="font-bold text-slate-800 mb-3 text-red-600">תנאי מרוץ (Race Conditions)</h4>
+<p class="text-sm text-slate-600 leading-relaxed">
+                                    פגיעות הנובעת מהזמן שעובר בין רגע בדיקת ההרשאה לביצוע בפועל (TOCTOU). תוקף מחליף מהר את הקובץ התקין בקישור (Symlink) לקובץ סיסמאות אחרי שהבדיקה עברה.
+                                </p>
+</div>
+<div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+<h4 class="font-bold text-slate-800 mb-3 text-red-600">רוטקיטים (Rootkits)</h4>
+<p class="text-sm text-slate-600 leading-relaxed">
+                                    רוטקיטים הם כלים המוזרקים לתוך ליבת המערכת (LKMs) במטרה להסתיר את התוקף. הם מיירטים את פקודות מערכת ההפעלה ומעלימים הוכחות (מעלימים את קבצי התוקף, התהליכים והתעבורה שלו).
+                                </p>
+</div>
+</div>
+</section>
+</div>
+<div style="clear: both; width: 100%; height: 1px;"></div>
+<hr class="border-slate-300 my-8 w-full opacity-75"/>
+<div class="w-full flex justify-between items-center pb-8 relative z-50">
+<button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
+<svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+<span>הקודם</span>
+</button>
+<button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-hardening')">
+<span>הבא</span>
+<svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200"><button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
+<svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+<span>הקודם</span>
+</button><button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-hardening')">
+<span>הבא</span>
+<svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+</button></div>

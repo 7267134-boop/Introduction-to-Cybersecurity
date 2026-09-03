@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 3: אימות משתמשים</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-mfa')" id="btn-tab-mfa" class="nav-btn active-nav"><span>🔑 3.1 גורמי אימות ו-MFA</span></button>
+                <button onclick="showTab('tab-storage')" id="btn-tab-storage" class="nav-btn"><span>🗄️ 3.2 אחסון סיסמאות</span></button>
+                <button onclick="showTab('tab-attacks')" id="btn-tab-attacks" class="nav-btn"><span>⚔️ 3.3 תקיפות והגנות סיסמה</span></button>
+                <button onclick="showTab('tab-otp')" id="btn-tab-otp" class="nav-btn"><span>⏱️ 3.4 סיסמאות חד-פעמיות (OTP)</span></button>
+                <button onclick="showTab('tab-needham')" id="btn-tab-needham" class="nav-btn"><span>🔄 3.5 פרוטוקול Needham-Schroeder</span></button>
+                <button onclick="showTab('tab-kerberos')" id="btn-tab-kerberos" class="nav-btn"><span>🐶 3.6 אימות מרחוק (Kerberos)</span></button>
+            </div>
+        </div>
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_2.html">
+                <svg class="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_4.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+        
+        <!-- ======================= -->
+        <!-- MODULE 1: MFA -->
+        <!-- ======================= -->
+        <section id="tab-mfa-1" class="tab-content active w-full">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-blue-600"></div>
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        מבוא: זיהוי לעומת אימות
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        שלום חברים! בפרק הזה אנחנו הולכים לצלול לאחת מסוגיות הליבה החשובות ביותר באבטחת מידע - <strong>אימות משתמשים</strong>.
+                        תחשבו על זה רגע: כל שכבות ההגנה שבנינו, חומות האש, ההצפנות והמודלים המתמטיים, קורסים לחלוטין אם אנחנו נותנים את המפתחות לאדם הלא נכון.
+                        לכן, השאלה "האם אתה באמת מי שאתה טוען שאתה?" היא קריטית. 
+                        בואו נבין קודם כל את ההבדל התהומי בין שני מושגים שלעיתים מבלבלים ביניהם: זיהוי מול אימות.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-blue-50 border border-blue-100 p-6 rounded-xl hover:shadow-md transition-shadow">
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-blue-900 mb-2">1. זיהוי (Identification)</h3>
+                            <p class="text-blue-800 leading-relaxed text-sm">
+                                <strong>הטענה:</strong> המשתמש מכריז מיהו (למשל, מקליד שם משתמש כמו "admin" או מציג תעודת זהות).
+                                תהליך זה רק אומר למערכת: "שלום, אני דני". אבל אין כאן שום הוכחה. כל אחד יכול לטעון שהוא דני.
+                                שלב זה משמש רק כדי לשלוף את התיק (הפרופיל) של המשתמש מהמסד נתונים, כדי לדעת איזה "מבחן" לבקש ממנו בשלב הבא.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-emerald-50 border border-emerald-100 p-6 rounded-xl hover:shadow-md transition-shadow">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-emerald-900 mb-2">2. אימות (Authentication)</h3>
+                            <p class="text-emerald-800 leading-relaxed text-sm">
+                                <strong>ההוכחה:</strong> כאן מגיע המבחן האמיתי. המערכת דורשת מהמשתמש <strong>להוכיח</strong> את הטענה שלו. 
+                                "אמרת שאתה דני? תוכיח! תן לי משהו שרק דני האמיתי יודע או מחזיק ברשותו". זה יכול להיות סיסמה, טביעת אצבע, או אסימון קריפטוגרפי.
+                                תהליך זה מאמת מעל לכל ספק סביר שהישות מולנו היא אכן הישות לה היא טוענת.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">המודל של NIST: איך התהליך עובד מאחורי הקלעים?</h3>
+                        <p class="text-sm text-slate-600 mb-4">
+                            מכון התקנים האמריקאי (NIST) מתאר את התהליך האלקטרוני בארבעה תפקידים מרכזיים. בואו נבין מי נגד מי:
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex gap-4">
+                                <div class="bg-white border-2 border-indigo-200 p-3 rounded-lg shadow-sm flex-1">
+                                    <strong class="text-indigo-700 block mb-1">הטוען (Claimant):</strong> 
+                                    <span class="text-sm text-slate-600">זהו המשתמש או התוכנה שמנסים להתחבר. הוא טוען לזהות מסוימת.</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <div class="bg-white border-2 border-rose-200 p-3 rounded-lg shadow-sm flex-1">
+                                    <strong class="text-rose-700 block mb-1">המוודא (Verifier):</strong> 
+                                    <span class="text-sm text-slate-600">רכיב המערכת שמקבל את הטענה ומריץ את המבחן. הוא מקבל את הסיסמה (או הטביעה הביומטרית), בודק אותה מול בסיס הנתונים, ומחליט האם להעניק גישה או לדחות אותה.</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <div class="bg-white border-2 border-amber-200 p-3 rounded-lg shadow-sm flex-1">
+                                    <strong class="text-amber-700 block mb-1">ספק השירות (Credential Service Provider - CSP):</strong> 
+                                    <span class="text-sm text-slate-600">הגוף המוסמך שמנפיק את אמצעי הזיהוי. בדומה למשרד הפנים שמנפיק תעודת זהות, ה-CSP הוא השרת הארגוני שמנפיק את הכרטיס החכם או מאשר את הרישום הראשוני של המשתמש. הוא הסמכות העליונה שמגדירה מי זה מי.</span>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <div class="bg-white border-2 border-emerald-200 p-3 rounded-lg shadow-sm flex-1">
+                                    <strong class="text-emerald-700 block mb-1">הצד המסתמך (Relying Party - RP):</strong> 
+                                    <span class="text-sm text-slate-600">האפליקציה או השרת שרוצים להעניק שירות למשתמש. הם לא מבצעים את האימות בעצמם! הם <strong>מסתמכים</strong> על ה-Verifier. כשה-Verifier אומר "הוא בסדר, זה דני", ה-RP פותח את הדלת ונותן גישה למשאבים.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                        <span class="bg-indigo-100 text-indigo-600 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">4</span>
+                        ארבעת אמצעי האימות (Authentication Factors)
+                    </h2>
+                    
+                    <p class="mb-6 text-slate-700 leading-relaxed font-medium">
+                        אז איך הטוען (Claimant) יכול להוכיח את זהותו למוודא (Verifier)? 
+                        בעולם האבטחה קיימים ארבעה ממדים או "גורמים" שניתן להשתמש בהם. כל מערכת אימות מודרנית נשענת על אחד או יותר מהגורמים הללו. בואו נפרק אותם ונבין את החוזקות והחולשות של כל אחד מהם.
+                    </p>
+
+                    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-blue-50/50 border border-blue-100 p-6 rounded-xl hover:border-blue-300 transition-colors">
+                            <h3 class="text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                <span class="text-2xl">🔑</span> 1. משהו שהישות <strong>יודעת</strong> (Knows)
+                            </h3>
+                            <p class="text-sm text-blue-800 mb-4">
+                                הגורם הנפוץ והעתיק ביותר. מבוסס על סוד שידוע רק למשתמש ולמערכת (או שהמערכת יכולה לאמת אותו). 
+                                <strong>דוגמאות קלאסיות:</strong> סיסמאות (Passwords), מספרי זיהוי אישיים (PIN), או שאלות אבטחה ("מה שם הכלב הראשון שלך?").
+                            </p>
+                            <div class="bg-white p-3 rounded border border-blue-100 text-xs text-slate-600">
+                                <strong class="text-rose-600 block mb-1">החולשה הקטלנית:</strong> קל מאוד לנחש, לפצח בעזרת תוכנה (Brute-Force), או לגנוב באמצעות הנדסה חברתית (Phishing) או Keyloggers. הסוד עובר ברשת ויכול להירט.
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/50 border border-emerald-100 p-6 rounded-xl hover:border-emerald-300 transition-colors">
+                            <h3 class="text-xl font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                                <span class="text-2xl">📱</span> 2. משהו שהישות <strong>מחזיקה</strong> (Possesses)
+                            </h3>
+                            <p class="text-sm text-emerald-800 mb-4">
+                                הגורם הפיזי. נסמך על כך שלמשתמש יש אובייקט חומרה פיזי וייחודי בכיס או ביד.
+                                <strong>דוגמאות קלאסיות:</strong> מפתח ברזל, כרטיס חכם (Smart Card) עם שבב קריפטוגרפי, אסימון חד-פעמי (OTP Token) כגון מחולל סיסמאות של בנק, או פשוט הסמארטפון האישי שעליו מתקבל מסרון SMS.
+                            </p>
+                            <div class="bg-white p-3 rounded border border-emerald-100 text-xs text-slate-600">
+                                <strong class="text-rose-600 block mb-1">החולשה הקטלנית:</strong> חפצים פיזיים הולכים לאיבוד ונגנבים. אם האקר גנב את הטלפון או הכרטיס, הוא מחזיק בגורם הזה לחלוטין.
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-50/50 border border-purple-100 p-6 rounded-xl hover:border-purple-300 transition-colors">
+                            <h3 class="text-xl font-bold text-purple-900 mb-2 flex items-center gap-2">
+                                <span class="text-2xl">☝️</span> 3. משהו שהישות <strong>הינה</strong> (Is / Inherent)
+                            </h3>
+                            <p class="text-sm text-purple-800 mb-4">
+                                אימות ביומטרי. זהו הגורם האינטימי ביותר, שמסתמך על מאפיינים פיזיולוגיים או התנהגותיים הייחודיים לאדם.
+                                <strong>דוגמאות קלאסיות (פיזיולוגי):</strong> טביעת אצבע, זיהוי פנים (FaceID), סריקת רשתית/קשתית או גיאומטרית כף היד.
+                                <strong>דוגמאות קלאסיות (התנהגותי):</strong> קצב ואופן ההקלדה על המקלדת (Keystroke dynamics), אופן החתימה הידנית, או חתימת קול.
+                            </p>
+                            <div class="bg-white p-3 rounded border border-purple-100 text-xs text-slate-600">
+                                <strong class="text-rose-600 block mb-1">החולשה הקטלנית:</strong> False Positives ו-False Negatives. ביומטריה אינה מדע מדויק ב-100%. חתך באצבע יכול למנוע כניסה, ומסכה איכותית יכולה לזייף פנים. בנוסף - אי אפשר "להחליף" טביעת אצבע שנגנבה.
+                            </div>
+                        </div>
+
+                        <div class="bg-rose-50/50 border border-rose-100 p-6 rounded-xl hover:border-rose-300 transition-colors">
+                            <h3 class="text-xl font-bold text-rose-900 mb-2 flex items-center gap-2">
+                                <span class="text-2xl">📍</span> 4. המקום שבו הישות <strong>נמצאת</strong> (Location)
+                            </h3>
+                            <p class="text-sm text-rose-800 mb-4">
+                                גורם מבוסס הקשר (Context-based). המערכת מאשרת גישה רק אם המשתמש נמצא במיקום פיזי או לוגי מסוים ומורשה.
+                                <strong>דוגמאות קלאסיות:</strong> חיבור דרך כתובת IP פנימית של הארגון בלבד (Subnet מורשה), אימות מול קואורדינטות GPS של המכשיר הנייד, או זיהוי כניסה מהרשת הסלולרית של המדינה בה הלקוח אמור להיות.
+                            </p>
+                            <div class="bg-white p-3 rounded border border-rose-100 text-xs text-slate-600">
+                                <strong class="text-rose-600 block mb-1">החולשה הקטלנית:</strong> זיוף (Spoofing). קל מאוד לזייף כתובת IP באמצעות שירותי VPN/Proxy, וניתן לזייף גם נתוני GPS במכשירים מודרניים באמצעות תוכנות פשוטות.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-xl p-6 text-white shadow-lg">
+                        <h3 class="text-xl font-bold text-emerald-400 mb-3">פתרון הקסם: אימות רב-שלבי (Multi-Factor Authentication - MFA)</h3>
+                        <p class="text-slate-200 text-sm leading-relaxed mb-4">
+                            ראינו שלכל גורם בפני עצמו יש חולשה קטלנית (Single Point of Failure). האקר נחוש יכול לדוג סיסמאות, לגנוב טלפונים או לזייף רשתות.
+                            אז מה אנחנו כארכיטקטי אבטחה עושים? פשוט מאוד: מקימים חומות מקבילות.
+                        </p>
+                        <p class="text-slate-200 text-sm leading-relaxed mb-4">
+                            כדי לבנות מערכת מאובטחת באמת, עלינו <strong>לשלב גורמים שונים ובלתי תלויים</strong>. שימוש בשני גורמים (למשל, משיכת מזומן שדורשת כרטיס מגנטי שזה משהו שיש לי, יחד עם קוד סודי שזה משהו שאני יודע) חזק בצורה אקספוננציאלית משימוש בגורם אחד.
+                            הסיבה פשוטה: התוקף חייב להצליח לפרוץ את <strong>כל</strong> המנגנונים בו זמנית. הוא גם צריך לשלוח לך פישינג לגניבת הסיסמה, וגם צריך לפרוץ לך הביתה ולגנוב לך פיזית את הסלולרי מהשולחן. הפיצול הזה הופך את הפריצה לכמעט בלתי אפשרית עבור רוב התוקפים.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SIMULATION 1: Authentication Factors Matrix -->
+                <div id="deep-sim-authfactors-container" class="my-8 w-full"></div>
+            </div>
+            
+        </section> <!-- End of tab-mfa-1 -->
+
+        <!-- ======================= -->
+        <!-- DELETED MOD-2
+        <section id="mod-2" class="tab-content w-full">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        ניהול סיכונים ותקן NIST לאימות
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        האם אנחנו צריכים להתקין סורק רשתית וקורא כרטיסים חכמים על מערכת להזמנת פיצה? ברור שלא. כארכיטקטי אבטחה, התפקיד שלנו הוא לא לאבטח את הכל בצורה מקסימלית (זה יקר ומשתק את העסק), אלא <strong>להתאים את רמת האבטחה לרמת הסיכון</strong>. 
+                        כדי לעשות סדר, מכון התקנים האמריקאי (NIST SP 800-63) יצר מודל בן 4 רמות ביטחון (Assurance Levels) שעוזר לנו להחליט איזו אבטחה מתאימה לאיזה סוג של שירות.
+                    </p>
+
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-8">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4">הערכת הסיכונים (Risk Assessment)</h3>
+                        <p class="text-sm text-slate-700 mb-4">
+                            לפני שבוחרים אמצעי אימות, חייבים לשאול: <em>מה יקרה אם תוקף יתחזה בהצלחה למשתמש מורשה?</em> ננתח זאת לפי ארבעה ממדים של נזק:
+                        </p>
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm text-center">
+                                <div class="text-2xl mb-2">😭</div>
+                                <h4 class="font-bold text-slate-800 text-sm mb-1">פגיעה במוניטין</h4>
+                                <p class="text-xs text-slate-500">אובדן אמון הלקוחות והציבור במערכת או בארגון.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm text-center">
+                                <div class="text-2xl mb-2">💸</div>
+                                <h4 class="font-bold text-slate-800 text-sm mb-1">נזק פיננסי</h4>
+                                <p class="text-xs text-slate-500">גניבת כספים, קנסות רגולטוריים, או אובדן הכנסות מיידי.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm text-center">
+                                <div class="text-2xl mb-2">⚠️</div>
+                                <h4 class="font-bold text-slate-800 text-sm mb-1">סיכון חיים או ביטחון</h4>
+                                <p class="text-xs text-slate-500">פגיעה פיזית בחיי אדם, תשתיות קריטיות (חשמל/מים) או ביטחון המדינה.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm text-center">
+                                <div class="text-2xl mb-2">📜</div>
+                                <h4 class="font-bold text-slate-800 text-sm mb-1">פגיעה בפרטיות</h4>
+                                <p class="text-xs text-slate-500">חשיפה של מידע אישי, רפואי או מסווג לגורמים עוינים.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6">4 רמות הביטחון לאימות (NIST Assurance Levels)</h3>
+                    <p class="text-sm text-slate-700 mb-6">
+                        על בסיס הערכת הסיכונים הקודמת, התקן מגדיר 4 רמות קושי הולכות ועולות למערכות האימות. רמות אלו מתייחסות לשני היבטים:
+                        <strong>IAL (Identity Assurance Level)</strong> – עד כמה אנחנו בטוחים בזהות המקורית של המשתמש בעת הרישום?
+                        <strong>AAL (Authenticator Assurance Level)</strong> – עד כמה האסימון/הסיסמה שהוא משתמש בהם חזקים נגד זיוף?
+                    </p>
+
+                    <div class="space-y-4">
+                        <!-- Level 1 -->
+                        <div class="flex flex-col md:flex-row gap-6 p-6 rounded-xl border-l-8 border border-emerald-200 bg-emerald-50 border-l-emerald-500 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="md:w-1/4 flex flex-col justify-center border-b md:border-b-0 md:border-l border-emerald-200 pb-4 md:pb-0 md:pl-6">
+                                <h4 class="text-2xl font-black text-emerald-800">רמה 1</h4>
+                                <p class="text-emerald-600 font-bold text-sm">סיכון קטן (Little Risk)</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-sm text-emerald-900 leading-relaxed mb-3">
+                                    הנזק של פריצה הוא מינימלי, לכל היותר קצת טרחה למשתמש או פגיעה קלה בפרטיות בסיסית. אין חשיפה של מידע רגיש באמת או סכנה פיננסית.
+                                </p>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
+                                        <strong class="text-xs text-emerald-700 uppercase tracking-wider block mb-1">דרישות טכניות:</strong>
+                                        <ul class="text-xs text-slate-600 list-disc list-inside">
+                                            <li>הרשמה דרך מייל פשוט (אין בדיקת זהות מחמירה).</li>
+                                            <li>אימות חד-שלבי בלבד (למשל, רק סיסמה או PIN).</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
+                                        <strong class="text-xs text-emerald-700 uppercase tracking-wider block mb-1">דוגמה מהחיים:</strong>
+                                        <p class="text-xs text-slate-600">אתר להזמנת תורים למספרה, פורום דיונים כללי, או אפליקציה למעקב אחרי דיאטה.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Level 2 -->
+                        <div class="flex flex-col md:flex-row gap-6 p-6 rounded-xl border-l-8 border border-blue-200 bg-blue-50 border-l-blue-500 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="md:w-1/4 flex flex-col justify-center border-b md:border-b-0 md:border-l border-blue-200 pb-4 md:pb-0 md:pl-6">
+                                <h4 class="text-2xl font-black text-blue-800">רמה 2</h4>
+                                <p class="text-blue-600 font-bold text-sm">סיכון בינוני (Moderate Risk)</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-sm text-blue-900 leading-relaxed mb-3">
+                                    פריצה תוביל לנזק מוחשי: פגיעה משמעותית במוניטין הארגון, חשיפה של מידע רגיש אך לא קטלני, או נזק פיננסי שניתן להתאושש ממנו.
+                                </p>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
+                                        <strong class="text-xs text-blue-700 uppercase tracking-wider block mb-1">דרישות טכניות:</strong>
+                                        <ul class="text-xs text-slate-600 list-disc list-inside">
+                                            <li>אימות זהות מול תעודה רשמית ברשת (צילום ת"ז דרך האפליקציה).</li>
+                                            <li>חובת אימות דו-שלבי 2FA (סיסמה + קוד בסמס/אפליקציה).</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
+                                        <strong class="text-xs text-blue-700 uppercase tracking-wider block mb-1">דוגמה מהחיים:</strong>
+                                        <p class="text-xs text-slate-600">שירותי ממשלה לאזרח (gov.il), אפליקציות של קופות חולים, פורטלים לעובדים בחברה ציבורית.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Level 3 -->
+                        <div class="flex flex-col md:flex-row gap-6 p-6 rounded-xl border-l-8 border border-amber-200 bg-amber-50 border-l-amber-500 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="md:w-1/4 flex flex-col justify-center border-b md:border-b-0 md:border-l border-amber-200 pb-4 md:pb-0 md:pl-6">
+                                <h4 class="text-2xl font-black text-amber-800">רמה 3</h4>
+                                <p class="text-amber-600 font-bold text-sm">סיכון משמעותי (Substantial Risk)</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-sm text-amber-900 leading-relaxed mb-3">
+                                    פריצה משמעותה נזק חמור לטווח ארוך, חשיפת מידע סודי מסווג (צבאי/עסקי), פגיעה פיננסית קשה למשתמשים, או נזק כבד למוניטין שיהיה קשה לשקם.
+                                </p>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-amber-100 shadow-sm">
+                                        <strong class="text-xs text-amber-700 uppercase tracking-wider block mb-1">דרישות טכניות:</strong>
+                                        <ul class="text-xs text-slate-600 list-disc list-inside">
+                                            <li>אימות זהות קפדני הכולל הופעה פיזית או אימות ביומטרי חזק מרחוק מול מאגר ממשלתי.</li>
+                                            <li>חובת שימוש באמצעי קריפטוגרפי פיזי (חומרה) שלא ניתן לזייף, בנוסף לסיסמה.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-amber-100 shadow-sm">
+                                        <strong class="text-xs text-amber-700 uppercase tracking-wider block mb-1">דוגמה מהחיים:</strong>
+                                        <p class="text-xs text-slate-600">גישה למערכות מסחר בבורסה, מאגרי מידע רפואיים קריטיים, מערכות בנקאיות להעברות ענק.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Level 4 (Highest) -->
+                        <div class="flex flex-col md:flex-row gap-6 p-6 rounded-xl border-l-8 border border-rose-200 bg-rose-50 border-l-rose-500 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="md:w-1/4 flex flex-col justify-center border-b md:border-b-0 md:border-l border-rose-200 pb-4 md:pb-0 md:pl-6">
+                                <h4 class="text-2xl font-black text-rose-800">רמה 4</h4>
+                                <p class="text-rose-600 font-bold text-sm">סיכון קריטי (High Risk)</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-sm text-rose-900 leading-relaxed mb-3">
+                                    סכנת חיים ממשית, קריסת תשתיות לאומיות (חשמל, מים, רמזורים), או פגיעה אנושה בביטחון הלאומי. פריצה שאין ממנה דרך חזרה.
+                                </p>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-rose-100 shadow-sm">
+                                        <strong class="text-xs text-rose-700 uppercase tracking-wider block mb-1">דרישות טכניות:</strong>
+                                        <ul class="text-xs text-slate-600 list-disc list-inside">
+                                            <li>רישום פנים מול פנים (In-person) אצל גורם מוסמך מול תעודות מזהות ברזל.</li>
+                                            <li>חובת אימות באמצעות כרטיס חכם (Smart Card) או טוקן פיזי ייעודי המגובה באמצעי ביומטרי חזק. שום סיסמה לא תספיק כאן.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-rose-100 shadow-sm">
+                                        <strong class="text-xs text-rose-700 uppercase tracking-wider block mb-1">דוגמה מהחיים:</strong>
+                                        <p class="text-xs text-slate-600">גישה לכור גרעיני, מערכות שליטה על טיסות (ATC), או רשתות שליטה צבאיות מסווגות.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Sim: Assurance Levels -->
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 mt-8 mb-8">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i class="fas fa-layer-group text-blue-500"></i> סימולציה: התאמת רמת הביטחון (Assurance)
+                    </h3>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="flex justify-between items-center max-w-5xl mx-auto mt-12 pt-6 border-t border-slate-200 pb-12 px-4 md:px-0">
+                <button onclick="showTab('mod-1')" class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-colors font-medium flex items-center justify-center min-w-[100px] shadow-sm">
+                    הקודם
+                </button>
+                <button onclick="showTab('mod-3')" class="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors font-medium flex items-center justify-center min-w-[100px] shadow-sm">
+                    הבא
+                </button>
+            </div>
+        </section>
+        END DELETED MOD-2 -->
+
+        <section id="tab-storage" class="tab-content w-full hidden">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        3.3 סיסמאות: חזית ההגנה השברירית ביותר שלנו
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        חברים, בואו נדבר רגע על המנגנון שכנראה כולכם השתמשתם בו היום בבוקר: אימות מבוסס סיסמה (Password Authentication). 
+                        הגורם הזה, ששייך לקטגוריית "משהו שאתה יודע", הוא קו ההגנה המרכזי והנפוץ ביותר בעולם. 
+                        בבסיסו, התהליך נשמע כמעט פרימיטיבי מרוב שהוא פשוט: מערכת ההפעלה (או השרת) מתחזקת מעין "ספר טלפונים" סודי שבו רשומים כל המשתמשים ולידם הסיסמאות שלהם. כשאתם מקלידים שם וסיסמה, המערכת מריצה חיפוש בספר הזה. יש התאמה? מעולה, קיבלתם זיהוי אלקטרוני (User ID) ונכנסתם פנימה. אין התאמה? הדלת נשארת נעולה.
+                    </p>
+                    
+                    <div class="bg-indigo-50 border-l-4 border-l-indigo-500 p-6 rounded-xl mb-8">
+                        <h3 class="text-xl font-bold text-indigo-900 mb-2">המודל המנטלי: מפתח מנטלי 🧠</h3>
+                        <p class="text-sm text-indigo-800 leading-relaxed">
+                            תחשבו על סיסמה כמו סוד של מועדון סגור. השומר בכניסה שואל "מה הסיסמה?", ואתם עונים "חרב פיפיות". 
+                            אבל מה הבעיה האמיתית כאן? הבעיה היא שגם אתם צריכים לדעת את הסוד, <strong>וגם השומר צריך לדעת אותו</strong> (כדי לוודא שצדקתם). ברגע שסוד משותף בין שני גורמים, וצריך לעבור באוויר (או ברשת התקשורת) מאחד לשני, הוא הופך לחשוף להחריד.
+                        </p>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">למה אנחנו כל כך שונאים סיסמאות? (חולשות אינהרנטיות)</h3>
+                    <p class="text-sm text-slate-600 mb-4">כארכיטקטי מערכות, אנחנו צריכים להבין שסיסמאות סובלות משלוש בעיות יסוד קטלניות שדורשות מאיתנו לבנות עטיפות הגנה מורכבות סביבן:</p>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white border-2 border-rose-100 p-5 rounded-xl hover:border-rose-300 transition-colors shadow-sm">
+                            <h4 class="font-bold text-rose-800 mb-2 text-lg">1. בני אדם צפויים (Guessability)</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                בני אדם הם יצורים עצלנים. בניגוד למפתח הצפנה שהוא באמת אקראי לחלוטין, מרבית הסיסמאות מבוססות על שמות של חיות מחמד, תאריכי לידה או מילים נפוצות מהמילון (כמו "123456" או "admin"). המשמעות היא שהאקר לא צריך לנסות טריליוני צירופים – מספיק שהוא יריץ סקריפט (תוכנה קטנה) שמנסה את רשימת 100,000 הסיסמאות הנפוצות בעולם, ותוך שניות הוא יפרוץ ל-30% מהמשתמשים במערכת שלכם!
+                            </p>
+                        </div>
+                        <div class="bg-white border-2 border-amber-100 p-5 rounded-xl hover:border-amber-300 transition-colors shadow-sm">
+                            <h4 class="font-bold text-amber-800 mb-2 text-lg">2. האזנת סתר (Sniffing)</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                דמיינו שאתם יושבים בבית קפה עם רשת Wi-Fi פתוחה ומקלידים את הסיסמה שלכם לאתר שלא משתמש ב-HTTPS (אלא ב-HTTP רגיל). הסיסמה שלכם יוצאת מהמחשב שלכם ועפה באוויר אל הראוטר בטקסט גלוי (Cleartext). פיראט שיושב בשולחן ליד, עם אנטנה פשוטה ותוכנת Wireshark, יכול פשוט "לצוד" את הפאקטות הללו באוויר ולקרוא את הסיסמה שלכם כאילו קרא עיתון.
+                            </p>
+                        </div>
+                        <div class="bg-white border-2 border-indigo-100 p-5 rounded-xl hover:border-indigo-300 transition-colors shadow-sm">
+                            <h4 class="font-bold text-indigo-800 mb-2 text-lg">3. קטסטרופת השרת</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                נניח שפתרנו את בעיית ההאזנה ברשת, הסיסמה הגיעה בבטחה לשרת. כעת השרת שומר אותה בקובץ <code>passwords.txt</code>. 
+                                מה יקרה אם עובד מתוסכל של החברה ידליף את הקובץ? או מה אם פרצה קטנה בשרת תאפשר להאקר להעתיק אותו? קריסה טוטאלית. במכה אחת, כל המשתמשים בארגון נפרצו. זוהי נקודת כשל מרכזית (Single Point of Failure) איומה.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-xl p-8 mb-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
+                        <h3 class="text-2xl font-black text-emerald-400 mb-4 flex items-center gap-3">
+                            <i class="fas fa-shield-alt"></i> ההגנה ההכרחית: פונקציות גיבוב (Hashing)
+                        </h3>
+                        <p class="text-slate-300 leading-relaxed mb-6 font-medium text-lg">
+                            אז איך נגן על השרת שלנו מפני חולשה מספר 3? התעשייה אימצה כלל ברזל מוחלט שאתם חייבים לשנן: <strong>לעולם, אבל לעולם, לא שומרים סיסמאות כטקסט גלוי בשרת.</strong>
+                            במקום זאת, אנו משתמשים בפונקציות גיבוב קריפטוגרפיות (Cryptographic Hash Functions) כדוגמת SHA-256.
+                        </p>
+                        
+                        <div class="bg-slate-800/80 p-6 rounded-xl border border-slate-700 mb-6">
+                            <h4 class="text-indigo-300 font-bold mb-3 text-lg">המודל המנטלי: מטחנת הבשר הקריפטוגרפית 🥩</h4>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                הדרך הכי טובה להבין Hash היא לחשוב על מטחנת בשר. אתם יכולים לקחת נתח בשר שלם (הסיסמה שלכם, בכל אורך שתרצו), להכניס למטחנה, וקבציל המבורגר במשקל קבוע של 200 גרם (מחרוזת בגודל קבוע של 256 ביטים). 
+                                התכונה הקסומה והחשובה ביותר של המטחנה הזו היא שהיא <strong>חד-כיוונית (One-Way)</strong>: אתם בשום פנים ואופן לא יכולים לקחת את הקציצה, להכניס אותה הפוך למטחנה, ולקבל חזרה את הפרה השלמה. אין מתמטיקה בעולם שיכולה "לפתוח" או "לשחזר" את ה-Hash לסיסמה המקורית!
+                            </p>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-slate-800 p-5 rounded-xl border border-emerald-500/30 shadow-inner">
+                                <h4 class="text-emerald-400 font-bold mb-3 border-b border-slate-700 pb-2">שלב 1: הרישום (Registration)</h4>
+                                <p class="text-sm text-slate-300">
+                                    דני נרשם לאתר ומקליד סיסמה <span class="font-mono bg-slate-900 px-2 py-1 rounded text-amber-400">ilovecats</span>.
+                                    השרת לוקח את הסיסמה, מעביר אותה במטחנה, ומקבל Hash (למשל <span class="font-mono bg-slate-900 px-2 py-1 rounded text-emerald-400">8b1a9953c...</span>). 
+                                    ואז מגיע הרגע הקריטי: <strong>השרת משמיד וזורק לפח את הסיסמה המקורית של דני!</strong> הוא שומר במסד הנתונים אך ורק את ה-Hash.
+                                </p>
+                            </div>
+                            <div class="bg-slate-800 p-5 rounded-xl border border-emerald-500/30 shadow-inner">
+                                <h4 class="text-emerald-400 font-bold mb-3 border-b border-slate-700 pb-2">שלב 2: ההתחברות (Login)</h4>
+                                <p class="text-sm text-slate-300">
+                                    דני מגיע למחרת ומקליד <span class="font-mono bg-slate-900 px-2 py-1 rounded text-amber-400">ilovecats</span>.
+                                    השרת, שאין לו מושג מה הסיסמה של דני, פשוט לוקח את מה שדני הקליד כרגע, מעביר את זה שוב במטחנה, ומשווה את התוצאה ל-Hash השמור. אם התוצאות זהות בדיוק, דני נכנס.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADDED SAM AND SHADOW CONTENT -->
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 mt-8">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        <i class="fas fa-server text-blue-600"></i> איך מערכות הפעלה שומרות סיסמאות בפועל?
+                    </h2>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-8 font-medium">
+                        הבנו את התיאוריה, אבל איפה הקבצים האלו יושבים פיזית על השרת? התוקפים תמיד מחפשים לגנוב את הקבצים הללו כדי לפצח אותם מאוחר יותר במחשב שלהם (Offline Cracking).
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-slate-50 border-t-4 border-orange-500 p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-orange-900 text-xl mb-3 flex items-center gap-2"><i class="fab fa-linux"></i> לינוקס (Linux)</h3>
+                            <p class="text-slate-700 mb-4">
+                                בלינוקס, קובץ ניהול המשתמשים נקרא <code class="bg-slate-200 px-1 rounded">/etc/passwd</code>, אך הוא לא מכיל את ההאשים (הוא זמין לקריאה לכל משתמש). ההאשים האמיתיים נשמרים בקובץ צללים מוסתר ומוגן היטב בשם <strong><code class="text-orange-700 bg-orange-100 px-1 rounded">/etc/shadow</code></strong>. 
+                            </p>
+                            <p class="text-slate-700 text-sm">
+                                רק משתמש ה-root מורשה לקרוא קובץ זה. הגיבוב המודרני בלינוקס משתמש לרוב באלגוריתמים חזקים במיוחד כמו <strong>SHA-512</strong> (המזוהה על ידי הקידומת <code>$6$</code> בקובץ).
+                            </p>
+                        </div>
+                        
+                        <div class="bg-slate-50 border-t-4 border-blue-500 p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-blue-900 text-xl mb-3 flex items-center gap-2"><i class="fab fa-windows"></i> ווינדוס (Windows)</h3>
+                            <p class="text-slate-700 mb-4">
+                                ב-Windows, מסד הנתונים שומר הסיסמאות המקומיות נקרא <strong>SAM (Security Account Manager)</strong>, ויושב פיזית בנתיב <code class="bg-slate-200 px-1 rounded text-xs">C:\Windows\System32\config\SAM</code>. 
+                            </p>
+                            <p class="text-slate-700 text-sm">
+                                בעבר, ווינדוס השתמש באלגוריתם חלש מאוד בשם LM (LAN Manager) שהיה קל במיוחד לפיצוח. כיום, המערכת משתמשת בפונקציית <strong>NTLM (NT LAN Manager)</strong>, שהיא פונקציית MD4 המהירה מדי, ולכן נחשבת כיום לנקודת תורפה משמעותית בסביבות אנטרפרייז.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <button class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-mfa')">
+                    הקודם: MFA
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-attacks')">
+                    הבא: תקיפות והגנות סיסמה
+                </button>
+            </div>
+        </section> <!-- End of tab-storage -->
+
+        <section id="tab-attacks" class="tab-content w-full hidden">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-rose-900 mb-6">מלחמת התשה: התקפות מילון וטבלאות קשת</h2>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        אז השרת שלנו שומר רק קציצות המבורגר (Hashes). האם דני בטוח? מה יקרה אם האקר יפרוץ לשרת ויגנוב את קובץ ההאשים? הרי אי אפשר לשחזר את הסיסמה מתמטית.
+                        ובכן, חברים, האקרים הם יצורים עקשנים להחריד. אם אי אפשר ללכת הפוך, <strong>הם ילכו קדימה, ומהר מאוד.</strong>
+                    </p>
+                    
+                    <div class="bg-rose-50 border-r-4 border-rose-500 p-6 rounded-xl mb-8">
+                        <h3 class="text-xl font-bold text-rose-800 mb-2">1. Offline Dictionary Attack (התקפת מילון במחשב מנותק)</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            ההאקר מוריד את הקובץ עם מיליוני ההאשים למחשב הפרטי שלו בבית (הוא לא תוקף את השרת שלנו, אלא עובד אצלו בנחת).
+                            יש לו תוכנה עם מילון ענק המכיל את כל המילים בשפה האנגלית וכל צירופי הספרות הנפוצים. התוכנה לוקחת מילה, מגבבת אותה, ובודקת: "האם ההאש שנוצר כרגע מופיע בקובץ שגנבתי?". אם כן, בינגו! הוא מצא למי שייכת הסיסמה.
+                            כיוון שכרטיסי מסך מודרניים (GPU) יכולים לחשב עשרות מיליארדי האשים בשנייה, הסיסמה של דני (<code>ilovecats</code>) תפוצח כנראה תוך שבריר שנייה.
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-900 text-white rounded-xl p-8 mb-8 shadow-xl">
+                        <h3 class="text-2xl font-bold text-rose-300 mb-4 flex items-center gap-3">
+                            <i class="fas fa-radiation"></i> נשק יום הדין: טבלאות קשת (Rainbow Tables)
+                        </h3>
+                        <p class="text-slate-300 leading-relaxed mb-6">
+                            לחשב מיליארדי מילים מחדש בכל פריצה לוקח זמן. אז האקרים יצירתיים יישמו עיקרון ממדעי המחשב שנקרא "Trade-off בין זמן למקום (Time-Space Tradeoff)".
+                            במקום לחשב בזמן אמת, הם לקחו מחשבי-על, נתנו להם לרוץ חודשים, ו<strong>חישבו מראש</strong> את ה-Hash של כל צירוף תווים אפשרי עד אורך מסוים!
+                            את כל הזוגות (סיסמה : Hash) הם ארזו לתוך קובץ מפלצתי (שיכול לשקול טרה-בייטים) שנקרא <strong>Rainbow Table</strong>.
+                        </p>
+                        <div class="bg-rose-950/80 p-5 rounded-lg border border-rose-500/50">
+                            <strong class="text-rose-400 block mb-2">התוצאה הקטלנית:</strong>
+                            <p class="text-sm text-slate-300">
+                                עכשיו, כשההאקר גונב את קובץ ההאשים שלנו, הוא כבר לא מחשב שום דבר. הוא פשוט עושה פעולת חיפוש (Look-up / Ctrl+F) פשוטה בטבלת הקשת הענקית שלו. זמן הפיצוח של סיסמאות אלפנומריות מורכבות, שהיה לוקח חודשים, מצטמצם לשניות ספורות!
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-emerald-700 mb-4 flex items-center gap-3">
+                        <i class="fas fa-pepper-hot"></i> תרופת הנגד המבריקה: המלחה (Salting)
+                    </h3>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        איך מנצחים טבלת קשת בגודל טרה-בייט בלי להחליף את פונקציית הגיבוב? אנחנו זורים עליה מלח.
+                        המלחה (Salting) היא טכניקה גאונית בפשטותה שהשמידה לחלוטין את טבלאות הקשת.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-emerald-50 border-t-4 border-emerald-500 p-6 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-emerald-900 text-lg mb-3">איך זה עובד?</h4>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                כשדני נרשם לאתר, המערכת שלנו מגרילה עבורו מחרוזת תווים אקראית לחלוטין וייחודית <strong>רק לו</strong> (למשל, <code>X9kQ2!</code>). המחרוזת הזו נקראת המלח (Salt).
+                                עכשיו, השרת מדביק (משרשר) את המלח לסיסמה של דני, <strong>ורק אז</strong> מגבב את הכל יחד: 
+                                <br><br>
+                                <code class="bg-white p-2 rounded border border-emerald-200 block text-center font-bold text-emerald-800">Hash("ilovecats" + "X9kQ2!") = 4a9Bf...</code>
+                                <br>
+                                המלח נשמר בטקסט גלוי ליד ההאש במסד הנתונים. המלח איננו סוד!
+                            </p>
+                        </div>
+                        
+                        <div class="bg-indigo-50 border-t-4 border-indigo-500 p-6 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-900 text-lg mb-3">למה זה משמיד את טבלאות הקשת?</h4>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                טבלת הקשת שההאקר קנה ברשת מחושבת על סיסמאות נקיות (כמו "ilovecats"). 
+                                עכשיו כשהוא מחפש את ההאש של דני בטבלה שלו - הוא לא ימצא כלום! כי ההאש של דני הוא תוצר של הסיסמה + המלח המיוחד שלו. 
+                                כדי לפצח את דני, ההאקר יצטרך ליצור טבלת קשת <strong>שלמה וחדשה</strong> שמתאימה אך ורק למלח <code>X9kQ2!</code>. ומכיוון שלרונה יש מלח אחר, הוא יצטרך לבנות טבלה נוספת גם עבורה! פתאום, הוא צריך לבנות מיליון טבלאות קשת שונות. דרישות הזיכרון הופכות לאסטרונומיות (מעבר לכמות האטומים ביקום), וההתקפה נכשלת מתמטית.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 text-9xl opacity-5 text-indigo-400 rotate-12"><i class="fas fa-filter"></i></div>
+                    <div class="relative z-10">
+                        <h2 class="text-3xl font-black text-indigo-400 mb-4 flex items-center gap-3">
+                            הגנה פרואקטיבית: מסנן בלום (Bloom Filter)
+                        </h2>
+                        
+                        <p class="text-indigo-100 text-lg leading-relaxed mb-8 font-medium">
+                            חברים, גם אם הצפנו והמלחנו בצורה מושלמת, המשתמש שלנו הוא עדיין החוליה החלשה. אם נתן לו, הוא יבחר את הסיסמה <code>123456</code>, וההאקר ינחש אותה מיד בלי קשר למלח.
+                            לכן, הארכיטקטורה המודרנית (במערכות כמו Azure AD או Google) דורשת להגן על המשתמש מעצמו על ידי מניעת בחירת סיסמאות שדלפו בעבר. 
+                        </p>
+
+                        <div class="bg-slate-800/80 p-6 rounded-xl border border-indigo-500/30 mb-8 shadow-inner">
+                            <h3 class="text-xl font-bold text-amber-400 mb-3">הבעיה הקשה: סריקת המילון העצום</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                אנחנו רוצים להחזיק בשרת "מילון שחור" (Blacklist) שמכיל מאות מיליוני סיסמאות נפוצות שאסור להשתמש בהן. אבל, לחפש במילון ענק כזה בכל פעם שמשתמש מנסה להירשם זו פעולה כבדה מאד מבחינת קריאה מהדיסק (I/O) והקצאת זיכרון. השרת שלנו יקרוס בעומס התחברויות.
+                            </p>
+                            <h3 class="text-xl font-bold text-amber-400 mb-3">הפיתרון המבריק: פילטר בלום (1970)</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                ברטון בלום המציא מבנה נתונים הסתברותי אלגנטי שעונה על שאלה אחת בדיוק: <strong>"האם הפריט הזה כבר קיים בקבוצה הענקית שלנו?"</strong> וזאת תוך שימוש בכמות זיכרון אפסית ושבריר שנייה של חישוב. 
+                                בואו נבין איך הקסם הזה עובד שלב אחרי שלב:
+                            </p>
+                            <ul class="list-none space-y-4 text-sm text-slate-200 mt-6">
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-indigo-600 w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">1</div>
+                                    <p>המערכת יוצרת מערך (Array) ענק של מיליוני ביטים שכולם מאופסים (שווים ל-0).</p>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-indigo-600 w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">2</div>
+                                    <p>המערכת לוקחת את המילה הראשונה מהמילון השחור, ומעבירה אותה ב-$K$ פונקציות גיבוב שונות. כל פונקציה מחזירה מספר אינדקס שונה.</p>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-indigo-600 w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">3</div>
+                                    <p>המערכת ניגשת למערך, ופשוט מדליקה (משנה ל-1) את הביטים באותם אינדקסים שהוגרלו. <strong>וזהו! את המילה המקורית פשוט זורקים לפח.</strong> המערכת לא שומרת מילים, רק מערך של ביטים דלוקים וכבויים.</p>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-indigo-600 w-8 h-8 rounded flex items-center justify-center font-bold shrink-0">4</div>
+                                    <p>כשמשתמש מנסה לקבוע סיסמה חדשה, נעביר אותה באותן $K$ פונקציות. נלך למערך ונבדוק את האינדקסים שהוגרלו. <strong>אם אפילו ביט אחד מתוכם הוא אפס – אנחנו בטוחים ב-100% שהסיסמה מעולם לא הוכנסה למילון השחור!</strong> היא בטוחה לשימוש.</p>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-amber-900/30 p-5 rounded-lg border-l-4 border-amber-500 mt-6">
+                            <h4 class="font-bold text-amber-400 mb-2">המחיר שאנחנו משלמים: חיובי כוזב (False Positive)</h4>
+                            <p class="text-sm text-amber-100/80 leading-relaxed">
+                                שום דבר בחיים אינו חינם. מכיוון שהמון ביטים במערך כבר הודלקו ממילים קודמות, קיים סיכוי קטנטן שסיסמה מקורית וטובה לחלוטין שהמשתמש המציא, תגריל $K$ אינדקסים שכולם <strong>במקרה כבר היו דלוקים</strong> מסיסמאות אחרות! 
+                                התוצאה? הפילטר יצעק "הסיסמה נמצאת במילון השחור!" וידחה אותה. המשתמש ייאלץ לבחור סיסמה אחרת למרות שהראשונה הייתה בסדר. 
+                                כארכיטקטים, אנחנו מוכנים באהבה לשלם את המחיר הזה של לדחות מדי פעם סיסמה תקינה, כדי לחסוך 99% מצריכת הזיכרון של השרת.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULATION 3: Rainbow Tables & Bloom Filter -->
+                <div id="deep-sim-passwords-container" class="my-12 w-full"></div>
+            </div>
+            
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <button class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-storage')">
+                    הקודם: אחסון סיסמאות
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-otp')">
+                    הבא: סיסמאות חד-פעמיות
+                </button>
+            </div>
+        </section> <!-- End of tab-attacks -->
+
+        <!-- ======================= -->
+        <!-- MODULE 4: אסימונים וכרטיסים חכמים -->
+        <!-- ======================= -->
+        <section id="tab-mfa-2" class="tab-content w-full">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        3.4 מעבר לפיזי: אסימונים וכרטיסים חכמים
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        ראינו את כל החולשות של סיסמאות ("משהו שאני יודע"). עכשיו בואו נבחן את גורם האימות השני - האמצעי הפיזי (Possession Factor), משהו שאני "מחזיק". 
+                        ההנחה מאחורי הגורם הזה היא שקשה מאוד להאקר מרוסיה לגנוב פיזית חפץ מהכיס שלי בישראל. 
+                        הארכיטקטורה של האמצעים הפיזיים התפתחה דרך שלושה דורות טכנולוגיים, מהפשוט והטיפש ביותר, ועד למחשב-זעיר שיודע להצפין נתונים עצמאית.
+                    </p>
+
+                    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-6 hover:border-slate-400 transition-colors shadow-sm">
+                            <h3 class="font-bold text-slate-800 text-lg mb-3 flex items-center gap-2">
+                                <span class="text-2xl">🪪</span> 1. זיכרון קריאה-בלבד (טיפש)
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                הדוגמה המוכרת ביותר: כרטיס המלון או כרטיסי אשראי ישנים עם הפס המגנטי השחור מאחור. הפס מכיל חתימת מידע דיגיטלית צרובה. 
+                                ברגע שמעבירים את הכרטיס בקורא (Swipe), הוא פשוט "צועק" את המספר הסידורי שצרוב עליו, ללא שום אינטליגנציה או אבטחה. 
+                                <strong>הסכנה אדירה:</strong> מכיוון שהמידע סטטי לחלוטין ומשודר כמות שהוא, קל מאוד להעתיק או לזייף (Skimming) את הנתונים וליצור כרטיס תואם מושלם.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-6 hover:border-amber-400 transition-colors shadow-sm">
+                            <h3 class="font-bold text-amber-900 text-lg mb-3 flex items-center gap-2">
+                                <span class="text-2xl">📟</span> 2. אסימוני OTP (דינמי)
+                            </h3>
+                            <p class="text-sm text-amber-800 leading-relaxed">
+                                שדרוג משמעותי המספק סיסמה חד-פעמית (One-Time Password). אלו הם מכשירים קטנים (כמו מחזיק מפתחות של בנק) עם צג דיגיטלי שמציג 6 ספרות מתחלפות. 
+                                הלוגיקה: המספר משתנה כל דקה. הוא מחושב מתוך שילוב של <strong>השעה המדויקת (Clock)</strong> ו-<strong>מפתח סודי (Seed)</strong> הצרוב באסימון במפעל. 
+                                השרת בבנק מחזיק עותק של אותו מפתח סודי, ומסונכרן לאותה שעה, ולכן יודע בדיוק איזה מספר אמור להופיע על הצג שלך עכשיו. האקר שגונב את ה-6 ספרות, יגלה שבעוד דקה הן כבר חסרות ערך (חסין ל-Replay).
+                            </p>
+                        </div>
+                        
+                        <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-6 hover:border-blue-500 transition-colors shadow-md relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-1 bg-blue-600"></div>
+                            <h3 class="font-bold text-blue-900 text-lg mb-3 flex items-center gap-2">
+                                <span class="text-2xl">💳</span> 3. הכרטיס החכם (Smart Card)
+                            </h3>
+                            <p class="text-sm text-blue-800 leading-relaxed mb-4">
+                                ארכיטקטורת האבטחה המתקדמת ביותר בתחום הפיזי. הכרטיס החכם הוא לא רק רכיב זיכרון, הוא <strong>מחשב זעיר</strong> שלם המוטמע בפלסטיק: יש לו מעבד עצמאי (CPU), רכיבי זיכרון פנימיים (RAM ו-ROM) ורכיב הצפנה חומרתי משלו.
+                            </p>
+                            <div class="bg-white p-3 rounded-lg border border-blue-200">
+                                <strong class="text-blue-600 text-xs uppercase block mb-1">הסוד המוחלט:</strong>
+                                <p class="text-xs text-slate-600">הגאונות בכרטיס החכם היא שהמפתח הסודי הפרטי שלו <strong>נשאר כלוא בתוכו לתמיד</strong>. הוא לעולם לא נשלח החוצה, אפילו לא למחשב הקורא אותו! כל חישובי ההצפנה מתבצעים בתוך הצ'יפ הזעיר שבכרטיס עצמו.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute left-0 bottom-0 opacity-10 text-9xl -rotate-12 translate-y-8 -translate-x-8">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <h2 class="text-3xl font-black text-indigo-400 mb-4 flex items-center gap-3">
+                            <i class="fas fa-random"></i> לחיצת היד הקריפטוגרפית: פרוטוקול אתגר-מענה
+                        </h2>
+                        
+                        <p class="text-indigo-100 text-lg leading-relaxed mb-8 font-medium">
+                            איך כרטיס חכם מצליח לאמת אותך מול שרת מרוחק <strong>מבלי</strong> לשדר שום סוד ברשת? איך ייתכן שהשרת יודע שזה אתה, למרות שהמפתח הפרטי שלך מעולם לא עזב את הכרטיס הפיזי שבידך?
+                            התשובה היא הפרוטוקול האלגנטי ביותר באבטחת מידע - "אתגר-מענה" (Challenge-Response Protocol).
+                        </p>
+                        
+                        <div class="space-y-6 text-sm text-slate-300 bg-slate-800/80 p-6 rounded-xl border border-slate-700">
+                            
+                            <div class="flex items-start gap-5">
+                                <div class="bg-indigo-600 text-white font-bold w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg shadow-lg">1</div>
+                                <div>
+                                    <strong class="text-indigo-300 block mb-2 text-lg">האתגר האקראי (The Challenge)</strong>
+                                    <p class="leading-relaxed bg-slate-900 p-4 rounded-lg border border-indigo-900/50">
+                                        השרת, שרוצה לאמת אותך, מגריל מספר אקראי לחלוטין, שמעולם לא היה קיים לפני כן, שנקרא נונס (Nonce - Number used ONCE). נניח <code>498302X</code>. 
+                                        השרת שולח את המספר "הטיפש" הזה דרך הרשת הגלויה למחשב שלך.
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-5">
+                                <div class="bg-amber-600 text-white font-bold w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg shadow-lg">2</div>
+                                <div>
+                                    <strong class="text-amber-400 block mb-2 text-lg">המענה בתוך הכרטיס (The Response)</strong>
+                                    <p class="leading-relaxed bg-slate-900 p-4 rounded-lg border border-amber-900/50">
+                                        המחשב שלך לא יודע מה לעשות עם זה, אז הוא מעביר את ה-Nonce פנימה לתוך הכרטיס החכם. 
+                                        בתוך המעבד הזעיר של הכרטיס יושב המפתח הסודי ($K$). הכרטיס מבצע פונקציית הצפנה מסובכת ולוקח את האתגר כקלט יחד עם הסוד: <code class="text-amber-300">Hash(Nonce + K)</code>.
+                                        התוצאה היא "מענה" (Response) ארוך ומעורבל. הכרטיס יורק את ה"מענה" המוצפן החוצה למחשב.
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-5">
+                                <div class="bg-emerald-600 text-white font-bold w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg shadow-lg">3</div>
+                                <div>
+                                    <strong class="text-emerald-400 block mb-2 text-lg">האימות המושלם בשרת (Verification)</strong>
+                                    <p class="leading-relaxed bg-slate-900 p-4 rounded-lg border border-emerald-900/50 mb-3">
+                                        המענה נשלח חזרה לשרת. השרת, שמכיר את המפתח הסודי $K$, מבצע בדיוק את אותו חישוב מתמטי על ה-Nonce שהוא בעצמו שלח קודם. 
+                                        אם התוצאות זהות בדיוק, האימות עבר בהצלחה!
+                                    </p>
+                                    <div class="bg-rose-950/60 p-4 rounded-lg border-l-4 border-rose-500 text-rose-200">
+                                        <strong class="text-rose-400 block mb-1">למה המנגנון חסין מפריצה? (Replay Attack Resistance)</strong>
+                                        אם האקר רשע יושב בבית קפה, מאזין ל-Wi-Fi, וגונב את ה"מענה" המוצפן ששלחת, מה הוא יכול לעשות איתו? אפס! 
+                                        כשההאקר ינסה להתחבר בעצמו דקה מאוחר יותר, השרת יגריל Nonce <strong>חדש ושונה לחלוטין</strong>. ה"מענה" הישן שההאקר שמר לא יתאים למתמטיקה החדשה, והשרת ידחה אותו מיד.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULATION 4: Smart Card Challenge -->
+                <div id="deep-sim-otp-container" class="my-12 w-full"></div>
+            </div>
+            
+        </section> <!-- End of tab-mfa-2 -->
+
+        <!-- ======================= -->
+        <!-- MODULE 5: אימות ביומטרי -->
+        <!-- ======================= -->
+        <section id="tab-mfa-3" class="tab-content w-full">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        3.5 ביומטריה (Biometric Authentication): המתמטיקה של האדם
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        שילבנו סיסמאות ("יודע") ואסימונים פיזיים ("מחזיק"). כעת נעבור לגורם העתידני והטבעי ביותר - הגורם של משהו שאנחנו "היננו" (Inherence Factor). 
+                        ההבדל הקריטי בין ביומטריה לשני הגורמים הראשונים הוא שסיסמה או מפתח דיגיטלי הם ערכים בוליאניים מושלמים: הם או 100% נכונים, או 100% שגויים. לעומת זאת, אימות ביומטרי מסתמך על ניתוח דפוסים (Pattern Recognition). 
+                        מכיוון שהגוף שלנו משתנה כל הזמן, ביומטריה תמיד סובלת מ"רעש". טביעת האצבע שלי מלוכלכת, זווית צילום הפנים שלי השתנתה, הקול שלי צרוד היום. לכן, ביומטריה <strong>מבוססת תמיד על הסתברויות</strong>. השאלה אינה "האם יש התאמה של 100%?" אלא "האם ההתאמה קרובה מספיק לסף מתמטי מסוים?".
+                    </p>
+
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-sitemap text-slate-500"></i> סוגי ביומטריה: סטטי לעומת דינמי
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                                <span class="text-2xl">👁️</span> אנטומיה פיזיולוגית (סטטית)
+                            </h4>
+                            <p class="text-sm text-indigo-800 leading-relaxed mb-3">
+                                מבוסס על צורת הגוף הפיזית שלנו, שכמעט ואינה משתנה לאורך זמן. המערכת אינה שומרת תמונה מילולית שלכם (כדי לחסוך מקום ולמנוע זיוף גס), אלא מחלצת <strong>נקודות ציון קריטיות (Minutiae)</strong> ובונה מהן מודל מתמטי.
+                            </p>
+                            <ul class="text-sm text-indigo-900/80 space-y-2">
+                                <li class="flex items-start gap-2"><i class="fas fa-fingerprint mt-1 text-indigo-500"></i> <strong>טביעת אצבע:</strong> זיהוי פיצולים וקצוות ברכסי העור.</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-eye mt-1 text-indigo-500"></i> <strong>רשתית וקשתית:</strong> ניתוח כלי הדם או דפוסי הצבע בעין. נחשב למדויק ביותר.</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-user mt-1 text-indigo-500"></i> <strong>תווי פנים:</strong> מיפוי המרחקים התלת-ממדיים בין העיניים, האף והפה.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-emerald-50 border border-emerald-200 p-6 rounded-xl hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                                <span class="text-2xl">✍️</span> דפוסי התנהגות (דינמית)
+                            </h4>
+                            <p class="text-sm text-emerald-800 leading-relaxed mb-3">
+                                מבוסס על <em>האופן בו האדם פועל</em> ועל הדינמיקה הנסתרת של מערכת העצבים והשרירים שלו. קשה הרבה יותר לזיוף מביומטריה סטטית מכיוון שהוא דורש לחקות התנהגות בלתי מודעת.
+                            </p>
+                            <ul class="text-sm text-emerald-900/80 space-y-2">
+                                <li class="flex items-start gap-2"><i class="fas fa-microphone-alt mt-1 text-emerald-500"></i> <strong>חתימת קול:</strong> ניתוח תדרי התהודה של מיתרי הקול ומערכת הנשימה.</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-keyboard mt-1 text-emerald-500"></i> <strong>דינמיקת הקלדה:</strong> קצב ההשהיה (באלפיות שנייה) שבין הקשת מקשים מסוימים (Flight Time ו-Dwell Time).</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-pen-nib mt-1 text-emerald-500"></i> <strong>חתימה דינמית:</strong> ניתוח לא רק של הציור הסופי, אלא של הלחץ והזווית של העט בזמן החתימה.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-8 shadow-sm relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
+                    <div class="absolute left-0 bottom-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl"></div>
+                    
+                    <h2 class="text-3xl font-bold text-amber-400 mb-6 flex items-center gap-3 relative z-10">
+                        <i class="fas fa-balance-scale"></i> הדילמה הסטטיסטית: הריקוד של FAR ו-FRR
+                    </h2>
+                    
+                    <p class="text-slate-300 text-lg leading-relaxed mb-8 font-medium relative z-10">
+                        מכיוון שההחלטה אם המשתמש הוא מורשה או מתחזה מבוססת על הסתברות, אנחנו כארכיטקטי אבטחה חייבים לקבוע גבול גזרה ברור. 
+                        המערכת מחשבת עד כמה הדגימה החדשה קרובה למודל השמור, ואנחנו קובעים קו חיתוך הנקרא <strong>סף ההחלטה (Threshold - T)</strong>. ההחלטה היכן להציב את הקו הזה היא החלטה עסקית הרת גורל.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-8 relative z-10">
+                        <div class="bg-gradient-to-br from-rose-950/80 to-rose-900/40 p-6 rounded-xl border border-rose-500/40 shadow-inner">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="font-bold text-rose-300 text-xl">קבלת שווא (האקר בפנים)</h3>
+                                <span class="bg-rose-500/20 text-rose-300 px-3 py-1 rounded-full text-sm font-mono font-bold border border-rose-500/50">FAR</span>
+                            </div>
+                            <p class="text-sm text-rose-200 mb-3 font-semibold">False Acceptance Rate</p>
+                            <p class="text-sm text-rose-100/80 leading-relaxed bg-rose-950/50 p-4 rounded-lg">
+                                המערכת טעתה ואישרה אדם מתחזה, כי הדגימה שלו הייתה קרובה מספיק לסף הנדרש. 
+                                <strong>זהו הסיכון האבטחתי החמור ביותר!</strong> 
+                                למשל: המערכת זיהתה בטעות שאחיו של המנכ"ל דומה לו מספיק, ופתחה עבורו את דלת חדר השרתים. 
+                                <em>אנחנו רוצים שהערך הזה יהיה קרוב לאפס ככל האפשר.</em>
+                            </p>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-blue-950/80 to-blue-900/40 p-6 rounded-xl border border-blue-500/40 shadow-inner">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="font-bold text-blue-300 text-xl">דחיית שווא (מורשה בחוץ)</h3>
+                                <span class="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-sm font-mono font-bold border border-blue-500/50">FRR</span>
+                            </div>
+                            <p class="text-sm text-blue-200 mb-3 font-semibold">False Rejection Rate</p>
+                            <p class="text-sm text-blue-100/80 leading-relaxed bg-blue-950/50 p-4 rounded-lg">
+                                המערכת טעתה ודחתה את האדם האמיתי והמורשה, רק בגלל שהדגימה הייתה מעט שונה (הוא חולה, היד שלו קרה, יש פלסטר על האצבע). 
+                                אומנם <strong>אין כאן פריצה אבטחתית</strong>, אבל יש כאן תסכול משתמשים כבד ועלויות תמיכה (Help Desk) אדירות לארגון שמקבל שיחות עובדים נעולים.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/80 border-r-4 border-r-amber-500 p-6 rounded-lg relative z-10">
+                        <h4 class="font-bold text-amber-400 text-xl mb-3 flex items-center gap-2">
+                            <i class="fas fa-chart-line"></i> מאזן האימה: נקודת ה-EER (Equal Error Rate)
+                        </h4>
+                        <p class="text-slate-300 leading-relaxed">
+                            המתמטיקה כאן מייצרת "נדנדה" (Trade-off) בלתי נמנעת:
+                            <br><br>
+                            - אם נקשיח את המערכת ונדרוש התאמה של 99.9% (כדי להקטין את ה-FAR לאפס), המערכת תהפוך לנוקשה מדי ועובדים אמיתיים יידחו בהמוניהם (ה-FRR יזנק לשמיים).<br>
+                            - אם נהפוך את המערכת לסלחנית כדי שלא לעצבן עובדים (נקטין FRR), ההאקרים יצליחו להסתנן (ה-FAR יזנק).
+                            <br><br>
+                            <strong>נקודת החיתוך (Crossover Point או EER)</strong> היא הנקודה בגרף שבה אחוז קבלות השווא שווה לאחוז דחיות השווא. מדד זה משמש כדי להשוות בין איכות של מערכות ביומטריות שונות: מערכת נחשבת למשובחת יותר, ככל שנקודת ה-EER שלה נמוכה יותר באופן כללי.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SIMULATION 5: Biometric Curves (Thresholds) -->
+                
+            </div>
+            
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <div></div>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-storage')">
+                    הבא: אחסון סיסמאות
+                </button>
+            </div>
+        </section> <!-- End of tab-mfa-3 -->
+
+        <!-- ======================= -->
+        <!-- MODULE 7: OTP -->
+        <!-- ======================= -->
+        <section id="tab-otp" class="tab-content w-full hidden">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        <i class="fas fa-stopwatch text-rose-500"></i> 3.4 סיסמאות חד-פעמיות (OTP)
+                    </h2>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        התקפות האזנה (Sniffing) ושידור חוזר (Replay Attacks) מאיימות על כל סיסמה קבועה שנשלחת ברשת. הפתרון? סיסמה שמפסיקה להיות רלוונטית ברגע שהשתמשו בה! זוהי הליבה של <strong>סיסמאות חד-פעמיות (One-Time Passwords)</strong>.
+                    </p>
+                    <div class="bg-blue-50 border-r-4 border-blue-500 p-6 rounded-l-xl shadow-sm mb-8">
+                        <h3 class="font-bold text-blue-900 text-xl mb-3">שיטת הגיבוב ההפוך של למפורט (Lamport / S/KEY)</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            לסלי למפורט הגה רעיון מבריק בשנת 1981: במקום מפתח פיזי מורכב, אפשר להשתמש בפונקציית גיבוב (Hash) רגילה כדי ליצור שרשרת של סיסמאות חד-פעמיות מתמטיות.
+                        </p>
+                        <ol class="list-decimal list-inside space-y-3 text-slate-700 font-medium">
+                            <li><strong>שלב ההכנה (Setup):</strong> המשתמש בוחר סוד התחלתי (Seed). הוא מגבב אותו <code class="bg-white px-2 py-1 rounded">N</code> פעמים ברצף. הערך הסופי (הגיבוב ה-N) נשמר בשרת בבטחה.</li>
+                            <li><strong>ההתחברות הראשונה (N-1):</strong> כדי להתחבר בפעם הראשונה, המשתמש מגבב את הסוד במחשב שלו בדיוק <code class="bg-white px-2 py-1 rounded">N-1</code> פעמים, ושולח את התוצאה לשרת ברשת.</li>
+                            <li><strong>האימות בשרת:</strong> השרת מקבל את הגיבוב, <strong>מגבב אותו פעם אחת בלבד</strong>, ובודק האם התוצאה שווה לערך ה-N ששמור אצלו! אם כן, הוא מאשר את ההתחברות, ודורס את הערך הישן (N) עם הערך החדש (N-1) לקראת הפעם הבאה.</li>
+                        </ol>
+                        <p class="mt-4 text-sm text-slate-600 bg-blue-100/50 p-3 rounded-lg border border-blue-200">
+                            <strong>למה זה מאובטח?</strong> פונקציית גיבוב היא תמיד חד-כיוונית. אם האקר מאזין לרשת וגונב את גיבוב N-1, הוא לא יכול בשום פנים ואופן לחשב ממנו את הגיבוב שיידרש להתחברות הבאה (N-2)! לכן גניבת הסיסמה חסרת משמעות.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <button class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-attacks')">
+                    הקודם: תקיפות סיסמה
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-needham')">
+                    הבא: אימות הדדי
+                </button>
+            </div>
+        </section> <!-- End of tab-otp -->
+
+        <!-- ======================= -->
+        <!-- MODULE 8: Needham-Schroeder -->
+        <!-- ======================= -->
+        <section id="tab-needham" class="tab-content w-full hidden">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                        <i class="fas fa-handshake text-emerald-500"></i> 3.5 פרוטוקול Needham-Schroeder
+                    </h2>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        עד כה דיברנו על אימות כיווני (המשתמש מוכיח לשרת שהוא דני). אבל מה אם השרת שאליו אנו מתחברים הוא מתחזה? בארכיטקטורת רשת, אנחנו זקוקים ל<strong>אימות הדדי (Mutual Authentication)</strong>.
+                    </p>
+
+                    <div class="bg-amber-50 border border-amber-200 p-6 rounded-2xl shadow-sm mb-6 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 text-6xl text-amber-500/20"><i class="fas fa-redo-alt"></i></div>
+                        <h3 class="font-bold text-amber-900 text-xl mb-3 relative z-10"><i class="fas fa-exclamation-triangle"></i> הבעיה: התקפת שידור חוזר (Replay Attack)</h3>
+                        <p class="text-slate-700 leading-relaxed relative z-10">
+                            האקר שמצותת לרשת יכול להקליט את חבילת המידע המוצפנת (Session Packet) שאליס שולחת לשרת. הוא אמנם לא יודע לפענח אותה, אבל הוא לא צריך! מחר בבוקר, ההאקר פשוט <strong>ישדר את אותה חבילה מדויקת</strong> בחזרה לשרת. השרת שמקבל חבילה מוצפנת תקנית, יחשוב שאליס מנסה להתחבר שוב ויעניק להאקר גישה לחשבון!
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl shadow-sm">
+                        <h3 class="font-bold text-emerald-900 text-xl mb-3"><i class="fas fa-shield-alt"></i> הפתרון: מנגנון Nonce באימות מרכזי (KDC)</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            כדי למנוע שידור חוזר, פרוטוקול Needham-Schroeder משתמש ב-<strong>Nonce (Number Used Once)</strong> - מספר אקראי חד-פעמי שמבטיח "טריות" של ההודעה. בנוסף, הוא מניח את קיומו של שרת מרכזי אמין (Key Distribution Center) שיודע את המפתחות של כולם.
+                        </p>
+                        <ol class="list-decimal list-inside space-y-3 text-slate-700 font-medium bg-white p-4 rounded-xl border border-emerald-100">
+                            <li>אליס שולחת בקשה גלויה ל-KDC: "אני אליס, רוצה לדבר עם בוב", ומצרפת מספר אקראי ענק שהגרילה - <code class="text-emerald-700 font-bold bg-emerald-100 px-1 rounded">Nonce_1</code>.</li>
+                            <li>ה-KDC שולח חזרה הודעה <strong>שמוצפנת במפתח של אליס</strong>. ההודעה מכילה: מפתח שיחה (Session Key), אישור שהמפתח מיועד לבוב, וחשוב מכל - <strong>את ה-Nonce <code class="text-emerald-700 font-bold">Nonce_1</code></strong>!</li>
+                            <li>כשאליס מפענחת את ההודעה ורואה את המספר שהיא עצמה הגרילה לפני שניה, היא יודעת בוודאות מוחלטת שההודעה הזו <strong>טרייה (Fresh)</strong> ולא שודרה מחדש מאתמול! </li>
+                        </ol>
+                        <p class="mt-4 text-slate-600 text-sm">
+                            פרוטוקול זה סבל מפגיעות קטנה, אשר תוקנה בהמשך, אך הרעיון של KDC מבוסס כרטיסים היווה את הבסיס למערכת ההרשאות החזקה ביותר בעולם - Kerberos.
+                        </p>
+                    </div>
+                    <div id="deep-sim-needham-container" class="w-full mt-8 mb-8"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <button class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-otp')">
+                    הקודם: סיסמאות חד-פעמיות
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-kerberos')">
+                    הבא: פרוטוקול Kerberos
+                </button>
+            </div>
+        </section> <!-- End of tab-needham -->
+
+        <!-- ======================= -->
+        <!-- MODULE 6: אימות מרחוק (Kerberos) -->
+        <!-- ======================= -->
+        <section id="tab-kerberos" class="tab-content w-full hidden">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                    <h2 class="text-3xl font-black text-slate-900 mb-6">
+                        3.6 אימות מרחוק (Remote Authentication): למה רשת היא שדה קרב
+                    </h2>
+                    
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6 font-medium">
+                        עד עכשיו דיברנו על משתמש שעומד ישירות מול המחשב שמזהה אותו (למשל, מזין סיסמה למחשב הנייד, או מעביר כרטיס בכניסה למשרד). זו סביבה סטרילית יחסית. 
+                        אך היום, המציאות הארגונית היא של <strong>רשתות מבוזרות</strong>: אני פונה מהמחשב שלי לשרת דואר שממוקם בבניין אחר, לשרת קבצים בלונדון, ולשרת מסד נתונים בפריז. הקושי המרכזי כאן? <strong>הרשת שבדרך אינה בטוחה.</strong> היא חולפת על פני עשרות נתבים, כבלים ורשתות אלחוטיות שאין לנו עליהם שליטה.
+                    </p>
+
+                    <div class="bg-rose-50 border-l-4 border-l-rose-500 p-6 rounded-xl mb-8 relative overflow-hidden">
+                        <i class="fas fa-mask absolute left-0 bottom-0 text-7xl text-rose-500/10 -translate-x-4 translate-y-4"></i>
+                        <h3 class="text-xl font-bold text-rose-900 mb-4 relative z-10">תסריט האימה: אדם באמצע (MitM) ו-Replay Attack</h3>
+                        <p class="text-sm text-rose-800 leading-relaxed mb-4 relative z-10">
+                            אם היינו עובדים בצורה נאיבית ושולחים את הסיסמה שלנו בטקסט גלוי לשרת מרוחק, האקר שמאזין לרשת ("מרגל") פשוט מעתיק אותה ומתחבר במקומנו. 
+                            אבל נניח ואנחנו חכמים ומעבירים רק את ה-Hash של הסיסמה. מה אז? 
+                            ההאקר אמנם לא יכול לדעת מה הסיסמה שלנו (כי אי אפשר להפוך Hash), אבל הוא עדיין <strong>מיירט את ה-Hash</strong>! דקה לאחר מכן, ההאקר פשוט לוקח את אותו ה-Hash ו"משדר אותו מחדש" לעבר השרת. השרת המרוחק יבדוק את ה-Hash, יראה שהוא תקין, ויכניס את ההאקר פנימה. 
+                            זו נקראת <strong>התקפת שידור חוזר (Replay Attack)</strong>. המסקנה כואבת: ברשת פתוחה, עצם שידור הנתונים המזהים עצמם מהווה סכנה.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mb-6 flex items-center gap-3">
+                        <span class="bg-indigo-100 text-indigo-700 w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-inner"><i class="fas fa-ticket-alt"></i></span>
+                        פרוטוקול Kerberos: ארכיטקטורת לונה פארק של כרטיסים
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-8">
+                        פרוטוקול קרברוס (Kerberos), שהומצא באוניברסיטת MIT וקרוי על שם הכלב התלת-ראשי משומר השאול במיתולוגיה היוונית, פותר את הבעיה בצורה גאונית. 
+                        במקום לשדר סיסמאות לכל שרת שאנחנו רוצים לגשת אליו (דואר, קבצים, הדפסה), קרברוס משתמש ב<strong>שרת מרכזי נאמן (KDC)</strong> שתפקידו היחיד הוא להנפיק "כרטיסי גישה" דיגיטליים (Tickets), ממש כמו בכניסה ללונה פארק.
+                    </p>
+
+                    <div class="relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-indigo-500 before:to-emerald-500 space-y-12">
+                        
+                        <!-- Step 1 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-indigo-500 text-slate-50 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                1
+                            </div>
+                            <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-id-badge text-indigo-500"></i> שלב אימות הזהות (AS)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    בבוקר, כשאני רוצה להתחבר לרשת הארגונית, אני לא שולח את הסיסמה שלי בשום צורה ברשת! אני פונה לשרת האימות המרכזי (Authentication Server - AS). ה-AS מכיר אותי (יש לו עותק של המפתח הנגזר מהסיסמה שלי). אנו מבצעים פרוטוקול של אתגר-מענה מתקדם באופן אנונימי לחלוטין שמזהה אותי ללא העברת מידע רגיש.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-blue-500 text-slate-50 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                2
+                            </div>
+                            <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-ticket-alt text-blue-500"></i> כרטיס ה-VIP ללונה פארק (TGT)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    לאחר הזיהוי המוצלח, ה-AS מעניק לי כרטיס מיוחד שנקרא <strong>TGT (Ticket Granting Ticket)</strong>. זהו "כרטיס המאפשר קבלת כרטיסים נוספים". הוא מוצפן במפתח חזק שרק השרת המרכזי יודע לקרוא. ה-TGT שמור אצלי בזיכרון. 
+                                    <strong>המשמעות האדירה: מעתה, לא אצטרך להקליד את הסיסמה שלי לעולם בכל אותו יום עבודה! (SSO - Single Sign On)</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-emerald-500 text-slate-50 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                3
+                            </div>
+                            <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-server text-emerald-500"></i> כרטיס שירות ספציפי (TGS)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    עכשיו אני רוצה לגשת למתקן ספציפי בלונה פארק - למשל, לשרת המיילים המרוחק שלי. אני <strong>לא</strong> הולך לשרת המיילים ישירות. אני ניגש למרכז הכרטיסים (Ticket Granting Service - TGS), ומציג לו את ה-TGT (את תג ה-VIP שלי). ה-TGS מוודא שאני מורשה, ונותן לי "כרטיס שירות" (Service Ticket) המיועד לשרת המיילים בלבד.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-purple-500 text-slate-50 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                                4
+                            </div>
+                            <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-purple-500">
+                                <h4 class="font-bold text-purple-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-door-open text-purple-500"></i> הגישה למשאב
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    רק עם הכרטיס הספציפי הזה, אני ניגש לשרת המיילים ומגיש לו אותו. השרת יודע לקרוא את הכרטיס, מזהה שקיבלתי אותו כדין מהמרכז, ופותח עבורי את הדלתות. כל התהליך הזה מבוסס זמן (Timestamps), ולכן האקר שמיירט את הכרטיס יגלה שהוא יפוג תוך חמש דקות! 
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Kerberos Simulation -->
+                        <div id="deep-sim-kerberos-container" class="my-12 w-full"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                <button class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center min-w-[100px]" onclick="showTab('tab-needham')">
+                    הקודם: אימות הדדי
+                </button>
+                <div></div>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            if (tabId === 'tab-mfa') {
+                document.getElementById('tab-mfa-1').classList.add('active');
+                document.getElementById('tab-mfa-2').classList.add('active');
+                document.getElementById('tab-mfa-3').classList.add('active');
+            } else {
+                document.getElementById(tabId).classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <!-- Explicit inclusion of the massive JS file containing our visual simulators -->
+    <script src="assets/js/deep_simulations/sim_3_1_auth_factors.js"></script>
+    <script src="assets/js/deep_simulations/sim_3_2_passwords.js"></script>
+    <script src="assets/js/deep_simulations/sim_3_3_needham.js"></script>
+    <script src="assets/js/deep_simulations/sim_3_4_kerberos.js"></script>
+    <script src="assets/js/deep_simulations/sim_3_5_otp.js"></script>
+</body>
+</html>

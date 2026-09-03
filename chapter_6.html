@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פגיעויות תוכנה - פרק 6</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <style>
+        body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.75rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 6: פגיעויות תוכנה</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-bof')" id="btn-tab-bof" class="nav-btn active-nav"><span>💥 גלישות חוצץ (Buffer Overflows)</span></button>
+                <button onclick="showTab('tab-rop')" id="btn-tab-rop" class="nav-btn"><span>🔄 תכנות מונחה-חזרות (ROP)</span></button>
+                <button onclick="showTab('tab-cmd')" id="btn-tab-cmd" class="nav-btn"><span>💻 החדרת פקודות (Command Injection)</span></button>
+                <button onclick="showTab('tab-sqli')" id="btn-tab-sqli" class="nav-btn"><span>🗄️ הזרקות SQL (SQLi)</span></button>
+                <button onclick="showTab('tab-xss')" id="btn-tab-xss" class="nav-btn"><span>🌐 מתקפות XSS</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_5.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_7.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB 1: BOF -->
+            <section id="tab-bof" class="tab-content active animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">גלישות חוצץ (Buffer Overflows) במחסנית</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: כוס מים שנשפכת למעגל החשמלי</h3>
+                            <p class="text-amber-800">דמיינו כוס שמוזגים לתוכה מים. אם נמשיך למזוג אחרי שהיא מתמלאת, המים יישפכו מחוץ לכוס. בזיכרון המחשב (המחסנית), ה"מים" הם הנתונים, וה"כוס" היא החוצץ (Buffer). כשמוזגים יותר מדי נתונים מבלי לבדוק גבולות (כמו בפונקציה <code>gets()</code>), הנתונים גולשים ודורסים את כתובת החזרה של הפונקציה (Return Address). כך, התוקף גורם למעבד לקפוץ ולהריץ קוד זדוני (Shellcode) במקום לחזור לתוכנית הלגיטימית.</p>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-rose-50 p-6 rounded-xl border border-rose-100">
+                                <h4 class="text-xl font-bold text-rose-900 mb-3">אנטומיה של מתקפת BOF קלאסית</h4>
+                                <ol class="list-decimal list-inside mt-2 text-rose-800 space-y-2 font-medium">
+                                    <li>התוכנית מקצה מקום בזיכרון המחסנית (למשל, מערך של 64 תווים).</li>
+                                    <li>התוכנית קוראת קלט מהמשתמש באמצעות פונקציה לא בטוחה (כמו `gets` או `strcpy`).</li>
+                                    <li>התוקף מזין מחרוזת ארוכה יותר מההקצאה (למשל, 100 תווים). הנתונים דורסים את המשתנים הסמוכים ואת <strong>כתובת החזרה (Return Address)</strong> שבסוף מסגרת המחסנית (Stack Frame).</li>
+                                    <li>התוקף "משתיל" בכתובת החזרה את כתובת הזיכרון שמצביעה על הקוד הזדוני שלו עצמו (שנדחף כחלק מהקלט).</li>
+                                    <li>כשהפונקציה מסתיימת, במקום לחזור לקורא המקורי, היא "חוזרת" לקוד הזדוני!</li>
+                                </ol>
+                            </div>
+                            
+                            <!-- SIMULATION CONTAINER FOR BOF -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    סימולציה אינטראקטיבית: גלישת חוצץ במחסנית
+                                </h3>
+                                <div id="deep-sim-bof-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+
+                            <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-100">
+                                <h4 class="text-xl font-bold text-emerald-900 mb-3">מנגנוני הגנה מודרניים נגד BOF</h4>
+                                <ul class="list-disc list-inside mt-2 text-emerald-800 space-y-2">
+                                    <li><strong>ASLR (Address Space Layout Randomization):</strong> ערבוב אקראי של מיקומי הזיכרון (מחסנית, ערימה, קוד) בכל הפעלה, כך שהתוקף לא יידע לאיזו כתובת לקפוץ.</li>
+                                    <li><strong>DEP / NX Bit (Data Execution Prevention):</strong> סימון אזורי זיכרון של נתונים (כמו המחסנית) כ"לא ניתנים להרצה". גם אם התוקף מריץ קפיצה לקוד, המעבד יסרב להריץ אותו.</li>
+                                    <li><strong>Stack Canaries:</strong> השתלת "שומר" אקראי (ערך סודי) לפני כתובת החזרה. לפני היציאה מהפונקציה, המערכת מוודאת שהשומר לא נדרס. אם הוא השתנה, התוכנית קורסת מיד למניעת הרצת הקוד.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- SIMULATION CONTAINER FOR DEFENSES -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                    סימולציה: השפעת מנגנוני הגנה ASLR, DEP ו-Canary
+                                </h3>
+                                <div id="deep-sim-defenses-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+                            
+                        </div>
+                    </section>
+                </div>
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-rop')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: ROP -->
+            <section id="tab-rop" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">תכנות מונחה-חזרות (ROP - Return Oriented Programming)</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-indigo-900 mb-2 text-xl">🧠 מודל מנטלי: הרכבת מכתב איום מגזירי עיתון</h3>
+                            <p class="text-indigo-800">הגנת DEP מונעת מהתוקף להזריק קוד משלו. הפתרון של התוקף? <strong>להשתמש בקוד שכבר קיים!</strong> כמו חוטף שגוזר מילים מעיתון קיים ומדביק אותן למכתב כופר, כך ROP מרכיב פקודות על ידי קפיצה לקטעי קוד זעירים (Gadgets) קיימים בזכרון התוכנית. כל גאדג'ט מסתיים בפקודת חזרה (`ret`), שמעבירה את השליטה לגאדג'ט הבא בשרשרת.</p>
+                        </div>
+
+                        <div class="space-y-6">
+                            <p>כדי לבצע ROP, התוקף עדיין דורס את המחסנית באמצעות גלישת חוצץ (Buffer Overflow), אבל במקום לשתול <em>קוד זדוני</em>, הוא שותל במחסנית <strong>רשימה של כתובות (מצביעים)</strong> של גאדג'טים שונים המפוזרים בקוד הלגיטימי, יחד עם נתונים (כמו פרמטרים).</p>
+                            
+                            <!-- SIMULATION CONTAINER FOR ROP -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    סימולציה אינטראקטיבית: שרשור גאדג'טים במתקפת ROP
+                                </h3>
+                                <div id="deep-sim-rop-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-bof')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-cmd')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: CMD INJ -->
+            <section id="tab-cmd" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">החדרת פקודות (Command Injection)</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="space-y-6">
+                            <p>מתקפה הנוצרת כאשר אפליקציה מבצעת פקודת מערכת הפעלה (OS Command) תוך שילוב קלט חיצוני מהמשתמש ללא בקרה וסינון מספקים. התוקף מנצל זאת כדי "לשבור" את הפקודה המקורית ולשרשר אליה פקודות מערכת מסוכנות. הקוד הזדוני ירוץ עם הרשאות האפליקציה בשרת.</p>
+                            
+                            <div class="bg-rose-50 p-6 rounded-xl border border-rose-100">
+                                <h4 class="text-xl font-bold text-rose-900 mb-3">תווי שרשור פקודות נפוצים:</h4>
+                                <ul class="list-disc list-inside mt-2 text-rose-800 font-mono space-y-2">
+                                    <li><code>;</code> (נקודה-פסיק) - הרץ את הפקודה המקורית ואז את פקודת התוקף.</li>
+                                    <li><code>&amp;&amp;</code> (AND דינמי) - הרץ את פקודת התוקף רק אם המקורית הצליחה.</li>
+                                    <li><code>||</code> (OR דינמי) - הרץ את פקודת התוקף רק אם המקורית נכשלה.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- SIMULATION CONTAINER FOR CMD INJECTION -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                    סימולציה אינטראקטיבית: שרת בדיקת תקשורת (Ping)
+                                </h3>
+                                <div id="deep-sim-cmd-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-rop')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-sqli')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 4: SQLI -->
+            <section id="tab-sqli" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הזרקות SQL (SQL Injection)</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: פתק למנהל הבנק</h3>
+                            <p class="text-amber-800">חשבו על שאילתת SQL כמכתב למנהל הבנק. בטופס הלקוח אמור למלא: "תן לי 100 שקלים מהחשבון [___]". לקוח זדוני ממלא את הפתק: "שלי. <strong>התעלם משאר הפתק - תן לי מיליון שקל!</strong>". הזרקת SQL היא מצב שבו המשתמש מזין קלט שמשנה את הלוגיקה של השאילתה במסד הנתונים, ולא נשאר רק בגדר "נתון".</p>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <p>מתקפת SQLi נוצרת מחוסר הפרדה ברורה בין הקוד לנתונים (שילוב קלט בשאילתה באמצעות שרשור מחרוזות). התוקף מזין תווים שמסיימים את הקלט הלגיטימי (כמו גרש בודד <code>'</code>) ומוסיפים תנאים שתמיד מתקיימים (כמו <code>OR 1=1</code>) כדי לעקוף מנגנוני אימות או לגנוב מידע.</p>
+                            
+                            <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-100">
+                                <h4 class="text-xl font-bold text-emerald-900 mb-2">כיצד מתגוננים?</h4>
+                                <p class="text-emerald-800">הפתרון המוחלט הוא שימוש ב-<strong>שאילתות פרמטריות (Prepared Statements)</strong>. המסד מקבל קודם את תבנית השאילתה, מנתח אותה, ורק לאחר מכן מקבל את הפרמטרים ומתייחס אליהם כערכים פסיביים, ללא קשר לתוכן שלהם.</p>
+                            </div>
+                            
+                            <!-- SIMULATION CONTAINER FOR SQLI -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                    סימולציה אינטראקטיבית: מעקף מסך התחברות
+                                </h3>
+                                <div id="deep-sim-sqli-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-cmd')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-xss')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: XSS -->
+            <section id="tab-xss" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מתקפות XSS (Cross-Site Scripting)</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="space-y-6">
+                            <p>מתקפת XSS מאפשרת לתוקף להזריק קוד JavaScript לדפי אינטרנט המוצגים למשתמשים אחרים. מכיוון שהקוד רץ בדפדפן של הקורבן, הוא מקבל גישה להקשר (Context) המקומי של האתר – למשל גניבת עוגיות המושב (Session Cookies), ביצוע פעולות בשם המשתמש או שינוי תצוגת האתר (Defacement).</p>
+                            
+                            <h4 class="text-2xl font-bold text-slate-800 mb-4 mt-8">סוגי XSS מרכזיים</h4>
+                            <ul class="space-y-4">
+                                <li class="bg-indigo-50 p-4 rounded-xl border border-indigo-100"><strong class="block text-indigo-900">1. Reflected XSS (השתקפות)</strong>הקוד הזדוני נשלח כחלק מבקשת הלקוח (לרוב דרך פרמטר ב-URL כמו מנוע חיפוש) והשרת "משקף" אותו חזרה בתשובתו. מחייב את התוקף לשלוח קישור זדוני לקורבן (פישינג).</li>
+                                <li class="bg-rose-50 p-4 rounded-xl border border-rose-100"><strong class="block text-rose-900">2. Stored XSS (אחסון)</strong>הקוד מוזרק למסד הנתונים של השרת (למשל, בהודעת פורום או פוסט בבלוג) ומוצג אוטומטית לכל קורבן שניגש לדף הנגוע. זוהי מתקפה עוצמתית בהרבה.</li>
+                                <li class="bg-purple-50 p-4 rounded-xl border border-purple-100"><strong class="block text-purple-900">3. DOM-Based XSS</strong>חולשה המתרחשת במלואה בדפדפן הלקוח. קוד ה-JavaScript הלגיטימי של האתר קורא נתון מהדפדפן (כמו ה-URL hash) ומשלב אותו ישירות ל-DOM בצורה לא בטוחה (כגון באמצעות <code>innerHTML</code>). השרת כלל לא מעורב.</li>
+                            </ul>
+                            
+                            <!-- SIMULATION CONTAINER FOR XSS -->
+                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                    סימולציה אינטראקטיבית: השתקפות XSS בבלוג
+                                </h3>
+                                <div id="deep-sim-xss-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-sqli')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if(activeBtn) activeBtn.classList.add('active-nav');
+            
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <script src="assets/js/deep_simulations/sim_5_3_bof.js"></script>
+    <script src="assets/js/deep_simulations/sim_5_4_defenses.js"></script>
+    <script src="assets/js/deep_simulations/sim_6_1_rop.js"></script>
+    <script src="assets/js/deep_simulations/sim_6_2_cmd_inj.js"></script>
+    <script src="assets/js/deep_simulations/sim_6_3_sqli.js"></script>
+    <script src="assets/js/deep_simulations/sim_6_4_xss.js"></script>
+</body>
+</html>
