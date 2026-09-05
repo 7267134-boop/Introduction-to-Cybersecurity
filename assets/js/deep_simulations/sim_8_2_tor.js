@@ -285,3 +285,19 @@ class DeepTorSimulator {
 }
 
 window.DeepTorSimulator = DeepTorSimulator;
+
+// Auto-initialization (Zero-Point standard)
+(function() {
+    function initSim() {
+        const container = document.getElementById(TorSimConfig.containerId);
+        if (container && !window.torSimInstance) {
+            window.torSimInstance = new DeepTorSimulator(TorSimConfig.containerId);
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSim);
+    } else {
+        initSim();
+    }
+})();
+

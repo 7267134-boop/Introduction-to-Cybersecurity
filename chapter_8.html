@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>הגנה ברשתות תקשורת - פרק 8</title>
+    <title>פרק 8: הגנה ברשתות תקשורת ובאינטרנט - מבוא לאבטחת המרחב המקוון</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@
 </head>
 <body class="text-slate-800 h-screen flex overflow-hidden">
     <!-- Sidebar Toggle Button -->
-    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
         <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
         </svg>
@@ -68,7 +68,7 @@
     <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
         <div class="p-6 border-b border-slate-800 bg-darker">
             <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
-            <p class="text-xs text-slate-400 mt-2">פרק 8: הגנה ברשתות</p>
+            <p class="text-xs text-slate-400 mt-2">פרק 8: הגנה ברשתות תקשורת ובאינטרנט</p>
             <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
                 <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                     <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
@@ -83,23 +83,22 @@
         </div>
         <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
             <div class="nav-group">
-<div class="nav-group-title">תוכן העניינים</div>
-                <button onclick="showTab('tab-dos')" id="btn-tab-dos" class="nav-btn active-nav"><span>🛑 מניעת שירות (DoS)</span></button>
-                <button onclick="showTab('tab-ids')" id="btn-tab-ids" class="nav-btn"><span>🚨 גילוי חדירות (IDS)</span></button>
-                <button onclick="showTab('tab-firewall')" id="btn-tab-firewall" class="nav-btn"><span>🧱 חומות אש (Firewalls)</span></button>
-                <button onclick="showTab('tab-ipsec')" id="btn-tab-ipsec" class="nav-btn"><span>🔒 אבטחת רשת (IPsec)</span></button>
-                <button onclick="showTab('tab-ssl')" id="btn-tab-ssl" class="nav-btn"><span>🔐 הצפנת תובלה (SSL/TLS)</span></button>
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-dos')" id="btn-tab-dos" class="nav-btn active-nav"><span>💥 8.1 מתקפות מניעת שירות (DoS/DDoS)</span></button>
+                <button onclick="showTab('tab-ids')" id="btn-tab-ids" class="nav-btn"><span>👁️ 8.2 מערכות גילוי חדירות (IDS)</span></button>
+                <button onclick="showTab('tab-firewall')" id="btn-tab-firewall" class="nav-btn"><span>🧱 8.3 חומות אש (Firewalls & WAF)</span></button>
+                <button onclick="showTab('tab-ipsec')" id="btn-tab-ipsec" class="nav-btn"><span>🔒 8.4 אבטחה בשכבת הרשת: IPsec</span></button>
+                <button onclick="showTab('tab-transport-app')" id="btn-tab-transport-app" class="nav-btn"><span>🌐 8.5 שכבות תובלה ואפליקציה: TLS ו-PGP</span></button>
             </div>
         </div>
         <!-- Bottom Strips -->
         <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
             <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_7.html">
                 <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                <span>לפרק הקודם</span>
+                <span>הקודם</span>
             </a>
-            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-emerald-900/40 border border-emerald-800 rounded-xl transition-all hover:bg-emerald-800/50 hover:border-emerald-700 text-emerald-100 font-bold text-[11px] shadow-sm" href="index.html">
-                <span>חזרה לראשי</span>
-                <i class="fas fa-home text-emerald-400 h-3 w-3"></i>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-400 font-bold text-[11px] shadow-sm cursor-default">
+                <span>הבא</span>
             </a>
         </div>
     </aside>
@@ -107,299 +106,718 @@
     <!-- Main Content -->
     <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
         <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
-<!-- TAB 1: INTRO -->
-            <section id="tab-intro" class="tab-content active animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">רכיבי מודל ההגנה הבסיסיים (Access Control Elements)</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: השילוש הקדוש של בקרת הגישה</h3>
-                            <p class="text-amber-800">כל מודל בקרת גישה מתבסס על מערכת יחסים בין שלושה רכיבים עיקריים. תחשבו על זה כעל: <strong>מי</strong> מבקש לעשות <strong>מה</strong> ל<strong>מי/מה</strong>.</p>
-                        </div>
-                        <ul class="space-y-4">
-                            <li class="bg-blue-50 p-4 rounded-xl border border-blue-100"><strong class="text-blue-900 text-xl block mb-2">1. Subject (נושא)</strong>הישות המבקשת לבצע פעולות על משאבים ברשת (בדרך כלל מיוצגת על ידי תהליך הפועל בשם משתמש או אפליקציה).</li>
-                            <li class="bg-emerald-50 p-4 rounded-xl border border-emerald-100"><strong class="text-emerald-900 text-xl block mb-2">2. Object (עצם)</strong>משאב המערכת שהגישה אליו מוגבלת ומנוהלת (כגון קובץ, תיקייה, התקן חומרה או זיכרון).</li>
-                            <li class="bg-purple-50 p-4 rounded-xl border border-purple-100"><strong class="text-purple-900 text-xl block mb-2">3. Access Right (זכויות גישה)</strong>מגדיר את סוג הפעולה המותרת לביצוע על העצם (כגון קריאה, כתיבה, הרצה או מחיקה).</li>
-                        </ul>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <div></div>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-dac')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
 
-            <!-- TAB 2: DAC -->
-            <section id="tab-dac" class="tab-content animate-fade-in">
+            <!-- TAB 1: DoS / DDoS -->
+            <section id="tab-dos" class="tab-content active animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה מוגדרת-משתמש (DAC)</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.1</span>
+                            <span>המתקפה על הזמינות</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מתקפות מניעת שירות (Denial of Service - DoS/DDoS)</h2>
+                        <p class="text-slate-500 text-lg">ניצול פרוטוקולים ומשאבים: TCP SYN Flood, Ping of Death, זיוף כתובות מקור (IP Spoofing) ושיטות בלימה.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: הבעלים הוא המלך</h3>
-                            <p class="text-amber-800">ב-DAC (Discretionary Access Control), בעל המשאב או יוצר הקובץ שולט באופן עצמאי בהרשאות הגישה ומחליט למי להעניק או לשלול אותן (לפי שיקול דעתו הדיסקרטי).</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <div class="border-b border-slate-100 pb-6">
-                                <h4 class="text-2xl font-bold text-indigo-700 mb-3">מטריצת גישה (Access Matrix)</h4>
-                                <p>טבלה דו-ממדית הממפה בין Subjects ל-Objects, כאשר כל תא מכיל את זכויות הגישה המתאימות. החיסרון המרכזי הוא בזבוז מקום רב בזיכרון (Sparse Matrix) בשל ריבוי תאים ריקים.</p>
-                            </div>
-                            
-                            <div class="border-b border-slate-100 pb-6">
-                                <h4 class="text-2xl font-bold text-emerald-700 mb-3">רשימות בקרת גישה (ACL)</h4>
-                                <p>שיטה לניהול מטריצת הגישה המאורגנת לפי <strong>עצמים (Objects)</strong>. לכל קובץ מוצמדת רשימת משתמשים וההרשאות שלהם.</p>
-                                <ul class="list-disc list-inside mt-3 space-y-2 text-slate-600">
-                                    <li><strong>יתרונות:</strong> חוסך זיכרון (אין צורך לטעון ACL של קובץ לא פעיל), וקל מאוד לבטל משאב או לשנות את הרשאותיו באופן ריכוזי.</li>
-                                    <li><strong>חסרונות:</strong> קשה לבטל משתמש לחלוטין (נדרש לעבור על כל ה-ACLs במערכת); בדיקת ה-ACL מתבצעת לרוב רק בזמן פתיחת הקובץ הראשונית, מה שיוצר סיכון של פער זמנים שבו ההרשאה משתנה אך התהליך ממשיך לפעול – חולשה זו מכונה <strong>TOCTTOU (Time of Check To Time of Use)</strong>.</li>
-                                </ul>
-                            </div>
-                            
-                            <div>
-                                <h4 class="text-2xl font-bold text-rose-700 mb-3">רשימת יכולות (C-List / Capability List)</h4>
-                                <p>שיטה לניהול מטריצת הגישה המאורגנת לפי <strong>נושאים (Subjects)</strong>. לכל משתמש מוצמדת רשימת "כרטיסי יכולת" המגדירה לאילו עצמים מותר לו לגשת ובאיזה סוג פעולה. כרטיס יכולת מיוצג כזוג (X, R) המציין עצם וסוג גישה.</p>
-                                <ul class="list-disc list-inside mt-3 space-y-2 text-slate-600">
-                                    <li><strong>יתרונות:</strong> ייצוג מפורש הניתן להעברה כפרמטר לתהליכים, קלות בשינוי דומיין הגנה והגברת/הפחתת זכויות, וקושי לזייף כרטיס המנוהל תחת הגנת ליבה.</li>
-                                    <li><strong>חסרונות:</strong> קשה לשנות הרשאות של עצם ספציפי (מצריך עדכון C-Lists של משתמשים רבים), וקושי לשלב מנגנון זה במערכות רב-רמות (MLS).</li>
-                                    <li><strong>הגנה על כרטיסי יכולת:</strong> שמירה באזור מוגן של מערכת ההפעלה, או הצפנה קריפטוגרפית חד-כיוונית.</li>
-                                    <li><strong>שלילת זכויות:</strong> מבוצעת על ידי ביטול ישיר או באופן עקיף על ידי מחיקת הפוינטר המקשר למשאב.</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-intro')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-rbac')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
 
-            <!-- TAB 3: RBAC -->
-            <section id="tab-rbac" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה מבוססת תפקידים (RBAC)</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: הרשאות כפונקציה ארגונית</h3>
-                            <p class="text-amber-800">ב-RBAC (Role-Based Access Control) ההרשאות אינן מוקצות ישירות למשתמשים, אלא ל<strong>תפקידים (Roles)</strong> המייצגים פונקציות בארגון. המשתמשים משויכים לתפקידים המתאימים להם, מה שמפשט משמעותית את הניהול בארגונים גדולים.</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
-                                <h4 class="text-xl font-bold text-blue-900 mb-3">מבנה הקשרים</h4>
-                                <p class="text-blue-800">מנוהל באמצעות שתי מטריצות נפרדות:</p>
-                                <ul class="list-disc list-inside mt-2 text-blue-800 font-medium">
-                                    <li>מטריצה המקשרת בין משתמשים לתפקידים (Subjects to Roles).</li>
-                                    <li>מטריצה המקשרת בין תפקידים להרשאות במשאבים (Roles to Objects).</li>
-                                </ul>
-                            </div>
-                            
-                            <div>
-                                <h4 class="text-2xl font-bold text-slate-800 mb-3">עקרונות בטיחות מובנים (Security Principles)</h4>
-                                <div class="grid md:grid-cols-2 gap-4 mt-4">
-                                    <div class="bg-white p-5 border border-slate-200 rounded-lg shadow-sm">
-                                        <h5 class="font-bold text-emerald-700 mb-2">הרשאה מזערית (Least Privilege)</h5>
-                                        <p class="text-sm text-slate-600">כל משתמש מקבל בדיוק את התפקידים ההכרחיים לביצוע עבודתו, ולא מעבר לכך. (באמצעות שימוש ב-Sessions חלקיים).</p>
-                                    </div>
-                                    <div class="bg-white p-5 border border-slate-200 rounded-lg shadow-sm">
-                                        <h5 class="font-bold text-rose-700 mb-2">הפרדת סמכויות (Separation of Duty)</h5>
-                                        <p class="text-sm text-slate-600">מניעת ריכוז כוח. משתמש לא יכול להיות משויך לשני תפקידים מנוגדים (כמו מבצע רכש ומאשר תקציב) במקביל, כדי למנוע קנוניות.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-blp')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
-
-            <!-- TAB 4: MAC - BLP -->
-            <section id="tab-mac-blp" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל בל-לפדולה (BLP) - סודיות</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: משטר צבאי נוקשה של סודיות</h3>
-                            <p class="text-amber-800">ב-MAC (Mandatory Access Control), המשתמשים <strong>אינם</strong> קובעים הרשאות. המערכת משווה בין רמת הסיווג של המשתמש (Subject) לבין רמת הרגישות של המשאב (Object). מודל BLP מיועד אך ורק לשמירת <strong>סודיות (Confidentiality)</strong> ומניעת זליגת מידע כלפי מטה.</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <h4 class="text-2xl font-bold text-indigo-700 mb-3">שלושת חוקי הליבה של BLP</h4>
-                            
-                            <div class="bg-red-50 p-5 rounded-xl border border-red-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-red-500"></div>
-                                <h5 class="font-bold text-red-900 text-xl mb-2">1. חוק ss-property (No Read Up)</h5>
-                                <p class="text-red-800">משתמש ברמת סיווג נמוכה אינו מורשה לקרוא אובייקט המסווג ברמה גבוהה ממנו.</p>
-                            </div>
-                            
-                            <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
-                                <h5 class="font-bold text-blue-900 text-xl mb-2">2. חוק *-property (No Write Down - חוק הכוכב)</h5>
-                                <p class="text-blue-800">משתמש ברמת סיווג גבוהה אינו מורשה לכתוב או להעביר מידע לאובייקט המסווג ברמה נמוכה ממנו. <strong>מטרה:</strong> חוק זה מונע מתוכנות זדוניות (כמו סוס טרויאני) להדליף סודות באופן סמוי למשתמשים זוטרים.</p>
-                            </div>
-                            
-                            <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
-                                <h5 class="font-bold text-emerald-900 text-xl mb-2">3. חוק ds-property</h5>
-                                <p class="text-emerald-800">חוק אופציונלי המשלב בדיקת הרשאות DAC סטנדרטית <strong>בנוסף</strong> לבדיקת ה-MAC.</p>
-                            </div>
-                            
-                            <div class="mt-8 pt-6 border-t border-slate-200">
-                                <h4 class="text-xl font-bold text-slate-800 mb-4">פתרונות למגבלות BLP</h4>
-                                <ul class="list-disc list-inside space-y-4 text-slate-700">
-                                    <li><strong>קו המים העליון (High Water Mark):</strong> איסור ה"כתיבה למטה" עלול לחסום פעולות לגיטימיות. הפתרון: המערכת מנטרת קבצים פתוחים ברקע. אם פתוחים רק קבצים ברמה נמוכה, הכתיבה מותרת. אם נפתח קובץ גבוה, הכתיבה כלפי מטה נחסמת מיד.</li>
-                                    <li><strong>ערוצים סמויים (Covert Channels):</strong> דרכים לעקיפת ה-MAC להעברת מידע (למשל שימוש בנעילה/שחרור של קבצים משותפים כדי לייצג ביטים). התמודדות: מחיקת הערוץ, הוספת רעש אקראי, או ניטור הדוק.</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-rbac')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-biba')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
-            
-            <!-- TAB 5: MAC - BIBA -->
-            <section id="tab-mac-biba" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל השלמות של ביבא (Biba Integrity Model)</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: היפוך התפקידים לשמירה על אמינות</h3>
-                            <p class="text-amber-800">בעוד BLP מתמקד ב<em>סודיות</em> (מי רשאי לראות), מודל Biba מתמקד ב<strong>שלמות (Integrity)</strong> – מי רשאי לשנות ולהבטיח שהמידע נותר אמין. חוקי ביבא הם <strong>הפוכים לחלוטין</strong> לחוקי BLP, במטרה למנוע ממידע ברמת אמינות נמוכה "ללכלך" מערכות רגישות.</p>
-                        </div>
-                        
-                        <div class="space-y-6 mt-8">
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
-                                    <h5 class="font-bold text-indigo-900 text-xl mb-3">1. No Read Down</h5>
-                                    <p class="text-indigo-800">משתמש ברמת שלמות גבוהה אינו מורשה לקרוא מידע ממקור המסווג ברמת שלמות נמוכה ממנו.</p>
-                                    <p class="text-sm mt-2 font-bold opacity-75 text-indigo-900">היגיון: כדי שתהליך קריטי לא יסתמך על נתונים לא אמינים (זבל נכנס - זבל יוצא).</p>
-                                </div>
-                                <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
-                                    <h5 class="font-bold text-purple-900 text-xl mb-3">2. No Write Up</h5>
-                                    <p class="text-purple-800">משתמש ברמת שלמות נמוכה אינו מורשה לכתוב או לערוך אובייקטים ברמת שלמות הגבוהה ממנו.</p>
-                                    <p class="text-sm mt-2 font-bold opacity-75 text-purple-900">היגיון: כדי שתהליך זוטר (או גורם חיצוני) לא יוכל להשחית קבצי מערכת רגישים.</p>
-                                </div>
-                            </div>
-                            
-                            <div class="bg-slate-100 p-4 rounded border border-slate-200 mt-6 text-center text-sm font-bold text-slate-600">
-                                הערה: מודל BLP עוסק בסודיות ומתעלם משלמות; מודל Biba עוסק בשלמות ומתעלם מסודיות.
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mac-blp')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-other')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
-            
-            <!-- TAB 6: MAC - OTHER -->
-            <section id="tab-mac-other" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודלים מסחריים: קלארק-ווילסון והחומה הסינית</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        
-                        <!-- Clark Wilson -->
-                        <div class="mb-10">
-                            <h3 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center gap-2">
-                                <span class="bg-indigo-100 text-indigo-700 p-2 rounded-lg text-lg">1</span>
-                                מודל השלמות של קלארק-ווילסון (Clark-Wilson)
+                    <!-- Big Picture Narrative Connection: From Chapters 5-7 to Chapter 8 -->
+                    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🗺️</span>
+                            <h3 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-200 to-cyan-300">
+                                התמונה הגדולה: איך הגענו לכאן מפרקים 5–7?
                             </h3>
-                            <p class="mb-4">מודל שלמות המותאם במיוחד ל<strong>סביבות עסקיות ומסחריות</strong>, ונשען על שני עקרונות ניהוליים המגנים על שלמות הנתונים הפיננסיים:</p>
-                            <div class="grid md:grid-cols-2 gap-4">
-                                <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
-                                    <h5 class="font-bold text-slate-800 mb-2">1. עקרון התנועה (Transaction)</h5>
-                                    <p class="text-sm text-slate-600">שינוי נתונים במערכת חייב להתבצע אך ורק באמצעות תוכניות ריצה סגורות ומפוקחות השומרות על עקביות ושלמות המידע בסופן.</p>
-                                </div>
-                                <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
-                                    <h5 class="font-bold text-slate-800 mb-2">2. הפרדת תפקידים (Separation of Duty)</h5>
-                                    <p class="text-sm text-slate-600">מניעת ריכוז כוח בידי משתמש יחיד. לדוגמה, המשתמש המורשה להגדיר את חוקי השלמות אינו רשאי להוסיף משתמשים חדשים למערכת.</p>
-                                </div>
-                            </div>
                         </div>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-3">
+                            בפרקים הקודמים בנינו את חומות ההגנה על ה<strong>מארח המקומי (Host)</strong>: הקשחת מערכת ההפעלה (פרק 5), חסימת פגיעויות תוכנה וגלישות מחסנית (פרק 6), ומאבק בווירוסים, תולעים ונוזקות כופר (פרק 7).
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>אך אף מחשב אינו מבודד. הוא מחובר לכבלי הרשת ולאוקיינוס האינטרנט הפתוח!</strong>
+                            ב<strong>פרק 8</strong> אנו יוצאים מהמחשב הבודד אל המרחב הרשתי (Network & Internet Security). כאן, התוקף אינו צריך לגנוב סיסמה או להזריק Shellcode למחסנית כדי לפגוע בנו; הוא יכול פשוט להציף את הקו במיליוני חבילות מזויפות ולהפיל את המערכת (מתקפות מניעת שירות - DoS), להאזין לתווך הציבורי, או לנסות לפרוץ דרך שרתי ה-Web.
+                            כדי לעצור אותו, נלמד כיצד להקים מערכי סינון רב-שכבתיים: חומות אש (Firewalls), מערכות זיהוי ומניעת חדירות (IDS/IPS), וצינורות תעבורה מוצפנים הרמטית (IPsec, TLS/HTTPS, ו-PGP).
+                        </p>
+                    </div>
 
-                        <!-- Chinese Wall -->
-                        <div class="border-t border-slate-200 pt-10">
-                            <h3 class="text-2xl font-bold text-emerald-700 mb-4 flex items-center gap-2">
-                                <span class="bg-emerald-100 text-emerald-700 p-2 rounded-lg text-lg">2</span>
-                                מודל החומה הסינית (Chinese Wall Model)
-                            </h3>
-                            <div class="bg-emerald-50 border-r-4 border-emerald-500 p-6 rounded-l-xl">
-                                <p class="text-emerald-900">
-                                    מודל בקרת גישה <strong>דינמי</strong> המיועד למנוע <strong>ניגוד עניינים (Conflict of Interest)</strong> במגזר העסקי (למשל בחברות ייעוץ או עריכת דין).
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: כשהתוקף אינו רוצה לגנוב דבר – אלא רק להרוס
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            ברוב מתקפות הסייבר, התוקף רוצה לגנוב סיסמאות או לחשוף מידע (פגיעה בסודיות). אבל מה קורה כאשר התוקף לא זקוק לשום מידע מתוך המערכת, אלא כל מטרתו היא <strong>להשבית אותה לחלוטין</strong>? 
+                            חשבו על שרת מסחר אלקטרוני ביום שישי השחור (Black Friday) או אתר בנקאות מקוון: כל דקה של השבתה עולה מיליוני שקלים. מתקפות מניעת שירות (DoS) מכוונות ישירות אל הצלע השלישית במשולש ה-CIA – <strong>הזמינות (Availability)</strong>. בואו נבין את הטקטיקות השונות של הצפה ושיבוש פרוטוקולים.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <div class="grid md:grid-cols-2 gap-6 my-6">
+                            <!-- Ping of Death -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-xl text-rose-900 mb-2 flex items-center gap-2">
+                                    <span>💣</span> Ping of Death (פיצול חבילות ו-Offset)
+                                </h4>
+                                <p class="text-base text-slate-700 leading-relaxed">
+                                    תקן פרוטוקול IP מגדיר כי הגודל המרבי של חבילת IP כולל כותרות הוא <strong>65,535 בתים</strong>.
                                 </p>
-                                <p class="text-emerald-800 mt-4 text-base">
-                                    <strong>איך זה עובד?</strong> משאבי המידע מחולקים ל"מחלקות קונפליקט" (כגון קטגוריית בנקים מתחרים). ברגע שיועץ ניגש וקורא מידע של חברה אחת (למשל 'בנק הפועלים'), נבנית סביבו באותו רגע "חומה סינית" החוסמת אותו <strong>לצמיתות</strong> מגישה לנתוני כל שאר החברות המתחרות באותה המחלקה (כמו 'בנק לאומי').
+                                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                                    התוקף שולח הודעת פינג (ICMP Echo) המפוצלת למספר מקטעים (Fragments) באמצעות שדה ה-Fragment Offset. כאשר מחברים את כל החלקים ביעד, הגודל הכולל <strong>עולה על 65,535 בתים</strong>! מערכות הפעלה ישנות לא ביצעו בדיקת גבולות (Bounds Check) בעת הרכבת החוצץ בזיכרון הליבה, מה שגרם לגלישת חוצץ מיידית ולקריסת המחשב ("מסך כחול").
+                                </p>
+                            </div>
+
+                            <!-- TCP SYN Flood -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-xl text-amber-900 mb-2 flex items-center gap-2">
+                                    <span>🌊</span> TCP SYN Flood (ניצול לחיצת יד משולשת)
+                                </h4>
+                                <p class="text-base text-slate-700 leading-relaxed">
+                                    חיבור TCP לגיטימי נפתח ב-Three-Way Handshake: לקוח שולח <code>SYN</code>, שרת משיב <code>SYN-ACK</code>, ולקוח מסיים ב-<code>ACK</code>.
+                                </p>
+                                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                                    במתקפת SYN Flood, התוקף שולח אלפי חבילות SYN עם כתובות מקור מזויפות, ו<strong>לעולם אינו שולח את ה-ACK הסופי</strong>! השרת מקצה מקום בזיכרון בטבלת החיבורים הפתוחים למחצה (Backlog Table) וממתין ל-Timeout. תוך שניות הטבלה מתמלאת, והשרת אינו מסוגל לקבל אף חיבור לגיטימי חדש!
                                 </p>
                             </div>
                         </div>
-                        
-                    </section>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">זיוף כתובות מקור (IP Spoofing) ותופעת ה-Backscatter</h3>
+                        <p class="text-base">
+                            כיצד התוקף מונע מהשרת לזהות אותו או לחסום את כתובת ה-IP שלו? התוקף משתמש ב-<strong>Raw Sockets</strong> במערכת ההפעלה כדי להרכיב בעצמו את כותרת ה-IP ולרשום בשדה <code>Source IP</code> כתובת אקראית מזויפת לחלוטין!
+                        </p>
+                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl text-base text-slate-700 my-4">
+                            <strong>תופעת ה-Backscatter:</strong> כאשר השרת המותקף משיב ב-SYN-ACK לחבילות המזויפות, התשובות הללו נשלחות אל בעלי הכתובות המקוריות האמיתיות ברחבי העולם, שכלל אינם מודעים לכך שכתובתם זויפה. חוקרי אבטחה מנטרים תעבורת Backscatter זו כדי למדוד את היקף מתקפות ה-DoS ברחבי האינטרנט.
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">מנגנוני הגנה ובלימת מתקפות DoS</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-4">
+                            <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                                <strong class="text-blue-900 block mb-1">1. SYN Cookies:</strong>
+                                <span class="text-xs text-slate-600">השרת אינו מקצה זיכרון בטבלה עבור ה-SYN, אלא מקודד את מצב החיבור בתוך מספר הרצף (Sequence Number). המשאבים מוקצים רק לאחר קבלת ה-ACK החוקי!</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                                <strong class="text-blue-900 block mb-1">2. Ingress Filtering:</strong>
+                                <span class="text-xs text-slate-600">ספקי אינטרנט (ISP) חוסמים חבילות יוצאות שכתובת המקור שלהן אינה שייכת לטווח הכתובות החוקי של הרשת המקומית (RFC 2827).</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                                <strong class="text-blue-900 block mb-1">3. Rate Limiting:</strong>
+                                <span class="text-xs text-slate-600">הגבלת מספר בקשות ה-SYN או ה-ICMP המורשות להגיע לשרת ביחידת זמן.</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                                <strong class="text-blue-900 block mb-1">4. רשתות Anycast ו-CDN:</strong>
+                                <span class="text-xs text-slate-600">פיזור העומס בין עשרות מרכזי נתונים ברחבי העולם באמצעות ניתוב BGP חכם לספיגת תעבורת ענק.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 8.2: Interactive DoS Simulator -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-red-400">🌊</span> סימולציה אינטראקטיבית 8.1: הדמיית מתקפת SYN Flood וטבלת Backlog
+                            </h3>
+                            <span class="bg-red-500/20 text-red-300 text-xs px-3 py-1 rounded-full border border-red-500/30">סימולציית תעבורה חיה</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            הפעילו את בוטנט התקיפה וצפו בזמן אמת בשרת: כיצד תור ה-SYN מתמלא, מתי לקוחות לגיטימיים מתחילים לחוות השמטת חבילות (Packet Drop), וכיצד מנגנון SYN Cookies פותר את הבעיה.
+                        </p>
+                        <div id="deep-sim-dos-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[450px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mac-biba')">
+                    <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="chapter_7.html">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </a>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-ids')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: IDS -->
+            <section id="tab-ids" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.2</span>
+                            <span>עיני הנץ של הרשת</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מערכות גילוי חדירות (Intrusion Detection Systems - IDS)</h2>
+                        <p class="text-slate-500 text-lg">HIDS מול NIDS, מבוסס חתימות מול מבוסס אנומליה, וטכניקת ההתחמקות של הסטת הממוצע הסטטיסטי.</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: חומת האש אישרה את החבילה – מי בודק מה יש בתוכה?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            חומת אש מסורתית מתנהגת כמו שומר בכניסה לבניין שבודק רק תעודת זהות: אם החבילה מיועדת לפורט 80 (Web), השומר פותח את השער לרווחה. אבל מה אם בתוך גוף הבקשה החוקית הזו מסתתרת פקודת SQL Injection או קוד ROP זדוני? 
+                            כאן נכנסות מערכות ה-IDS (Intrusion Detection Systems). ה-IDS הוא שוטר חכם שמנתח את תוכן החבילות, מזהה התנהגויות חשודות ברשת ומתריע בזמן אמת.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. סיווג מערכות IDS לפי מיקום</h3>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">HIDS (Host-based IDS)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מותקנת ישירות על גבי תחנת הקצה או השרת המוגן. מנטרת יומני רישום (Event Logs), שינויים במערכת הקבצים, וקריאות מערכת פנימיות. 
+                                    <strong>יתרון:</strong> רואה תעבורה גם אם היא הוצפנה ברשת, מכיוון שהיא מנותחת לאחר הפענוח בשרת.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">NIDS (Network-based IDS)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    התקן ייעודי המחובר לנקודה מרכזית ברשת (למשל ל-SPAN/Mirror Port במתג). מאזין לכלל החבילות הזורמות במקטע הרשת.
+                                    <strong>יתרון:</strong> אינו מעמיס על משאבי השרתים, ומספק תמונה כוללת של התעבורה הרשתית.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. שיטות זיהוי: חתימות לעומת אנומליה</h3>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2 flex items-center gap-2">
+                                    <span class="text-blue-600">📜</span> זיהוי מבוסס חתימות (Signature / Rule-based)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    השוואת התעבורה לחוקים ידועים מראש (כגון חוקי Snort). מהיר, מדויק ביותר, ואינו מייצר כמעט התרעות שווא. 
+                                    <strong>מגבלה:</strong> עיוור לחלוטין למתקפות חדשות שטרם נכתב עבורן חוק.
+                                </p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2 flex items-center gap-2">
+                                    <span class="text-purple-600">📊</span> זיהוי מבוסס אנומליה (Anomaly-based)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    המערכת לומדת במשך תקופה את "ההתנהגות הנורמלית" של הרשת (מספר חיבורים ממוצע, נפח תעבורה, שימוש בפורטים). כל חריגה מסטיית התקן (Standard Deviation) מוגדרת כחדירה פוטנציאלית.
+                                    <strong>יתרון:</strong> מסוגלת לזהות מתקפות יום-אפס (Zero-Day)!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- IDS Evasion -->
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-2xl my-6">
+                            <h4 class="font-bold text-amber-950 text-lg mb-2 flex items-center gap-2">
+                                <span>🥷</span> טכניקת התחמקות של תוקפים: הסטת הממוצע (Mean Drift)
+                            </h4>
+                            <p class="text-amber-900 text-sm leading-relaxed">
+                                כיצד תוקף מתוחכם יכול לעקוף מערכת אנומליה סטטיסטית מבלי להקפיץ התרעה? 
+                                התוקף אינו מבצע סריקה אגרסיבית בבת אחת (שתקפיץ את סטיית התקן), אלא מבצע <strong>פעילות זדונית מתונה ואיטית מאוד לאורך שבועות</strong>, בדיוק בתוך גבולות הרעש הלגיטימי. בהדרגה, מודל הלמידה של ה-IDS מעדכן את הממוצע הנורמלי כלפי מעלה. כעבור חודש, הרמה הזדונית נחשבת לנורמלית לחלוטין בעיני המערכת, והתוקף יכול לפעול בחופשיות!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 8.4: Interactive IDS Topology -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-emerald-400">👁️</span> סימולציה אינטראקטיבית 8.2: טופולוגיית רשת ומנוע חוקי IDS
+                            </h3>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30">ניטור תעבורה</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            שלחו חבילות תעבורה שונות ברשת (HTTP רגיל, סריקת פורטים, SQL Injection). צפו בנתיב החבילה וראו כיצד מנוע ה-IDS מיירט ומסווג את האיומים בחלון הרישום.
+                        </p>
+                        <div id="deep-sim-ids-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[420px]"></div>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-dos')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <div></div>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-firewall')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
                 </div>
             </section>
+
+            <!-- TAB 3: Firewalls -->
+            <section id="tab-firewall" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.3</span>
+                            <span>שומרי הסף של הרשת</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">חומות אש (Firewalls): סינון סטטי, מבוסס מצב ו-WAF</h2>
+                        <p class="text-slate-500 text-lg">חשיבות סדר הכללים, סינון חבילות Stateless מול Stateful, מקרה הבוחן של FTP אקטיבי מול פסיבי, וחומת אש אפליקטיבית (WAF).</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: כיצד לבודד את הרשת הפנימית מהאינטרנט העוין?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            חומת אש (Firewall) היא קו ההגנה הראשון והבסיסי ביותר של כל ארגון. היא מפרידה בין רשת פנימית אמינה (Trusted LAN) לבין רשת חיצונית בלתי-אמינה (האינטרנט). 
+                            אבל כתיבת חוקים לחומת אש היא אומנות מדויקת: שגיאה של שורה אחת בסדר החוקים יכולה להשאיר את כל הארגון חשוף, או לחלופין לנתק את כל העובדים מהעבודה. בואו נבין את שלושת הדורות של חומות האש.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. שלושת הדורות של חומות האש</h3>
+                        
+                        <div class="space-y-4 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">דור א': סינון חבילות סטטי (Stateless Packet Filter)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    בוחן כל חבילה בנפרד במנותק מהחבילות הקודמות, על בסיס כותרות שכבה 3 ו-4 בלבד: כתובת IP מקור/יעד, פורט מקור/יעד, סוג פרוטוקול (TCP/UDP/ICMP), ודגל ACK.
+                                </p>
+                                <div class="mt-2 text-xs bg-white p-3 rounded-lg border border-slate-200 text-slate-700">
+                                    <strong>עקרון הסדר הקריטי:</strong> החוקים נבדקים <strong>מלמעלה למטה</strong>. החוק הראשון שמתאים לחבילה קובע את גורלה (First Match)!
+                                    חובה למקם כללי Anti-Spoofing בתחילת הטבלה, אחריהם הרשאות ספציפיות, ובסוף חוק ברירת מחדל חוסם: <strong>Default Deny (Drop All)</strong>.
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">דור ב': סינון מבוסס מצב (Stateful Packet Inspection)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מנהל בזיכרון <strong>טבלת מצב חיבורים (State Table)</strong>. במקום לפתוח פורטים באופן קבוע לתעבורה נכנסת, חומת האש עוקבת אחר חיבורים שיזם משתמש פנימי ומאפשרת כניסה של חבילות תשובה <strong>אך ורק אם הן שייכות לחיבור קיים ומאומת בטבלה</strong>. ברגע שהחיבור נסגר (FIN/RST), הפורט נאטם מחדש אוטומטית!
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">דור ג': שרתי תיווך (Proxy) ו-WAF (Web Application Firewall)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מנתחים את תוכן שכבה 7 (Application Layer). ה-Proxy שובר את החיבור הפיזי בין הלקוח לשרת ומבצע את הבקשה בעצמו. 
+                                    <strong>WAF:</strong> מגן באופן ייעודי על יישומי Web מפני מתקפות מורכבות כמו SQL Injection, Cross-Site Scripting (XSS), וגניבת עוגיות.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- FTP Case Study -->
+                        <div class="bg-blue-50 border-r-4 border-blue-600 p-6 rounded-l-2xl my-6">
+                            <h4 class="font-bold text-blue-950 text-lg mb-2">מקרה בוחן מרכזי מהספר והקורס: FTP אקטיבי מול FTP פסיבי</h4>
+                            <p class="text-blue-900 text-sm leading-relaxed mb-3">
+                                פרוטוקול FTP דורש שני ערוצים נפרדים: ערוץ פיקוד (Control) וערוץ נתונים (Data). כיצד חומת האש מתמודדת איתם?
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4 text-xs">
+                                <div class="bg-white p-4 rounded-xl border border-blue-200">
+                                    <strong class="text-rose-700 block mb-1">FTP אקטיבי (Active FTP) - בעייתי לחומות אש:</strong>
+                                    הלקוח יוזם חיבור פיקוד אל השרת בפורט 21. אך כדי להעביר קבצים, <strong>השרת הוא זה שיוזם חיבור חזרה</strong> מפורט 20 אל פורט דינמי אקראי אצל הלקוח! חומת האש של הלקוח תחסום את החיבור הנכנס הזה כמתקפה, אלא אם נפתח מראש אלפי פורטים (סכנת אבטחה חמורה).
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-blue-200">
+                                    <strong class="text-emerald-700 block mb-1">FTP פסיבי (Passive FTP / PASV) - הפתרון הבטוח:</strong>
+                                    הלקוח שולח פקודת <code>PASV</code> בערוץ הפיקוד. השרת מודיע ללקוח לאיזה פורט להתחבר, ו<strong>הלקוח הוא זה שיוזם את שני החיבורים</strong> (גם פיקוד וגם נתונים) מבפנים החוצה. חומת אש Stateful מאשרת זאת בקלות ובבטחה!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 8.3: Interactive Firewall Rules Engine -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-amber-400">🧱</span> סימולציה אינטראקטיבית 8.3: מנוע חוקי חומת אש ובדיקת חבילות
+                            </h3>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1 rounded-full border border-amber-500/30">מנוע חוקים חי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            הוסיפו ושנו חוקים בטבלת חומת האש. שגרו חבילות עם פורטים וכתובות שונות וראו בזמן אמת כיצד מנוע הסינון מכריע (ALLOW מול DROP) לפי סדר החוקים.
+                        </p>
+                        <div id="deep-sim-firewall-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[450px]"></div>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-ids')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-ipsec')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 4: IPsec -->
+            <section id="tab-ipsec" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.4</span>
+                            <span>אבטחה בשכבה 3</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">אבטחה בשכבת הרשת: פרוטוקול IPsec</h2>
+                        <p class="text-slate-500 text-lg">השוואה בין ESP ל-AH, מצב תובלה (Transport) מול מצב מנהרה (Tunnel), ומבני הנתונים SAD ו-SPD עם מזהה ה-SPI.</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: להצפין הכל באופן שקוף לחלוטין למשתמש
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            כאשר אנו מאבטחים את המחשב בשכבת האפליקציה (כמו ב-HTTPS בדפדפן), כל אפליקציה צריכה לתמוך בהצפנה בעצמה. אבל מה אם אנו רוצים לחבר שני סניפים של בנק או לחבר עובד מהבית למשרד (VPN) כך ש<strong>כל תוכנה קיימת</strong>, בלי שום שינוי בקוד, תתקשר באופן מוצפן לחלוטין? 
+                            לשם כך בדיוק נועד פרוטוקול IPsec הפועל ב<strong>שכבה 3 (Network Layer)</strong> ומספק הגנה שקופה וחזקה לכלל התקשורת.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. הפרוטוקולים המרכזיים של IPsec</h3>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">ESP (Encapsulating Security Payload)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מספק <strong>סודיות, שלמות ואימות מקור</strong>. הוא מצפין את נתוני החבילה ומוסיף קוד אימות הודעה (MAC) לבדיקת שלמות ומניעת Replay. זהו הפרוטוקול הנפוץ ביותר בשימוש ב-VPN.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">AH (Authentication Header)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מספק <strong>אימות ושלמות בלבד ללא הצפנה!</strong> החבילה עוברת כטקסט גלוי לחלוטין, אך מוגנת מפני שינויים. אינו תואם ל-NAT מכיוון ששינוי כתובת IP בנתב שובר את החתימה.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. שני מצבי הפעולה (Modes of Operation)</h3>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">מצב 1</span>
+                                <h4 class="font-bold text-slate-900 text-lg mt-2 mb-1">מצב תובלה (Transport Mode)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    מצפין רק את ה-Payload של החבילה. <strong>כותרת ה-IP המקורית נותרת גלויה לעין!</strong>
+                                    מתאים לתקשורת ישירה מקצה-לקצה בין שני מחשבים (Host-to-Host). חיסרון: תוקף ברשת רואה מי מדבר עם מי (חשיפה לניתוח תעבורה).
+                                </p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded">מצב 2</span>
+                                <h4 class="font-bold text-slate-900 text-lg mt-2 mb-1">מצב מנהרה (Tunnel Mode)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    <strong>כל חבילת ה-IP המקורית מוצפנת במלואה</strong> (כולל כותרות ה-IP הפנימיות!). החבילה המוצפנת כולה נארזת בתוך חבילת IP חדשה לגמרי עם כתובות הנתבים (Gateways). 
+                                    זהו הבסיס לחיבורי VPN בין אתרים (Gateway-to-Gateway) המסתיר לחלוטין את הכתובות הפנימיות.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">3. מבני נתונים: SAD ו-SPD</h3>
+                        <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200 text-sm">
+                            <div>
+                                <strong>SPD (Security Policy Database):</strong> שומר את המדיניות: מה לעשות עם חבילה המגיעה לפי מאפייניה (Discard, Bypass, או Protect).
+                            </div>
+                            <div>
+                                <strong>SAD (Security Association Database):</strong> שומר את הפרטים הטכניים של כל קשר אבטחה פעיל: מפתחות הצפנה, אלגוריתם, ומזהה ה-<strong>SPI (Security Parameter Index)</strong> - מספר בן 32 סיביות המופיע בכותרת החבילה ומאפשר לנתב לשלוף ברגע את המפתח הנכון לפענוח.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 22.5: IPsec Interactive Visualizer -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-blue-400">🔒</span> סימולציה אינטראקטיבית 8.4: מבנה חבילת IPsec - Transport מול Tunnel Mode
+                            </h3>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1 rounded-full border border-blue-500/30">מבנה חבילה חי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            החליפו בין Transport Mode לבין Tunnel Mode וצפו כיצד כותרות ה-IP נארזות ומוצפנות, ומה תוקף המאזין לרשת (Sniffer) מסוגל לראות בכל אחד מהמצבים.
+                        </p>
+                        <div id="sim_container_ipsec" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-firewall')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-transport-app')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: Transport & App (TLS & PGP) -->
+            <section id="tab-transport-app" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.5</span>
+                            <span>מקצה לקצה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">אבטחה בשכבות התובלה והאפליקציה: TLS ו-PGP</h2>
+                        <p class="text-slate-500 text-lg">לחיצת היד של SSL/TLS, סודיות מושלמת קדימה (Forward Secrecy), ומודל האמון המבוזר של PGP (Web of Trust) מול CA.</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: איך להבטיח שגם אם המפתח ייגנב בעוד שנה – התקשורת של היום תישאר סודית?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            בעת ביצוע עסקאות מאובטחות ברשת (HTTPS), הדפדפן שלנו משתמש בפרוטוקול TLS. אבל תחשבו על התרחיש המפחיד הבא: סוכנות מודיעין מקליטה היום את כל התעבורה המוצפנת שלכם, ובעוד שנתיים פורצת לשרת וגונבת את המפתח הפרטי שלו. האם היא תוכל לפענח רטרואקטיבית את כל היסטוריית השיחות שלכם? 
+                            בדיוק לשם כך פותח עקרון ה-<strong>Forward Secrecy</strong>. בנוסף, נבחן כיצד מודל האמון המבוזר של PGP מאפשר אבטחת דואר אלקטרוני ללא שום צורך ברשות אישורים מרכזית.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. פרוטוקול SSL/TLS (שכבת התובלה)</h3>
+                        <p class="text-base leading-relaxed">
+                            פרוטוקול TLS פועל מעל TCP ומורכב משני תת-פרוטוקולים מרכזיים:
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-blue-900 text-lg mb-2">א' • לחיצת היד (TLS Handshake Protocol)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הלקוח והשרת מסכימים על אלגוריתמי ההצפנה (Cipher Suite), השרת מזדהה באמצעות תעודה דיגיטלית (X.509), והם מייצרים מפתח הצפנה סימטרי משותף (Session Key) עבור השיחה.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-blue-900 text-lg mb-2">ב' • פרוטוקול הרשומות (TLS Record Protocol)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    אחראי על חלוקת המידע למקטעים, דחיסה (במידת הצורך), חישוב קוד אימות הודעה (MAC) לשמירת שלמות, והצפנה באמצעות המפתח הסימטרי שנוצר בלחיצת היד.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Forward Secrecy -->
+                        <div class="bg-emerald-50 border-r-4 border-emerald-600 p-6 rounded-l-2xl my-6">
+                            <h4 class="font-bold text-emerald-950 text-lg mb-2">עקרון הסודיות המושלמת קדימה (Forward Secrecy / PFS)</h4>
+                            <p class="text-emerald-900 text-sm leading-relaxed">
+                                כאשר משתמשים בפרוטוקול החלפת מפתחות דיפי-הלמן ארעי (DHE / ECDHE), מפתח השיחה נוצר באמצעות פרמטרים זמניים הנמחקים מהזיכרון מיד בסיום ההתקשרות. 
+                                <strong>המשמעות:</strong> גם אם התוקף ישיג בעתיד את המפתח הפרטי הראשי של השרת, אין לו שום דרך מתמטית לפענח תעבורת עבר שהוקלטה ברשת!
+                            </p>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. מודל האמון של PGP: רשת האמון (Web of Trust) לעומת CA</h3>
+                        <p class="text-base">
+                            תוכנת PGP (Pretty Good Privacy) להגנה על דואר אלקטרוני וקבצים הציגה מהפכה: ביטול הצורך ברשות אישורים מרכזית (CA) והחלפתה ב-<strong>Web of Trust (רשת אמון מבוזרת)</strong>.
+                        </p>
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl my-4">
+                            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700">
+                                <div>
+                                    <strong class="text-indigo-900 block mb-1">רמת תקפות המפתח (Key Validity):</strong>
+                                    מידת הוודאות שלנו שהמפתח הציבורי אכן שייך לאדם ששמו רשום עליו. נקבע לפי מספר החתימות מאנשים אחרים שאנו סומכים עליהם (למשל: חתימה אחת של חבר מהימן מאוד, או 2-3 חתימות של מכרים).
+                                </div>
+                                <div>
+                                    <strong class="text-indigo-900 block mb-1">רמת האמון באדם (Owner Trust):</strong>
+                                    מידת האמון האישית שאנו רוחשים לאותו אדם <strong>כחותם על מפתחות של אחרים</strong> (האם הוא בודק תעודת זהות לפני שהוא חותם, או חותם לכל אחד בעיניים עצומות).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 22.3: TLS Handshake Simulator -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-cyan-400">🌐</span> סימולציה אינטראקטיבית 8.5: לחיצת יד SSL/TLS והחלפת מפתחות
+                            </h3>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1 rounded-full border border-cyan-500/30">לחיצת יד חיה</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            הפעילו את שלבי לחיצת היד (ClientHello, ServerHello, Certificate, Key Exchange) וראו כיצד שני הצדדים מסכמים על מפתח סודי משותף ומאמתים את תעודת השרת.
+                        </p>
+                        <div id="sim_container_tls" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
+                    <!-- Grand Finale: Master Synthesis of the Entire Course (Chapters 1-8) -->
+                    <div class="my-12 p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/50 rounded-3xl shadow-2xl text-white">
+                        <div class="flex items-center gap-3 mb-4 pb-4 border-b border-indigo-500/30">
+                            <span class="text-3xl">🏰</span>
+                            <div>
+                                <h3 class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-sky-200 to-cyan-300">
+                                    התמונה הגדולה: סינתזת 8 פרקי הקורס – עקרון ההגנה לעומק (Defense in Depth)
+                                </h3>
+                                <p class="text-slate-400 text-sm mt-1">איך כל פרקי הקורס מתחברים למבצר אחד שלם, בלתי-חדיר ורציף</p>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-300 text-base md:text-lg leading-relaxed mb-6">
+                            במהלך הקורס לא למדנו אוסף נושאים מבודדים, אלא צעדנו במסע הנדסי מתוכנן היטב: החל מההגדרה של <em>מהו סוד ומהו סיכון</em>, דרך המתמטיקה של ההצפנה, מנגנוני הזיהוי, מדיניות בקרת הגישה, חומרת מערכת ההפעלה, פגיעויות הקוד, עולם הנוזקות, ועד לשכבת הרשת והאינטרנט העולמי.
+                            תפיסת העל של אבטחת מידע מודרנית נקראת <strong>הגנה לעומק (Defense in Depth)</strong> – לעולם איננו סומכים על שכבת הגנה בודדת. אם שכבה אחת קורסת, השכבה הבאה אחריה בולמת את התוקף!
+                        </p>
+
+                        <!-- Layer by Layer Narrative Walkthrough -->
+                        <div class="space-y-4 text-sm md:text-base">
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-start gap-4">
+                                <span class="bg-blue-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 1 • פרק 1</span>
+                                <div>
+                                    <h4 class="font-bold text-blue-300 text-base mb-1">היסודות והמצפן האסטרטגי: משולש ה-CIA וניהול סיכונים</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        הגדרת נכסי הארגון, מיפוי התוקפים והאיומים, וכימות הסיכון כפונקציה של סבירות ונזק (<code class="bg-slate-900 px-1.5 py-0.5 rounded text-cyan-300 font-mono text-xs">Risk = Likelihood × Impact</code>). שום אמצעי אבטחה לא נבחר באופן שרירותי, אלא כדי להגן על <strong>סודיות, שלמות או זמינות</strong>.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-start gap-4">
+                                <span class="bg-indigo-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 2 • פרק 2</span>
+                                <div>
+                                    <h4 class="font-bold text-indigo-300 text-base mb-1">השריון המתמטי: קריפטוגרפיה, גיבוב ותשתיות מפתח ציבורי</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        כאשר מידע חייב לעבור בתווך עוין או להישמר על דיסק חשוף, אנו הופכים אותו לבלתי קריא בעזרת <strong>AES</strong>, מבטיחים שלמות ואי-הכחשה עם <strong>חתימות דיגיטליות ו-SHA</strong>, ופותרים את בעיית חלוקת המפתחות באמצעות <strong>RSA, דיפי-הלמן ו-PKI</strong>.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-start gap-4">
+                                <span class="bg-purple-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 3 • פרק 3</span>
+                                <div>
+                                    <h4 class="font-bold text-purple-300 text-base mb-1">שער הכניסה הראשי: אימות זהות משתמשים (Authentication)</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        המתמטיקה מעניקה מפתח – אך מי האדם העומד מאחורי המקלדת? שילוב שלושת הגורמים ב-<strong>MFA</strong> (מה שאתה יודע, מחזיק או הנך), גיבוב והמלחת סיסמאות (Salts) להגנה מפני Rainbow Tables, ופרוטוקול <strong>Kerberos</strong> לאימות מבוזר ללא שליחת סיסמאות ברשת.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-start gap-4">
+                                <span class="bg-amber-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 4 • פרק 4</span>
+                                <div>
+                                    <h4 class="font-bold text-amber-300 text-base mb-1">שומר הסף והמדיניות: מודלים לבקרת גישה (Access Control)</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        לאחר שהזהות אומתה – מה מותר לה לעשות? מטריצת הגישה ורשימות ACL מול Capabilities; מודל <strong>Bell-LaPadula</strong> להגנה הרמטית על סודיות צבאית (No Read Up, No Write Down); מודל <strong>Biba</strong> לשמירה על טוהר המידע (No Read Down, No Write Up); ומודל <strong>Chinese Wall</strong> למניעת ניגוד עניינים עסקי.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 flex items-start gap-4">
+                                <span class="bg-emerald-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 5 • פרק 5</span>
+                                <div>
+                                    <h4 class="font-bold text-emerald-300 text-base mb-1">העוגן הפיזי: הגנה במערכות הפעלה וחומרת המעבד</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        מודלים תיאורטיים חייבים אכיפה במציאות: בידוד מרחבי זיכרון וירטואלי בעזרת דפדוף (Paging), מניעת פגיעה בקרנל באמצעות טבעות מעבד (Ring 0 מול Ring 3), ואכיפת הרשאות בלינוקס (Owner/Group/Others, SetUID) ובווינדוס (Security Reference Monitor, DACL ו-SACL).
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-rose-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 6 • פרק 6</span>
+                                <div>
+                                    <h4 class="font-bold text-rose-300 text-base mb-1">הסדק בקוד: פגיעויות תוכנה ומנגנוני שיבוש הרצה</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        מערכת ההפעלה קשוחה, אך היישומים עצמם מכילים פגמים. גלישות חוצץ במחסנית (BOF) המאפשרות שכתוב Return Address והרצת Shellcode; עקיפת מנגנוני הגנה בעזרת ROP; והזרקות קוד ברובד היישום (SQL Injection, Command Injection, ו-XSS בדפדפן). מענה משולב: Canaries, חסימת הרצת מחסנית (DEP/NX), ורנדומיזציית כתובות (ASLR).
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-violet-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 7 • פרק 7</span>
+                                <div>
+                                    <h4 class="font-bold text-violet-300 text-base mb-1">הנשק האוטונומי: תוכנות זדוניות ומנועי ציד ואיתור</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        הנשק שמוחדר ברגע שהשער נפרץ: וירוסים הנטפלים לקבצים ומסווים עצמם בפולימורפיזם; תולעים (מוֹרִיס, Code Red) הסורקות ומשתלטות על אלפי שרתים באוטונומיה מלאה; וסוסים טרויאניים. מולם מופעלים מנועי אנטי-וירוס מתקדמים: סריקת חתימות, ניתוח היוריסטי, הרצה בארגזי חול (Sandbox Emulation), ובדיקות שלמות קבצים (Integrity Checking).
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-cyan-600 text-white font-black px-2.5 py-1 rounded-lg text-xs shrink-0 mt-0.5">שכבה 8 • פרק 8</span>
+                                <div>
+                                    <h4 class="font-bold text-cyan-300 text-base mb-1">התווך הגלובלי: חומת המגן הרשתית וסגירת המעגל ההרמטי</h4>
+                                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+                                        השכבה החיצונית ביותר הפוגשת את האינטרנט הפתוח: בלימת מתקפות מניעת שירות (SYN Flood) המאיימות על הזמינות; חומות אש (Packet Filtering, Stateful Inspection, Proxy & WAF); מערכות זיהוי ומניעת חדירות מבוססות רשת וחתימות (NIDS/IPS); והצפנה מקצה-לקצה בשכבות השונות: <strong>IPsec</strong> בשכבת הרשת, <strong>TLS/HTTPS</strong> בשכבת התובלה, ו-<strong>PGP</strong> בשכבת האפליקציה.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Concrete Attack Scenario showing the defense layers in action -->
+                        <div class="mt-8 p-6 bg-gradient-to-r from-indigo-950/80 to-slate-900/80 rounded-2xl border border-cyan-500/30">
+                            <h4 class="font-black text-cyan-300 text-lg mb-2 flex items-center gap-2">
+                                <span>🎯</span> תרחיש תקיפה חי: איך 8 השכבות בולמות תוקף בזמן אמת?
+                            </h4>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                דמיינו תוקף ברשת שמנסה להפיל שרת מסד נתונים של ארגון פיננסי ולגנוב כספים:
+                                תחילה הוא מנסה להציף את השרת ב-SYN Flood – אך <strong>חומת האש ו-SYN Cookies (פרק 8)</strong> מנטרלות את ההתקפה.
+                                לאחר מכן הוא שולח פקטה מורעלת עם גלישת חוצץ לפורט ה-Web – אך <strong>מערכת ה-NIDS (פרק 8)</strong> מזהה את החתימה וחוסמת את ה-IP שלו.
+                                אם הצליח לעקוף את הרשת ולהזין קלט זדוני ישירות לאפליקציה – <strong>קידוד הפלט ו-Prepared Statements (פרק 6)</strong> מונעים SQLi ו-XSS.
+                                גם אם קיימת פגיעות בזיכרון – <strong>מנגנוני ה-Canary, DEP ו-ASLR (פרק 6)</strong> מקריסים את התהליך בבטחה במקום לאפשר הרצת קוד.
+                                גם אם הצליח לשתול קוד מכונה – <strong>טבעות המעבד ובידוד התהליכים (פרק 5)</strong> מונעים ממנו לגעת בקרנל.
+                                גם אם הצליח להריץ תהליך משתמש – <strong>מדיניות בקרת הגישה ומודל Biba (פרק 4)</strong> מונעים ממנו לשנות קבצים פיננסיים ברמת אמינות גבוהה.
+                                גם אם ניסה להתחזות למנהל מערכת – <strong>מנגנון ה-MFA ופרוטוקול Kerberos (פרק 3)</strong> דורשים אימות רב-גורמי מוצפן.
+                                ולבסוף, אם ניסה להאזין לכבלים ולגנוב מידע – כל התעבורה וכל הגיבויים חתומים ומוצפנים ב-<strong>AES, RSA ו-TLS (פרק 2 ו-8)</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Course Completion Banner -->
+                    <div class="mt-12 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-3xl p-8 shadow-xl text-center">
+                        <span class="text-5xl block mb-3">🎓</span>
+                        <h3 class="text-3xl font-black mb-2">ברכות! השלמתם את כל 8 פרקי הקורס!</h3>
+                        <p class="text-blue-100 max-w-2xl mx-auto text-base leading-relaxed mb-6">
+                            עברתם בהצלחה על כלל מושגי היסוד, הכלים הקריפטוגרפיים, בקרת הגישה, הגנת מערכות ההפעלה, פגיעויות התוכנה, הנוזקות, וההגנה ברשתות תקשורת ובאינטרנט של קורס מבוא לאבטחת המרחב המקוון (20940).
+                        </p>
+                        <a href="index.html" class="inline-block px-8 py-3 bg-white text-blue-700 font-extrabold rounded-2xl hover:bg-blue-50 transition-all shadow-md">
+                            חזרה למרכז הלמידה הראשי
+                        </a>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-ipsec')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <a class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center gap-2 transition-all shadow-md" href="index.html">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active-nav');
             });
-            document.getElementById('btn-' + tabId).classList.add('active-nav');
-            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active-nav');
+            }
 
             document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (window.innerWidth < 1024) {
+                document.body.classList.add('sidebar-collapsed');
+            }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                showTab(hash);
+            }
+        });
     </script>
-    <script src="assets/js/simulations_chap4.js"></script>
+    <!-- Chapter 8 Deep Simulations -->
+    <script src="assets/js/deep_simulations/sim_8_2_dos.js"></script>
+    <script src="assets/js/deep_simulations/sim_8_4_ids.js"></script>
+    <script src="assets/js/deep_simulations/sim_8_3_firewall.js"></script>
+    <script src="assets/js/sim_22_5_ipsec.js"></script>
+    <script src="assets/js/sim_22_3_tls.js"></script>
 </body>
 </html>
-
-
-
-

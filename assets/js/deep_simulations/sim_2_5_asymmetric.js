@@ -1,5 +1,5 @@
 (function() {
-    const container = document.getElementById('deep-sim-asym-container');
+    const container = document.getElementById('deep-sim-asym-container') || document.getElementById('deep-sim-asymmetric-container');
     if (!container) return;
 
     let state = {

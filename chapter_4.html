@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>פרק 4: בקרת גישה (Access Control)</title>
+    <title>פרק 4: בקרת גישה (Access Control) - מבוא לאבטחת המרחב המקוון</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@
 </head>
 <body class="text-slate-800 h-screen flex overflow-hidden">
     <!-- Sidebar Toggle Button -->
-    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
         <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
         </svg>
@@ -68,7 +68,7 @@
     <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
         <div class="p-6 border-b border-slate-800 bg-darker">
             <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
-            <p class="text-xs text-slate-400 mt-2">פרק 4: בקרת גישה</p>
+            <p class="text-xs text-slate-400 mt-2">פרק 4: בקרת גישה (Access Control)</p>
             <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
                 <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                     <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
@@ -76,30 +76,30 @@
                 <span>חזרה לתפריט ראשי</span>
                 <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
                     <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 0z" fill-rule="evenodd"></path>
                     </svg>
                 </div>
             </a>
         </div>
         <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
             <div class="nav-group">
-<div class="nav-group-title">תוכן העניינים</div>
-                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav"><span>📚 מבוא ורכיבי בקרת גישה</span></button>
-                <button onclick="showTab('tab-dac')" id="btn-tab-dac" class="nav-btn"><span>🏛️ בקרת גישה לפי שיקול דעת (DAC)</span></button>
-                <button onclick="showTab('tab-rbac')" id="btn-tab-rbac" class="nav-btn"><span>👥 מבוסס תפקידים (RBAC)</span></button>
-                <button onclick="showTab('tab-mac-blp')" id="btn-tab-mac-blp" class="nav-btn"><span>🛡️ מודל בל-לפדולה (BLP) - סודיות</span></button>
-                <button onclick="showTab('tab-mac-biba')" id="btn-tab-mac-biba" class="nav-btn"><span>⚖️ מודל ביבא (Biba) - שלמות</span></button>
-                <button onclick="showTab('tab-mac-other')" id="btn-tab-mac-other" class="nav-btn"><span>🧱 קלארק-ווילסון והחומה הסינית</span></button>
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-matrix')" id="btn-tab-matrix" class="nav-btn active-nav"><span>📊 4.1 רכיבי מודל ומטריצת גישה</span></button>
+                <button onclick="showTab('tab-dac')" id="btn-tab-dac" class="nav-btn"><span>🔑 4.2 בקרת גישה מוגדרת-משתמש (DAC)</span></button>
+                <button onclick="showTab('tab-rbac')" id="btn-tab-rbac" class="nav-btn"><span>👥 4.3 בקרת גישה מבוססת תפקידים (RBAC)</span></button>
+                <button onclick="showTab('tab-blp')" id="btn-tab-blp" class="nav-btn"><span>🛡️ 4.4 מודל בל-לפדולה (BLP סודיות)</span></button>
+                <button onclick="showTab('tab-biba')" id="btn-tab-biba" class="nav-btn"><span>✨ 4.5 מודל השלמות של ביבא (Biba)</span></button>
+                <button onclick="showTab('tab-commercial')" id="btn-tab-commercial" class="nav-btn"><span>🏦 4.6 קלארק-ווילסון והחומה הסינית</span></button>
             </div>
         </div>
         <!-- Bottom Strips -->
         <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
             <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_3.html">
                 <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                <span>לפרק הקודם</span>
+                <span>הקודם</span>
             </a>
             <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_5.html">
-                <span>לפרק הבא</span>
+                <span>הבא</span>
                 <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
             </a>
         </div>
@@ -108,27 +108,92 @@
     <!-- Main Content -->
     <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
         <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
-<!-- TAB 1: INTRO -->
-            <section id="tab-intro" class="tab-content active animate-fade-in">
+
+            <!-- TAB 1: Access Matrix & Components -->
+            <section id="tab-matrix" class="tab-content active animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">רכיבי מודל ההגנה הבסיסיים (Access Control Elements)</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: השילוש הקדוש של בקרת הגישה</h3>
-                            <p class="text-amber-800">כל מודל בקרת גישה מתבסס על מערכת יחסים בין שלושה רכיבים עיקריים. תחשבו על זה כעל: <strong>מי</strong> מבקש לעשות <strong>מה</strong> ל<strong>מי/מה</strong>.</p>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.1</span>
+                            <span>יסודות בקרת הגישה</span>
                         </div>
-                        <ul class="space-y-4">
-                            <li class="bg-blue-50 p-4 rounded-xl border border-blue-100"><strong class="text-blue-900 text-xl block mb-2">1. Subject (נושא)</strong>הישות המבקשת לבצע פעולות על משאבים ברשת (בדרך כלל מיוצגת על ידי תהליך הפועל בשם משתמש או אפליקציה).</li>
-                            <li class="bg-emerald-50 p-4 rounded-xl border border-emerald-100"><strong class="text-emerald-900 text-xl block mb-2">2. Object (עצם)</strong>משאב המערכת שהגישה אליו מוגבלת ומנוהלת (כגון קובץ, תיקייה, התקן חומרה או זיכרון).</li>
-                            <li class="bg-purple-50 p-4 rounded-xl border border-purple-100"><strong class="text-purple-900 text-xl block mb-2">3. Access Right (זכויות גישה)</strong>מגדיר את סוג הפעולה המותרת לביצוע על העצם (כגון קריאה, כתיבה, הרצה או מחיקה).</li>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">רכיבי מודל ההגנה ומטריצת הגישה (Access Matrix)</h2>
+                        <p class="text-slate-500 text-lg">נושאים (Subjects), עצמים (Objects), זכויות גישה (Access Rights), והמבנה התיאורטי של מטריצת הגישה.</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: אחרי שאימתנו את המשתמש – מה מותר לו לעשות?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            בפרק 3 למדנו על אימות זיהוי (Authentication): המשתמש הוכיח מי הוא בעזרת סיסמה, מפתח חומרה או סריקת טביעת אצבע. עכשיו המשתמש מחובר למערכת. 
+                            האם זה אומר שמותר לו לפתוח כל קובץ, לשנות את הגדרות הליבה או למחוק את בסיס הנתונים? בוודאי שלא! 
+                            כאן מתחיל תחום <strong>בקרת הגישה (Access Control / Authorization)</strong>: המנגנון שקובע בדיוק אילו פעולות (קריאה, כתיבה, הרצה) מותר לכל ישות לבצע על כל משאב במערכת.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. שלושת רכיבי היסוד של כל מודל הגנה</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <span class="text-3xl mb-2 block">👤</span>
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">נושא (Subject)</h4>
+                                <p class="text-sm text-slate-600">ישות אקטיבית היוזמת בקשת גישה. זה יכול להיות משתמש, תהליך (Process) או חוט (Thread) הרץ בשמו של המשתמש.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <span class="text-3xl mb-2 block">📄</span>
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">עצם (Object)</h4>
+                                <p class="text-sm text-slate-600">משאב פסיבי במערכת שעליו רוצים להגן. קובץ, ספרייה, סגמנט זיכרון, התקן I/O, טבלת נתונים או שקע רשת (Socket).</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <span class="text-3xl mb-2 block">🔑</span>
+                                <h4 class="font-bold text-slate-900 text-lg mb-1">זכות גישה (Access Right)</h4>
+                                <p class="text-sm text-slate-600">סוג הפעולה שהנושא רשאי לבצע על העצם: קריאה (Read - R), כתיבה (Write - W), הרצה (Execute - X), או מחיקה (Delete - D).</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. מטריצת הגישה התיאורטית (Access Matrix)</h3>
+                        <p>
+                            הייצוג התיאורטי המקיף ביותר הוא טבלה דו-ממדית (מטריצה):
+                        </p>
+                        <ul class="list-disc list-inside space-y-2 bg-slate-50 p-5 rounded-xl border border-slate-200 text-base">
+                            <li><strong>שורות המטריצה:</strong> מייצגות את כל הנושאים (Subjects: משתמשים או תהליכים).</li>
+                            <li><strong>עמודות המטריצה:</strong> מייצגות את כל העצמים (Objects: קבצים והתקנים).</li>
+                            <li><strong>התא במטריצה $[S_i, O_j]$:</strong> מכיל את קבוצת ההרשאות שיש לנושא $S_i$ על העצם $O_j$.</li>
                         </ul>
-                    </section>
+
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-l-xl my-4 text-sm text-amber-950">
+                            <strong>החיסרון המרכזי של שמירת מטריצת גישה מלאה:</strong> במערכת אמיתית יש מיליוני קבצים ואלפי משתמשים. רוב המשתמשים אינם ניגשים לרוב המוחלט של הקבצים, ולכן המטריצה היא <strong>דלילה ביותר (Sparse Matrix)</strong> – רוב התאים ריקים לחלוטין. שמירת טבלה שלמה בזיכרון תבזבז משאבי עתק! 
+                            כדי לפתור זאת, מפרקים את המטריצה: או לפי עמודות (רשימות בקרת גישה - ACL), או לפי שורות (כרטיסי יכולת - Capability Lists).
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 4.1: Access Matrix & Storage Decomposition -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-indigo-400">📊</span> סימולציה אינטראקטיבית 4.1: פירוק מטריצת גישה ל-ACL ול-Capabilities
+                            </h3>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1 rounded-full border border-indigo-500/30">סימולציה פעילה</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            התנסו בפירוק המטריצה בזמן אמת: לחצו על הצגת עמודות (ACL) ועל הצגת שורות (Capabilities), וצפו כיצד מיוצגות ההרשאות בזיכרון המערכת.
+                        </p>
+                        <!-- MISSING CONTAINER FIXED HERE! -->
+                        <div id="deep-sim-matrix-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[420px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <div></div>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-dac')">
+                    <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="chapter_3.html">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </a>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-dac')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -138,54 +203,98 @@
             <!-- TAB 2: DAC -->
             <section id="tab-dac" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה מוגדרת-משתמש (DAC)</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.2</span>
+                            <span>שיקול הדעת של הבעלים</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">בקרת גישה מוגדרת-משתמש (Discretionary Access Control - DAC)</h2>
+                        <p class="text-slate-500 text-lg">רשימות בקרת גישה (ACL) מול כרטיסי יכולת (Capabilities / C-Lists), וחולשת פער הזמנים TOCTTOU.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: הבעלים הוא המלך</h3>
-                            <p class="text-amber-800">ב-DAC (Discretionary Access Control), בעל המשאב או יוצר הקובץ שולט באופן עצמאי בהרשאות הגישה ומחליט למי להעניק או לשלול אותן (לפי שיקול דעתו הדיסקרטי).</p>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: "הקובץ שלי – אני אחליט מי יכול לפתוח אותו!"
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            מודל DAC (Discretionary Access Control) הוא המודל הטבעי והמוכר ביותר שכולנו פוגשים במערכות הפעלה כמו Windows, Linux ו-macOS. 
+                            העיקרון המרכזי פשוט: לכל קובץ יש <strong>בעלים (Owner)</strong>, והבעלים הוא זה שקובע לפי שיקול דעתו (Discretion) אילו הרשאות להעניק למשתמשים אחרים. 
+                            אבל האם עדיף לשמור את רשימת ההרשאות בצמוד לכל קובץ, או לתת לכל משתמש צרור מפתחות דיגיטלי בכיס? בואו נשווה בין שתי הגישות.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <!-- ACL -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-xl text-blue-900 mb-3 flex items-center gap-2">
+                                    <span>📋</span> רשימת בקרת גישה (ACL - פירוק לפי עמודות)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                    כל קובץ (עצם) מחזיק צמוד אליו רשימה שבה רשומים המשתמשים וההרשאות שלהם. לדוגמה: קובץ <code>grades.txt</code> מחזיק רשימה: דן (Read, Write), רנה (Read).
+                                </p>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1 text-slate-700">
+                                    <p><strong>יתרון ענק:</strong> קל מאוד לבטל הרשאה או למחוק משתמש עבור קובץ מסוים (פשוט מוחקים שורה מה-ACL של הקובץ).</p>
+                                    <p><strong>חיסרון:</strong> קשה לדעת אילו קבצים שייכים למשתמש מסוים שעוזב את הארגון (מחייב סריקת כל ה-ACLs בכל הדיסק!).</p>
+                                </div>
+                            </div>
+
+                            <!-- Capability List -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-xl text-emerald-900 mb-3 flex items-center gap-2">
+                                    <span>🎟️</span> כרטיסי יכולת (Capability Tickets / C-List)
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                    כל משתמש (נושא) מחזיק צרור כרטיסים/טוקנים דיגיטליים בלתי-ניתנים לזיוף. כל כרטיס מציין לאיזה קובץ יש לו גישה ובאיזו רמה. בעת פנייה לקובץ, המשתמש "מציג את הכרטיס".
+                                </p>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1 text-slate-700">
+                                    <p><strong>יתרון ענק:</strong> תומך במעבר בין תחומים (Domain Transition) ובהעברה גמישה של הרשאות בין תהליכים.</p>
+                                    <p><strong>חיסרון:</strong> קשה מאוד לבטל הרשאה (Revocation) – הכרטיס כבר נמצא בכיס של המשתמש. מחייב שמירה קפדנית של הכרטיסים בזיכרון הליבה (Kernel) או הצפנה קריפטוגרפית חזקה.</p>
+                                </div>
+                            </div>
                         </div>
-                        
-                        <div class="space-y-6">
-                            <div class="border-b border-slate-100 pb-6">
-                                <h4 class="text-2xl font-bold text-indigo-700 mb-3">מטריצת גישה (Access Matrix)</h4>
-                                <p>טבלה דו-ממדית הממפה בין Subjects ל-Objects, כאשר כל תא מכיל את זכויות הגישה המתאימות. החיסרון המרכזי הוא בזבוז מקום רב בזיכרון (Sparse Matrix) בשל ריבוי תאים ריקים.</p>
-                                <!-- Access Matrix Simulation -->
-                                <div id="deep-sim-matrix-container" class="my-8 w-full"></div>
-                            </div>
-                            
-                            <div class="border-b border-slate-100 pb-6">
-                                <h4 class="text-2xl font-bold text-emerald-700 mb-3">רשימות בקרת גישה (ACL)</h4>
-                                <p>שיטה לניהול מטריצת הגישה המאורגנת לפי <strong>עצמים (Objects)</strong>. לכל קובץ מוצמדת רשימת משתמשים וההרשאות שלהם.</p>
-                                <ul class="list-disc list-inside mt-3 space-y-2 text-slate-600">
-                                    <li><strong>יתרונות:</strong> חוסך זיכרון (אין צורך לטעון ACL של קובץ לא פעיל), וקל מאוד לבטל משאב או לשנות את הרשאותיו באופן ריכוזי.</li>
-                                    <li><strong>חסרונות:</strong> קשה לבטל משתמש לחלוטין (נדרש לעבור על כל ה-ACLs במערכת); בדיקת ה-ACL מתבצעת לרוב רק בזמן פתיחת הקובץ הראשונית, מה שיוצר סיכון של פער זמנים שבו ההרשאה משתנה אך התהליך ממשיך לפעול – חולשה זו מכונה <strong>TOCTTOU (Time of Check To Time of Use)</strong>.</li>
-                                </ul>
-                            </div>
-                            
-                            <div>
-                                <h4 class="text-2xl font-bold text-rose-700 mb-3">רשימת יכולות (C-List / Capability List)</h4>
-                                <p>שיטה לניהול מטריצת הגישה המאורגנת לפי <strong>נושאים (Subjects)</strong>. לכל משתמש מוצמדת רשימת "כרטיסי יכולת" המגדירה לאילו עצמים מותר לו לגשת ובאיזה סוג פעולה. כרטיס יכולת מיוצג כזוג (X, R) המציין עצם וסוג גישה.</p>
-                                <ul class="list-disc list-inside mt-3 space-y-2 text-slate-600">
-                                    <li><strong>יתרונות:</strong> ייצוג מפורש הניתן להעברה כפרמטר לתהליכים, קלות בשינוי דומיין הגנה והגברת/הפחתת זכויות, וקושי לזייף כרטיס המנוהל תחת הגנת ליבה.</li>
-                                    <li><strong>חסרונות:</strong> קשה לשנות הרשאות של עצם ספציפי (מצריך עדכון C-Lists של משתמשים רבים), וקושי לשלב מנגנון זה במערכות רב-רמות (MLS).</li>
-                                    <li><strong>הגנה על כרטיסי יכולת:</strong> שמירה באזור מוגן של מערכת ההפעלה, או הצפנה קריפטוגרפית חד-כיוונית.</li>
-                                    <li><strong>שלילת זכויות:</strong> מבוצעת על ידי ביטול ישיר או באופן עקיף על ידי מחיקת הפוינטר המקשר למשאב.</li>
-                                </ul>
-                            </div>
-                            
-                            <!-- DAC Simulation -->
-                            <div id="deep-sim-dac-container" class="my-12 w-full"></div>
+
+                        <!-- TOCTTOU Explanations -->
+                        <div class="bg-rose-50 border-r-4 border-rose-600 p-6 rounded-l-2xl my-6">
+                            <h4 class="font-bold text-rose-950 text-xl mb-2 flex items-center gap-2">
+                                <span>⚠️</span> סכנת פער זמנים: מתקפת TOCTTOU (Time of Check to Time of Use)
+                            </h4>
+                            <p class="text-rose-900 text-sm leading-relaxed mb-2">
+                                חולשת אבטחה קריטית במערכות DAC הנובעת ממרוץ זמנים (Race Condition):
+                            </p>
+                            <ol class="list-decimal list-inside text-xs text-rose-800 space-y-1">
+                                <li>בשלב 1 (Check): מערכת ההפעלה או התוכנה בודקת האם למשתמש יש הרשאה לגשת לקובץ (למשל <code>/tmp/user_file</code>) ורואה שהקובץ תקין ובבעלותו.</li>
+                                <li>בשלב 2 (הפער): לפני שהתוכנה מספיקה לכתוב לקובץ, התוקף מחליף בזריזות את הקובץ בקישור סמלי (Symlink) המצביע לקובץ מערכת רגיש (כגון <code>/etc/shadow</code>)!</li>
+                                <li>בשלב 3 (Use): התוכנה כותבת לקובץ מתוך הנחה שהוא נבדק ואושר, ודורסת בפועל את קובץ המערכת הרגיש!</li>
+                            </ol>
                         </div>
-                    </section>
+                    </div>
+
+                    <!-- SIMULATION 4.2: DAC Interactive Inspector -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-blue-400">🔑</span> סימולציה אינטראקטיבית 4.2: בקרת גישה מוגדרת-משתמש (DAC)
+                            </h3>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1 rounded-full border border-blue-500/30">מנוע DAC</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            בחרו משתמש ועצם, צפו בהרשאות שהוגדרו על ידי הבעלים, ונסו לבצע פעולות קריאה וכתיבה כדי לראות את תגובת מנגנון האכיפה.
+                        </p>
+                        <div id="deep-sim-dac-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-intro')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-matrix')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-rbac')">
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-rbac')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -195,239 +304,441 @@
             <!-- TAB 3: RBAC -->
             <section id="tab-rbac" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה מבוססת תפקידים (RBAC)</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.3</span>
+                            <span>אבטחה ארגונית חכמה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">בקרת גישה מבוססת תפקידים (Role-Based Access Control - RBAC)</h2>
+                        <p class="text-slate-500 text-lg">שיוך תפקידים, עקרון הרשאה מזערית (Least Privilege), הפרדת סמכויות (Separation of Duty), והפשטת נתונים.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: הרשאות כפונקציה ארגונית</h3>
-                            <p class="text-amber-800">ב-RBAC (Role-Based Access Control) ההרשאות אינן מוקצות ישירות למשתמשים, אלא ל<strong>תפקידים (Roles)</strong> המייצגים פונקציות בארגון. המשתמשים משויכים לתפקידים המתאימים להם, מה שמפשט משמעותית את הניהול בארגונים גדולים.</p>
-                        </div>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: מה קורה כאשר בבית חולים יש 5,000 עובדים מתחלפים?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            תארו לעצמכם בית חולים גדול עם אלפי רופאים, אחיות, רוקחים ומתמחים. אם נשתמש ב-DAC פשוט, נצטרך להגדיר הרשאות אישיות לכל רופא על כל אחד ממיליוני התיקים הרפואיים. כשרופא מתחלף או עובר מחלקה – הניהול הופך לסיוט מוחלט! 
+                            במקום להצמיד הרשאות למשתמש מסוים, מודל <strong>RBAC</strong> מציג שכבת ביניים גאונית: <strong>תפקידים (Roles)</strong>. אנו מגדירים תפקיד ("רופא קרדיולוג"), מעניקים לתפקיד את ההרשאות המתאימות, ורק משייכים את המשתמש לתפקיד. כשהרופא עוזב – פשוט מסירים אותו מהתפקיד, וכל הרשאותיו נשללות ברגע אחד!
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. שלושת עקרונות הליבה של מודל RBAC</h3>
                         
-                        <div class="space-y-6">
-                            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
-                                <h4 class="text-xl font-bold text-blue-900 mb-3">מבנה הקשרים</h4>
-                                <p class="text-blue-800">מנוהל באמצעות שתי מטריצות נפרדות:</p>
-                                <ul class="list-disc list-inside mt-2 text-blue-800 font-medium">
-                                    <li>מטריצה המקשרת בין משתמשים לתפקידים (Subjects to Roles).</li>
-                                    <li>מטריצה המקשרת בין תפקידים להרשאות במשאבים (Roles to Objects).</li>
-                                </ul>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">הרשאה מזערית (Least Privilege)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    לכל תפקיד מוענקות אך ורק ההרשאות החיוניות הנדרשות לביצוע מטלותיו, ולא גרם אחד מעבר לכך.
+                                </p>
                             </div>
-                            
-                            <div>
-                                <h4 class="text-2xl font-bold text-slate-800 mb-3">עקרונות בטיחות מובנים (Security Principles)</h4>
-                                <div class="grid md:grid-cols-2 gap-4 mt-4">
-                                    <div class="bg-white p-5 border border-slate-200 rounded-lg shadow-sm">
-                                        <h5 class="font-bold text-emerald-700 mb-2">הרשאה מזערית (Least Privilege)</h5>
-                                        <p class="text-sm text-slate-600">כל משתמש מקבל בדיוק את התפקידים ההכרחיים לביצוע עבודתו, ולא מעבר לכך. (באמצעות שימוש ב-Sessions חלקיים).</p>
-                                    </div>
-                                    <div class="bg-white p-5 border border-slate-200 rounded-lg shadow-sm">
-                                        <h5 class="font-bold text-rose-700 mb-2">הפרדת סמכויות (Separation of Duty)</h5>
-                                        <p class="text-sm text-slate-600">מניעת ריכוז כוח. משתמש לא יכול להיות משויך לשני תפקידים מנוגדים (כמו מבצע רכש ומאשר תקציב) במקביל, כדי למנוע קנוניות.</p>
-                                    </div>
-                                </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">הפרדת סמכויות (Separation of Duty)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    חלוקת תהליך קריטי בין מספר תפקידים כדי למנוע הונאה או טעות. למשל: מי שיוצר הזמנת רכש אינו רשאי לאשר את התשלום בבנק.
+                                </p>
                             </div>
-                            
-                            <!-- RBAC Simulation -->
-                            <div id="deep-sim-rbac-container" class="my-12 w-full"></div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">הפשטת נתונים (Data Abstraction)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הרשאות אינן מוגבלות רק לקריאה/כתיבה בינארית (R/W), אלא מוגדרות בפעולות עסקיות מופשטות ברמה גבוהה: "זיכוי חשבון", "הדפסת מרשם", או "קבלת חולה".
+                                </p>
+                            </div>
                         </div>
-                    </section>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. שתי המטריצות של RBAC</h3>
+                        <p class="text-base">
+                            מבחינה מתמטית וארכיטקטונית, RBAC מפצל את מטריצת הגישה לשתי מטריצות קטנות ופשוטות בהרבה:
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-4 my-3 text-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong>מטריצה 1: Subject-to-Role ($M_{SR}$)</strong>
+                                <p class="text-slate-600 mt-1">מקשרת בין המשתמשים לבין התפקידים שלהם (מי מוגדר כאחות, מי כרופא, מי כמנהל מחלקה).</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong>מטריצה 2: Role-to-Object ($M_{RO}$)</strong>
+                                <p class="text-slate-600 mt-1">מקשרת בין התפקידים לבין זכויות הגישה על המשאבים השונים במערכת.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 4.3: Interactive RBAC Graph Engine -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-emerald-400">👥</span> סימולציה אינטראקטיבית 4.3: שיוך תפקידים ובדיקת הרשאות RBAC
+                            </h3>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30">תרשים זרימה אינטראקטיבי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            שייכו משתמשים לתפקידים (סטודנט, מתרגל, מרצה), צפו בירושת ההרשאות על פני העצמים, ובדקו האם בקשת גישה מסוימת תאושר או תידחה.
+                        </p>
+                        <div id="deep-sim-rbac-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[420px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-dac')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-blp')">
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-blp')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
                 </div>
             </section>
 
-            <!-- TAB 4: MAC - BLP -->
-            <section id="tab-mac-blp" class="tab-content animate-fade-in">
+            <!-- TAB 4: BLP -->
+            <section id="tab-blp" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל בל-לפדולה (BLP) - סודיות</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.4</span>
+                            <span>בקרת גישה מנדטורית (MAC)</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מודל בל-לפדולה לסודיות (Bell-LaPadula - BLP)</h2>
+                        <p class="text-slate-500 text-lg">היררכיה צבאית, חוק ss-property, חוק הכוכב (*-property), מגבלת קו המים העליון (High Water Mark), וערוצים סמויים (Covert Channels).</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: משטר צבאי נוקשה של סודיות</h3>
-                            <p class="text-amber-800">ב-MAC (Mandatory Access Control), המשתמשים <strong>אינם</strong> קובעים הרשאות. המערכת משווה בין רמת הסיווג של המשתמש (Subject) לבין רמת הרגישות של המשאב (Object). מודל BLP מיועד אך ורק לשמירת <strong>סודיות (Confidentiality)</strong> ומניעת זליגת מידע כלפי מטה.</p>
-                        </div>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: מדוע מודל DAC נכשל לחלוטין בהגנה על סודות מדינה?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            חשבו על מערכת צבאית: גנרל בעל סיווג "סודי ביותר" קורא מסמך רגיש ביותר. תחת מודל DAC, אם לגנרל מותר לקרוא את המסמך ולכתוב לקובץ חדש, שום דבר במערכת לא מונע ממנו להעתיק את המידע הסודי לקובץ פומבי ולקבוע בשיקול דעתו שהקובץ החדש פתוח לכל חייל! 
+                            כדי למנוע דליפת סודות (גם כתוצאה מטעות אנוש וגם כתוצאה מתוכנה זדונית כמו סוס טרויאני), הצבא האמריקאי הגדיר מודל של <strong>בקרת גישה חובה (Mandatory Access Control - MAC)</strong>: 
+                            המערכת עצמה אוכפת את הכללים בצורה עיוורת וקשיחה, ולשום משתמש אין שיקול דעת לשנות אותם!
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. שני החוקים המתמטיים של מודל BLP</h3>
                         
-                        <div class="space-y-6">
-                            <h4 class="text-2xl font-bold text-indigo-700 mb-3">שלושת חוקי הליבה של BLP</h4>
-                            
-                            <div class="bg-red-50 p-5 rounded-xl border border-red-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-red-500"></div>
-                                <h5 class="font-bold text-red-900 text-xl mb-2">1. חוק ss-property (No Read Up)</h5>
-                                <p class="text-red-800">משתמש ברמת סיווג נמוכה אינו מורשה לקרוא אובייקט המסווג ברמה גבוהה ממנו.</p>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <!-- ss-property -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">חוק 1</span>
+                                <h4 class="font-bold text-xl text-slate-900 mt-2 mb-2">No Read Up (Simple Security - ss-property)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    נושא ברמת סיווג מסוימת רשאי לקרוא עצם אך ורק אם רמת הסיווג של הנושא <strong>גדולה או שווה</strong> לרמת הסיווג של העצם:
+                                    $$L(S) \ge L(O)$$
+                                    <em>המשמעות:</em> חייל בסיווג "שמור" אינו יכול לקרוא מסמך "סודי ביותר".
+                                </p>
                             </div>
-                            
-                            <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
-                                <h5 class="font-bold text-blue-900 text-xl mb-2">2. חוק *-property (No Write Down - חוק הכוכב)</h5>
-                                <p class="text-blue-800">משתמש ברמת סיווג גבוהה אינו מורשה לכתוב או להעביר מידע לאובייקט המסווג ברמה נמוכה ממנו. <strong>מטרה:</strong> חוק זה מונע מתוכנות זדוניות (כמו סוס טרויאני) להדליף סודות באופן סמוי למשתמשים זוטרים.</p>
-                            </div>
-                            
-                            <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
-                                <h5 class="font-bold text-emerald-900 text-xl mb-2">3. חוק ds-property</h5>
-                                <p class="text-emerald-800">חוק אופציונלי המשלב בדיקת הרשאות DAC סטנדרטית <strong>בנוסף</strong> לבדיקת ה-MAC.</p>
-                            </div>
-                            
-                            <!-- BLP Simulation -->
-                            <div id="deep-sim-blp-container" class="my-12 w-full"></div>
-                            
-                            <div class="mt-8 pt-6 border-t border-slate-200">
-                                <h4 class="text-xl font-bold text-slate-800 mb-4">פתרונות למגבלות BLP</h4>
-                                <ul class="list-disc list-inside space-y-4 text-slate-700">
-                                    <li><strong>קו המים העליון (High Water Mark):</strong> איסור ה"כתיבה למטה" עלול לחסום פעולות לגיטימיות. הפתרון: המערכת מנטרת קבצים פתוחים ברקע. אם פתוחים רק קבצים ברמה נמוכה, הכתיבה מותרת. אם נפתח קובץ גבוה, הכתיבה כלפי מטה נחסמת מיד.</li>
-                                    <li><strong>ערוצים סמויים (Covert Channels):</strong> דרכים לעקיפת ה-MAC להעברת מידע (למשל שימוש בנעילה/שחרור של קבצים משותפים כדי לייצג ביטים). התמודדות: מחיקת הערוץ, הוספת רעש אקראי, או ניטור הדוק.</li>
-                                </ul>
-                                
-                                <!-- Covert Channel Simulation -->
-                                <div id="deep-sim-covert-container" class="my-8 w-full"></div>
+
+                            <!-- star-property -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <span class="bg-rose-100 text-rose-800 text-xs font-bold px-2 py-1 rounded">חוק 2</span>
+                                <h4 class="font-bold text-xl text-slate-900 mt-2 mb-2">No Write Down (*-property / חוק הכוכב)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    נושא ברמת סיווג מסוימת רשאי לכתוב לעצם אך ורק אם רמת הסיווג של העצם <strong>גדולה או שווה</strong> לרמת הסיווג של הנושא:
+                                    $$L(O) \ge L(S)$$
+                                    <em>המשמעות:</em> גנרל בסיווג "סודי ביותר" אינו יכול לכתוב לקובץ "בלתי מסווג", ובכך נמנעת דליפת מידע סודי למטה!
+                                </p>
                             </div>
                         </div>
-                    </section>
+
+                        <!-- High Water Mark & Covert Channels -->
+                        <div class="space-y-4 my-6">
+                            <div class="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-l-xl text-sm text-amber-950">
+                                <strong>מגבלת שיטת קו המים העליון (High Water Mark):</strong> כאשר תהליך עולה בסיווגו ברגע שהוא קורא מידע סודי, הוא "ננעל" בסיווג הגבוה ביותר שלו ואינו יכול עוד לכתוב לקבצים פשוטים, מה שפוגע ביכולת התפעול השוטפת של המערכת.
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl text-sm text-slate-700">
+                                <h4 class="font-bold text-slate-900 text-base mb-1 flex items-center gap-2">
+                                    <span>🕵️</span> ערוצים סמויים (Covert Channels)
+                                </h4>
+                                <p class="leading-relaxed">
+                                    נתיב תקשורת בלתי-מורשה שאינו מיועד להעברת מידע על פי תכנון המערכת. לדוגמה: תהליך בסיווג "סודי ביותר" מאותת לתהליך בסיווג נמוך על ידי שינוי עומס ה-CPU, נעילת שורות בטבלה, או מדידת זמני תגובה, ובכך עוקף את חוק הכוכב!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 4.4: Interactive BLP Simulator -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-blue-400">🛡️</span> סימולציה אינטראקטיבית 4.4: אכיפת חוקי בל-לפדולה (BLP)
+                            </h3>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1 rounded-full border border-blue-500/30">סיווג היררכי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            התנסו בקריאה ובכתיבה בין רמות סיווג שונות (Top Secret, Secret, Confidential, Unclassified) וראו כיצד מודל BLP חוסם No Read Up ו-No Write Down.
+                        </p>
+                        <div id="deep-sim-blp-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
+                    <!-- SIMULATION 4.5: Covert Channels Visualizer -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-amber-400">🕵️</span> סימולציה אינטראקטיבית 4.5: הדמיית ערוץ סמוי (Covert Timing Channel)
+                            </h3>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1 rounded-full border border-amber-500/30">הדמיית ערוץ סמוי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            צפו כיצד תהליך ברמת סיווג גבוהה מצליח להעביר תווים סודיים לתהליך בלתי-מורשה דרך שינויי עומס ב-CPU וזמני השהייה.
+                        </p>
+                        <div id="deep-sim-covert-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[380px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-rbac')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-rbac')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-biba')">
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-biba')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
                 </div>
             </section>
-            
-            <!-- TAB 5: MAC - BIBA -->
-            <section id="tab-mac-biba" class="tab-content animate-fade-in">
+
+            <!-- TAB 5: Biba -->
+            <section id="tab-biba" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל השלמות של ביבא (Biba Integrity Model)</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.5</span>
+                            <span>שמירה על אמינות המידע</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מודל השלמות של ביבא (Biba Integrity Model)</h2>
+                        <p class="text-slate-500 text-lg">היפוך מוחלט של BLP: שמירה על שלמות (Integrity) במקום סודיות, No Read Down ו-No Write Up.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: היפוך התפקידים לשמירה על אמינות</h3>
-                            <p class="text-amber-800">בעוד BLP מתמקד ב<em>סודיות</em> (מי רשאי לראות), מודל Biba מתמקד ב<strong>שלמות (Integrity)</strong> – מי רשאי לשנות ולהבטיח שהמידע נותר אמין. חוקי ביבא הם <strong>הפוכים לחלוטין</strong> לחוקי BLP, במטרה למנוע ממידע ברמת אמינות נמוכה "ללכלך" מערכות רגישות.</p>
-                        </div>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: מה אם המידע לא סודי – אבל קריטי שלא ישובש?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            חשבו על מערכת בקרת טיסה של נמל תעופה או לוח הזמנים של רכבת ישראל: המידע הזה אינו סודי כלל (כל אדם יכול לראות מתי הרכבת יוצאת). 
+                            אבל האם נסכים שכל נוסע אקראי יוכל לערוך את לוח הזמנים או לשנות את אותות הרכבת? בשום אופן לא! 
+                            במערכות רבות, <strong>שלמות המידע (Integrity) ואמינותו</strong> חשובות פי כמה מסודיותו. ק.ג. ביבא לקח את חוקי BLP והפך אותם ב-180 מעלות כדי להגן על השלמות.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">שני החוקים של מודל ביבא (ההפך מ-BLP!)</h3>
                         
-                        <div class="space-y-6 mt-8">
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
-                                    <h5 class="font-bold text-indigo-900 text-xl mb-3">1. No Read Down</h5>
-                                    <p class="text-indigo-800">משתמש ברמת שלמות גבוהה אינו מורשה לקרוא מידע ממקור המסווג ברמת שלמות נמוכה ממנו.</p>
-                                    <p class="text-sm mt-2 font-bold opacity-75 text-indigo-900">היגיון: כדי שתהליך קריטי לא יסתמך על נתונים לא אמינים (זבל נכנס - זבל יוצא).</p>
-                                </div>
-                                <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
-                                    <h5 class="font-bold text-purple-900 text-xl mb-3">2. No Write Up</h5>
-                                    <p class="text-purple-800">משתמש ברמת שלמות נמוכה אינו מורשה לכתוב או לערוך אובייקטים ברמת שלמות הגבוהה ממנו.</p>
-                                    <p class="text-sm mt-2 font-bold opacity-75 text-purple-900">היגיון: כדי שתהליך זוטר (או גורם חיצוני) לא יוכל להשחית קבצי מערכת רגישים.</p>
-                                </div>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <!-- No Read Down -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-1 rounded">חוק 1</span>
+                                <h4 class="font-bold text-xl text-slate-900 mt-2 mb-2">No Read Down (Simple Integrity)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    נושא בעל רמת שלמות מסוימת אינו רשאי לקרוא מידע מעצם בעל רמת שלמות נמוכה ממנו:
+                                    $$I(S) \le I(O)$$
+                                    <em>ההיגיון:</em> אם מערכת בקרת טיסה תקרא נתונים ממקור בלתי-מהימן ומזוהם (Dirty Data), החישובים שלה יושחתו והיא תאבד את שלמותה!
+                                </p>
                             </div>
-                            
-                            <div class="bg-slate-100 p-4 rounded border border-slate-200 mt-6 text-center text-sm font-bold text-slate-600">
-                                הערה: מודל BLP עוסק בסודיות ומתעלם משלמות; מודל Biba עוסק בשלמות ומתעלם מסודיות.
+
+                            <!-- No Write Up -->
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-1 rounded">חוק 2</span>
+                                <h4 class="font-bold text-xl text-slate-900 mt-2 mb-2">No Write Up (*-Integrity)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    נושא בעל רמת שלמות מסוימת אינו רשאי לכתוב לעצם בעל רמת שלמות גבוהה ממנו:
+                                    $$I(O) \le I(S)$$
+                                    <em>ההיגיון:</em> משתמש פשוט אינו יכול לערוך או לדרוס קבצי מערכת של מנהל הרשת (Root/Kernel).
+                                </p>
                             </div>
                         </div>
-                    </section>
+                    </div>
+
+                    <!-- SIMULATION 27.2: Biba Integrity Model Simulator -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-purple-400">✨</span> סימולציה אינטראקטיבית 4.5: מודל השלמות של ביבא (Biba)
+                            </h3>
+                            <span class="bg-purple-500/20 text-purple-300 text-xs px-3 py-1 rounded-full border border-purple-500/30">מנוע שלמות</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            בחרו תהליך ועצם בעלי רמות שלמות שונות (Crucial, Important, Regular), נסו לבצע קריאה וכתיבה, וראו כיצד נאכפים No Read Down ו-No Write Up.
+                        </p>
+                        <div id="sim_container_27_2" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mac-blp')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-blp')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mac-other')">
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-commercial')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
                 </div>
             </section>
-            
-            <!-- TAB 6: MAC - OTHER -->
-            <section id="tab-mac-other" class="tab-content animate-fade-in">
+
+            <!-- TAB 6: Commercial Models (Clark-Wilson & Chinese Wall) -->
+            <section id="tab-commercial" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודלים מסחריים: קלארק-ווילסון והחומה הסינית</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 4 • סעיף 4.6</span>
+                            <span>בקרת גישה בעולם המסחרי</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מודלים מסחריים: קלארק-ווילסון והחומה הסינית (Chinese Wall)</h2>
+                        <p class="text-slate-500 text-lg">עסקאות בנויות היטב והפרדת סמכויות מול מניעת ניגוד עניינים ומחלקות קונפליקט פיננסיות.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: למה מודלים צבאיים אינם מתאימים לבנקים ולחברות ייעוץ?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            במודלים צבאיים (BLP וביבא), הנחנו שכל מידע שייך לרמה ספציפית בשרשרת היררכית ברורה. 
+                            אבל בעולם הבנקאות והמסחר זה לא עובד כך: בבנק, הבעיה המרכזית היא לא סיווג צבאי, אלא <strong>הונאה פנימית ושיבוש חשבונות</strong>. פקיד בנק אינו רשאי לעדכן את יתרת העו"ש שלכם ישירות בדיסק באמצעות פקודת Write פשוטה, אלא רק באמצעות <strong>עסקה בנקאית מבוקרת (Well-formed Transaction)</strong> שבודקת סכומים ושומרת תיעוד ביקורת. 
+                            בנוסף, בחברות ייעוץ פיננסי, אסור לאותו יועץ לייעץ לשתי חברות מתחרות בו-זמנית בגלל <strong>ניגוד עניינים (Conflict of Interest)</strong>. בואו נכיר את שני המודלים המסחריים המובילים.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-8 text-slate-700 leading-relaxed text-lg">
                         
-                        <!-- Clark Wilson -->
-                        <div class="mb-10">
-                            <h3 class="text-2xl font-bold text-indigo-700 mb-4 flex items-center gap-2">
-                                <span class="bg-indigo-100 text-indigo-700 p-2 rounded-lg text-lg">1</span>
+                        <!-- CLARK-WILSON -->
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+                                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
                                 מודל השלמות של קלארק-ווילסון (Clark-Wilson)
                             </h3>
-                            <p class="mb-4">מודל שלמות המותאם במיוחד ל<strong>סביבות עסקיות ומסחריות</strong>, ונשען על שני עקרונות ניהוליים המגנים על שלמות הנתונים הפיננסיים:</p>
-                            <div class="grid md:grid-cols-2 gap-4">
-                                <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
-                                    <h5 class="font-bold text-slate-800 mb-2">1. עקרון התנועה (Transaction)</h5>
-                                    <p class="text-sm text-slate-600">שינוי נתונים במערכת חייב להתבצע אך ורק באמצעות תוכניות ריצה סגורות ומפוקחות השומרות על עקביות ושלמות המידע בסופן.</p>
+                            <p class="mb-4">
+                                מודל קלארק-ווילסון מבוסס על שתי אבני יסוד: <strong>Well-Formed Transactions (עסקאות בנויות כהלכה)</strong> ו-<strong>Separation of Duty (הפרדת סמכויות)</strong>.
+                            </p>
+                            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="text-blue-900 block mb-1">CDI מול UDI:</strong>
+                                    <strong>CDI (Constrained Data Items):</strong> נתונים מוגנים בעלי שלמות מאומתת (כמו יתרת חשבון בנק). המשתמש <strong>אינו יכול לגשת אליהם ישירות</strong>, אלא אך ורק דרך תוכנית תיווך מאושרת המכונה <strong>TP (Transformation Procedure)</strong>.
+                                    <br>
+                                    <strong>UDI (Unconstrained Data Items):</strong> נתוני קלט גולמיים בלתי מאומתים (כגון קלט מהמקלדת).
                                 </div>
-                                <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
-                                    <h5 class="font-bold text-slate-800 mb-2">2. הפרדת תפקידים (Separation of Duty)</h5>
-                                    <p class="text-sm text-slate-600">מניעת ריכוז כוח בידי משתמש יחיד. לדוגמה, המשתמש המורשה להגדיר את חוקי השלמות אינו רשאי להוסיף משתמשים חדשים למערכת.</p>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="text-blue-900 block mb-1">IVP (Integrity Verification Procedure):</strong>
+                                    שגרת אימות מיוחדת הבודקת באופן תקופתי האם כלל נתוני ה-CDI נמצאים במצב תקין ושלם (למשל: סך כל החובות בבנק שווה בדיוק לסך כל היתרות).
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Chinese Wall -->
-                        <div class="border-t border-slate-200 pt-10">
-                            <h3 class="text-2xl font-bold text-emerald-700 mb-4 flex items-center gap-2">
-                                <span class="bg-emerald-100 text-emerald-700 p-2 rounded-lg text-lg">2</span>
-                                מודל החומה הסינית (Chinese Wall Model)
+                        <!-- CHINESE WALL -->
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3 flex items-center gap-2">
+                                <span class="bg-amber-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                                מודל החומה הסינית (Brewer-Nash / Chinese Wall)
                             </h3>
-                            <div class="bg-emerald-50 border-r-4 border-emerald-500 p-6 rounded-l-xl">
-                                <p class="text-emerald-900">
-                                    מודל בקרת גישה <strong>דינמי</strong> המיועד למנוע <strong>ניגוד עניינים (Conflict of Interest)</strong> במגזר העסקי (למשל בחברות ייעוץ או עריכת דין).
-                                </p>
-                                <p class="text-emerald-800 mt-4 text-base">
-                                    <strong>איך זה עובד?</strong> משאבי המידע מחולקים ל"מחלקות קונפליקט" (כגון קטגוריית בנקים מתחרים). ברגע שיועץ ניגש וקורא מידע של חברה אחת (למשל 'בנק הפועלים'), נבנית סביבו באותו רגע "חומה סינית" החוסמת אותו <strong>לצמיתות</strong> מגישה לנתוני כל שאר החברות המתחרות באותה המחלקה (כמו 'בנק לאומי').
-                                </p>
+                            <p class="mb-4">
+                                מודל שנבנה במיוחד עבור שווקים פיננסיים, בתי השקעות וחברות רואי חשבון. מטרתו הבלעדית: <strong>מניעת ניגוד עניינים (Conflict of Interest)</strong>.
+                            </p>
+                            <div class="space-y-3 text-sm">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="text-amber-950 block mb-1">מחלקות קונפליקט (Conflict Classes):</strong>
+                                    חברות מאותו תחום מקובצות יחד. לדוגמה: מחלקת קונפליקט "בנקים" כוללת את בנק הפועלים ובנק לאומי. מחלקת קונפליקט "תעופה" כוללת את אל-על וארקיע.
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="text-amber-950 block mb-1">החומה הדינמית (Dynamic Wall):</strong>
+                                    בתחילת הדרך, ליועץ מותר לפתוח כל תיק. אך <strong>ברגע שהיועץ פתח וקרא מסמך של בנק הפועלים, נבנית סביבו חומה סינית הרמטית לצמיתות!</strong> 
+                                    מאותו רגע ועד עולם, המערכת חוסמת ממנו לחלוטין כל גישה לנתוני בנק לאומי (המתחרה באותה מחלקת קונפליקט). עם זאת, עדיין מותר לו לקרוא נתונים של חברת אל-על, משום שהיא שייכת למחלקת קונפליקט שונה לחלוטין!
+                                </div>
                             </div>
                         </div>
-                        
-                    </section>
+
+                    </div>
+
                 </div>
+
+                <!-- NARRATIVE BRIDGE TO CHAPTER 5 -->
+                <div class="my-10 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-2 border-cyan-400/60 p-8 rounded-3xl shadow-2xl text-white relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">🚀</span>
+                        <h3 class="text-2xl font-black text-cyan-300">הגשר לפרק הבא: מי אוכף את הכללים האלה פיזית? (הגנה במערכות הפעלה)</h3>
+                    </div>
+                    <p class="text-slate-300 text-base leading-relaxed mb-4">
+                        בפרק 4 ניסחנו מודלים לוגיים ומתמטיים מפוארים: מטריצות גישה, רשימות ACL, רמות סיווג וסכמות תפקידים. אבל מודל מתמטי הוא רק רעיון על נייר.
+                    </p>
+                    <div class="p-4 bg-cyan-500/10 border-r-4 border-cyan-400 rounded-l-xl text-cyan-200 text-base font-semibold mb-4">
+                        "תחשבו על זה: מי במציאות עומד בין תוכנית שרצה במחשב לבין הדיסק הקשיח והזיכרון, וחוסם אותה פיזית מלקרוא קובץ אסור? התשובה היא: מערכת ההפעלה (Operating System) והמעבד (CPU)! אם מערכת ההפעלה מכילה פרצות או אינה מבודדת נכון את הזיכרון, תוקף יכול לעקוף את ה-ACL בשבריר שנייה, לקפוץ מרמת משתמש (User Mode) ישירות לקרנל (Kernel Mode), ולדרוס את כל חוקי הגישה שהגדרנו!"
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        בפרק 5 נצלול מתחת למכסה המנוע של מערכות ההפעלה: נבין איך המעבד מפריד בין זיכרון של תוכניות (Paging מול Segmentation), איך לינוקס מנהלת 9 ביטי הרשאות ואיזה סכנות טמונות ב-SetUID, ואיך מנוע ה-SRM של Windows מקבל כל החלטת גישה ומעניק עדיפות ל-Deny!
+                    </p>
+                </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mac-biba')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-biba')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <div></div>
+                    <a class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" href="chapter_5.html">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </a>
                 </div>
             </section>
+
         </div>
     </main>
+
     <script>
         function toggleSidebar() {
             document.body.classList.toggle('sidebar-collapsed');
         }
+
         function showTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
-            document.getElementById(tabId).classList.add('active');
-            
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active-nav');
             });
-            document.getElementById('btn-' + tabId).classList.add('active-nav');
-            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active-nav');
+            }
+
             document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (window.innerWidth < 1024) {
+                document.body.classList.add('sidebar-collapsed');
+            }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                showTab(hash);
+            }
+        });
     </script>
-    <!-- Deep Simulations for Chapter 4 -->
+    <!-- Chapter 4 Deep Simulations -->
     <script src="assets/js/deep_simulations/sim_4_1_access_matrix.js"></script>
     <script src="assets/js/deep_simulations/sim_4_2_dac.js"></script>
     <script src="assets/js/deep_simulations/sim_4_3_rbac.js"></script>
     <script src="assets/js/deep_simulations/sim_4_4_blp.js"></script>
     <script src="assets/js/deep_simulations/sim_4_5_covert.js"></script>
+    <script src="assets/js/sim_27_2_biba.js"></script>
 </body>
 </html>

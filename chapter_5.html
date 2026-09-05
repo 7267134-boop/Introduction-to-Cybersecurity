@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>הגנה במערכות הפעלה - פרק 5</title>
+    <title>פרק 5: הגנה במערכות הפעלה - מבוא לאבטחת המרחב המקוון</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
@@ -27,6 +27,10 @@
             }
         }
     </script>
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -54,7 +58,7 @@
 </head>
 <body class="text-slate-800 h-screen flex overflow-hidden">
     <!-- Sidebar Toggle Button -->
-    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
         <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
         </svg>
@@ -70,26 +74,29 @@
                     <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
                 </svg>
                 <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
             </a>
         </div>
         <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
             <div class="nav-group">
                 <div class="nav-group-title">תוכן העניינים</div>
-                <button onclick="showTab('tab-fundamentals')" id="btn-tab-fundamentals" class="nav-btn active-nav"><span>🛡️ מנגנוני הגנת יסוד</span></button>
-                <button onclick="showTab('tab-linux-dac')" id="btn-tab-linux-dac" class="nav-btn"><span>🐧 בקרת גישה ב-Linux/Unix</span></button>
-                <button onclick="showTab('tab-linux-priv')" id="btn-tab-linux-priv" class="nav-btn"><span>🔑 הרשאות מתקדמות בלינוקס</span></button>
-                <button onclick="showTab('tab-win-arch')" id="btn-tab-win-arch" class="nav-btn"><span>🪟 ארכיטקטורת אבטחה ב-Windows</span></button>
-                <button onclick="showTab('tab-win-acl')" id="btn-tab-win-acl" class="nav-btn"><span>📋 מתארי אבטחה ב-Windows</span></button>
+                <button onclick="showTab('tab-os-basics')" id="btn-tab-os-basics" class="nav-btn active-nav"><span>⚙️ 5.1 מנגנוני הגנת יסוד ב-OS</span></button>
+                <button onclick="showTab('tab-linux')" id="btn-tab-linux" class="nav-btn"><span>🐧 5.2 בקרת גישה ב-Linux/Unix</span></button>
+                <button onclick="showTab('tab-windows')" id="btn-tab-windows" class="nav-btn"><span>🪟 5.3 בקרת גישה ב-Windows</span></button>
             </div>
         </div>
         <!-- Bottom Strips -->
         <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
             <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_4.html">
                 <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                <span>לפרק הקודם</span>
+                <span>הקודם</span>
             </a>
             <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_6.html">
-                <span>לפרק הבא</span>
+                <span>הבא</span>
                 <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
             </a>
         </div>
@@ -98,238 +105,340 @@
     <!-- Main Content -->
     <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
         <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
-            
-            <!-- TAB 1: Fundamentals -->
-            <section id="tab-fundamentals" class="tab-content active animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מנגנוני הגנת יסוד במערכת ההפעלה</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: טבעת האבטחה</h3>
-                            <p class="text-amber-800">מערכת ההפעלה היא ה"שומר הסף" המפריד בין החומרה הפיזית לבין תוכניות המשתמש. היא משתמשת בהפרדת סמכויות קשיחה (User Mode מול Kernel Mode) כדי להבטיח ששום תהליך לא יוכל להשתלט על המשאבים או לפגוע בתהליכים אחרים.</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
-                                <h4 class="text-xl font-bold text-blue-900 mb-3">1. הגנת זיכרון (Memory Protection)</h4>
-                                <ul class="list-disc list-inside mt-2 text-blue-800 space-y-2">
-                                    <li><strong>דרישה:</strong> שיתוף פעולה הדוק בין מערכת ההפעלה למעבד (החומרה) המבצע את הגישה הפיזית.</li>
-                                    <li><strong>הגנה מבוססת דפים (Pages):</strong> גישה דרך טבלת דפים המגדירה הרשאות R/W. חיסרון: דפים אינם תואמים לוגית לתוכנית.</li>
-                                    <li><strong>הגנה מבוססת מקטעים (Segments):</strong> חלוקה לוגית (פונקציות/משתנים) עם הרשאות מוגדרות R/W/X. המידע נשמר ומאומת במהירות באמצעות זיכרון אסוציאטיבי.</li>
-                                </ul>
-                            </div>
-                            
-                            <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-100">
-                                <h4 class="text-xl font-bold text-emerald-900 mb-3">2. הגנה על תהליכים (Process Protection)</h4>
-                                <ul class="list-disc list-inside mt-2 text-emerald-800 space-y-2">
-                                    <li>מניעת גישה משותפת מסוכנת בין תהליכי משתמשים שונים ובין משתמש לליבה.</li>
-                                    <li><strong>מצבי עבודה (Processor Modes):</strong> חלוקה ל-User Mode (מוגבל) ו-Kernel Mode (הרשאות מלאות).</li>
-                                    <li>פקודות קריטיות (כמו שינוי פסיקות - Interrupts Vector) מורשות לרוץ רק ב-Kernel Mode.</li>
-                                </ul>
-                            </div>
 
-                            <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
-                                <h4 class="text-xl font-bold text-purple-900 mb-3">3. הגנת התקני קלט/פלט (I/O) וקבצים</h4>
-                                <ul class="list-disc list-inside mt-2 text-purple-800 space-y-2">
-                                    <li><strong>I/O Protection:</strong> תהליכי משתמש אינם ניגשים ישירות לחומרה אלא הפעולות מתווכות דרך ה-Kernel Mode באופן מבוקר.</li>
-                                    <li><strong>File Protection:</strong> בשונה מזיכרון ותהליכים, הגנת קבצים מבוססת על מדיניות מבוזרת בה יוצר/בעל הקובץ קובע הרשאות גישה.</li>
-                                </ul>
+            <!-- TAB 1: OS Basics -->
+            <section id="tab-os-basics" class="tab-content active animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 5 • סעיף 5.1</span>
+                            <span>ארכיטקטורת חומרה ומערכת הפעלה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מנגנוני הגנת יסוד במערכת ההפעלה (OS Protection Mechanisms)</h2>
+                        <p class="text-slate-500 text-lg">הגנת זיכרון (דפים מול מקטעים), הפרדת תהליכים (User Mode מול Kernel Mode), פקודות מוגנות, והגנת קלט/פלט.</p>
+                    </header>
+
+                    <!-- NARRATIVE CONNECTION: FROM CHAPTER 4 TO CHAPTER 5 -->
+                    <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-r-4 border-cyan-400 p-6 rounded-2xl text-white shadow-md mb-8">
+                        <h3 class="text-xl font-bold text-cyan-300 mb-2 flex items-center gap-2">
+                            <span>🗺️</span> התמונה הגדולה: איך הגענו לכאן מפרק 4?
+                        </h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                            בפרק 4 ניסחנו את מודלי בקרת הגישה הלוגיים (DAC, RBAC, ומודלים מתמטיים צבאיים כמו Bell-LaPadula ו-Biba). אבל מודל מתמטי הוא רק תוכנית עבודה על נייר.
+                        </p>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            מי במציאות עומד בין תהליך שרץ במחשב לבין הדיסק הקשיח והזיכרון, ומוודא שהכללים הללו נאכפים בכל פקודת מעבד? <strong>המעבד (CPU) ומערכת ההפעלה!</strong>
+                            אם מערכת ההפעלה לא יודעת לבודד זיכרון או אם תוכנית יכולה לקפוץ ישירות לליבה, כל חוקי ההרשאות מתמוטטים. בפרק זה נגלה את החומות הפיזיות: טבעות ההגנה (Rings), דפדוף וחלוקת זיכרון, ניהול הרשאות בלינוקס, ומנוע ה-SRM של Windows!
+                        </p>
+                    </div>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: איך מונעים מתוכנית קטנה להפיל מחשב שלם?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            בימיה הראשונים של מערכת ה-DOS, כל תוכנית שהרצתם יכלה לכתוב ישירות לכל תא זיכרון במחשב, לדרוס את קוד מערכת ההפעלה, או לשלוח אותות הרסניים ישירות לדיסק הקשיח. שגיאה אחת קטנה בלולאה גרמה לקריסה טוטאלית של כל המחשב. 
+                            כדי לאפשר ריבוי משימות מודרני ואבטחה אמיתית, מהנדסי חומרה ומערכות הפעלה יצרו <strong>חומות ברזל פיזיות ברמת ה-CPU</strong>: הפרדה הרמטית בין תהליכי משתמש רגילים לבין ליבת המערכת (Kernel), והגנה על מרחב הזיכרון של כל תהליך.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. הגנת תהליכים: מצבי מעבד ופקודות מוגנות</h3>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">User Mode (מצב משתמש / Ring 3)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    המצב שבו רצות כל התוכנות הרגילות (דפדפן, מעבד תמלילים, נגן מוזיקה). במצב זה, ה-CPU חוסם כל ניסיון לגשת ישירות לחומרה או להריץ פקודות קריטיות. כל גישה למשאבי מערכת מחייבת קריאת מערכת (System Call) לליבה.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-slate-900 text-lg mb-2">Kernel Mode (מצב ליבה / Ring 0)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    המצב המיוחס ביותר שבו רצה ליבת מערכת ההפעלה ומנהלי ההתקנים (Drivers). יש לה גישה מלאה לכל תא בזיכרון הפיזי ולכל פקודת מעבד קיימת.
+                                </p>
                             </div>
                         </div>
-                    </section>
+
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-l-xl my-4 text-sm text-amber-950">
+                            <strong>פקודות מוגנות (Privileged Instructions):</strong> פקודות מעבד שמותר להריץ <strong>אך ורק ב-Kernel Mode</strong>. לדוגמה: שינוי טבלת פסיקות (Interrupt Descriptor Table - IDT), פקודת עצירת מעבד (HLT), שינוי אוגרי ניהול זיכרון (כגון CR3 ב-x86), ושינוי הרשאות I/O. ניסיון להריץ פקודה מוגנת ב-User Mode יקפיץ מיד חריגת חומרה (Trap) ויסיים את התהליך.
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. הגנת זיכרון: דפים (Pages) מול מקטעים (Segments)</h3>
+                        <p class="text-base">
+                            כיצד מערכת ההפעלה מונעת מתוכנית אחת לקרוא או לכתוב לזיכרון של תוכנית שכנה?
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-6 my-4">
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <strong class="text-blue-900 block text-lg mb-2">הגנה מבוססת דפים (Paging):</strong>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הזיכרון מחולק לגושים בגודל קבוע (לרוב 4KB). יחידת ניהול הזיכרון (MMU) ממפה כל כתובת וירטואלית לדף פיזי באמצעות טבלת דפים (Page Table). 
+                                    לכל דף מוצמדים ביטי הרשאה: <strong>R (Read), W (Write), X (Execute)</strong>. תהליך אינו יכול לגשת לשום כתובת מחוץ לטבלה שלו.
+                                </p>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
+                                <strong class="text-purple-900 block text-lg mb-2">הגנה מבוססת מקטעים (Segmentation):</strong>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הזיכרון מחולק ליחידות לוגיות בעלות משמעות לתוכנית ובגודל משתנה: מקטע קוד (Code Segment - R/X בלבד), מקטע נתונים (Data Segment - R/W), ומקטע מחסנית (Stack Segment). 
+                                    ההגנה נאכפת ע"י בדיקת גבולות (Base & Limit) בכל גישה לזיכרון אסוציאטיבי.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <div></div>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-linux-dac')">
+                    <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="chapter_4.html">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </a>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-linux')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
                 </div>
             </section>
 
-            <!-- TAB 2: LINUX DAC -->
-            <section id="tab-linux-dac" class="tab-content animate-fade-in">
+            <!-- TAB 2: Linux Security -->
+            <section id="tab-linux" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה ב-Linux/Unix (DAC)</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        
-                        <div class="space-y-6">
-                            <h4 class="text-2xl font-bold text-indigo-700 mb-3">משתמשים, קבוצות והרשאות</h4>
-                            <p>לכל קובץ בלינוקס מוגדרים שני בעלי הרשאה קבועים: משתמש יוצר (User/Owner) וקבוצה שויך אליה (Group). ההרשאות מיוצגות על ידי 9 ביטים המחולקים ל-3 קבוצות:</p>
-                            <ul class="list-disc list-inside mt-2 text-slate-600 font-medium">
-                                <li><strong>User (בעלים)</strong>: 3 ביטים לקביעת הרשאות ליוצר הקובץ.</li>
-                                <li><strong>Group (קבוצה)</strong>: 3 ביטים לקביעת הרשאות לחברי קבוצת הקובץ.</li>
-                                <li><strong>Others (אחרים)</strong>: 3 ביטים לקביעת הרשאות לכל שאר המשתמשים במערכת.</li>
-                            </ul>
-                            <p>כל קבוצה מקבלת הרשאות מסוג: קריאה (r), כתיבה (w), והרצה (x). בתיקיות, ביט ראשון נוסף מוצג כ-`d`.</p>
-                            
-                            <!-- SIMULATION CONTAINER FOR LINUX -->
-                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
-                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                                    סימולציה אינטראקטיבית: ניהול הרשאות ב-Linux
-                                </h3>
-                                <div id="deep-sim-linux-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
-                            </div>
-                            
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 5 • סעיף 5.2</span>
+                            <span>מודל ההרשאות הקלאסי</span>
                         </div>
-                    </section>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">בקרת גישה ב-Unix/Linux (DAC, Permissions, Sticky Bit & SetUID)</h2>
+                        <p class="text-slate-500 text-lg">שלישיות ההרשאות (rwx), ייצוג אוקטלי (Chmod), ביט הספרייה, הביט הדביק (Sticky Bit) והסכנות של SetUID/SetGID.</p>
+                    </header>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: איך 9 ביטים מנהלים מיליוני שרתי ענן?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            מודל ההרשאות של לינוקס ויוניקס תוכנן בשנות ה-70 של המאה הקודמת, והוא כה אלגנטי, חסכוני ויעיל שהוא מנהל עד היום את רוב שרתי האינטרנט בעולם. 
+                            המודל מחלק את העולם לשלוש קבוצות משתמשים ולשלוש פעולות בסיסיות (קריאה, כתיבה והרצה). אבל מעבר לבסיס, לינוקס מחזיקה ביטים מיוחדים (Special Bits) שפותרים בעיות שיתוף קבצים וניהול הרשאות – אך גם פותחים דלתות להסלמת הרשאות חמורה (Privilege Escalation). בואו נבין אותם לעומק.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. מבנה מחרוזת ההרשאות (10 תווים)</h3>
+                        <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-center text-xl tracking-widest my-4 border border-slate-700">
+                            <span class="text-amber-400 font-bold">d</span>
+                            <span class="text-emerald-400 font-bold">rwx</span>
+                            <span class="text-blue-400 font-bold">r-x</span>
+                            <span class="text-purple-400 font-bold">r--</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm my-4">
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-amber-700 block mb-1">תו 1: סוג הקובץ</strong>
+                                <span><code>-</code> עבור קובץ רגיל, <code>d</code> עבור ספרייה (Directory).</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-emerald-700 block mb-1">תווים 2-4: Owner (u)</strong>
+                                <span>הרשאות הבעלים שיצר את הקובץ.</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-blue-700 block mb-1">תווים 5-7: Group (g)</strong>
+                                <span>הרשאות קבוצת המשתמשים המשויכת לקובץ.</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-purple-700 block mb-1">תווים 8-10: Others (o)</strong>
+                                <span>הרשאות כל שאר המשתמשים במערכת (העולם).</span>
+                            </div>
+                        </div>
+
+                        <!-- Sticky Bit & SetUID -->
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. הביטים המיוחדים (Special Bits)</h3>
+                        <div class="space-y-4 my-4">
+                            <!-- Sticky Bit -->
+                            <div class="bg-blue-50 border-r-4 border-blue-600 p-5 rounded-l-xl text-sm">
+                                <h4 class="font-bold text-blue-950 text-base mb-1 flex items-center gap-2">
+                                    <span>📌</span> הביט הדביק (Sticky Bit - `t` / `1000`)
+                                </h4>
+                                <p class="text-slate-700 leading-relaxed">
+                                    בספרייה ציבורית שבה לכולם יש הרשאת כתיבה (כמו <code>/tmp</code>), משתמש רגיל עלול למחוק קבצים של משתמשים אחרים. 
+                                    כאשר מפעילים את ה-Sticky Bit על הספרייה (מסומן כ-<code>t</code> בסוף), <strong>רק בעל הקובץ המקורי או משתמש ה-root רשאים למחוק או לשנות את שמו של הקובץ!</strong>
+                                </p>
+                            </div>
+
+                            <!-- SetUID -->
+                            <div class="bg-rose-50 border-r-4 border-rose-600 p-5 rounded-l-xl text-sm">
+                                <h4 class="font-bold text-rose-950 text-base mb-1 flex items-center gap-2">
+                                    <span>👑</span> ביט SetUID (`s` / `4000`) ו-SetGID (`2000`)
+                                </h4>
+                                <p class="text-slate-700 leading-relaxed mb-2">
+                                    כאשר מריצים קובץ רגיל, התהליך מקבל את ההרשאות של <strong>המשתמש שהריץ אותו</strong>. 
+                                    אך כאשר דולק ביט ה-SetUID, <strong>התהליך רץ תחת ההרשאות של בעל הקובץ (Owner)!</strong>
+                                </p>
+                                <p class="text-xs text-rose-800 bg-white p-3 rounded-lg border border-rose-200">
+                                    <strong>מקרה בוחן מרכזי:</strong> הפקודה <code>passwd</code> בבעלות root עם SetUID. כאשר משתמש רגיל מריץ אותה כדי להחליף סיסמה, התוכנית רצה זמנית עם הרשאות root כדי שתוכל לכתוב לקובץ <code>/etc/shadow</code>. 
+                                    <strong>הסכנה:</strong> אם בתוכנית כזו יש באג של גלישת חוצץ, התוקף ישיג שליטת root מלאה על כל השרת!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 5.1: Linux Permissions & Chmod Calculator -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-emerald-400">🐧</span> סימולציה אינטראקטיבית 5.1: מחשבון הרשאות לינוקס ופקודת Chmod
+                            </h3>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30">מנוע הרשאות חי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            הקליקו על מתגי ההרשאות (Read, Write, Execute) עבור הבעלים, הקבוצה והאחרים, וראו בזמן אמת כיצד מחושב הקוד האוקטלי ואיזו פקודת `chmod` נוצרת.
+                        </p>
+                        <!-- MISSING CONTAINER FIXED HERE! -->
+                        <div id="deep-sim-linux-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-fundamentals')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-os-basics')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-linux-priv')">
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-windows')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
                 </div>
             </section>
 
-            <!-- TAB 3: LINUX PRIV -->
-            <section id="tab-linux-priv" class="tab-content animate-fade-in">
+            <!-- TAB 3: Windows Security -->
+            <section id="tab-windows" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הרשאות מתקדמות בלינוקס</h2>
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 5 • סעיף 5.3</span>
+                            <span>ארכיטקטורת האבטחה הארגונית</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">בקרת גישה ב-Windows (SRM, Access Token, DACL/SACL & ACE)</h2>
+                        <p class="text-slate-500 text-lg">ארכיטקטורת SRM/LSA/SAM, אסימון אבטחה (Access Token), מתארי אבטחה, ואלגוריתם הערכת הגישה המלא.</p>
                     </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        
-                        <div class="space-y-6">
-                            <div class="bg-rose-50 p-6 rounded-xl border border-rose-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-rose-500"></div>
-                                <h4 class="text-xl font-bold text-rose-900 mb-3">הביט הדביק (The Sticky Bit)</h4>
-                                <p class="text-rose-800">מסומן בתיקייה משותפת באות `t` או `T`. הוא מבטיח הגנה קריטית שבה <strong>רק בעל הקובץ המקורי (או ה-root) מורשה למחוק קובץ מהתיקייה</strong>, גם אם למשתמשים אחרים בקבוצה יש הרשאת כתיבה מלאה (`w`) בתיקייה המשותפת.</p>
-                                <p class="text-sm mt-2 text-rose-700 font-bold">דוגמה קלאסית: תיקיית `/tmp/` המשמשת את כלל המשתמשים.</p>
+
+                    <!-- Motivation Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
+                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                            <span>🎯</span> מוטיבציה: איך ארגון עם 100,000 עובדים מנהל הרשאות מורכבות?
+                        </h3>
+                        <p class="text-slate-700 leading-relaxed text-base">
+                            בעוד שמודל ההרשאות של לינוקס הוא פשוט ותמציתי (בעלים, קבוצה ושאר העולם), בסביבה ארגונית מבוססת Windows נדרשת גמישות עצומה: לאפשר למשתמש מסוים לקרוא קובץ, לאסור זאת במפורש על משתמש אחר, לנהל יומן ביקורת של ניסיונות כניסה, ולנהל את כל המחשבים ברשת תחת שרת מרכזי (Active Directory). 
+                            מערכת ההפעלה Windows תכננה לשם כך מנגנון מתוחכם ביותר המבוסס על אסימוני אבטחה (Access Tokens), מתארי אבטחה (Security Descriptors) ורשומות ACE מסוג Allow ו-Deny. בואו ננתח את האלגוריתם.
+                        </p>
+                    </div>
+
+                    <!-- Core Explanations -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2">1. רכיבי הליבה של ארכיטקטורת האבטחה</h3>
+                        <div class="grid md:grid-cols-3 gap-4 my-4 text-sm">
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-blue-900 block mb-1">SRM (Security Reference Monitor):</strong>
+                                <span>רכיב בליבת המערכת (Kernel) האחראי באופן בלעדי על אכיפת כלל בדיקות הגישה ורישום הודעות ביקורת.</span>
                             </div>
-                            
-                            <div class="bg-amber-50 p-6 rounded-xl border border-amber-100 relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
-                                <h4 class="text-xl font-bold text-amber-900 mb-3">הגברת זכויות (Privilege Escalation - SetUID / SetGID)</h4>
-                                <p class="text-amber-800">מנגנוני <strong>SetUID</strong> (Set User ID) ו-<strong>SetGID</strong> מאפשרים הרצת קובץ תחת הרשאות הבעלים במקום המשתמש המריץ.</p>
-                                <ul class="list-disc list-inside mt-3 space-y-2 text-amber-900">
-                                    <li>כאשר ביט SetUID מוגדר על קובץ הרצה (מסומן באות `s` בהרשאות ה-User), התוכנית תרוץ תחת ה-UID של בעל הקובץ (למשל, root), ולא תחת המזהה של מי שהריץ אותה.</li>
-                                    <li><strong>מטרה:</strong> לאפשר למשתמשים רגילים לבצע משימות מוגדרות מראש המצריכות הרשאות מנהל לזמן מוגבל (כמו הרצת הפקודה `passwd` כדי לעדכן את סיסמתם).</li>
-                                </ul>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-blue-900 block mb-1">LSA (Local Security Authority):</strong>
+                                <span>תהליך במרחב המשתמש המנהל את מדיניות האבטחה המקומית ומייצר את אסימוני האבטחה (Tokens) בעת התחברות.</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <strong class="text-blue-900 block mb-1">SAM (Security Account Manager):</strong>
+                                <span>בסיס הנתונים המקומי המאחסן את שמות המשתמשים וגיבובי הסיסמאות של המחשב.</span>
                             </div>
                         </div>
-                    </section>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">2. אסימון אבטחה (Access Token) והתחזות (Impersonation)</h3>
+                        <p class="text-base leading-relaxed">
+                            בעת כניסת המשתמש למערכת, ה-LSA מייצר עבורו <strong>Access Token</strong> אישי. כל תהליך שהמשתמש מפעיל יורש העתק של אסימון זה. האסימון מכיל:
+                        </p>
+                        <ul class="list-disc list-inside space-y-1.5 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <li><strong>User SID:</strong> מזהה האבטחה הייחודי של המשתמש.</li>
+                            <li><strong>Group SIDs:</strong> רשימת כל קבוצות האבטחה שהמשתמש חבר בהן.</li>
+                            <li><strong>Privileges:</strong> הרשאות מיוחדות שהוקצו לו (למשל: הרשאת גיבוי, שינוי שעון מערכת).</li>
+                        </ul>
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-4 rounded-l-xl text-xs text-indigo-950 my-3">
+                            <strong>מנגנון ההתחזות (Impersonation):</strong> שרת Windows המספק שירותים למספר לקוחות במקביל יכול להחליף זמנית את האסימון של חוט הביצוע (Thread) באסימון של הלקוח הפונה, ובכך לבצע פעולות בשמו תחת ההרשאות המדויקות של הלקוח!
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 border-b pb-2 mt-8">3. מתאר אבטחה (Security Descriptor): DACL מול SACL</h3>
+                        <p class="text-base">
+                            לכל עצם ב-Windows (קובץ, מפתח ברג'יסטרי, שירות) צמוד <strong>Security Descriptor</strong> המכיל:
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-4 my-3 text-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong class="text-emerald-900 block mb-1">DACL (Discretionary ACL):</strong>
+                                <p class="text-slate-600">קובע <strong>למי מותר או אסור לגשת לעצם</strong>. מורכב מרשומות ACE מסוג <code>Access-Allowed</code> ו-<code>Access-Denied</code>.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong class="text-amber-900 block mb-1">SACL (System ACL):</strong>
+                                <p class="text-slate-600">קובע <strong>מה לתעד ביומן הביקורת</strong> (Audit Log) – למשל, לתעד כל ניסיון כתיבה שנכשל לקובץ זה.</p>
+                            </div>
+                        </div>
+
+                        <!-- ACE Evaluation Algorithm -->
+                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl my-4 text-sm text-slate-700">
+                            <h4 class="font-bold text-slate-900 text-base mb-2">אלגוריתם הערכת הגישה של ה-SRM</h4>
+                            <p class="mb-2">כאשר תהליך מבקש לפתוח קובץ, ה-SRM עובר על רשומות ה-ACE ב-DACL מלמעלה למטה:</p>
+                            <ol class="list-decimal list-inside space-y-1 text-xs">
+                                <li><strong>עדיפות ל-Deny:</strong> אם נמצאה רשומת <code>Access-Denied</code> המתאימה למשתמש או לאחת מהקבוצות שלו עבור ההרשאה המבוקשת – <strong>הגישה נחסמת מיד (Access Denied)!</strong></li>
+                                <li><strong>צבירת Allow:</strong> אם נמצאו רשומות <code>Access-Allowed</code>, ההרשאות מצטברות. ברגע שכל ההרשאות המבוקשות כוסו – <strong>הגישה מאושרת (Access Granted)</strong>.</li>
+                                <li><strong>סיום הטבלה (Default Deny):</strong> אם הגענו לסוף הרשימה וטרם כוסו כל ההרשאות המבוקשות – הגישה נדחית!</li>
+                                <li><strong>בדיקה חד-פעמית (Handle Open):</strong> הבדיקה מתבצעת <strong>פעם אחת בלבד בעת פתיחת ה-Handle</strong> לקובץ. שינוי הרשאות שבוצע לאחר מכן לא ישפיע על קובץ שכבר פתוח בזיכרון (חשיפה ל-TOCTTOU).</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- SIMULATION 5.2: Windows SRM & Token Simulation -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-blue-400">🪟</span> סימולציה אינטראקטיבית 5.2: אלגוריתם SRM ובדיקת רשומות DACL
+                            </h3>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1 rounded-full border border-blue-500/30">מנוע SRM חי</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            החליפו בין משתמשים (Alice, Bob) בעלי קבוצות שונות ב-Token. נסו לבצע קריאה או כתיבה וראו כיצד ה-SRM עובר על רשומות ה-DACL ומכריע.
+                        </p>
+                        <div id="deep-sim-win-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+                    </div>
+
                 </div>
+
+                <!-- NARRATIVE BRIDGE TO CHAPTER 6 -->
+                <div class="my-10 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-2 border-rose-400/60 p-8 rounded-3xl shadow-2xl text-white relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">🚀</span>
+                        <h3 class="text-2xl font-black text-rose-300">הגשר לפרק הבא: הסדק בחומה – פגיעות תוכנה (Vulnerabilities)</h3>
+                    </div>
+                    <p class="text-slate-300 text-base leading-relaxed mb-4">
+                        בפרק 5 ראינו שמערכת ההפעלה והחומרה מציבות חומות מגן אדירות: טבעות הגנה (Rings), בידוד זיכרון וירטואלי, ואימות אסימונים קפדני בכל קריאת מערכת.
+                    </p>
+                    <div class="p-4 bg-rose-500/10 border-r-4 border-rose-400 rounded-l-xl text-rose-200 text-base font-semibold mb-4">
+                        "אז איך בכל זאת האקרים מצליחים להשתלט על שרתים מאובטחים לחלוטין שמריצים Windows או Linux מודרניים? התשובה המרה היא: התוכנות שבני אדם כותבים מלאות בבאגים! אם תוכנה לגיטימית שרצה בהרשאות גבוהות (כמו שרת Web או שירות מערכת) מקבלת קלט מהמשתמש בלי לבדוק את הגודל שלו – תוקף יכול להציף את הזיכרון, לדרוס את מחסנית המעבד (Stack Buffer Overflow), ולחטוף את סדר הביצוע של התוכנית!"
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        בפרק 6 נלמד את האנטומיה של פגיעויות תוכנה: מגלישות חוצץ בזיכרון המעבד, דרך הזרקת Shellcode ושרשראות ROP מתוחכמות, ועד לפגיעויות הזרקה באפליקציות Web כמו Command Injection, SQL Injection ו-XSS!
+                    </p>
+                </div>
+
+                <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-linux-dac')">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-linux')">
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-win-arch')">
+                    <a class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" href="chapter_6.html">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
-
-            <!-- TAB 4: WIN ARCH -->
-            <section id="tab-win-arch" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">ארכיטקטורת אבטחה ב-Windows</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
-                                <h4 class="text-xl font-bold text-indigo-900 mb-3">SRM (Security Reference Monitor)</h4>
-                                <p class="text-indigo-800">רכיב הליבה (Kernel Mode) המפקח, בודק ומאשר בפועל כל ניסיון גישה של תהליך למשאב במערכת Windows.</p>
-                            </div>
-                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
-                                <h4 class="text-xl font-bold text-indigo-900 mb-3">LSA & SAM</h4>
-                                <p class="text-indigo-800">רכיבים הפועלים ב-User Mode: מאמתים זהויות, מנהלים את הפוליטיקות המקומיות, ומייצרים אסימוני אבטחה (Access Tokens).</p>
-                            </div>
-                        </div>
-
-                        <div class="mt-8">
-                            <h4 class="text-2xl font-bold text-slate-800 mb-4">ניהול זהויות ואסימונים</h4>
-                            <ul class="space-y-4">
-                                <li class="bg-slate-50 p-5 rounded-lg border border-slate-200">
-                                    <h5 class="font-bold text-slate-800">מנגנון ה-Registry</h5>
-                                    <p class="text-sm text-slate-600">קובץ מערכת מרכזי המאחסן את כלל מתארי ההגנה (Security Descriptors) וברירות המחדל של העצמים במערכת.</p>
-                                </li>
-                                <li class="bg-slate-50 p-5 rounded-lg border border-slate-200">
-                                    <h5 class="font-bold text-slate-800">Active Directory (AD)</h5>
-                                    <p class="text-sm text-slate-600">שירות מדריך מרכזי המנהל באופן ריכוזי רשתות מבוזרות בצורה סקילבילית (Domain), שחוסכת שכפול פרטי התחברות לכל מכונה. האימות ברשת מתבצע בעזרת Kerberos v5.</p>
-                                </li>
-                                <li class="bg-slate-50 p-5 rounded-lg border border-slate-200">
-                                    <h5 class="font-bold text-slate-800">אסימון האבטחה (Access Token)</h5>
-                                    <p class="text-sm text-slate-600">נוצר בעת ההתחברות ומכיל SID אישי, SIDs של קבוצות, הרשאות ניהוליות ותוקף. כל תהליך יורש עותק של אסימון האבטחה כדי לייצג את הלקוח.</p>
-                                </li>
-                                <li class="bg-slate-50 p-5 rounded-lg border border-slate-200">
-                                    <h5 class="font-bold text-slate-800">התחזות (Impersonation)</h5>
-                                    <p class="text-sm text-slate-600">מנגנון המאפשר לשנות זמנית את האסימון המשויך לחוט (Thread) ספציפי בתהליך שרת לאסימון של הלקוח הפונה אליו, כדי להגביל את הרשאותיו למשאבים מתאימים.</p>
-                                </li>
-                            </ul>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-linux-priv')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-win-acl')">
-                        <span>הבא</span>
-                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                    </button>
-                </div>
-            </section>
-
-            <!-- TAB 5: WIN ACL -->
-            <section id="tab-win-acl" class="tab-content animate-fade-in">
-                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
-                    <header class="mb-12 border-b pb-6">
-                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה ומתארי אבטחה ב-Windows</h2>
-                    </header>
-                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
-                        
-                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
-                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: כרטיסייה אישית לכל קובץ</h3>
-                            <p class="text-amber-800">ב-Windows לכל אובייקט (קובץ, תיקייה, מפתח רג'יסטרי) מוצמד "מתאר אבטחה" (Security Descriptor). זהו מעין כרטיס המגדיר במדויק מי הבעלים, למי מותר לגשת לתוכן (DACL) ומה צריך לתעד ביומן המערכת (SACL).</p>
-                        </div>
-                        
-                        <div class="space-y-6">
-                            <ul class="space-y-4">
-                                <li class="bg-emerald-50 p-4 rounded-xl border border-emerald-100"><strong class="block text-emerald-900">DACL (Discretionary ACL)</strong> רשימת בקרת הגישה המגדירה מי מורשה ומי חסום מגישה לאובייקט.</li>
-                                <li class="bg-rose-50 p-4 rounded-xl border border-rose-100"><strong class="block text-rose-900">SACL (System ACL)</strong> רשימת בקרת מערכת המגדירה אילו אירועי גישה יתועדו בלוגים לצרכי Auditing.</li>
-                                <li class="bg-blue-50 p-4 rounded-xl border border-blue-100"><strong class="block text-blue-900">רשומות ACE (Access Control Entries)</strong> השורות המרכיבות את ה-ACL. כל ACE מגדיר חוק Allow או Deny, ולרזולוציות עדינות כגון: Read (R), Write (W), Execute (X), Delete (D), Change Permissions (P), Take Ownership (O).</li>
-                            </ul>
-                            
-                            <div class="mt-6 border-t border-slate-200 pt-6">
-                                <h4 class="text-2xl font-bold text-slate-800 mb-4">אלגוריתמי הערכת הגישה ב-Windows</h4>
-                                <ol class="list-decimal list-inside space-y-3 text-slate-600 font-medium">
-                                    <li><strong>חישוב גישה מקסימלית:</strong> מעבר על כלל ה-ACEs, איחוד (Union) חוקי ה-Allow וניכוי חוקי ה-Deny לקבלת מסכת הגישה המקסימלית המותרת.</li>
-                                    <li><strong>בדיקה חד-פעמית:</strong> בדיקת החוקיות מבוצעת על ידי ה-SRM אך ורק <strong>פעם אחת בעת פתיחת החיבור (Handle)</strong> אל האובייקט. החלטת הגישה נרשמת ואינה מוערכת מחדש לאורך השימוש (מה שחוסך משאבים, אך עשוי להיות חשוף לחולשת פער זמנים TOCTTOU).</li>
-                                </ol>
-                            </div>
-                            
-                            <!-- SIMULATION CONTAINER FOR WINDOWS -->
-                            <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-xl">
-                                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                                    סימולציה אינטראקטיבית: מתארי אבטחה ב-Windows
-                                </h3>
-                                <div id="deep-sim-win-container" class="w-full bg-white rounded-xl overflow-hidden min-h-[400px]"></div>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-                <div class="w-full flex justify-between items-center pb-8 relative z-50">
-                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-win-arch')">
-                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                        <span>הקודם</span>
-                    </button>
-                    <div></div>
+                    </a>
                 </div>
             </section>
 
@@ -345,20 +454,34 @@
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
-            const selectedTab = document.getElementById(tabId);
-            if (selectedTab) {
-                selectedTab.classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
             }
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active-nav');
             });
             const activeBtn = document.getElementById('btn-' + tabId);
-            if(activeBtn) activeBtn.classList.add('active-nav');
-            
+            if (activeBtn) {
+                activeBtn.classList.add('active-nav');
+            }
+
             document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (window.innerWidth < 1024) {
+                document.body.classList.add('sidebar-collapsed');
+            }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                showTab(hash);
+            }
+        });
     </script>
+    <!-- Chapter 5 Deep Simulations -->
     <script src="assets/js/deep_simulations/sim_5_1_linux.js"></script>
     <script src="assets/js/deep_simulations/sim_5_2_win.js"></script>
 </body>

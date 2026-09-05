@@ -154,3 +154,11 @@ window.initBibaSim = function() {
     updateProcess();
     renderObjects();
 };
+
+// Safe Auto-Initialization (Zero-Point standard)
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initBibaSim);
+} else {
+    window.initBibaSim();
+}
+
