@@ -133,33 +133,70 @@
             animation: silver-waves 3s linear infinite;
         }
 
-        /* Spinning Rainbow Animation */
+        /* Spinning & Shifting Dynamic Cyber Green Animation */
         @keyframes spin-rainbow {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
 
+        @keyframes shiftingGreenBorder {
+            0% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));
+            }
+            50% {
+                background-position: 100% 50%;
+                filter: drop-shadow(0 0 20px rgba(52, 211, 153, 0.7));
+            }
+            100% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));
+            }
+        }
+
+        /* Dynamic Shifting Green Bounding Border for Course Hero Card */
+        .green-shifting-border-card {
+            position: relative;
+            border-radius: 28px;
+            padding: 3px;
+            background: linear-gradient(90deg, #059669, #10b981, #34d399, #a3e635, #10b981, #059669);
+            background-size: 300% 300%;
+            animation: shiftingGreenBorder 5s ease infinite alternate;
+            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.2);
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .green-shifting-border-card > .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Other Courses Button - Shifting Green Border instead of Rainbow */
         .rainbow-spin-bg {
             position: absolute;
             inset: 0;
             border-radius: 50%;
             padding: 3px;
-            background: conic-gradient(from 0deg, #ff0000, #ff8000, #ffff00, #00ff00, #0000ff, #8000ff, #ff0000);
+            background: conic-gradient(from 0deg, #059669, #10b981, #34d399, #a3e635, #10b981, #047857, #6ee7b7, #059669);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             animation: spin-rainbow 4s linear infinite;
             pointer-events: none;
             z-index: 0;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
         }
 
-        /* Cyber Shield Container */
+        /* Cyber Shield Container - Heroic Balanced Dimensions */
         .shield-container {
             position: relative;
             width: 100%;
-            max-width: 760px;
+            max-width: 505px;
             aspect-ratio: 1 / 1;
             margin: 0 auto;
+            z-index: 30;
         }
 
         /* Animated Passing Lights (Circuit / Laser energy streams) */
@@ -189,7 +226,7 @@
             transform: translate(-50%, -50%);
             width: 54px;
             height: 54px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(12px);
             border-radius: 50%;
             display: flex;
@@ -201,7 +238,7 @@
             z-index: 45;
             text-decoration: none;
             transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.2);
         }
 
         .chapter-node::before {
@@ -319,62 +356,437 @@
             transition: stroke 0.2s ease;
         }
 
-        /* Dynamic Ambient Cyber Threat Tags (Radar Defense Field) */
-        .threats-radar-field {
+        /* Vector Graphic Layers */
+
+        .shield-svg, .swords-svg {
             position: absolute;
-            inset: -40px -20px;
-            pointer-events: none;
-            overflow: visible;
-            z-index: 15;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
         }
 
-        .cyber-threat-tag {
+        .swords-svg { z-index: 10; }
+        .shield-svg { z-index: 20; }
+
+        /* ================= CYBER MONITOR FRAME & CHASSIS (FULLSCREEN WIDESCREEN) ================= */
+        .cyber-monitor-wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .cyber-monitor-frame {
+            position: relative;
+            width: 100%;
+            border-radius: 26px;
+            padding: 12px 16px 16px 16px;
+            background: linear-gradient(180deg, #13241e 0%, #0c1c17 40%, #030f0b 100%);
+            border: 5px solid #1a382e;
+            box-shadow: 0 35px 95px -15px rgba(0, 0, 0, 0.92), 0 0 35px rgba(16, 185, 129, 0.14), inset 0 2px 4px rgba(255, 255, 255, 0.18), inset 0 -4px 6px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .monitor-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.35rem 0.75rem;
+            margin-bottom: 0.65rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+            font-family: 'Rubik', monospace;
+            font-size: 0.72rem;
+            color: #a7f3d0;
+        }
+
+        .webcam-module {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background: #020c09;
+            border: 1px solid #132e25;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Widescreen Rectangular SOC Platform Monitor Screen */
+        .cyber-monitor-screen {
+            position: relative;
+            width: 100%;
+            height: 720px;
+            min-height: 660px;
+            border-radius: 18px;
+            background: #020c08;
+            border: 2px solid #0d543f;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.98), 0 0 40px rgba(16, 185, 129, 0.18);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .cyber-monitor-screen {
+                height: auto;
+                min-height: 620px;
+            }
+        }
+
+        /* SOC Platform Multi-Tier Tactical Cyber Grid with Dynamic Ambient Pulse */
+        .soc-grid-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            background-color: #020d09;
+            background-image: 
+                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.08) 50%, transparent 80%),
+                radial-gradient(circle at 15% 30%, rgba(52, 211, 153, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 70%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+                linear-gradient(rgba(16, 185, 129, 0.10) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.10) 1px, transparent 1px),
+                linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+            animation: socGridPulse 16s ease-in-out infinite alternate;
+        }
+
+        @keyframes socGridPulse {
+            0% { filter: brightness(1) hue-rotate(0deg); }
+            50% { filter: brightness(1.14) hue-rotate(10deg); }
+            100% { filter: brightness(0.96) hue-rotate(-8deg); }
+        }
+
+        /* Tactical Coordinate Crosshairs in Corners */
+        .soc-crosshairs {
+            position: absolute;
+            inset: 12px;
+            pointer-events: none;
+            z-index: 8;
+        }
+        .soc-crosshair-mark {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: rgba(52, 211, 153, 0.65);
+            pointer-events: none;
+        }
+        .soc-crosshair-mark.tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
+        .soc-crosshair-mark.tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; }
+        .soc-crosshair-mark.bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; }
+        .soc-crosshair-mark.br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
+
+        /* SOC Top Ticker Strip */
+        .soc-top-ticker {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background: rgba(2, 20, 15, 0.88);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.25rem;
+            font-family: 'Rubik', monospace;
+            font-size: 0.68rem;
+            z-index: 25;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* SOC Rotating Radar Sweep & Concentric Rings */
+        .soc-radar-circles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 760px;
+            height: 760px;
+            border-radius: 50%;
+            border: 1px dashed rgba(16, 185, 129, 0.22);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .soc-radar-circles::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 580px;
+            height: 580px;
+            border-radius: 50%;
+            border: 1px solid rgba(16, 185, 129, 0.16);
+        }
+
+        .soc-radar-circles::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 1px dashed rgba(16, 185, 129, 0.14);
+        }
+
+        .soc-radar-sweep {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 380px;
+            height: 380px;
+            transform-origin: top left;
+            background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.16) 0deg, transparent 65deg, transparent 360deg);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+            animation: radarRotate 14s linear infinite;
+        }
+
+        @keyframes radarRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* SOC Telemetry HUD Consoles on Flanks (Sits in background behind popping tags) */
+        .soc-hud-panel {
+            position: absolute;
+            top: 2.6rem;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            background: rgba(2, 22, 16, 0.75);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: 'Rubik', monospace;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(16, 185, 129, 0.1);
+            pointer-events: none;
+            user-select: none;
+            width: 255px;
+        }
+
+        .soc-hud-panel.left-hud {
+            left: 1.25rem;
+            text-align: left;
+        }
+
+        .soc-hud-panel.right-hud {
+            right: 1.25rem;
+            text-align: right;
+        }
+
+        .soc-hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 800;
+            color: #34d399;
+            font-size: 0.72rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+            padding-bottom: 0.3rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .soc-log-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-family: 'Rubik', monospace;
+            font-size: 0.62rem;
+            background: rgba(0, 10, 7, 0.65);
+            padding: 0.45rem 0.55rem;
+            border-radius: 6px;
+            border: 1px solid rgba(16, 185, 129, 0.18);
+            margin: 0.2rem 0;
+        }
+
+        .soc-hud-stat {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Screen Glass Glare & CRT Scanlines Layer */
+        .monitor-glass-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 28;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 35%, transparent 65%),
+                        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 3px);
+        }
+
+        /* Screen Flash Overlay Layer (Red for Threats / Green for Defenses) */
+        .monitor-flash-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 75;
+            opacity: 0;
+            transition: opacity 0.1s ease-out;
+        }
+
+        .monitor-flash-layer.active-red {
+            animation: flashPulseRed 0.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+        }
+
+        .monitor-flash-layer.active-green {
+            animation: flashPulseGreen 0.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+        }
+
+        @keyframes flashPulseRed {
+            0% {
+                opacity: 1;
+                background: radial-gradient(circle at center, rgba(239, 68, 68, 0.55) 0%, rgba(185, 28, 28, 0.35) 60%, rgba(127, 29, 29, 0.5) 100%);
+                box-shadow: inset 0 0 120px rgba(220, 38, 38, 0.9);
+            }
+            100% {
+                opacity: 0;
+                background: transparent;
+                box-shadow: none;
+            }
+        }
+
+        @keyframes flashPulseGreen {
+            0% {
+                opacity: 1;
+                background: radial-gradient(circle at center, rgba(16, 185, 129, 0.55) 0%, rgba(5, 150, 105, 0.35) 60%, rgba(4, 120, 87, 0.5) 100%);
+                box-shadow: inset 0 0 120px rgba(16, 185, 129, 0.9);
+            }
+            100% {
+                opacity: 0;
+                background: transparent;
+                box-shadow: none;
+            }
+        }
+
+        /* Monitor Chin and Stand */
+        .monitor-chin {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.5rem 0.25rem 1.5rem;
+            color: #64748b;
+            font-family: 'Rubik', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .monitor-stand-neck {
+            width: 8rem;
+            height: 2.25rem;
+            background: linear-gradient(90deg, #132721 0%, #1e3a31 50%, #132721 100%);
+            border-left: 1px solid #2d5548;
+            border-right: 1px solid #2d5548;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .monitor-stand-base {
+            width: 24rem;
+            max-width: 85%;
+            height: 1.15rem;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #0a1714 0%, #1e3a31 50%, #0a1714 100%);
+            border: 1px solid #2d5548;
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        /* ================= DYNAMIC AMBIENT CONCEPT TAGS (OUTSIDE SHIELD ONLY) ================= */
+        .threats-radar-field {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: visible;
+            z-index: 35;
+        }
+
+        .cyber-concept-tag {
             position: absolute;
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
             padding: 0.35rem 0.75rem;
             border-radius: 0.65rem;
-            background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
             white-space: nowrap;
             user-select: none;
             pointer-events: auto;
-            cursor: default;
+            cursor: pointer;
             font-family: 'Heebo', sans-serif;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            animation: threatPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+            animation: conceptPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            z-index: 45;
         }
 
-        .cyber-threat-tag:hover {
-            transform: scale(1.12) !important;
-            z-index: 60;
+        .cyber-concept-tag:hover {
+            transform: scale(1.15) translateY(-2px) !important;
+            z-index: 70;
         }
 
-        .cyber-threat-tag.bursting {
-            animation: threatBurstOut 0.4s ease-out forwards;
+        /* Red/Amber Threat Variant */
+        .cyber-concept-tag.is-threat {
+            background: rgba(26, 8, 12, 0.92);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(239, 68, 68, 0.25);
+        }
+        .cyber-concept-tag.is-threat:hover {
+            background: rgba(45, 10, 16, 0.98);
+            border-color: #f87171;
+            box-shadow: 0 6px 26px rgba(239, 68, 68, 0.65);
         }
 
-        @keyframes threatPopIn {
+        /* Emerald/Green Defense Variant */
+        .cyber-concept-tag.is-defense {
+            background: rgba(3, 35, 26, 0.92);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.25);
+            color: #a7f3d0;
+        }
+        .cyber-concept-tag.is-defense:hover {
+            background: rgba(6, 78, 59, 0.98);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 6px 26px rgba(16, 185, 129, 0.65);
+        }
+
+        .cyber-concept-tag.bursting {
+            animation: conceptBurstOut 0.4s ease-out forwards;
+        }
+
+        @keyframes conceptPopIn {
             0% {
                 opacity: 0;
-                transform: scale(0.4) translateY(10px);
+                transform: scale(0.35) translateY(8px);
             }
             70% {
                 opacity: 1;
                 transform: scale(1.08) translateY(-2px);
             }
             100% {
-                opacity: 0.95;
+                opacity: 0.96;
                 transform: scale(1) translateY(0);
             }
         }
 
-        @keyframes threatBurstOut {
+        @keyframes conceptBurstOut {
             0% {
-                opacity: 0.95;
+                opacity: 0.96;
                 transform: scale(1);
                 filter: brightness(1);
             }
@@ -390,16 +802,60 @@
             }
         }
 
-        .shield-svg, .swords-svg {
+        /* ================= ACADEMIC CONCEPT INTEL MODAL ================= */
+        .concept-modal-overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            animation: fadeInModal 0.25s ease-out forwards;
         }
 
-        .swords-svg { z-index: 10; }
-        .shield-svg { z-index: 20; }
+        .concept-modal-overlay.hidden {
+            display: none;
+        }
+
+        .concept-modal-dialog {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            background: rgba(15, 23, 42, 0.97);
+            border-radius: 20px;
+            border: 1.5px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(56, 189, 248, 0.2);
+            overflow: hidden;
+            animation: zoomInModal 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .concept-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomInModal {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
     </style>
 
     <script src="theme-manager.js"></script>
@@ -429,11 +885,11 @@
             <div class="absolute inset-0 silver-waves-bg pointer-events-none z-0"></div>
 
             <div
-                class="w-11 h-11 sm:w-14 sm:h-14 mb-1.5 sm:mb-2 rounded-full bg-white/40 flex items-center justify-center text-sky-700 group-hover:bg-gradient-to-br group-hover:from-sky-400 group-hover:to-indigo-500 group-hover:text-white transition-all duration-500 shadow-inner relative z-20">
+                class="w-11 h-11 sm:w-14 sm:h-14 mb-1.5 sm:mb-2 rounded-full bg-white/40 flex items-center justify-center text-emerald-700 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-600 group-hover:text-white transition-all duration-500 shadow-inner relative z-20">
                 <i data-lucide="library" class="w-5 h-5 sm:w-7 sm:h-7"></i>
             </div>
             <span
-                class="text-xs sm:text-sm font-extrabold text-slate-700 group-hover:text-sky-800 transition-colors leading-tight relative z-20">
+                class="text-xs sm:text-sm font-extrabold text-slate-700 group-hover:text-emerald-800 transition-colors leading-tight relative z-20">
                 לקורסים<br>נוספים
             </span>
         </div>
@@ -443,26 +899,27 @@
     <header class="relative w-full flex flex-col items-center justify-center overflow-hidden z-30 pt-20 pb-8 px-4">
         <div class="relative z-10 text-center px-4 w-full flex flex-col items-center max-w-4xl">
             
-            <!-- Main Title Glass Bubble -->
-            <div
-                class="glass-card rounded-3xl px-6 md:px-12 py-8 md:py-10 w-full mb-6 transition-all duration-300 hover:shadow-2xl animate-fade-in-up">
-                
-                <!-- Pill Badge (Interactive Trigger) -->
-                <div id="course-badge"
-                    class="inline-flex items-center gap-2 cursor-pointer mb-4 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-700 font-bold tracking-wider text-xs sm:text-sm border border-blue-500/20 shadow-sm transition-all duration-300 hover:bg-blue-600 hover:text-white hover:scale-105">
-                    <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
-                    ברוכים הבאים :) לחצו עלי לקבלת מידע על האתר
+            <!-- Main Title Glass Bubble with Dynamic Shifting Green Bounding Border -->
+            <div class="green-shifting-border-card animate-fade-in-up">
+                <div class="glass-card rounded-[25px] px-6 md:px-12 py-8 md:py-10 w-full transition-all duration-300 hover:shadow-2xl">
+                    
+                    <!-- Pill Badge (Interactive Trigger) -->
+                    <div id="course-badge"
+                        class="inline-flex items-center gap-2 cursor-pointer mb-4 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 font-bold tracking-wider text-xs sm:text-sm border border-emerald-500/25 shadow-sm transition-all duration-300 hover:bg-emerald-600 hover:text-white hover:scale-105">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        ברוכים הבאים :) לחצו עלי לקבלת מידע על האתר
+                    </div>
+
+                    <!-- Course Title -->
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-600 to-cyan-600">
+                        מבוא לאבטחת המרחב המקוון
+                    </h1>
+
+                    <!-- Subtitle -->
+                    <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
+                        ברוכים הבאים לאתר הקורס באבטחת סייבר. כאן תמצאו מפת נושאים חכמה, סיכומי עומק פדגוגיים, שאלות אמריקאיות אינטראקטיביות, מודלי הגנה ותרגול מקיף למבחן!
+                    </p>
                 </div>
-
-                <!-- Course Title -->
-                <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-600">
-                    מבוא לאבטחת המרחב המקוון
-                </h1>
-
-                <!-- Subtitle -->
-                <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
-                    ברוכים הבאים לאתר הקורס באבטחת סייבר. כאן תמצאו מפת נושאים חכמה, סיכומי עומק פדגוגיים, שאלות אמריקאיות אינטראקטיביות, מודלי הגנה ותרגול מקיף למבחן!
-                </p>
             </div>
 
             <!-- "Why do we need this course?" Glass Accordion -->
@@ -490,11 +947,130 @@
         </div>
     </header>
 
-    <!-- Main Futuristic Cyber Shield & Lightsabers Section -->
-    <section id="shield-section" class="relative w-full max-w-5xl mx-auto px-4 py-8 z-20">
+    <!-- Main Futuristic Cyber Shield & Lightsabers Section Wrapped in Monitor Frame -->
+    <section id="shield-section" class="relative w-full max-w-[98vw] 2xl:max-w-[1720px] mx-auto px-1 sm:px-3 py-6 z-20">
         
-        <!-- The Interactive Cyber Shield Container -->
-        <div class="shield-container animate-float-shield" id="main-container">
+        <!-- Monitor Outer Chassis & Stand Wrapper -->
+        <div class="cyber-monitor-wrapper flex flex-col items-center">
+            <!-- Monitor Bezel Chassis -->
+            <div class="cyber-monitor-frame">
+                
+                <!-- Monitor Top Header Bar (Sensors, Status & Legend) -->
+                <div class="monitor-top-bar">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                        <span class="font-bold tracking-wider text-emerald-300">DEFENSE GRID // SEC-20904</span>
+                    </div>
+
+                    <!-- Webcam & Ambient Sensor Module -->
+                    <div class="webcam-module" title="Integrated Cyber Optical Sensor">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-950"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] animate-pulse"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-950"></span>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="text-rose-400 font-bold flex items-center gap-1 cursor-pointer hover:underline" title="התראות חולשות ופגיעויות מחוץ למגן (באדום)">
+                            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> חולשות: לחץ להסבר
+                        </span>
+                        <span class="text-emerald-900/60">|</span>
+                        <span class="text-emerald-300 font-bold flex items-center gap-1 cursor-pointer hover:underline" title="מנגנוני הגנה והצפנה מחוץ למגן (בירוק)">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> הגנות: לחץ להסבר
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Monitor Inner Screen Display Canvas -->
+                <div class="cyber-monitor-screen" id="monitor-screen-canvas">
+                    
+                    <!-- Full Screen Flash Overlay (Red for Threats / Green for Defenses) -->
+                    <div id="monitor-flash-overlay" class="monitor-flash-layer"></div>
+
+                    <!-- SOC Platform Tactical Green HUD & Grid Layers -->
+                    <div class="soc-grid-overlay"></div>
+                    <div class="soc-radar-circles"></div>
+                    <div class="soc-radar-sweep"></div>
+
+                    <!-- SOC Top Ticker Strip (Realtime Metrics) -->
+                    <div class="soc-top-ticker hidden md:flex">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>SOC LIVE MATRIX // THREAT INTEL RADAR v4.2</span>
+                        </div>
+                        <div class="flex items-center gap-6 text-[10px] text-slate-400 font-mono">
+                            <span><strong class="text-emerald-400">DEFENSE POSTURE:</strong> 100% ACTIVE</span>
+                            <span><strong class="text-emerald-400">THROUGHPUT:</strong> 42.8 Gbps</span>
+                            <span><strong class="text-rose-400">ATTACK VECTORS:</strong> 26 TRACKED</span>
+                            <span><strong class="text-emerald-300">RADAR SWEEP:</strong> ONLINE</span>
+                        </div>
+                    </div>
+
+                    <!-- Tactical Corner Reticle Crosshairs -->
+                    <div class="soc-crosshairs">
+                        <div class="soc-crosshair-mark tl"></div>
+                        <div class="soc-crosshair-mark tr"></div>
+                        <div class="soc-crosshair-mark bl"></div>
+                        <div class="soc-crosshair-mark br"></div>
+                    </div>
+
+                    <!-- Left SOC Telemetry Panel -->
+                    <div class="soc-hud-panel left-hud hidden xl:flex">
+                        <div class="soc-hud-header">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>SOC INCIDENT RADAR</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>INTRUSION DETECTION:</span>
+                            <span class="text-emerald-400 font-bold">ACTIVE (NIDS/HIDS)</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>THREAT MONITOR:</span>
+                            <span class="text-rose-400 font-bold">26 VULNS TRACKED</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>ANOMALY SCAN:</span>
+                            <span class="text-emerald-300 font-bold">REALTIME HEURISTICS</span>
+                        </div>
+                        <div class="soc-log-feed" id="soc-left-logs">
+                            <div class="text-rose-400 font-mono text-[9px]">> BLOCKED: SYN Flood [Port 443]</div>
+                            <div class="text-emerald-400 font-mono text-[9px]">> TLS 1.3 Handshake: Validated</div>
+                            <div class="text-amber-400 font-mono text-[9px]">> Honeypot Trap: Probe Captured</div>
+                        </div>
+                    </div>
+
+                    <!-- Right SOC Telemetry Panel -->
+                    <div class="soc-hud-panel right-hud hidden xl:flex">
+                        <div class="soc-hud-header">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>SECURITY OPERATIONS</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>FIREWALL STATUS:</span>
+                            <span class="text-emerald-400 font-bold">STATEFUL FILTERING</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>DEFENSE SUITE:</span>
+                            <span class="text-emerald-300 font-bold">24 PROTOCOLS READY</span>
+                        </div>
+                        <div class="soc-hud-stat">
+                            <span>ZERO TRUST:</span>
+                            <span class="text-emerald-400 font-bold">ENFORCED 100%</span>
+                        </div>
+                        <div class="soc-log-feed" id="soc-right-logs">
+                            <div class="text-emerald-400 font-mono text-[9px]">> AES-GCM-256: Session Cipher OK</div>
+                            <div class="text-sky-400 font-mono text-[9px]">> WAF: SQLi Payload Dropped</div>
+                            <div class="text-emerald-300 font-mono text-[9px]">> SOC Integrity: 99.98% Normal</div>
+                        </div>
+                    </div>
+
+                    <!-- Ambient CRT Scanlines & Glass Glare -->
+                    <div class="monitor-glass-glare"></div>
+
+                    <!-- Dynamic Ambient Cyber Vulnerabilities Radar (Outside the Shield, Inside the Screen) -->
+                    <div id="cyber-threats-radar" class="threats-radar-field"></div>
+
+                    <!-- The Interactive Cyber Shield Container -->
+                    <div class="shield-container animate-float-shield" id="main-container">
             
             <!-- Layer 1: Futuristic Crossed Steel Cyber Swords -->
             <svg class="swords-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -708,29 +1284,31 @@
                         </feMerge>
                     </filter>
 
-                    <!-- Hexagon Grid Pattern inside Shield -->
+                    <!-- Hexagon Grid Pattern inside Shield (Tactical Cyber Green) -->
                     <pattern id="cyber-hex-pattern" width="30" height="52" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
-                        <path d="M15 0 L30 8.66 L30 26 L15 34.64 L0 26 L0 8.66 Z" fill="none" stroke="rgba(59, 130, 246, 0.07)" stroke-width="1"/>
-                        <path d="M15 52 L30 43.34 L30 26 L15 17.36 L0 26 L0 43.34 Z" fill="none" stroke="rgba(59, 130, 246, 0.07)" stroke-width="1"/>
+                        <path d="M15 0 L30 8.66 L30 26 L15 34.64 L0 26 L0 8.66 Z" fill="none" stroke="rgba(16, 185, 129, 0.16)" stroke-width="1"/>
+                        <path d="M15 52 L30 43.34 L30 26 L15 17.36 L0 26 L0 43.34 Z" fill="none" stroke="rgba(16, 185, 129, 0.16)" stroke-width="1"/>
                     </pattern>
 
-                    <!-- Shield Armor Gradient -->
+                    <!-- Shield Armor Gradient - Luminous High-Tech SOC Mint/Emerald Shield Face -->
                     <linearGradient id="shield-plate-grad" x1="400" y1="80" x2="400" y2="720" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="rgba(240, 249, 255, 0.96)"/>
-                        <stop offset="35%" stop-color="rgba(219, 234, 254, 0.93)"/>
-                        <stop offset="70%" stop-color="rgba(191, 219, 254, 0.90)"/>
-                        <stop offset="100%" stop-color="rgba(147, 197, 253, 0.92)"/>
+                        <stop offset="0%" stop-color="rgba(240, 253, 248, 0.98)"/>
+                        <stop offset="35%" stop-color="rgba(209, 250, 229, 0.95)"/>
+                        <stop offset="70%" stop-color="rgba(167, 243, 208, 0.92)"/>
+                        <stop offset="100%" stop-color="rgba(110, 231, 183, 0.94)"/>
                     </linearGradient>
 
-                    <!-- Neon Perimeter Pulse Gradient -->
+                    <!-- Neon Perimeter Pulse Gradient - Shifting Multi-Hue Cyber SOC Green Energy Stream -->
                     <linearGradient id="perimeter-neon-stream" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#00f0ff"/>
-                        <stop offset="50%" stop-color="#3b82f6"/>
-                        <stop offset="100%" stop-color="#6366f1"/>
+                        <stop offset="0%" stop-color="#a3e635"/>
+                        <stop offset="25%" stop-color="#34d399"/>
+                        <stop offset="50%" stop-color="#10b981"/>
+                        <stop offset="75%" stop-color="#059669"/>
+                        <stop offset="100%" stop-color="#6ee7b7"/>
                     </linearGradient>
                 </defs>
 
-                <!-- The Exact Mathematical Perimeter Shield Path -->
+                <!-- The Exact Mathematical Perimeter Shield Path (Deep Tactical Green Rim) -->
                 <path d="M 400,80 
                          C 490,80 570,95 630,130 
                          C 655,180 670,245 665,310 
@@ -743,7 +1321,7 @@
                          C 130,245 145,180 170,130 
                          C 230,95 310,80 400,80 Z"
                       fill="url(#shield-plate-grad)" 
-                      stroke="#1e3a8a" 
+                      stroke="#064e3b" 
                       stroke-width="12" 
                       filter="url(#shield-core-glow)" />
 
@@ -761,7 +1339,7 @@
                          C 230,95 310,80 400,80 Z"
                       fill="url(#cyber-hex-pattern)" />
 
-                <!-- Inner Cyber Bevel Ridge (Metallic Cyan Inlay) -->
+                <!-- Inner Cyber Bevel Ridge (Metallic Emerald Inlay) -->
                 <path d="M 400,105 
                          C 480,105 550,118 605,150 
                          C 628,195 640,250 635,305 
@@ -774,11 +1352,11 @@
                          C 160,250 172,195 195,150 
                          C 250,118 320,105 400,105 Z"
                       fill="none" 
-                      stroke="rgba(37, 99, 235, 0.45)" 
+                      stroke="rgba(16, 185, 129, 0.55)" 
                       stroke-width="3" />
 
-                <!-- Circuit Traces Streaming from Core to Nodes -->
-                <g stroke="#0284c7" stroke-width="1.8" opacity="0.6" stroke-linecap="round">
+                <!-- Circuit Traces Streaming from Core to Nodes (Emerald Cyber Streams) -->
+                <g stroke="#10b981" stroke-width="1.8" opacity="0.65" stroke-linecap="round">
                     <path d="M 400,240 L 400,160 L 610,140"/>
                     <path d="M 400,240 L 400,160 L 190,140"/>
                     <path d="M 400,320 L 580,320 L 645,310"/>
@@ -787,22 +1365,22 @@
                     <path d="M 400,420 L 280,440 L 210,480"/>
                     <path d="M 400,500 L 460,560 L 480,620"/>
                     <path d="M 400,500 L 340,560 L 320,620"/>
-                    <circle cx="580" cy="320" r="3.5" fill="#00f0ff"/>
-                    <circle cx="220" cy="320" r="3.5" fill="#00f0ff"/>
-                    <circle cx="520" cy="440" r="3.5" fill="#00f0ff"/>
-                    <circle cx="280" cy="440" r="3.5" fill="#00f0ff"/>
+                    <circle cx="580" cy="320" r="3.5" fill="#34d399"/>
+                    <circle cx="220" cy="320" r="3.5" fill="#34d399"/>
+                    <circle cx="520" cy="440" r="3.5" fill="#34d399"/>
+                    <circle cx="280" cy="440" r="3.5" fill="#34d399"/>
                 </g>
 
-                <!-- Central Radar Reticle -->
-                <g transform="translate(400, 390)" opacity="0.25">
-                    <circle cx="0" cy="0" r="180" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="8 6"/>
-                    <circle cx="0" cy="0" r="120" fill="none" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 4"/>
-                    <circle cx="0" cy="0" r="60" fill="none" stroke="#00f0ff" stroke-width="1.5"/>
-                    <line x1="-190" y1="0" x2="190" y2="0" stroke="#2563eb" stroke-width="1"/>
-                    <line x1="0" y1="-190" x2="0" y2="190" stroke="#2563eb" stroke-width="1"/>
+                <!-- Central Radar Reticle (Green Tactical Grid) -->
+                <g transform="translate(400, 390)" opacity="0.3">
+                    <circle cx="0" cy="0" r="180" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="8 6"/>
+                    <circle cx="0" cy="0" r="120" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="4 4"/>
+                    <circle cx="0" cy="0" r="60" fill="none" stroke="#34d399" stroke-width="1.5"/>
+                    <line x1="-190" y1="0" x2="190" y2="0" stroke="#10b981" stroke-width="1"/>
+                    <line x1="0" y1="-190" x2="0" y2="190" stroke="#10b981" stroke-width="1"/>
                 </g>
 
-                <!-- ANIMATED ENERGY BEAM CIRCLING THE SHIELD PERIMETER ("אורות כאלה שעוברים") -->
+                <!-- ANIMATED ENERGY BEAM CIRCLING THE SHIELD PERIMETER ("קו ירוק משתנה על כל גווניו") -->
                 <path d="M 400,80 
                          C 490,80 570,95 630,130 
                          C 655,180 670,245 665,310 
@@ -821,28 +1399,28 @@
                       class="animated-shield-perimeter" 
                       filter="url(#shield-core-glow)" />
 
-                <!-- Socket Plates under each of the 8 chapter stations -->
+                <!-- Socket Plates under each of the 8 chapter stations (Shades of Green) -->
                 <g>
                     <!-- Ch 1 (630, 130) -->
-                    <circle cx="630" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#0284c7" stroke-width="2"/>
+                    <circle cx="630" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#6ee7b7" stroke-width="2"/>
                     <!-- Ch 2 (665, 310) -->
-                    <circle cx="665" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#4f46e5" stroke-width="2"/>
+                    <circle cx="665" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#34d399" stroke-width="2"/>
                     <!-- Ch 3 (610, 490) -->
-                    <circle cx="610" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#7c3aed" stroke-width="2"/>
+                    <circle cx="610" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#10b981" stroke-width="2"/>
                     <!-- Ch 4 (490, 635) -->
-                    <circle cx="490" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#db2777" stroke-width="2"/>
+                    <circle cx="490" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#059669" stroke-width="2"/>
                     <!-- Ch 5 (310, 635) -->
-                    <circle cx="310" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#e11d48" stroke-width="2"/>
+                    <circle cx="310" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#047857" stroke-width="2"/>
                     <!-- Ch 6 (190, 490) -->
-                    <circle cx="190" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#ea580c" stroke-width="2"/>
+                    <circle cx="190" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#14b8a6" stroke-width="2"/>
                     <!-- Ch 7 (135, 310) -->
-                    <circle cx="135" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#d97706" stroke-width="2"/>
+                    <circle cx="135" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#84cc16" stroke-width="2"/>
                     <!-- Ch 8 (170, 130) -->
-                    <circle cx="170" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#059669" stroke-width="2"/>
+                    <circle cx="170" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#22c55e" stroke-width="2"/>
                 </g>
 
                 <!-- Active Hover Glow along Current Sector -->
-                <path id="active-sector-glow" d="" fill="none" stroke="#00f0ff" stroke-width="8" stroke-linecap="round" filter="url(#shield-core-glow)" opacity="0" style="transition: opacity 0.25s ease, stroke 0.25s ease; pointer-events: none;"/>
+                <path id="active-sector-glow" d="" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" filter="url(#shield-core-glow)" opacity="0" style="transition: opacity 0.25s ease, stroke 0.25s ease; pointer-events: none;"/>
 
                 <!-- The 8 Continuous Mathematical Perimeter Hitbox Sectors -->
                 <g id="perimeter-sectors-group">
@@ -913,13 +1491,92 @@
                 </a>
             </div>
 
-            <!-- Dynamic Ambient Cyber Threat Tags (Radar Defense Field Outside Shield) -->
-            <div id="cyber-threats-radar" class="threats-radar-field"></div>
+            <!-- Hidden State Anchor (Preserves JS compatibility, shield interior remains pure and clean) -->
+            <div id="defense-matrix-container" class="hidden"></div>
 
             <!-- The 8 Chapter Nodes Positioned ON THE EXACT PERIMETER EDGE -->
             <div id="nodes-container"></div>
         </div>
-    </section>
+
+        <!-- Interactive Academic Concept Modal (Inside Monitor Center) -->
+        <div id="concept-modal" class="concept-modal-overlay hidden" onclick="handleModalBackdropClick(event)">
+            <div class="concept-modal-dialog" onclick="event.stopPropagation()">
+                <!-- Modal Header -->
+                <div class="concept-modal-header" id="modal-header-bar">
+                    <div class="flex items-center gap-2.5">
+                        <span id="modal-badge-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shadow-inner"></span>
+                        <div>
+                            <span id="modal-type-badge" class="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md"></span>
+                            <h3 id="modal-title-en" class="text-base sm:text-lg font-black font-mono tracking-tight text-white leading-none mt-1"></h3>
+                        </div>
+                    </div>
+                    <button onclick="closeConceptModal()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all" title="סגור חלון (Esc)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="concept-modal-body text-right p-5 sm:p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+                    <!-- Hebrew Title & Category -->
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+                        <div>
+                            <span class="text-xs text-slate-400 font-semibold block">שם המושג בעברית:</span>
+                            <h4 id="modal-title-he" class="text-lg sm:text-xl font-extrabold text-slate-100"></h4>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[11px] text-slate-400 font-semibold block">קטגוריה אקדמית:</span>
+                            <span id="modal-category" class="text-xs font-mono font-bold text-sky-400"></span>
+                        </div>
+                    </div>
+
+                    <!-- Academic Explanation Card -->
+                    <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                        <h5 class="text-xs font-black text-slate-300 mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>הסבר אקדמי מעמיק:</span>
+                        </h5>
+                        <p id="modal-description" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal"></p>
+                    </div>
+
+                    <!-- Mechanism / Mitigation / Impact Card -->
+                    <div id="modal-extra-card" class="rounded-xl p-4 border">
+                        <h5 id="modal-extra-title" class="text-xs font-black mb-1.5 flex items-center gap-1.5"></h5>
+                        <p id="modal-extra-text" class="text-xs sm:text-sm leading-relaxed font-normal"></p>
+                    </div>
+
+                    <!-- Course Chapter Link Banner -->
+                    <div class="flex items-center justify-between pt-2">
+                        <span id="modal-chapter-info" class="text-xs font-mono text-slate-400"></span>
+                        <a id="modal-chapter-btn" href="#" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition-all hover:scale-105">
+                            <span id="modal-chapter-btn-text">מעבר לפרק</span>
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Monitor Bottom Chin -->
+    <div class="monitor-chin">
+        <div class="flex items-center gap-2">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+            <span>CYBERSHIELD COMMAND OS v2.6</span>
+        </div>
+        <div class="font-extrabold text-slate-300 tracking-[0.2em] text-xs flex items-center gap-1.5">
+            <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>CYBER OPS DISPLAY</span>
+        </div>
+        <div>SEC-20904 // ONLINE</div>
+    </div>
+</div>
+
+<!-- Realistic Monitor Stand & Pedestal -->
+<div class="monitor-stand-neck"></div>
+<div class="monitor-stand-base"></div>
+</div>
+</section>
 
     <!-- Footer Section -->
     <footer class="bg-transparent pb-10 relative z-30 mt-auto pt-10">
@@ -993,7 +1650,7 @@
                     num: "1",
                     title: "סכנות ושיטות להגנה על נתונים",
                     badge: "פרק 1: יסודות האבטחה",
-                    badgeColor: "#00f0ff",
+                    badgeColor: "#34d399",
                     desc: "משולש ה-CIA (סודיות, שלמות, זמינות), מודל הנכסים והאיומים, שיטות הגנה וניהול (SIEM, יומנים), והגנת הפרטיות ברשת (Tor, Crowds, P3P).",
                     link: "chapter_1.html"
                 },
@@ -1002,7 +1659,7 @@
                     num: "2",
                     title: "כלים קריפטוגרפיים",
                     badge: "פרק 2: קריפטוגרפיה",
-                    badgeColor: "#6366f1",
+                    badgeColor: "#10b981",
                     desc: "עקרונות קרקהופס ושנון, צפנים קלאסיים, הצפנה סימטרית (DES, 3DES, AES), מצבי פעולה (ECB, CBC), הצפנה א-סימטרית (RSA, Diffie-Hellman), ופונקציות גיבוב/חתימה דיגיטלית.",
                     link: "chapter_2.html"
                 },
@@ -1011,7 +1668,7 @@
                     num: "3",
                     title: "בקרת כניסה (אימות הזיהוי)",
                     badge: "פרק 3: אימות זיהוי",
-                    badgeColor: "#a855f7",
+                    badgeColor: "#059669",
                     desc: "ארבעת ממדי האימות (MFA), אחסון סיסמאות (shadow, SAM, NTLM), שיטות Salt & Pepper, סיסמאות חד-פעמיות (OTP/Lamport), ופרוטוקולי Needham-Schroeder וקרברוס (Kerberos).",
                     link: "chapter_3.html"
                 },
@@ -1020,7 +1677,7 @@
                     num: "4",
                     title: "בקרת גישה",
                     badge: "פרק 4: בקרת גישה",
-                    badgeColor: "#ec4899",
+                    badgeColor: "#14b8a6",
                     desc: "רכיבי מודל ההגנה (Subject, Object), מודל DAC (מטריצת גישה, ACL, C-List), מודל RBAC (תפקידים והפרדת סמכויות), ומודלים פורמליים: BLP (סודיות), ביבא (שלמות), וקלארק-ווילסון.",
                     link: "chapter_4.html"
                 },
@@ -1029,7 +1686,7 @@
                     num: "5",
                     title: "הגנה במערכות הפעלה",
                     badge: "פרק 5: הגנת OS",
-                    badgeColor: "#f43f5e",
+                    badgeColor: "#22c55e",
                     desc: "מנגנוני הגנת יסוד (זיכרון, תהליכים, קבצים), בקרת גישה בלינוקס (משתמשים, 9 ביטים, SetUID/SetGID), ובקרת גישה ב-Windows (SRM, LSA, אסימון אבטחה, DACL/SACL).",
                     link: "chapter_5.html"
                 },
@@ -1038,7 +1695,7 @@
                     num: "6",
                     title: "פגיעות ומתקפות יישום",
                     badge: "פרק 6: חולשות יישומים",
-                    badgeColor: "#f97316",
+                    badgeColor: "#84cc16",
                     desc: "גלישת חוצץ (Buffer Overflow) ומנגנוני הגנה (Canary, DEP/NX, ASLR), עקיפת DEP באמצעות ROP, החדרת פקודות מערכת, הזרקות SQL (SQLi), ומתקפות XSS (Stored / Reflected).",
                     link: "chapter_6.html"
                 },
@@ -1047,7 +1704,7 @@
                     num: "7",
                     title: "תוכנות זדוניות (Malware)",
                     badge: "פרק 7: נוזקות",
-                    badgeColor: "#eab308",
+                    badgeColor: "#10b981",
                     desc: "מנגנוני פעולה של וירוסים ותולעים, טכניקות התחמקות (חמקן, פולימורפי), שיטות אנטי-וירוס (חתימות, בדיקת שלמות), וארגזי חול (Sandboxing).",
                     link: "chapter_7.html"
                 },
@@ -1056,7 +1713,7 @@
                     num: "8",
                     title: "הגנה ברשתות ובאינטרנט",
                     badge: "פרק 8: אבטחת רשת",
-                    badgeColor: "#10b981",
+                    badgeColor: "#6ee7b7",
                     desc: "מתקפות מניעת שירות (DoS/DDoS, SYN Flood), מערכות גילוי חדירות (IDS/IPS - HIDS מול NIDS), חומות אש (Firewalls - Stateless, Stateful, WAF), ופרוטוקולים מאובטחים (IPsec, SSL/TLS).",
                     link: "chapter_8.html"
                 }
@@ -1123,6 +1780,11 @@
                 }
                 clearTimeout(hideTimer);
 
+                const defenseContainer = document.getElementById('defense-matrix-container');
+                if (defenseContainer) {
+                    defenseContainer.classList.add('hidden-mode');
+                }
+
                 displayTitle.textContent = item.title;
                 displayText.textContent = item.desc;
                 badgeText.textContent = item.badge;
@@ -1145,6 +1807,10 @@
                 clearTimeout(hideTimer);
                 hideTimer = setTimeout(() => {
                     centerDisplay.classList.remove('active');
+                    const defenseContainer = document.getElementById('defense-matrix-container');
+                    if (defenseContainer) {
+                        defenseContainer.classList.remove('hidden-mode');
+                    }
                 }, 140);
             }
 
@@ -1252,41 +1918,593 @@
                 swordAppendix.addEventListener('click', () => { window.location.href = 'appendix_a.html'; });
             }
 
-            // ================= CYBER THREATS RADAR DEFENSE FIELD =================
-            // Continuous dynamic spawning and bursting of real cybersecurity threats outside the shield
-            const threatsRadar = document.getElementById('cyber-threats-radar');
-            const threatPool = [
-                { en: "DDoS Attack", he: "מניעת שירות מבוזרת", icon: "zap", color: "#f43f5e" },
-                { en: "SQL Injection", he: "הזרקת SQL זדונית", icon: "database", color: "#ef4444" },
-                { en: "Buffer Overflow", he: "גלישת חוצץ בזיכרון", icon: "alert-octagon", color: "#e11d48" },
-                { en: "Zero-Day Exploit", he: "פרצת יום-אפס", icon: "shield-alert", color: "#dc2626" },
-                { en: "Ransomware", he: "נוזקת כופר", icon: "lock", color: "#b91c1c" },
-                { en: "MitM Intercept", he: "מתקפת אדם בתווך", icon: "radio", color: "#ea580c" },
-                { en: "SYN Flood", he: "הצפת חבילות TCP", icon: "activity", color: "#f97316" },
-                { en: "XSS Stored", he: "סקריפט חוצה-אתרים", icon: "code", color: "#d97706" },
-                { en: "Rootkit Cloak", he: "הסוואת הרשאות גרעין", icon: "skull", color: "#be123c" },
-                { en: "Brute Force", he: "פיצוח כוח גס", icon: "key", color: "#f59e0b" },
-                { en: "Privilege Escalation", he: "הסלמת הרשאות ל-Root", icon: "trending-up", color: "#e11d48" },
-                { en: "ARP Poisoning", he: "הרעלת ניתוב ARP", icon: "shuffle", color: "#ea580c" },
-                { en: "DNS Poisoning", he: "זיוף רשומות DNS", icon: "globe", color: "#f97316" },
-                { en: "Trojan Backdoor", he: "דלת אחורית טרויאנית", icon: "bug", color: "#ef4444" }
+            // ================= ACADEMIC DATASETS: VULNERABILITIES & DEFENSES =================
+            // Comprehensive cybersecurity concepts from the course syllabus
+
+            const vulnerabilitiesData = [
+                {
+                    id: "bof",
+                    en: "Buffer Overflow",
+                    he: "גלישת חוצץ בזיכרון",
+                    category: "פגיעויות זיכרון ומערכת",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "כתיבת נתונים מעבר לגבולות המוקצים למערך בזיכרון ה-Stack או ה-Heap בשפת C/C++, הדורסת משתנים מקומיים או את כתובת החזרה השמורה (Saved RIP/EIP).",
+                    mitigation: "שימוש בפונקציות בטוחות (fgets, snprintf), הפעלת זקיפי מחסנית (Stack Canaries), אקראיות זיכרון (ASLR) ומניעת הרצה במחסנית (DEP/NX).",
+                    icon: "alert-octagon",
+                    color: "#ef4444"
+                },
+                {
+                    id: "sqli",
+                    en: "SQL Injection (SQLi)",
+                    he: "הזרקת שאילתות SQL זדוניות",
+                    category: "מתקפות יישומי רשת וווב",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "החדרת פקודות SQL זדוניות דרך שדות קלט שאינם מנוטרלים (למשל ' OR '1'='1), המאפשרת עקיפת מנגנוני אימות, קריאת מידע רגיש מהמסד ומחיקת טבלאות.",
+                    mitigation: "שימוש חובה בשאילתות מפורמטות (Parameterized Queries / Prepared Statements) ואימות קלט קפדני.",
+                    icon: "database",
+                    color: "#f43f5e"
+                },
+                {
+                    id: "xss",
+                    en: "Cross-Site Scripting (XSS)",
+                    he: "סקריפט חוצה-אתרים (Stored / Reflected)",
+                    category: "מתקפות יישומי רשת וווב",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "הזרקת קוד JavaScript זדוני לתוך דפי אינטרנט המוצגים למשתמשים אחרים, המאפשר גניבת עוגיות הפעלה (Session Hijacking), שינוי תוכן והתחזות למשתמש.",
+                    mitigation: "קידוד פלט מוחלט (Contextual Output Encoding), הגדרת מדיניות CSP קשיחה והגדרת עוגיות עם דגל HttpOnly.",
+                    icon: "code",
+                    color: "#e11d48"
+                },
+                {
+                    id: "csrf",
+                    en: "CSRF Token Attack",
+                    he: "זיוף בקשות צד-לקוח",
+                    category: "מתקפות יישומי רשת וווב",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "פיתוי דפדפן הקורבן לבצע פעולה בלתי רצויה באתר שבו הוא מחובר ומאומת כעת, תוך ניצול אמון השרת בעוגיות האותנטיקציה של הדפדפן.",
+                    mitigation: "שימוש באסימוני CSRF חד-פעמיים ובלתי צפויים (Anti-CSRF Tokens) ודגל SameSite=Strict לעוגיות.",
+                    icon: "repeat",
+                    color: "#f97316"
+                },
+                {
+                    id: "rop",
+                    en: "ROP (Return-Oriented Programming)",
+                    he: "תכנות מונחה-החזרה ועקיפת DEP",
+                    category: "פגיעויות זיכרון ומערכת",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "טכניקת ניצול מתקדמת העוקפת חסימת הרצת קוד (DEP/NX) על ידי שרשור מקטעי פקודות קיימים בקוד התוכנית (Gadgets) המסתיימים בפקודת ret.",
+                    mitigation: "שילוב ASLR מלא ברמת המערכת ושימוש בטכנולוגיות Control Flow Integrity (CFI).",
+                    icon: "terminal",
+                    color: "#dc2626"
+                },
+                {
+                    id: "format_str",
+                    en: "Format String Exploit",
+                    he: "פגיעות מחרוזת פורמט ב-C",
+                    category: "פגיעויות זיכרון ומערכת",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "העברת קלט משתמש ישירות כפרמטר ראשון לפונקציה ממשפחת printf ללא מחרוזת תבנית מפורשת, המאפשרת הדלפת זיכרון (%x, %s) וכתיבה שרירותית (%n).",
+                    mitigation: "איסור העברת קלט ישיר כפורמט; תמיד להשתמש ב-printf(\"%s\", user_input).",
+                    icon: "file-text",
+                    color: "#e11d48"
+                },
+                {
+                    id: "ddos",
+                    en: "DDoS Flood Attack",
+                    he: "מתקפת מניעת שירות מבוזרת",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "הצפת שרת או תשתית רשת בנפח תעבורה עצום ממיליוני מחשבים נגועים (Botnet), הגורמת לקריסת המערכת ושלילת הזמינות (Availability) ממשתמשים לגיטימיים.",
+                    mitigation: "סינון תעבורה ברמת ספק (Anycast, Scrubbing Centers), הגבלת קצב (Rate Limiting) וחומות אש מבוססות חומרה.",
+                    icon: "zap",
+                    color: "#ea580c"
+                },
+                {
+                    id: "syn_flood",
+                    en: "TCP SYN Flood",
+                    he: "הצפת בקשות סנכרון TCP",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "שליחת זרם עצום של חבילות TCP SYN עם כתובות מקור מזויפות מבלי להשלים את לחיצת היד המשולשת (3-Way Handshake), מה שממלא את טבלת החיבורים החצי-פתוחים בשרת.",
+                    mitigation: "הפעלת מנגנון SYN Cookies בקרנל של מערכת ההפעלה וקיצור זמן ה-Timeout לחיבורים פתוחים.",
+                    icon: "activity",
+                    color: "#f97316"
+                },
+                {
+                    id: "arp_poison",
+                    en: "ARP Poisoning / Spoofing",
+                    he: "הרעלת טבלת ניתוב ARP ברשת מקומית",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "שליחת תשובות ARP מזויפות ברשת LAN מקומית, כדי לקשר את כתובת ה-MAC של התוקף לכתובת ה-IP של שער ברירת המחדל (Gateway), ומכאן יירוט כל התעבורה.",
+                    mitigation: "הפעלת Dynamic ARP Inspection (DAI) במתגי הרשת (Switches) והגדרת טבלאות ARP סטטיות במידת הצורך.",
+                    icon: "shuffle",
+                    color: "#d97706"
+                },
+                {
+                    id: "dns_poison",
+                    en: "DNS Cache Poisoning",
+                    he: "הרעלת מטמון DNS וזיוף רשומות",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "החדרת רשומות שגויות לשרת שמות (DNS Resolver), המפנות גולשים המבקשים להגיע לאתר בנק או שירות לגיטימי אל שרת מתחזה של התוקף.",
+                    mitigation: "הטמעת פרוטוקול DNSSEC לאימות קריפטוגרפי של רשומות ואקראיות במספרי ה-Port ומזהי ה-Query.",
+                    icon: "globe",
+                    color: "#f59e0b"
+                },
+                {
+                    id: "mitm",
+                    en: "Man-in-the-Middle (MitM)",
+                    he: "מתקפת אדם בתווך",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "התוקף מציב את עצמו בחשאי בתווך בין שני גורמים מתקשרים, תוך יכולת לנטר, לקרוא, לזייף ולשנות את הנתונים העוברים בזמן אמת ללא ידיעתם.",
+                    mitigation: "הצפנה הדדית מקצה-לקצה עם אימות תעודות (TLS 1.3), ואימות הדדי (Mutual Authentication).",
+                    icon: "radio",
+                    color: "#ef4444"
+                },
+                {
+                    id: "replay",
+                    en: "Replay Attack",
+                    he: "מתקפת השמעה חוזרת של חבילות",
+                    category: "אימות ובקרת כניסה",
+                    chapterNum: "3",
+                    chapterName: "אימות הזיהוי",
+                    desc: "יירוט הודעת אימות או פקודה תקפה שהועברה ברשת (כגון הוראת העברת כספים או מזהה כניסה) ושליחתה מחדש בשלב מאוחר יותר כדי לחזור על הפעולה.",
+                    mitigation: "שילוב Nonce (מספר חד-פעמי אקראי), חותמות זמן (Timestamps) ומספרי סידוריים המאומתים בכל הודעה.",
+                    icon: "history",
+                    color: "#f97316"
+                },
+                {
+                    id: "ransomware",
+                    en: "Crypto-Ransomware",
+                    he: "נוזקת כופר להצפנת קבצים",
+                    category: "נוזקות ואיומי מערכת",
+                    chapterNum: "6",
+                    chapterName: "נוזקות ותוכנות זדוניות",
+                    desc: "נוזקה המצפינה באופן בלתי הפיך את קובצי המשתמש והארגון באמצעות מפתח הצפנה א-סימטרי חזק, ודורשת תשלום כופר במטבע מבוזר תמורת שחרור המפתח.",
+                    mitigation: "גיבויים מבודדים מחוץ לרשת (Offline / Immutable Backups), ניטור התנהגותי של שינויי קבצים והגבלת הרשאות כתיבה.",
+                    icon: "lock",
+                    color: "#b91c1c"
+                },
+                {
+                    id: "trojan",
+                    en: "Trojan Backdoor",
+                    he: "סוס טרויאני להסוואת גישה זדונית",
+                    category: "נוזקות ואיומי מערכת",
+                    chapterNum: "6",
+                    chapterName: "נוזקות ותוכנות זדוניות",
+                    desc: "תוכנה המתחזה ליישום מועיל ולגיטימי (כגון משחק, נגן מדיה או כלי מערכת), אך מכילה בחשאי רכיב זדוני המאפשר שליטה מרחוק (RAT) או גניבת מידע.",
+                    mitigation: "התקנת תוכנות ממקורות מהימנים בלבד, חתימות קוד דיגיטליות וסריקת אנטי-וירוס EDR רציפה.",
+                    icon: "bug",
+                    color: "#ef4444"
+                },
+                {
+                    id: "rootkit",
+                    en: "Kernel Rootkit",
+                    he: "רוטקיט להסוואת הרשאות גרעין",
+                    category: "נוזקות ואיומי מערכת",
+                    chapterNum: "6",
+                    chapterName: "נוזקות ותוכנות זדוניות",
+                    desc: "רכיב זדוני הפועל ברמת ה-Kernel (Ring 0), המסוגל לשנות פונקציות מערכת הפעלה, להסתיר קבצים, תהליכים וחיבורי רשת ישירות מכלי הבקרה והאנטי-וירוס.",
+                    mitigation: "מנגנון Secure Boot למניעת טעינת מנהלי התקנים בלתי חתומים ובידוד זיכרון בחומרה (VBS / TPM).",
+                    icon: "skull",
+                    color: "#be123c"
+                },
+                {
+                    id: "zeroday",
+                    en: "Zero-Day Exploit",
+                    he: "פרצת יום-אפס ללא טלאי אבטחה",
+                    category: "נוזקות ואיומי מערכת",
+                    chapterNum: "6",
+                    chapterName: "נוזקות ותוכנות זדוניות",
+                    desc: "חולשת תוכנה שאינה ידועה ליצרן או למפתחי המערכת, ולכן אין לה עדיין טלאי אבטחה (Patch), מה שמאפשר לתוקפים לנצלה ללא התרעה מוקדמת.",
+                    mitigation: "הגנה לעומק (Defense in Depth), זיהוי אנומליות התנהגותי (Heuristics) ובידוד יישומים ב-Sandbox.",
+                    icon: "shield-alert",
+                    color: "#dc2626"
+                },
+                {
+                    id: "bruteforce",
+                    en: "Brute Force Password Crack",
+                    he: "פיצוח סיסמאות בכוח גס",
+                    category: "אימות ובקרת כניסה",
+                    chapterNum: "3",
+                    chapterName: "אימות הזיהוי",
+                    desc: "ניסיון שיטתי וממצה של כל הצירופים האפשריים של תווים וסמלים עד למציאת הסיסמה התואמת למזהה המשתמש או לפענוח הגיבוב המוצפן.",
+                    mitigation: "הגבלת מספר ניסיונות שגויים (Account Lockout), השהיית תגובה הדרגתית, שימוש ב-CAPTCHA ואימות רב-שלבי (MFA).",
+                    icon: "key",
+                    color: "#f59e0b"
+                },
+                {
+                    id: "pth",
+                    en: "Pass-the-Hash (PtH)",
+                    he: "גניבת גיבובי NTLM ללא פיצוח",
+                    category: "אימות ובקרת כניסה",
+                    chapterNum: "3",
+                    chapterName: "אימות הזיהוי",
+                    desc: "מתקפה שבה התוקף גונב את ערך ה-Hash של סיסמת המשתמש מזיכרון המערכת (LSASS) ומשתמש בו ישירות כדי להזדהות מול שרתים אחרים ברשת ללא צורך לדעת את הסיסמה המקורית.",
+                    mitigation: "מעבר לקרברוס (Kerberos), הגבלת הרשאות מקומיות ושימוש ב-Credential Guard של Windows.",
+                    icon: "fingerprint",
+                    color: "#e11d48"
+                },
+                {
+                    id: "sidechannel",
+                    en: "Side-Channel Power Analysis",
+                    he: "מתקפת ערוץ צדדי לפי צריכת חשמל",
+                    category: "קריפטוגרפיה וצפנים",
+                    chapterNum: "2",
+                    chapterName: "כלים קריפטוגרפיים",
+                    desc: "פיצוח מפתחות הצפנה לא דרך פגיעות במתמטיקה של האלגוריתם, אלא על ידי מדידת מאפיינים פיזיים של החומרה בעת ביצוע החישוב: צריכת זרם (DPA), פליטה אלקטרומגנטית וזמני ריצה.",
+                    mitigation: "כתיבת קוד בזמן קבוע (Constant-Time Operations), מיסוך אקראי (Blinding / Masking) והגנה פיזית על מעגלים.",
+                    icon: "cpu",
+                    color: "#ea580c"
+                },
+                {
+                    id: "pathtraversal",
+                    en: "Path Traversal (../)",
+                    he: "עקיפת נתיבי קבצים במערכת",
+                    category: "מתקפות יישומי רשת וווב",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "ניצול אי-אימות של שמות קבצים כדי לגשת לספריות מחוץ לתיקיית השורש של האתר באמצעות תווים כמו ../../etc/passwd, מה שמאפשר קריאת קובצי קונפיגורציה רגישים.",
+                    mitigation: "אימות קפדני (Whitelisting), שימוש בפונקציות נתיב אבסולוטי (realpath) והרצת השרת בתוך Chroot jail.",
+                    icon: "folder-tree",
+                    color: "#d97706"
+                }
             ];
 
-            // Outer Orbit Coordinates around the Kite Shield
+            const defensesData = [
+                {
+                    id: "firewall",
+                    en: "Stateful Firewall",
+                    he: "חומת אש מבוססת מצב",
+                    category: "הגנת רשתות ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "חומת אש העוקבת באופן רציף אחרי מצב החיבורים (Connection State Table), ומאפשרת מעבר חבילות רק אם הן שייכות לחיבור קיים ותקין שנפתח מבפנים או עומד בכללי הסינון.",
+                    protectsAgainst: "מונעת כניסת חבילות זדוניות בלתי מורשות, סריקות פורטים ומתקפות הצפה על שירותים פנימיים.",
+                    icon: "shield",
+                    color: "#10b981"
+                },
+                {
+                    id: "waf",
+                    en: "WAF (Web App Firewall)",
+                    he: "חומת אש ליישומי אינטרנט",
+                    category: "אבטחת יישומים ורשת",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "מערכת הגנה הפועלת בשכבת היישום (Layer 7) ומנתחת את כל בקשות ה-HTTP/HTTPS המגיעות לאתר כדי לאתר תבניות של מתקפות קוד.",
+                    protectsAgainst: "בלימת מתקפות SQL Injection, Cross-Site Scripting (XSS), Directory Traversal ומתקפות OWASP Top 10.",
+                    icon: "layers",
+                    color: "#059669"
+                },
+                {
+                    id: "ids",
+                    en: "IDS / IPS System",
+                    he: "מערכות זיהוי ומניעת חדירות",
+                    category: "הגנת רשתות ותקשורת",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "ניטור תעבורת רשת בזמן אמת לאיתור חתימות מוכרות של מתקפות או אנומליות התנהגותיות חריגות, עם יכולת להפיל חיבורים זדוניים בזמן אמת (IPS).",
+                    protectsAgainst: "חסימת מתקפות סריקה, ניצול חולשות ידועות, נוזקות ברשת ותנועה רוחבית של תוקפים בארגון.",
+                    icon: "radar",
+                    color: "#34d399"
+                },
+                {
+                    id: "aes",
+                    en: "AES-256 Encryption",
+                    he: "הצפנה סימטרית מתקדמת",
+                    category: "קריפטוגרפיה וצפנים",
+                    chapterNum: "2",
+                    chapterName: "כלים קריפטוגרפיים",
+                    desc: "צופן בלוקים סימטרי בעל גודל בלוק של 128 ביט ומפתח של 256 ביט, המבוסס על רשת Substitution-Permutation (SPN) עם סבבי תמורות וערבוב בלתי הפיכים.",
+                    protectsAgainst: "הבטחת סודיות מוחלטת של נתונים במנוחה ובתנועה; חסין מפני כל מתקפת כוח גס במחשוב המודרני.",
+                    icon: "lock",
+                    color: "#00f0ff"
+                },
+                {
+                    id: "rsa",
+                    en: "RSA Asymmetric Crypto",
+                    he: "הצפנת מפתח ציבורי",
+                    category: "קריפטוגרפיה וצפנים",
+                    chapterNum: "2",
+                    chapterName: "כלים קריפטוגרפיים",
+                    desc: "אלגוריתם הצפנה המבוסס על הקושי החישובי של פירוק מספרים שלמים ענקיים לגורמים ראשוניים. משתמש במפתח ציבורי להצפנה ובמפתח פרטי סודי לפענוח.",
+                    protectsAgainst: "פתרון בעיית העברת מפתחות סודיים בין צדדים זרים ברשת פתוחה ואימות חתימות דיגיטליות.",
+                    icon: "key-round",
+                    color: "#6ee7b7"
+                },
+                {
+                    id: "sha",
+                    en: "SHA-256 / HMAC",
+                    he: "פונקציות גיבוב ואימות תקינות",
+                    category: "קריפטוגרפיה וצפנים",
+                    chapterNum: "2",
+                    chapterName: "כלים קריפטוגרפיים",
+                    desc: "פונקציה חד-כיוונית המייצרת פלט באורך קבוע של 256 ביט לכל קלט. מתאפיינת בעמידות בפני מציאת מקור (Preimage Resistance) ועמידות בהתנגשויות (Collision Resistance).",
+                    protectsAgainst: "שמירה על שלמות המידע (Integrity) וזיהוי מיידי של כל שינוי מזערי בקובץ או בהודעה (אפקט המפולת).",
+                    icon: "hash",
+                    color: "#10b981"
+                },
+                {
+                    id: "digisig",
+                    en: "Digital Signatures & PKI",
+                    he: "חתימה דיגיטלית ותשתית CA",
+                    category: "קריפטוגרפיה ותעודות",
+                    chapterNum: "2",
+                    chapterName: "כלים קריפטוגרפיים",
+                    desc: "הצפנת גיבוב המסמך באמצעות המפתח הפרטי של השולח, ואימות זהות החותם באמצעות תעודה דיגיטלית חתומה על ידי רשות אישורים מהימנה (CA).",
+                    protectsAgainst: "מניעת התחזות, מניעת זיוף מסמכים והבטחת אי-התכחשות (Non-Repudiation) לשולח ההודעה.",
+                    icon: "award",
+                    color: "#38bdf8"
+                },
+                {
+                    id: "mfa",
+                    en: "MFA Authentication",
+                    he: "אימות רב-שלבי",
+                    category: "אימות ובקרת כניסה",
+                    chapterNum: "3",
+                    chapterName: "אימות הזיהוי",
+                    desc: "דרישה משולבת של לפחות שני ממדי אימות בלתי תלויים: משהו שאתה יודע (סיסמה), משהו שיש לך (אסימון OTP / סמארטפון), ומשהו שאתה (ביומטריה).",
+                    protectsAgainst: "מניעת פריצה במקרים של גניבת סיסמה, פישינג, מתקפות Brute Force ודליפות מאגרי מידע.",
+                    icon: "smartphone",
+                    color: "#34d399"
+                },
+                {
+                    id: "rbac",
+                    en: "RBAC Access Model",
+                    he: "בקרת גישה מבוססת תפקידים",
+                    category: "בקרת כניסה והרשאות",
+                    chapterNum: "4",
+                    chapterName: "בקרת גישה",
+                    desc: "הקצאת הרשאות וזכויות גישה למשאבים לפי תפקידו המוגדר של העובד בארגון (Roles), ולא ישירות למשתמש בודד, מה שמבטיח ניהול היררכי מסודר.",
+                    protectsAgainst: "מניעת הצטברות הרשאות עודפות (Privilege Creep) ושמירה על הפרדת סמכויות בארגון.",
+                    icon: "users",
+                    color: "#059669"
+                },
+                {
+                    id: "blp",
+                    en: "Bell-LaPadula (BLP)",
+                    he: "מודל סודיות רב-רמתי",
+                    category: "בקרת כניסה והרשאות",
+                    chapterNum: "4",
+                    chapterName: "בקרת גישה",
+                    desc: "מודל אבטחה פורמלי לאכיפת סודיות במערכות צבאיות. משתמש לא יכול לקרוא מסמכים ברמת סיווג גבוהה משלו (No Read Up), ולא יכול לכתוב מידע למסמכים ברמת סיווג נמוכה משלו (No Write Down).",
+                    protectsAgainst: "מניעת הדלפת מידע סודי לרמות סיווג נמוכות יותר ושמירה על חיסיון קפדני של נתונים.",
+                    icon: "file-lock-2",
+                    color: "#10b981"
+                },
+                {
+                    id: "biba",
+                    en: "Biba Integrity Model",
+                    he: "מודל שלמות מידע",
+                    category: "בקרת כניסה והרשאות",
+                    chapterNum: "4",
+                    chapterName: "בקרת גישה",
+                    desc: "המודל המשלים ל-BLP הממוקד בשלמות ואמינות המידע. מונע ממשתמש לקרוא מידע ממקורות ברמת אמינות נמוכה (No Read Down), ומונע ממנו לזהם מידע ברמת אמינות גבוהה יותר (No Write Up).",
+                    protectsAgainst: "מניעת זיהום והשחתת מידע אמין על ידי נתונים בלתי מהימנים או תוכנות נגועות.",
+                    icon: "check-check",
+                    color: "#6ee7b7"
+                },
+                {
+                    id: "aslr",
+                    en: "ASLR Randomization",
+                    he: "אקראיות במרחב הזיכרון",
+                    category: "אבטחת יישומים ומערכות",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "טכנולוגיית מערכת הפעלה המגרילה בכל הרצה של תוכנית את כתובות הבסיס של ה-Stack, ה-Heap והספריות המשותפות (libc) בזיכרון הווירטואלי.",
+                    protectsAgainst: "מנטרלת מתקפות Buffer Overflow ו-Return-to-libc בכך שהתוקף אינו יודע את כתובות הקוד שאליהן יש לקפוץ.",
+                    icon: "shuffle",
+                    color: "#00f0ff"
+                },
+                {
+                    id: "dep",
+                    en: "DEP / NX Bit",
+                    he: "מניעת הרצת קוד במחסנית",
+                    category: "אבטחת יישומים ומערכות",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "הגנה ברמת החומרה והמעבד המסמנת דפי זיכרון המיועדים לנתונים ולמחסנית (Stack/Heap) כדפים שאינם ניתנים להרצה (No-Execute), מה שמונע הרצת Shellcode.",
+                    protectsAgainst: "בלימת הרצת קוד עוין שהוזרק למחסנית במתקפות גלישת חוצץ קלאסיות.",
+                    icon: "shield-ban",
+                    color: "#34d399"
+                },
+                {
+                    id: "canary",
+                    en: "Stack Canaries",
+                    he: "זקיפי מחסנית לאיתור דריסה",
+                    category: "אבטחת יישומים ומערכות",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "ערך אקראי סודי המוצב על ידי המהדר במחסנית מיד לפני כתובת החזרה (Saved EIP). לפני החזרה מהפונקציה, המערכת מוודאת שהערך לא השתנה.",
+                    protectsAgainst: "זיהוי מיידי של גלישת חוצץ שדרסה את המחסנית ועצירת התוכנית לפני שהתוקף מקבל שליטה על ביצוע הקוד.",
+                    icon: "feather",
+                    color: "#a7f3d0"
+                },
+                {
+                    id: "param_query",
+                    en: "Parameterized Queries",
+                    he: "שאילתות פרמטריות מופרדות",
+                    category: "אבטחת יישומים וקוד",
+                    chapterNum: "5",
+                    chapterName: "אבטחת יישומים וקוד",
+                    desc: "הפרדה מוחלטת בין פקודות ה-SQL לבין הנתונים שמזין המשתמש על ידי קימפול מראש של השאילתה והעברת הקלט כפרמטר טהור ללא יכולת פירוש כפקודה.",
+                    protectsAgainst: "חיסול מוחלט ומוכח של מתקפות SQL Injection מכל הסוגים.",
+                    icon: "file-code",
+                    color: "#059669"
+                },
+                {
+                    id: "zerotrust",
+                    en: "Zero Trust Architecture",
+                    he: "ארכיטקטורת אפס אמון",
+                    category: "הגנת רשתות ותפעול",
+                    chapterNum: "7",
+                    chapterName: "אבטחת רשתות",
+                    desc: "תפיסת אבטחה מודרנית המניחה שהרשת הפנימית כבר נגועה. כל משתמש, מכשיר ובקשת גישה נדרשים לעבור אימות רציף, הרשאה קפדנית והצפנה בכל פעולה.",
+                    protectsAgainst: "מניעת תנועה רוחבית (Lateral Movement) של תוקפים ומזעור נזקי פריצה לארגון.",
+                    icon: "fingerprint",
+                    color: "#10b981"
+                }
+            ];
+
+            // ================= MONITOR FLASH & CONCEPT MODAL LOGIC =================
+
+            function triggerScreenFlash(type) {
+                const flashLayer = document.getElementById('monitor-flash-overlay');
+                if (!flashLayer) return;
+                flashLayer.classList.remove('active-red', 'active-green');
+                void flashLayer.offsetWidth; // Force CSS reflow
+                if (type === 'red') {
+                    flashLayer.classList.add('active-red');
+                } else {
+                    flashLayer.classList.add('active-green');
+                }
+                setTimeout(() => {
+                    flashLayer.classList.remove('active-red', 'active-green');
+                }, 750);
+            }
+
+            window.openConceptModal = function(concept, type) {
+                triggerScreenFlash(type === 'threat' ? 'red' : 'green');
+                const modal = document.getElementById('concept-modal');
+                if (!modal) return;
+
+                const headerBar = document.getElementById('modal-header-bar');
+                const badgeIcon = document.getElementById('modal-badge-icon');
+                const typeBadge = document.getElementById('modal-type-badge');
+                const titleEn = document.getElementById('modal-title-en');
+                const titleHe = document.getElementById('modal-title-he');
+                const category = document.getElementById('modal-category');
+                const description = document.getElementById('modal-description');
+                const extraCard = document.getElementById('modal-extra-card');
+                const extraTitle = document.getElementById('modal-extra-title');
+                const extraText = document.getElementById('modal-extra-text');
+                const chapterInfo = document.getElementById('modal-chapter-info');
+                const chapterBtn = document.getElementById('modal-chapter-btn');
+                const chapterBtnText = document.getElementById('modal-chapter-btn-text');
+
+                titleEn.textContent = concept.en;
+                titleHe.textContent = concept.he;
+                category.textContent = concept.category;
+                description.textContent = concept.desc;
+
+                if (type === 'threat') {
+                    headerBar.style.background = 'linear-gradient(90deg, rgba(239, 68, 68, 0.25), rgba(15, 23, 42, 0.9))';
+                    badgeIcon.className = 'w-8 h-8 rounded-xl flex items-center justify-center text-base bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                    badgeIcon.innerHTML = `<i data-lucide="${concept.icon || 'shield-alert'}" class="w-4 h-4"></i>`;
+                    typeBadge.className = 'text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                    typeBadge.textContent = '🚨 התראת פגיעות // THREAT DETECTED';
+
+                    extraCard.className = 'rounded-xl p-4 border border-rose-500/30 bg-rose-950/20';
+                    extraTitle.className = 'text-xs font-black text-rose-300 mb-1.5 flex items-center gap-1.5';
+                    extraTitle.innerHTML = '<i data-lucide="crosshair" class="w-3.5 h-3.5 text-rose-400"></i> מנגנון הפגיעה ודרכי בלימה:';
+                    extraText.className = 'text-xs sm:text-sm text-slate-300 leading-relaxed font-normal';
+                    extraText.textContent = concept.mitigation || concept.impact || '';
+
+                    chapterBtn.style.background = 'linear-gradient(135deg, #ef4444, #991b1b)';
+                    chapterBtnText.textContent = 'מעבר לפרק ' + concept.chapterNum + ' ◄';
+                } else {
+                    headerBar.style.background = 'linear-gradient(90deg, rgba(16, 185, 129, 0.25), rgba(15, 23, 42, 0.9))';
+                    badgeIcon.className = 'w-8 h-8 rounded-xl flex items-center justify-center text-base bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                    badgeIcon.innerHTML = `<i data-lucide="${concept.icon || 'shield-check'}" class="w-4 h-4"></i>`;
+                    typeBadge.className = 'text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                    typeBadge.textContent = '🛡️ מנגנון הגנה פעיל // ACTIVE DEFENSE';
+
+                    extraCard.className = 'rounded-xl p-4 border border-emerald-500/30 bg-emerald-950/20';
+                    extraTitle.className = 'text-xs font-black text-emerald-300 mb-1.5 flex items-center gap-1.5';
+                    extraTitle.innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i> מה המנגנון מגן ובולם:';
+                    extraText.className = 'text-xs sm:text-sm text-slate-300 leading-relaxed font-normal';
+                    extraText.textContent = concept.protectsAgainst || concept.mechanism || '';
+
+                    chapterBtn.style.background = 'linear-gradient(135deg, #10b981, #065f46)';
+                    chapterBtnText.textContent = 'מעבר לפרק ' + concept.chapterNum + ' ◄';
+                }
+
+                chapterInfo.textContent = 'נלמד במסגרת פרק ' + concept.chapterNum + ': ' + concept.chapterName;
+                chapterBtn.href = concept.link || ('chapter_' + concept.chapterNum + '.html');
+
+                modal.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+            };
+
+            window.closeConceptModal = function() {
+                const modal = document.getElementById('concept-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.handleModalBackdropClick = function(e) {
+                if (e.target.id === 'concept-modal') {
+                    closeConceptModal();
+                }
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeConceptModal();
+                }
+            });
+
+            // ================= UNIFIED DYNAMIC AMBIENT CONCEPT RADAR (OUTSIDE SHIELD ONLY) =================
+            const threatsRadar = document.getElementById('cyber-threats-radar');
+
+            // 30 Distributed Outer Radar Slots strictly across widescreen monitor flanks and outer margins
+            // COMPLETELY outside the central 505px shield and crossed lightsabers
             const radarSlots = [
-                { x: 3, y: 5 },     // Far Top-Left
-                { x: 82, y: 5 },    // Far Top-Right
-                { x: -1, y: 32 },   // Mid Outer-Left
-                { x: 86, y: 32 },   // Mid Outer-Right
-                { x: 2, y: 68 },    // Lower Outer-Left
-                { x: 83, y: 68 },   // Lower Outer-Right
-                { x: 42, y: -4 },   // Top Center Apex Outer
-                { x: 42, y: 92 }    // Bottom Tip Outer
+                // Directly OVER the Left SOC HUD Panel (which sits in background at z-index: 10)
+                { x: 3, y: 10 },
+                { x: 9, y: 18 },
+                { x: 3, y: 27 },
+                { x: 9, y: 36 },
+
+                // Left Flank below HUD Panel
+                { x: 2, y: 48 },
+                { x: 13, y: 54 },
+                { x: 2, y: 64 },
+                { x: 13, y: 72 },
+                { x: 2, y: 82 },
+                { x: 12, y: 90 },
+
+                // Directly OVER the Right SOC HUD Panel (which sits in background at z-index: 10)
+                { x: 84, y: 10 },
+                { x: 77, y: 18 },
+                { x: 85, y: 27 },
+                { x: 78, y: 36 },
+
+                // Right Flank below HUD Panel
+                { x: 86, y: 48 },
+                { x: 75, y: 54 },
+                { x: 86, y: 64 },
+                { x: 75, y: 72 },
+                { x: 86, y: 82 },
+                { x: 76, y: 90 },
+
+                // Top Margin (Above shield apex)
+                { x: 38, y: 4 },
+                { x: 50, y: 4 },
+                { x: 62, y: 4 },
+
+                // Bottom Margin (Below shield lower tip)
+                { x: 38, y: 93 },
+                { x: 50, y: 93 },
+                { x: 62, y: 93 }
             ];
 
             const activeSlots = new Set();
+            let conceptCounter = 0;
 
-            function spawnCyberThreat() {
+            function spawnAmbientConcept() {
                 if (!threatsRadar) return;
 
                 const availableSlots = radarSlots.map((slot, i) => i).filter(i => !activeSlots.has(i));
@@ -1296,32 +2514,53 @@
                 activeSlots.add(slotIndex);
                 const slot = radarSlots[slotIndex];
 
-                const threat = threatPool[Math.floor(Math.random() * threatPool.length)];
+                // Alternate between Vulnerabilities (Red Threats) and Defenses (Green Defenses)
+                conceptCounter++;
+                const isThreat = (conceptCounter % 2 === 1);
+                const concept = isThreat 
+                    ? vulnerabilitiesData[Math.floor(Math.random() * vulnerabilitiesData.length)]
+                    : defensesData[Math.floor(Math.random() * defensesData.length)];
+                const type = isThreat ? 'threat' : 'defense';
 
                 const tag = document.createElement('div');
-                tag.className = 'cyber-threat-tag';
+                tag.className = 'cyber-concept-tag ' + (isThreat ? 'is-threat' : 'is-defense');
+                tag.title = 'לחץ להסבר מפורט על ' + concept.he;
                 tag.style.left = slot.x + '%';
                 tag.style.top = slot.y + '%';
-                tag.style.border = `1px solid ${threat.color}66`;
-                tag.style.boxShadow = `0 4px 20px ${threat.color}33`;
 
-                tag.innerHTML = `
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: ${threat.color}"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2" style="background-color: ${threat.color}"></span>
-                    </span>
-                    <i data-lucide="${threat.icon}" class="w-3.5 h-3.5" style="color: ${threat.color}"></i>
-                    <span class="text-xs font-mono font-black" style="color: ${threat.color}">${threat.en}</span>
-                    <span class="text-[10px] text-slate-400 font-medium hidden sm:inline">[${threat.he}]</span>
-                `;
+                if (isThreat) {
+                    tag.innerHTML = `
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                        </span>
+                        <i data-lucide="${concept.icon || 'shield-alert'}" class="w-3.5 h-3.5 text-rose-400"></i>
+                        <span class="text-xs font-mono font-black text-rose-300">${concept.en}</span>
+                        <span class="text-[10px] text-slate-300 font-medium hidden sm:inline">[${concept.he}]</span>
+                    `;
+                } else {
+                    tag.innerHTML = `
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                        </span>
+                        <i data-lucide="${concept.icon || 'shield-check'}" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span class="text-xs font-mono font-black text-emerald-300">${concept.en}</span>
+                        <span class="text-[10px] text-slate-300 font-medium hidden sm:inline">[${concept.he}]</span>
+                    `;
+                }
 
                 threatsRadar.appendChild(tag);
                 if (window.lucide) lucide.createIcons();
 
                 let isBursting = false;
-                const burstThreat = () => {
+                const burstConcept = (e) => {
                     if (isBursting) return;
                     isBursting = true;
+                    if (e) {
+                        e.stopPropagation();
+                        openConceptModal(concept, type);
+                    }
                     tag.classList.add('bursting');
                     setTimeout(() => {
                         tag.remove();
@@ -1329,25 +2568,83 @@
                     }, 400);
                 };
 
-                tag.addEventListener('click', burstThreat);
+                tag.addEventListener('click', burstConcept);
 
-                const lifespan = 4000 + Math.random() * 1500;
+                const lifespan = 6000 + Math.random() * 2500;
                 setTimeout(() => {
-                    burstThreat();
+                    if (!isBursting) {
+                        isBursting = true;
+                        tag.classList.add('bursting');
+                        setTimeout(() => {
+                            tag.remove();
+                            activeSlots.delete(slotIndex);
+                        }, 400);
+                    }
                 }, lifespan);
             }
 
-            // Initialize Threat Radar System
+            // Initialize Ambient Concept Radar (Spawning only OUTSIDE the shield)
             if (threatsRadar) {
-                for (let i = 0; i < 4; i++) {
-                    setTimeout(() => spawnCyberThreat(), i * 650);
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => spawnAmbientConcept(), i * 450);
                 }
                 setInterval(() => {
-                    if (activeSlots.size < 5) {
-                        spawnCyberThreat();
+                    if (activeSlots.size < 8) {
+                        spawnAmbientConcept();
                     }
-                }, 1300);
+                }, 900);
             }
+
+            // ================= REALTIME SOC EVENT LOG ROTATOR =================
+            const leftLogFeed = document.getElementById('soc-left-logs');
+            const rightLogFeed = document.getElementById('soc-right-logs');
+
+            const leftLogPool = [
+                { text: 'BLOCKED: SYN Flood [Port 443]', color: 'text-rose-400' },
+                { text: 'HONEYPOT: SSH Probe Captured', color: 'text-amber-400' },
+                { text: 'NIDS: ARP Spoof Attempt Dropped', color: 'text-rose-400' },
+                { text: 'HIDS: Unauthorized /etc/passwd Read Blocked', color: 'text-rose-400' },
+                { text: 'ANOMALY: Entropy Check Passed (0.01% Dev)', color: 'text-emerald-400' },
+                { text: 'FIREWALL: ICMP Flood Throttled', color: 'text-amber-400' }
+            ];
+
+            const rightLogPool = [
+                { text: 'AES-GCM-256: Session Cipher OK', color: 'text-emerald-400' },
+                { text: 'WAF: SQLi Payload Dropped (HTTP 403)', color: 'text-sky-400' },
+                { text: 'MFA: Biometric Token Validated', color: 'text-emerald-300' },
+                { text: 'ASLR: Memory Base Randomized', color: 'text-emerald-400' },
+                { text: 'PKI: CRL / OCSP Revocation Checked', color: 'text-sky-400' },
+                { text: 'ZERO TRUST: Continuous Auth Confirmed', color: 'text-emerald-400' }
+            ];
+
+            function rotateSocLogs() {
+                const now = new Date();
+                const timeStr = now.toTimeString().split(' ')[0];
+
+                if (leftLogFeed) {
+                    const item = leftLogPool[Math.floor(Math.random() * leftLogPool.length)];
+                    const div = document.createElement('div');
+                    div.className = item.color + ' font-mono text-[9px] transition-all duration-300';
+                    div.textContent = `> [${timeStr}] ${item.text}`;
+                    leftLogFeed.appendChild(div);
+                    while (leftLogFeed.children.length > 3) {
+                        leftLogFeed.removeChild(leftLogFeed.children[0]);
+                    }
+                }
+
+                if (rightLogFeed) {
+                    const item = rightLogPool[Math.floor(Math.random() * rightLogPool.length)];
+                    const div = document.createElement('div');
+                    div.className = item.color + ' font-mono text-[9px] transition-all duration-300';
+                    div.textContent = `> [${timeStr}] ${item.text}`;
+                    rightLogFeed.appendChild(div);
+                    while (rightLogFeed.children.length > 3) {
+                        rightLogFeed.removeChild(rightLogFeed.children[0]);
+                    }
+                }
+            }
+
+            setInterval(rotateSocLogs, 3400);
 
             // Accordion Hover & Click Logic for Course Explanation Badge
             const badge = document.getElementById('course-badge');
