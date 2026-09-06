@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="he" dir="rtl">
 
 <head>
@@ -43,8 +43,20 @@
             transition: opacity 0.3s ease-in-out;
         }
 
+        .tab-content[hidden] {
+            display: none !important;
+        }
+
+        .tab-content:not(.active) {
+            display: none !important;
+        }
+
+        .tab-content:not(.active) div.relative.z-50 {
+            display: none !important;
+        }
+
         .tab-content.active {
-            display: block;
+            display: block !important;
             opacity: 1;
             animation: slideUp 0.4s ease-out;
         }
@@ -315,7 +327,7 @@
             </section>
 
             <!-- TAB 2: Classical Ciphers -->
-            <section id="tab-classical" class="tab-content animate-fade-in">
+            <section id="tab-classical" class="tab-content animate-fade-in" hidden>
                 <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
                     <header class="mb-12 border-b pb-6">
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">צפנים היסטוריים וקלאסיים</h2>
@@ -360,7 +372,7 @@
             </section>
 
             <!-- TAB 3: Symmetric -->
-            <section id="tab-symmetric" class="tab-content animate-fade-in">
+            <section id="tab-symmetric" class="tab-content animate-fade-in" hidden>
                 <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
                     <header class="mb-12 border-b pb-6">
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הצפנה סימטרית מודרנית</h2>
@@ -732,8 +744,8 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
                     </section>
-                    </div>
                 </div>
                 
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
@@ -749,7 +761,7 @@
             </section> <!-- End of tab-symmetric -->
 
             <!-- TAB 5: Block Cipher Modes -->
-            <section id="tab-modes" class="tab-content animate-fade-in">
+            <section id="tab-modes" class="tab-content animate-fade-in" hidden>
                 <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
                     <header class="mb-12 border-b pb-6">
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center gap-4">
@@ -905,7 +917,7 @@
             </section> <!-- End of tab-modes -->
 
             <!-- TAB 5: Asymmetric Key -->
-            <section id="tab-asymmetric" class="tab-content animate-fade-in">
+            <section id="tab-asymmetric" class="tab-content animate-fade-in" hidden>
                 <div
                     class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
 
@@ -1200,7 +1212,7 @@
             </section> <!-- End of tab-asymmetric -->
 
             <!-- TAB 6: Authentication, Integrity & Certificates -->
-            <section id="tab-auth" class="tab-content animate-fade-in">
+            <section id="tab-auth" class="tab-content animate-fade-in" hidden>
                 <div
                     class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
                     
@@ -1760,6 +1772,7 @@
         function showTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
+                tab.hidden = true;
             });
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active-nav');
@@ -1767,7 +1780,10 @@
             
             const targetTab = document.getElementById(tabId);
             const targetBtn = document.getElementById('btn-' + tabId);
-            if (targetTab) targetTab.classList.add('active');
+            if (targetTab) {
+                targetTab.hidden = false;
+                targetTab.classList.add('active');
+            }
             if (targetBtn) targetBtn.classList.add('active-nav');
 
             document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });

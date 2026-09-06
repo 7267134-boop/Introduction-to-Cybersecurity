@@ -166,8 +166,8 @@
         dom.rip.className = "text-white";
         dom.rdi.className = "text-white";
         
-        dom.termOutput.innerHTML = "<span class="text-yellow-400">[!] Triggering buffer overflow...</span><br>";
-        dom.termOutput.innerHTML += "<span class="text-yellow-400">[!] Overwriting saved RIP...</span><br>";
+        dom.termOutput.innerHTML = '<span class="text-yellow-400">[!] Triggering buffer overflow...</span><br>';
+        dom.termOutput.innerHTML += '<span class="text-yellow-400">[!] Overwriting saved RIP...</span><br>';
         
         dom.btnExec.disabled = true;
         dom.btnExec.classList.add('opacity-50');

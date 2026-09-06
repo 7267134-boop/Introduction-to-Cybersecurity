@@ -293,7 +293,7 @@
         const className = isActive ? "connection active-line" : "connection opacity-30";
         
         // Bezier curve
-        const d = \`M \${x1} \${y1} C \${x1 - 40} \${y1}, \${x2 + 40} \${y2}, \${x2} \${y2}\`;
+        const d = `M ${x1} ${y1} C ${x1 - 40} ${y1}, ${x2 + 40} ${y2}, ${x2} ${y2}`;
         
         path.setAttribute("d", d);
         path.setAttribute("class", className);
