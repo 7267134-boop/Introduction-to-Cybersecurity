@@ -30,6 +30,11 @@
             }
         }
     </script>
+        <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body {
             background-color: #f8fafc;
@@ -312,6 +317,228 @@
                             <li><strong>בטיחות מלאה (Unconditional Security):</strong> בלתי ניתן לפענוח גם עם משאבי חישוב וזמן אינסופיים (כמו One-Time Pad).</li>
                             <li><strong>בטיחות חישובית (Computational Security):</strong> בטוח לשימוש מעשי כיוון שעלות או זמן הפיצוח עולים בהרבה על ערך המידע או אורך החיים שלו.</li>
                         </ul>
+                        <!-- EXPANDED CONTENT: FUNDAMENTALS, ATTACK MODELS, SHANNON & SECURITY TYPES -->
+                        <div class="mt-10 space-y-8">
+                            <!-- KERCKHOFFS PRINCIPLE IN-DEPTH -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-indigo-600">🗝️</span>
+                                    <span>העמקה: עקרון קרקהופס (Kerckhoffs's Principle) ולמה עמימות נכשלת</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                    במאה ה-19, קריפטוגרף הולנדי-צרפתי בשם אוגוסט קרקהופס (Auguste Kerckhoffs) ניסח שישה כללי זהב לעיצוב מערכות הצפנה צבאיות. הכלל השני מביניהם הפך לאקסיומה החשובה ביותר של עולם אבטחת המידע:
+                                </p>
+                                <blockquote class="border-r-4 border-indigo-500 bg-indigo-50/70 p-4 rounded-l-xl text-indigo-950 font-semibold text-sm mb-4">
+                                    "מערכת הצפנה אינה צריכה לדרוש סודיות, ועליה להיות מסוגלת ליפול לידי האויב מבלי לגרום נזק לביטחון המידע המוצפן – כל עוד המפתח נשמר בסוד."
+                                </blockquote>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                    עקרון זה עומד בסתירה מוחלטת לגישה הנאיבית המכונה <strong>"אבטחה דרך עמימות" (Security through Obscurity)</strong> – הניסיון להסתיר את אופן פעולת האלגוריתם או התוכנה. מדוע גישת העמימות נכשלת תמיד?
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-rose-700">1. הנדסה לאחור (Reverse Engineering)</div>
+                                        <p class="text-slate-600 leading-relaxed">כל תוכנה או חומרה שנמסרת למשתמשים ניתנת לפירוק, ניתוח ובחינת קוד המכונה שלה. אי אפשר לשמור אלגוריתם סודי לאורך זמן.</p>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-rose-700">2. עלות החלפה בלתי אפשרית</div>
+                                        <p class="text-slate-600 leading-relaxed">אם האלגוריתם הסודי דולף, יש להחליף את כל התוכנות והחומרה בארגון. לעומת זאת, אם מפתח סודי נחשף – פשוט מחליפים מפתח בשבריר שניה.</p>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-emerald-700">3. כוחה של ביקורת עמיתים (Public Scrutiny)</div>
+                                        <p class="text-slate-600 leading-relaxed">כשאלגוריתם מפורסם בציבור (כמו AES), אלפי מתמטיקאים ומומחי סייבר ברחבי העולם תוקפים אותו במשך שנים. אם הוא שורד – יש לנו ביטחון מלא בחוזקו.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4 ATTACK MODELS -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-rose-600">🎯</span>
+                                    <span>ארבעת מודלי התקיפה והקריפטואנליזה (Attack Models)</span>
+                                </h4>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                                    בקריפטואנליזה, אנו מודדים את חוזקו של צופן על פי כמות המידע והיכולות שעומדות לרשות התוקף. קיימים ארבעה מודלים תקניים מהקל לכבד:
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="px-2.5 py-0.5 bg-slate-200 text-slate-800 font-bold rounded text-xs font-mono">COA</span>
+                                            <span class="text-xs text-slate-500 font-semibold">המודל החלש ביותר</span>
+                                        </div>
+                                        <h5 class="font-bold text-slate-800 text-base mb-1">Ciphertext-Only Attack (התקפת טקסט מוצפן בלבד)</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            לתוקף יש גישה אך ורק להודעות המוצפנות שיורטו בתווך השידור ($C_1, C_2, \dots$). אין לו שום מושג מה היה הטקסט הגלוי המקורי.
+                                        </p>
+                                        <div class="text-[11px] text-slate-500"><strong>שיטת פיצוח:</strong> ניתוח תדירויות סטטיסטי של תווים וצירופי אותיות (יעיל מאוד נגד צפנים קלאסיים, חסר תועלת נגד צפנים מודרניים).</div>
+                                    </div>
+
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 font-bold rounded text-xs font-mono">KPA</span>
+                                            <span class="text-xs text-blue-600 font-semibold">ידע חלקי</span>
+                                        </div>
+                                        <h5 class="font-bold text-slate-800 text-base mb-1">Known-Plaintext Attack (התקפת טקסט גלוי ידוע)</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            התוקף מחזיק במספר זוגות ידועים של טקסט גלוי והטקסט המוצפן המתאים לו $(P_1, C_1), (P_2, C_2)$. למשל, הודעות פתיחה סטנדרטיות בפרוטוקולים ("HTTP/1.1 200 OK").
+                                        </p>
+                                        <div class="text-[11px] text-slate-500"><strong>מטרה:</strong> שחזור המפתח הסודי $K$, שיאפשר לפענח את שאר ההודעות העתידיות שיוצפנו באותו מפתח.</div>
+                                    </div>
+
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="px-2.5 py-0.5 bg-purple-100 text-purple-800 font-bold rounded text-xs font-mono">CPA</span>
+                                            <span class="text-xs text-purple-600 font-semibold">שליטה על הקלט</span>
+                                        </div>
+                                        <h5 class="font-bold text-slate-800 text-base mb-1">Chosen-Plaintext Attack (התקפת טקסט גלוי נבחר)</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            לתוקף יש גישה זמנית למכונת ההצפנה (כמו "קופסה שחורה"). הוא רשאי לבחור כל טקסט גלוי $P$ שירצה, להזין אותו למכונה ולקבל את ה-$C$ המוצפן המתאים.
+                                        </p>
+                                        <div class="text-[11px] text-slate-500"><strong>חשיבות:</strong> כל מערכת הצפנה א-סימטרית (מפתח ציבורי) חשופה מובנית ל-CPA, כי כל אדם יכול להצפין טקסטים בעזרת המפתח הציבורי!</div>
+                                    </div>
+
+                                    <div class="p-5 rounded-xl border border-rose-200 bg-rose-50/50">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="px-2.5 py-0.5 bg-rose-100 text-rose-800 font-bold rounded text-xs font-mono">CCA</span>
+                                            <span class="text-xs text-rose-600 font-semibold">המודל המחמיר ביותר</span>
+                                        </div>
+                                        <h5 class="font-bold text-rose-950 text-base mb-1">Chosen-Ciphertext Attack (התקפת טקסט מוצפן נבחר)</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            לתוקף יש גישה למכונת הפענוח (או לאורקל פענוח). הוא יכול להזין טקסטים מוצפנים $C$ מעובדים ולראות את הפענוח שלהם $P$, כדי להסיק על מבנה המפתח.
+                                        </p>
+                                        <div class="text-[11px] text-rose-900"><strong>מבחן האבטחה המודרני:</strong> צופן מודרני נחשב בטוח באמת רק אם הוא עמיד בפני CCA (IND-CCA2 - אי-יכולת הבחנה תחת התקפת טקסט מוצפן נבחר אדפטיבית).</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SHANNON PRINCIPLES & PERFECT SECRECY -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-amber-600">🧠</span>
+                                    <span>עקרונות קלוד שנון: בלבול, פיזור וסודיות מושלמת (Perfect Secrecy)</span>
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div class="p-5 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-100">
+                                        <h5 class="font-bold text-indigo-900 text-lg mb-2">בלבול (Confusion)</h5>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                            המטרה היא להפוך את הקשר שבין <strong>המפתח ($K$)</strong> לבין <strong>הטקסט המוצפן ($C$)</strong> למסובך ולא-לינארי ככל האפשר.
+                                        </p>
+                                        <div class="p-3 bg-white/90 rounded-lg text-xs text-slate-600 border border-indigo-100">
+                                            <strong>מימוש טכנולוגי:</strong> תיבות החלפה (S-Boxes - Substitution Boxes) שמחליפות קבוצות ביטים לפי טבלאות המרה שאינן לינאריות.
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-100">
+                                        <h5 class="font-bold text-emerald-900 text-lg mb-2">פיזור (Diffusion)</h5>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                            המטרה היא לפזר את המבנה הסטטיסטי של <strong>הטקסט הגלוי ($P$)</strong> על פני כל הטקסט המוצפן ($C$) כולו.
+                                        </p>
+                                        <div class="p-3 bg-white/90 rounded-lg text-xs text-slate-600 border border-emerald-100">
+                                            <strong>אפקט המפולת (Avalanche Effect):</strong> שינוי של ביט בודד אחד בטקסט הגלוי (או במפתח) גורם לשינוי של כ-50% מכלל הביטים בטקסט המוצפן! ממומש ע"י תיבות תמורה (P-Boxes) וערבוב טורים (MixColumns).
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+                                    <h5 class="font-bold text-slate-800 text-base mb-2">סודיות מושלמת (Perfect Secrecy / Unconditional Security)</h5>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                        קלוד שנון הוכיח מתמטית ב-1949 שמערכת הצפנה משיגה "סודיות מושלמת" אם ורק אם ידיעת הטקסט המוצפן אינה מספקת שום מידע נוסף על הטקסט הגלוי:
+                                    </p>
+                                    <div class="p-2.5 bg-white rounded-lg border border-slate-200 text-center font-mono text-xs text-indigo-900 font-bold mb-2" dir="ltr">
+                                        P(M = m | C = c) = P(M = m)
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        השיטה היחידה שמשיגה זאת היא <strong>פנקס חד-פעמי (One-Time Pad - OTP)</strong>, אך היא דורשת מפתח אקראי לחלוטין, באורך מלא של ההודעה, לשימוש פעם אחת בלבד. לכן רוב המערכות בעולם מסתפקות ב<strong>בטיחות חישובית (Computational Security)</strong> – פריצת הצופן אפשרית תיאורטית, אך דורשת מיליארדי שנות חישוב.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.1 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים זרימה אנליטי 2.1</div>
+                                        <h4 class="text-2xl font-black text-white">עמודי התווך של הקריפטוגרפיה: קרקהופס, מודלי תקיפה ועקרונות שנון</h4>
+                                    </div>
+                                    <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                        Cryptographic Foundations Matrix
+                                    </span>
+                                </div>
+
+                                <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                    מפת הדרכים התיאורטית של כל אלגוריתם הצפנה מודרני:
+                                </p>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    <!-- KERCKHOFFS PILLAR -->
+                                    <div class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3">
+                                                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[11px] font-bold">עמוד תווך 1</span>
+                                                <span class="text-xl">🗝️</span>
+                                            </div>
+                                            <h5 class="font-bold text-blue-200 text-base mb-2">עקרון קרקהופס</h5>
+                                            <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                                האלגוריתם פומבי – המפתח בלבד סודי!
+                                            </p>
+                                            <div class="space-y-1.5 text-[11px] text-slate-300">
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ עמידות בהנדסה לאחור</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ ביקורת עמיתים בינלאומית</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ החלפת מפתח מיידית וזולה</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] text-blue-400 font-semibold">
+                                            הגנה מפני חשיפת האלגוריתם
+                                        </div>
+                                    </div>
+
+                                    <!-- SHANNON DUAL PILLARS -->
+                                    <div class="bg-slate-800/80 border border-purple-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3">
+                                                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">עמוד תווך 2</span>
+                                                <span class="text-xl">🌀</span>
+                                            </div>
+                                            <h5 class="font-bold text-purple-200 text-base mb-2">עקרונות קלוד שנון</h5>
+                                            <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                                השמדת כל תבנית סטטיסטית במידע.
+                                            </p>
+                                            <div class="space-y-1.5 text-[11px] text-slate-300">
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">🔀 <strong>Confusion:</strong> S-Boxes המנתקים קשר מפתח-פלט</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">🌊 <strong>Diffusion:</strong> P-Boxes ואפקט מפולת מלא</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">⚡ 16 סבבי חזרור של ערבוב</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] text-purple-400 font-semibold">
+                                            בלימת ניתוח סטטיסטי ותדירויות
+                                        </div>
+                                    </div>
+
+                                    <!-- ATTACK RESISTANCE -->
+                                    <div class="bg-slate-800/80 border border-emerald-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3">
+                                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">עמוד תווך 3</span>
+                                                <span class="text-xl">🛡️</span>
+                                            </div>
+                                            <h5 class="font-bold text-emerald-200 text-base mb-2">עמידות בפני מודלי תקיפה</h5>
+                                            <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                                סולם החוזק הקריפטואנליטי:
+                                            </p>
+                                            <div class="space-y-1.5 text-[11px] text-slate-300">
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">1. COA (טקסט מוצפן בלבד) - בסיסי</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">2. KPA (טקסט גלוי ידוע) - בינוני</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">3. CPA / CCA (נבחר) - מבחן הזהב של אלגוריתם מודרני</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] text-emerald-400 font-semibold">
+                                            חסינות חישובית של $2^{128}$ ומעלה
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
                 </div>
                 
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
@@ -356,6 +583,166 @@
                         <div id="deep-sim-classical-container" class="w-full mt-8 mb-8"></div>
                         <div id="deep-sim-transposition-container" class="w-full mt-8 mb-8"></div>
                         <div id="deep-sim-otp-container" class="w-full mt-8 mb-8"></div>
+                        <!-- EXPANDED CONTENT: CLASSICAL CIPHERS IN-DEPTH & CUSTOM VISUAL DIAGRAM -->
+                        <div class="mt-10 space-y-8">
+                            <!-- MATHEMATICAL & CRYPTANALYTIC BREAKDOWN -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-amber-600">📜</span>
+                                    <span>ניתוח מתמטי וקריפטואנליטי של הצפנים הקלאסיים</span>
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- CAESAR -->
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-bold text-slate-800 text-lg">1. צופן קיסר (Caesar Shift)</span>
+                                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold rounded text-xs">מרחב מפתחות: 25</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            צופן החלפה מונו-אלפביתי (Monoalphabetic). כל אות מוחלפת באות הנמצאת בהיסט קבוע $k$ אחריה באלפבית:
+                                        </p>
+                                        <div class="p-2 bg-white rounded border border-slate-200 text-center font-mono text-xs text-indigo-900 font-bold mb-3" dir="ltr">
+                                            C = (P + k) mod 26 &nbsp;|&nbsp; P = (C - k) mod 26
+                                        </div>
+                                        <div class="text-[11px] text-slate-600 space-y-1">
+                                            <div><strong>נקודת תורפה 1:</strong> כוח גס (Brute-Force) מיידי – יש לנסות לכל היותר 25 מפתחות בלבד.</div>
+                                            <div><strong>נקודת תורפה 2:</strong> ניתוח תדירויות (Frequency Analysis) – האות הנפוצה ביותר בטקסט המוצפן תואמת לאות הנפוצה ביותר בשפה (כגון 'E' באנגלית או 'ה'/'י' בעברית).</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- VIGENERE -->
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-bold text-slate-800 text-lg">2. צופן ויז'ניר (Vigenère)</span>
+                                            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded text-xs">פולי-אלפביתי</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            שימוש במילת מפתח (למשל "SECRET") שחוזרת על עצמה שוב ושוב לאורך הטקסט. כל אות במפתח מגדירה היסט קיסר שונה עבור האות המקבילה לה בטקסט:
+                                        </p>
+                                        <div class="p-2 bg-white rounded border border-slate-200 text-center font-mono text-xs text-indigo-900 font-bold mb-3" dir="ltr">
+                                            C_i = (P_i + K_{i mod m}) mod 26
+                                        </div>
+                                        <div class="text-[11px] text-slate-600 space-y-1">
+                                            <div><strong>היתרון ההיסטורי:</strong> השמיד ניתוח תדירויות פשוט, כיוון שאותה אות גלויה מקבלת אותיות מוצפנות שונות!</div>
+                                            <div><strong>שיטת הפיצוח (מבחן קאסיסקי - Kasiski):</strong> מציאת רצפי אותיות שחוזרים על עצמם בטקסט המוצפן. המרחק ביניהם חושף את אורך מילת המפתח ($m$), ואז מפרקים את הצופן ל-$m$ צפני קיסר פשוטים.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- SCYTALE & TRANSPOSITION -->
+                                    <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-bold text-slate-800 text-lg">3. צפני תמורה (Transposition & Scytale)</span>
+                                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded text-xs">שינוי מיקום בלבד</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            האותיות עצמן אינן משתנות כלל! הצופן משנה אך ורק את מיקומן של האותיות בתוך המשפט (Permutation).
+                                        </p>
+                                        <ul class="text-[11px] text-slate-600 space-y-1.5 list-disc list-inside mb-2">
+                                            <li><strong>סקייטל (Scytale):</strong> ליפוף רצועת קלף סביב גליל בקוטר קבוע וכתיבה לאורכו. כשפותחים את הרצועה, האותיות מעורבבות. רק גליל באותו קוטר בדיוק יאפשר קריאה.</li>
+                                            <li><strong>תמורה טורית (Columnar):</strong> כתיבת הטקסט בשורות לתוך טבלה, וקריאת הטקסט המוצפן בעמודות לפי סדר שנקבע ע"י מפתח.</li>
+                                        </ul>
+                                        <div class="text-[11px] text-amber-800 font-semibold">
+                                            מאפיין זיהוי: היסטוגרמת התדירויות של האותיות זהה לחלוטין לשפה הטבעית, אך צירופי מילים (N-grams) נהרסו.
+                                        </div>
+                                    </div>
+
+                                    <!-- ONE TIME PAD -->
+                                    <div class="p-5 rounded-xl border-2 border-emerald-300 bg-emerald-50/40">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-bold text-emerald-950 text-lg">4. פנקס חד-פעמי (One-Time Pad - OTP)</span>
+                                            <span class="px-2 py-0.5 bg-emerald-600 text-white font-bold rounded text-xs">סודיות מושלמת</span>
+                                        </div>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                            פותח ע"י גילברט ורנם (Vernam). ההודעה מחוברת בפעולת XOR סיביתי עם מפתח אקראי לחלוטין באותו האורך בדיוק:
+                                        </p>
+                                        <div class="p-2 bg-white rounded border border-emerald-200 text-center font-mono text-xs text-emerald-900 font-bold mb-3" dir="ltr">
+                                            C = P ⊕ K &nbsp;|&nbsp; P = C ⊕ K
+                                        </div>
+                                        <div class="text-[11px] text-slate-700 space-y-1">
+                                            <div><strong>הוכחת שנון לסודיות מושלמת:</strong> עבור כל טקסט מוצפן $C$, לכל הודעה אפשרית $P'$ קיים מפתח $K'$ תואם. לכן, לתוקף בעל כוח חישוב אינסופי אין שום דרך לדעת מה ההודעה הנכונה!</div>
+                                            <div class="text-rose-700 font-bold mt-1">⚠️ סכנת שימוש חוזר (Two-Time Pad):</div>
+                                            <div class="text-rose-600 text-[10px]" dir="ltr">C1 ⊕ C2 = (P1 ⊕ K) ⊕ (P2 ⊕ K) = P1 ⊕ P2</div>
+                                            <div class="text-slate-600 text-[10px]">אם משתמשים באותו מפתח פעמיים, המפתח מתבטל ומקבלים XOR של שני טקסטים גלויים שנשברים בקלות!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.2: CLASSICAL CIPHERS COMPARISON -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-amber-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">תרשים השוואתי גרפי 2.2</div>
+                                        <h4 class="text-2xl font-black text-white">מפת המעבר: מצפני החלפה ותמורה היסטוריים לסודיות מושלמת</h4>
+                                    </div>
+                                    <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1.5 rounded-full border border-amber-500/40 font-semibold">
+                                        Classical Ciphers Architecture
+                                    </span>
+                                </div>
+
+                                <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                    השוואה מקיפה של חמשת הצפנים הקלאסיים לפי סוג הפעולה, גודל מרחב המפתחות, שיטת הפיצוח ורמת האבטחה:
+                                </p>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs text-slate-300 border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-800 text-slate-100 font-bold border-b border-slate-700">
+                                                <th class="p-3">שם הצופן</th>
+                                                <th class="p-3">סוג הפעולה</th>
+                                                <th class="p-3">מרחב מפתחות ($|K|$)</th>
+                                                <th class="p-3">שיטת פיצוח עיקרית</th>
+                                                <th class="p-3">רמת אבטחה</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-800">
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-rose-300">קיסר (Caesar)</td>
+                                                <td class="p-3">החלפה מונו-אלפביתית</td>
+                                                <td class="p-3 font-mono">25 מפתחות בלבד</td>
+                                                <td class="p-3">כוח גס (Brute-Force) או תדירויות</td>
+                                                <td class="p-3 text-rose-400 font-bold">אפסית (נשבר ידנית תוך דקה)</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-amber-300">ויז'ניר (Vigenère)</td>
+                                                <td class="p-3">החלפה פולי-אלפביתית</td>
+                                                <td class="p-3 font-mono">$26^m$ ($m$ אורך המילה)</td>
+                                                <td class="p-3">מבחן קאסיסקי + מדד מקריות (IC)</td>
+                                                <td class="p-3 text-amber-400 font-bold">נמוכה מאוד מול מחשב</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-blue-300">סקייטל (Scytale)</td>
+                                                <td class="p-3">תמורה מכנית</td>
+                                                <td class="p-3 font-mono">מספר קטרי הגליל האפשריים</td>
+                                                <td class="p-3">ניסוי קטרים שונים ברצועה</td>
+                                                <td class="p-3 text-blue-400 font-bold">אפסית (דורש גליל בלבד)</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-purple-300">תמורה טורית (Columnar)</td>
+                                                <td class="p-3">תמורה מטריציונית</td>
+                                                <td class="p-3 font-mono">$n!$ ($n$ מספר הטורים)</td>
+                                                <td class="p-3">הצלבת שורות לפי היגיונות שפה (Anagramming)</td>
+                                                <td class="p-3 text-purple-400 font-bold">נמוכה (תדירויות האותיות גלויות)</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50 bg-emerald-950/30">
+                                                <td class="p-3 font-bold text-emerald-300">פנקס חד-פעמי (OTP)</td>
+                                                <td class="p-3">חיבור XOR בינארי</td>
+                                                <td class="p-3 font-mono">$2^{L}$ ($L$ אורך ההודעה בביטים)</td>
+                                                <td class="p-3 font-semibold text-emerald-400">בלתי ניתן לפיצוח תיאורטית!</td>
+                                                <td class="p-3 text-emerald-300 font-black">סודיות מושלמת (שנון)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="mt-4 p-3 bg-slate-800/60 rounded-xl border border-slate-700 text-xs text-slate-300">
+                                    <strong class="text-amber-400">💡 למה OTP לא משמש להצפנת כל האינטרנט?</strong>
+                                    כי בעיית חלוקת המפתח (Key Distribution Problem) נותרת בעינה: אם יש לאליס ולבוב ערוץ סודי שדרכו הם יכולים להעביר בבטחה מפתח סודי ענק באורך של 10GB כדי להצפין סרט של 10GB – הם יכלו פשוט להעביר את הסרט עצמו באותו ערוץ סודי!
+                                </div>
+                            </div>
+                        </div>
+
+
                     </section>
                 </div>
                 
@@ -745,7 +1132,197 @@
                                 </div>
                             </div>
                         </div>
-                    </section>
+                    
+                        <!-- EXPANDED CONTENT: FEISTEL NETWORK, 3DES EDE & AES 4-STAGE SPN ARCHITECTURE -->
+                        <div class="mt-12 space-y-8 border-t border-slate-200 pt-8">
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-indigo-600">⚙️</span>
+                                    <span>מבנה רשת פייסטל (Feistel Cipher Structure) ו-DES</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                    ברוב צופני הבלוקים הקלאסיים (כולל DES, 3DES, Blowfish ו-Twofish), הלב הפועם הוא <strong>רשת פייסטל</strong> שפותחה ע"י הורסט פייסטל (Horst Feistel) ב-IBM.
+                                    הרעיון המרכזי: בלוק הטקסט הגלוי באורך $2w$ ביטים נחלק לשני חצאים שווים – חצי שמאלי ($L$) וחצי ימני ($R$).
+                                </p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <h5 class="font-bold text-slate-800 text-sm mb-2">משוואות סבב ההצפנה ה-$i$:</h5>
+                                        <div class="bg-white p-3 rounded-lg border border-slate-200 font-mono text-xs text-indigo-900 font-bold space-y-1.5" dir="ltr">
+                                            L_i = R_{i-1}<br>
+                                            R_i = L_{i-1} ⊕ F(R_{i-1}, K_i)
+                                        </div>
+                                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                            החצי הימני מועבר ישירות לחצי השמאלי הבא, ובמקביל מוזן לפונקציית סבב $F$ עם תת-מפתח $K_i$. התוצאה מחוברת ב-XOR עם החצי השמאלי הקודם.
+                                        </p>
+                                    </div>
+
+                                    <div class="p-4 bg-indigo-50/70 rounded-xl border border-indigo-200">
+                                        <h5 class="font-bold text-indigo-900 text-sm mb-2">הגאונות: פענוח ללא תלות בהפיכות של $F$!</h5>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                                            כדי לפענח, מריצים את אותה המערכת בדיוק עם סדר מפתחות הפוך ($K_{16}, \dots, K_1$).
+                                        </p>
+                                        <div class="bg-white p-2.5 rounded border border-indigo-100 font-mono text-[11px] text-indigo-950" dir="ltr">
+                                            R_{i-1} = L_i<br>
+                                            L_{i-1} = R_i ⊕ F(L_i, K_i)
+                                        </div>
+                                        <p class="text-xs text-indigo-800 mt-2 font-semibold">
+                                            מכיוון ש-$(A \oplus B) \oplus B = A$, ה-XOR מבטל את עצמו! פונקציית הסבב $F$ יכולה להיות כל פונקציה שהיא – אפילו פונקציה חד-כיוונית שאינה הפיכה כלל.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950">
+                                    <strong>למה 3DES משתמש במודל EDE (Encrypt-Decrypt-Encrypt)?</strong>
+                                    חישוב ההצפנה ב-3DES מתבצע ע"י: $C = E_{K_3}(D_{K_2}(E_{K_1}(P)))$. מדוע הפעולה האמצעית היא <em>פענוח</em> ולא עוד הצפנה?
+                                    הסיבה היא <strong>תאימות לאחור (Backward Compatibility)</strong> מלאה ל-DES יחיד: אם מגדירים מערכת עם מפתח אחיד $K_1 = K_2 = K_3$, פעולת הפענוח האמצעית מבטלת את ההצפנה הראשונה: $E_{K}(D_{K}(E_{K}(P))) = E_{K}(P)$. כך מערכת חדשה תומכת בחומרה ישנה ללא שינוי קוד!
+                                </div>
+                            </div>
+
+                            <!-- AES SPN ARCHITECTURE & 4 STAGES -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-blue-600">💎</span>
+                                    <span>ארכיטקטורת AES: רשת החלפה-תמורה (SPN) וארבעת שלבי הסבב</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                    בניגוד ל-DES, אלגוריתם <strong>AES (Rijndael) אינו מבוסס פייסטל!</strong> הוא אינו מחלק את הבלוק לשניים, אלא מעבד את כל 128 הביטים של הבלוק כיחידה אחת – מטריצת מצב בגודל $4 \times 4$ בתים (ה-State Matrix).
+                                    בכל סבב מתבצעים ארבעה שלבים מתמטיים מוגדרים:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                    <div class="p-4 bg-blue-50/70 border border-blue-200 rounded-xl">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                                            <h5 class="font-bold text-blue-950 text-sm">SubBytes</h5>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            החלפת כל בית ב-State בבית אחר באמצעות תיבת S-Box אי-לינארית.
+                                        </p>
+                                        <div class="text-[11px] text-blue-800 font-semibold bg-white p-1.5 rounded border border-blue-100">
+                                            מטרה: בלבול (Confusion) מרבי ואי-לינאריות מתמטית מעל שדה $GF(2^8)$.
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                                            <h5 class="font-bold text-indigo-950 text-sm">ShiftRows</h5>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            הזזה מעגלית של שורות ה-State שמאלה: שורה 0 ללא הזזה, שורה 1 מוזזת בית 1, שורה 2 מוזזת 2 בתים, שורה 3 מוזזת 3 בתים.
+                                        </p>
+                                        <div class="text-[11px] text-indigo-800 font-semibold bg-white p-1.5 rounded border border-indigo-100">
+                                            מטרה: פיזור (Diffusion) של בתים בין עמודות שונות.
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-purple-50/70 border border-purple-200 rounded-xl">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+                                            <h5 class="font-bold text-purple-950 text-sm">MixColumns</h5>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            כפל מטריציוני של כל עמודה ב-State עם פולינום קבוע מעל $GF(2^8)$. כל בית חדש תלוי בכל 4 הבתים של אותה עמודה.
+                                        </p>
+                                        <div class="text-[11px] text-purple-800 font-semibold bg-white p-1.5 rounded border border-purple-100">
+                                            ⚠️ שימו לב: בסבב האחרון של AES שלב זה <em>אינו מבוצע</em>!
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">4</span>
+                                            <h5 class="font-bold text-emerald-950 text-sm">AddRoundKey</h5>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                                            חיבור XOR סיביתי פשוט בין כל 128 הביטים של ה-State לבין מפתח הסבב (Round Key) שנגזר מתזמון המפתחות (Key Schedule).
+                                        </p>
+                                        <div class="text-[11px] text-emerald-800 font-semibold bg-white p-1.5 rounded border border-emerald-100">
+                                            מטרה: קשירת ההצפנה למפתח הסודי.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.3 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים זרימה ארכיטקטוני 2.3</div>
+                                        <h4 class="text-2xl font-black text-white">אנטומיה מבנית: רשת פייסטל (DES) לעומת ארבעת שלבי ה-State ב-AES</h4>
+                                    </div>
+                                    <span class="bg-blue-600/30 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                        Block Cipher Internal Architectures
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- FEISTEL ARCHITECTURE -->
+                                    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                                <h5 class="font-bold text-amber-300 text-lg">רשת פייסטל (Feistel - DES)</h5>
+                                                <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 text-xs font-bold rounded">16 סבבים</span>
+                                            </div>
+                                            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                                                חלוקה סימטרית לשני חצאים, רק חצי אחד מעובד בכל סבב:
+                                            </p>
+                                            <div class="space-y-2 text-xs font-mono text-center">
+                                                <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-200">
+                                                    בלוק קלט 64 ביט [ L_0 | R_0 ]
+                                                </div>
+                                                <div class="text-amber-400 text-sm">↓</div>
+                                                <div class="p-2.5 bg-slate-900 rounded border border-amber-500/40 text-amber-200">
+                                                    סבב פייסטל: L_1 = R_0 &nbsp;|&nbsp; R_1 = L_0 ⊕ F(R_0, K_1)
+                                                </div>
+                                                <div class="text-amber-400 text-sm">↓ (החלפת חצאים סבב 1-15)</div>
+                                                <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-200">
+                                                    בלוק פלט מוצפן [ R_16 | L_16 ]
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-slate-400">
+                                            ✓ פענוח זהה להצפנה | ✗ רק חצי מהבלוק מעובד בכל סבב.
+                                        </div>
+                                    </div>
+
+                                    <!-- AES SPN ARCHITECTURE -->
+                                    <div class="bg-slate-800/90 border border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                                <h5 class="font-bold text-cyan-300 text-lg">רשת SPN מעגלית (AES Rijndael)</h5>
+                                                <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 text-xs font-bold rounded">10/12/14 סבבים</span>
+                                            </div>
+                                            <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                                                כל 128 הביטים מעובדים בו-זמנית כמטריצת State בגודל $4 \times 4$:
+                                            </p>
+                                            <div class="space-y-1.5 text-xs font-mono text-center">
+                                                <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-200">
+                                                    בלוק קלט 128 ביט ➔ מטריצת State (4×4 בתים)
+                                                </div>
+                                                <div class="text-cyan-400 text-sm">↓ AddRoundKey מקדים</div>
+                                                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                                    <div class="p-1.5 bg-blue-950/80 rounded border border-blue-700 text-blue-200">1. SubBytes (S-Box)</div>
+                                                    <div class="p-1.5 bg-indigo-950/80 rounded border border-indigo-700 text-indigo-200">2. ShiftRows (הזזה)</div>
+                                                    <div class="p-1.5 bg-purple-950/80 rounded border border-purple-700 text-purple-200">3. MixColumns (ערבוב)</div>
+                                                    <div class="p-1.5 bg-emerald-950/80 rounded border border-emerald-700 text-emerald-200">4. AddRoundKey (מפתח)</div>
+                                                </div>
+                                                <div class="text-cyan-400 text-sm">↓ חזרה 10 סבבים (בסבב 10 אין MixColumns)</div>
+                                                <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-200">
+                                                    טקסט מוצפן 128 ביט
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-slate-400">
+                                            ✓ מקביליות מלאה ומהירות שיא | ✓ אפקט מפולת מלא לאחר 2 סבבים בלבד.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+</section>
                 </div>
                 
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
@@ -884,7 +1461,186 @@
                                 </div>
                             </div>
                         </div>
-                        </section>
+                        
+                        <!-- EXPANDED CONTENT: CFB, OFB & 5-WAY COMPARISON MATRIX & CUSTOM VISUAL DIAGRAM 2.4 -->
+                        <div class="mt-12 space-y-8 border-t border-slate-200 pt-8">
+                            <!-- CFB & OFB DETAILED SECTION -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-purple-600">🔄</span>
+                                    <span>צפני משוב: CFB (Cipher Feedback) ו-OFB (Output Feedback)</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                                    במקרים רבים (כגון תקשורת בזמן אמת, שיחות קוליות או תעבורת מקלדת), אנו רוצים להצפין תווים בודדים מייד עם הקלדתם מבלי לחכות לצבירת 16 בתים מלאים של בלוק. שני המצבים הבאים הופכים צופן בלוקים ל<strong>צופן זרם (Stream Cipher)</strong>:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <!-- CFB -->
+                                    <div class="p-5 bg-purple-50/70 border border-purple-200 rounded-xl">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h5 class="font-bold text-purple-950 text-base">CFB (Cipher Feedback)</h5>
+                                            <span class="px-2 py-0.5 bg-purple-200 text-purple-800 text-xs font-bold rounded">משוב טקסט מוצפן</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            הטקסט המוצפן של הבלוק הקודם ($C_{i-1}$) מוזן למנוע ההצפנה $E_K$. התוצאה מחוברת ב-XOR עם הטקסט הגלוי הנוכחי ($P_i$):
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-purple-100 font-mono text-xs text-purple-900 font-bold mb-3" dir="ltr">
+                                            C_i = P_i ⊕ E_K(C_{i-1}) &nbsp;(C_0 = IV)<br>
+                                            P_i = C_i ⊕ E_K(C_{i-1})
+                                        </div>
+                                        <div class="text-[11px] text-purple-900 space-y-1">
+                                            <div><strong>תכונה מרכזית:</strong> שים לב שבפענוח משתמשים בפונקציית ההצפנה $E_K$ ולא בפענוח!</div>
+                                            <div class="text-rose-700"><strong>התפשטות שגיאות (Error Propagation):</strong> שגיאת שידור בביט אחד של $C_i$ הורסת את $P_i$ ומשבשת גם את הבלוק הבא $P_{i+1}$.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- OFB -->
+                                    <div class="p-5 bg-teal-50/70 border border-teal-200 rounded-xl">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h5 class="font-bold text-teal-950 text-base">OFB (Output Feedback)</h5>
+                                            <span class="px-2 py-0.5 bg-teal-200 text-teal-800 text-xs font-bold rounded">משוב פלט עצמאי</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            מנוע ההצפנה מייצר זרם מפתחות (Keystream) בלתי תלוי לחלוטין בטקסט הגלוי או המוצפן, ע"י הזנה רקורסיבית של הפלט הקודם:
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-teal-100 font-mono text-xs text-teal-900 font-bold mb-3" dir="ltr">
+                                            O_i = E_K(O_{i-1}) &nbsp;(O_0 = IV)<br>
+                                            C_i = P_i ⊕ O_i &nbsp;|&nbsp; P_i = C_i ⊕ O_i
+                                        </div>
+                                        <div class="text-[11px] text-teal-900 space-y-1">
+                                            <div><strong>יתרון אדיר ללוויינים ותקשורת רועשת:</strong> אין התפשטות שגיאות! שגיאה בביט בשידור של $C_i$ גורמת לשגיאה בביט בודד בלבד ב-$P_i$.</div>
+                                            <div><strong>חישוב מקדים:</strong> ניתן לייצר את כל זרם ה-Keystream מראש (Pre-computation) עוד לפני שההודעה נכתבה!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5-WAY COMPARISON TABLE -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-indigo-600">📊</span>
+                                    <span>טבלת השוואה מקיפה: 5 מצבי הפעולה של צופני בלוק</span>
+                                </h4>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs text-slate-700 border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
+                                                <th class="p-3">מצב פעולה (Mode)</th>
+                                                <th class="p-3">סוג צופן</th>
+                                                <th class="p-3">דורש ריפוד (Padding)?</th>
+                                                <th class="p-3">מקביליות (Parallel)?</th>
+                                                <th class="p-3">גישה אקראית (Random Access)?</th>
+                                                <th class="p-3">התפשטות שגיאות בשידור</th>
+                                                <th class="p-3">המלצת שימוש</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200">
+                                            <tr class="bg-rose-50/50">
+                                                <td class="p-3 font-bold text-rose-900">ECB</td>
+                                                <td class="p-3">בלוקים עצמאיים</td>
+                                                <td class="p-3">כן</td>
+                                                <td class="p-3 text-emerald-700 font-bold">כן (הצפנה ופענוח)</td>
+                                                <td class="p-3 text-emerald-700 font-bold">כן</td>
+                                                <td class="p-3">בלוק יחיד בלבד</td>
+                                                <td class="p-3 text-rose-700 font-black">❌ אסור למסרים ארוכים!</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-indigo-900">CBC</td>
+                                                <td class="p-3">בלוקים משורשרים</td>
+                                                <td class="p-3">כן</td>
+                                                <td class="p-3 text-slate-600">בפענוח בלבד (לא בהצפנה)</td>
+                                                <td class="p-3">בפענוח בלבד</td>
+                                                <td class="p-3">2 בלוקים (הנוכחי והבא)</td>
+                                                <td class="p-3 text-emerald-700 font-semibold">✓ סטנדרטי ואמין</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-purple-900">CFB</td>
+                                                <td class="p-3">צופן זרם אסינכרוני</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-slate-600">בפענוח בלבד</td>
+                                                <td class="p-3">בפענוח בלבד</td>
+                                                <td class="p-3">משפיע על בלוקים הבאים</td>
+                                                <td class="p-3 text-slate-700">תקשורת תווים בזמן אמת</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-teal-900">OFB</td>
+                                                <td class="p-3">צופן זרם סינכרוני</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-slate-600">לא (סדרתי)</td>
+                                                <td class="p-3 text-rose-700 font-bold">לא</td>
+                                                <td class="p-3 text-emerald-700 font-bold">ביט בודד (ללא התפשטות!)</td>
+                                                <td class="p-3 text-slate-700">ערוצי תקשורת לווינית ורעש</td>
+                                            </tr>
+                                            <tr class="bg-emerald-50/50">
+                                                <td class="p-3 font-bold text-emerald-950">CTR</td>
+                                                <td class="p-3">צופן זרם מבוסס מונה</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-emerald-700 font-black">כן! מלא (הצפנה ופענוח)</td>
+                                                <td class="p-3 text-emerald-700 font-black">כן! לכל בלוק ישירות</td>
+                                                <td class="p-3 text-emerald-700 font-bold">ביט בודד (ללא התפשטות!)</td>
+                                                <td class="p-3 text-emerald-800 font-black">⭐ המומלץ ביותר כיום!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.4 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים זרימה אנליטי 2.4</div>
+                                        <h4 class="text-2xl font-black text-white">זרימת נתונים ושרשור: השוואת חמשת מצבי הפעולה (ECB, CBC, CFB, OFB, CTR)</h4>
+                                    </div>
+                                    <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                        Modes of Operation Flow
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                                    <!-- ECB CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border border-rose-500/40">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-rose-300">
+                                            <span>ECB (נאיבי)</span>
+                                            <span class="text-xs text-rose-400">חשיפת תבניות</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            P_1 ➔ [ E_K ] ➔ C_1<br>
+                                            P_2 ➔ [ E_K ] ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">ללא תלות בין בלוקים, אותה תמונה תחזור על עצמה.</div>
+                                    </div>
+
+                                    <!-- CBC CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border border-blue-500/40">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-blue-300">
+                                            <span>CBC (שרשור ב-XOR)</span>
+                                            <span class="text-xs text-blue-400">תלוי ב-C הקודם</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            (P_1 ⊕ IV) ➔ [ E_K ] ➔ C_1<br>
+                                            (P_2 ⊕ C_1) ➔ [ E_K ] ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">דורש IV אקראי, הסתרת דפוסים מלאה.</div>
+                                    </div>
+
+                                    <!-- CTR CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border-2 border-emerald-400/60 shadow-md shadow-emerald-500/10">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-emerald-300">
+                                            <span>CTR (מונה מקבילי)</span>
+                                            <span class="text-xs text-emerald-400">מהיר ומאובטח</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            [ E_K(Nonce || 1) ] ⊕ P_1 ➔ C_1<br>
+                                            [ E_K(Nonce || 2) ] ⊕ P_2 ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-emerald-300">ביצוע בכל הליבות בו-זמנית, אפס עיכוב.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+</section>
                     <!-- SIMULATION: Modes of Operation -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -1188,7 +1944,161 @@
                                 </div>
                             </div>
                         </div>
-                    </section>
+                    
+                        <!-- EXPANDED CONTENT: RSA MATH, DIFFIE-HELLMAN MITM, ECC & CUSTOM VISUAL DIAGRAM 2.5 -->
+                        <div class="mt-12 space-y-8 border-t border-slate-200 pt-8">
+                            <!-- RSA MATHEMATICAL ENGINE -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-blue-600">🔢</span>
+                                    <span>המנוע המתמטי של RSA: יצירת מפתחות, הצפנה ופענוח</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                    אלגוריתם RSA (שפותח ע"י ריבסט, שמיר ואדלמן ב-MIT) נשען על חוסר הסימטריה החישובי שבין כפל לבין פירוק לגורמים ראשוניים:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div class="font-bold text-slate-800 text-sm mb-2 text-blue-700">שלב 1: יצירת מפתחות (Keygen)</div>
+                                        <ol class="space-y-1.5 list-decimal list-inside text-slate-600">
+                                            <li>בוחרים שני ראשוניים ענקיים $p, q$ בסתר ($p \ne q$).</li>
+                                            <li>מחשבים את המודולוס הפומבי: <strong class="font-mono text-indigo-900">n = p · q</strong>.</li>
+                                            <li>מחשבים את פונקציית אוילר: <strong class="font-mono text-indigo-900">φ(n) = (p-1)(q-1)</strong> (סודי!).</li>
+                                            <li>בוחרים $e$ זר ל-φ(n): $\gcd(e, \phi(n)) = 1$ (בדר"כ 65537).</li>
+                                            <li>מחשבים $d$ המקיים: <strong class="font-mono text-indigo-900">d · e ≡ 1 (mod φ(n))</strong>.</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="p-4 bg-blue-50/70 rounded-xl border border-blue-200">
+                                        <div class="font-bold text-blue-900 text-sm mb-2">שלב 2: הצפנה ופענוח</div>
+                                        <div class="space-y-3 text-slate-700">
+                                            <div>
+                                                <strong>מפתחות:</strong>
+                                                <div class="font-mono text-[11px] text-blue-950">ציבורי: PU = {e, n} | פרטי: PR = {d, n}</div>
+                                            </div>
+                                            <div>
+                                                <strong>הצפנה (כל אחד יכול):</strong>
+                                                <div class="p-2 bg-white rounded border border-blue-100 font-mono text-indigo-900 font-bold" dir="ltr">C = M^e mod n</div>
+                                            </div>
+                                            <div>
+                                                <strong>פענוח (רק בעל הסוד d):</strong>
+                                                <div class="p-2 bg-white rounded border border-blue-100 font-mono text-indigo-900 font-bold" dir="ltr">M = C^d mod n</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-purple-50/70 rounded-xl border border-purple-200">
+                                        <div class="font-bold text-purple-900 text-sm mb-2">חתימה דיגיטלית ב-RSA</div>
+                                        <p class="text-slate-600 leading-relaxed mb-2">
+                                            היופי המתמטי של RSA הוא סימטריית החזקות! ניתן להפוך את הסדר:
+                                        </p>
+                                        <div class="p-2 bg-white rounded border border-purple-100 font-mono text-purple-950 font-bold text-center mb-2" dir="ltr">
+                                            חתימה: S = M^d mod n<br>
+                                            אימות: M = S^e mod n
+                                        </div>
+                                        <p class="text-[11px] text-purple-900">
+                                            רק בעל המפתח הפרטי $d$ יכול לייצר את $S$, וכל אדם בעולם יכול לאמת בעזרת $e$ הפומבי.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DIFFIE HELLMAN & MITM ATTACK -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-purple-600">🤝</span>
+                                    <span>פרוטוקול דיפי-הלמן (Diffie-Hellman) וסכנת אדם-באמצע (MitM)</span>
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                    <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+                                        <h5 class="font-bold text-slate-800 text-base mb-2">איך נוצר המפתח המשותף?</h5>
+                                        <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+                                            <li>פרמטרים גלויים: ראשוני $q$ ובסיס יוצר $\alpha$ ($\alpha < q$).</li>
+                                            <li>אליס בוחרת סוד $X_A$, שולחת לבוב: <span class="font-mono text-indigo-900 font-bold" dir="ltr">Y_A = α^{X_A} mod q</span>.</li>
+                                            <li>בוב בוחר סוד $X_B$, שולח לאליס: <span class="font-mono text-indigo-900 font-bold" dir="ltr">Y_B = α^{X_B} mod q</span>.</li>
+                                            <li>אליס מחשבת: <span class="font-mono text-indigo-900 font-bold" dir="ltr">K = (Y_B)^{X_A} mod q = α^{X_A X_B} mod q</span>.</li>
+                                            <li>בוב מחשב: <span class="font-mono text-indigo-900 font-bold" dir="ltr">K = (Y_A)^{X_B} mod q = α^{X_A X_B} mod q</span>.</li>
+                                        </ol>
+                                        <div class="mt-3 text-[11px] text-emerald-700 font-semibold">
+                                            מאזין פסיבי בקו רואה רק את $Y_A, Y_B, q, \alpha$. חישוב $K$ מחייב פתרון של בעיית הלוגריתם הבדיד – בלתי אפשרי מעשית!
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 bg-rose-50/60 border border-rose-200 rounded-xl">
+                                        <h5 class="font-bold text-rose-950 text-base mb-2">התקפת אדם-באמצע (Man-in-the-Middle)</h5>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                                            <strong>העקב אכילס של דיפי-הלמן המקורי:</strong> הוא אינו כולל אימות זהות (Authentication)!
+                                        </p>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            אם תוקף (Darth) מתיישב בתווך השידור, הוא מיירט את $Y_A$ של אליס ושולח לה מפתח מזויף $Y_{D1}$, ובמקביל מיירט את $Y_B$ של בוב ושולח לו מפתח מזויף $Y_{D2}$.
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-rose-200 text-xs text-rose-900 font-semibold">
+                                            תוצאה הרסנית: אליס משוחחת עם דארת' במפתח $K_1$, ובוב משוחח עם דארת' במפתח $K_2$. דארת' מפענח, קורא ומשנה את כל ההודעות!
+                                            <div class="text-[11px] text-indigo-900 mt-1">פתרון הכרחי: שימוש בתעודות דיגיטליות וחתימות לאימות זהות הצדדים!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.5 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים השוואתי גרפי 2.5</div>
+                                        <h4 class="text-2xl font-black text-white">השוואת ענקי ההצפנה הא-סימטרית: RSA, דיפי-הלמן ועקומים אליפטיים ECC</h4>
+                                    </div>
+                                    <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                        Asymmetric Cryptosystems Compared
+                                    </span>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs text-slate-300 border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-800 text-slate-100 font-bold border-b border-slate-700">
+                                                <th class="p-3">פרוטוקול / אלגוריתם</th>
+                                                <th class="p-3">הבסיס המתמטי הקשה</th>
+                                                <th class="p-3">יכולות (הצפנה / חתימה / מפתחות)</th>
+                                                <th class="p-3">אורך מפתח מקביל ל-128 ביט ביטחון</th>
+                                                <th class="p-3">יתרון מרכזי</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-800">
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-blue-300">RSA</td>
+                                                <td class="p-3">פירוק לגורמים של שלמים ($n = p \cdot q$)</td>
+                                                <td class="p-3 text-emerald-400 font-bold">הכל: הצפנה, חתימה, חלוקת מפתחות</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים (גדול וכבד)</td>
+                                                <td class="p-3">אוניברסלי, פשוט ונתמך בכל מערכת</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-purple-300">Diffie-Hellman</td>
+                                                <td class="p-3">לוגריתם בדיד בשדה סופי ($y = g^x \pmod p$)</td>
+                                                <td class="p-3 text-purple-300">הסכם מפתחות משותף בלבד</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים</td>
+                                                <td class="p-3">מייצר סוד משותף ללא צורך בהעברתו</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-teal-300">DSS / DSA</td>
+                                                <td class="p-3">לוגריתם בדיד עם תת-חבורה מודולרית</td>
+                                                <td class="p-3 text-teal-300">חתימות דיגיטליות בלבד</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים (L=3072, N=256)</td>
+                                                <td class="p-3">תקן רשמי של ממשלת ארה"ב לחתימות</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50 bg-emerald-950/30">
+                                                <td class="p-3 font-bold text-emerald-300">ECC (ECDH / ECDSA)</td>
+                                                <td class="p-3">לוגריתם בדיד בעקומים אליפטיים ($Q = k \cdot P$)</td>
+                                                <td class="p-3 text-emerald-400 font-bold">הצפנה, חתימות, והסכם מפתחות</td>
+                                                <td class="p-3 font-mono text-emerald-300 font-black">256 ביטים בלבד! (קטן פי 12)</td>
+                                                <td class="p-3 text-emerald-300 font-bold">ביצועים מעולים, אידיאלי למובייל ו-IoT</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+</section>
 
                 </div> <!-- End of tab-public white wrapper -->
 
@@ -1455,47 +2365,169 @@
                         <div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
                             <h3 class="text-2xl font-bold mb-8 text-center text-slate-800">איך מנפיקים ומאמתים דרכון אינטרנטי?</h3>
                             
-                            <div class="mermaid text-center w-full flex justify-center mb-8" dir="ltr">
-                                sequenceDiagram
-                                    autonumber
-                                    actor Bob as בוב (המבקש)
-                                    participant CA as CA - רשות אישורים (צד שלישי נאמן)
-                                    actor Alice as אליס (המאמתת)
-                                    
-                                    rect rgb(240, 249, 255)
-                                    Note over Bob,CA: שלב 1: הרשמה והנפקה (X.509)
-                                    Bob->>Bob: יצירת זוג מפתחות (PR_b, PU_b) באופן מקומי
-                                    Bob->>CA: שולח בקשת אישור CSR המכילה:<br>1. המפתח הציבורי PU_b<br>2. פרטי זיהוי (שם, ארגון)<br>3. הוכחת שליטה (חתומה ע"י PR_b)
-                                    
-                                    Note over CA: ה-CA מבצע אימות זהות<br>למשל אימות שליטה בדומיין (DCV)
-                                    CA->>CA: יוצר מבנה תעודת X.509 עבור בוב
-                                    CA->>CA: מבצע גיבוב לתעודה (SHA-256)
-                                    CA->>CA: חותם על הגיבוב בעזרת המפתח הפרטי של ה-CA (PR_ca)
-                                    
-                                    CA-->>Bob: מחזיר לבוב את התעודה החתומה X.509
-                                    end
-                                    
-                                    rect rgb(248, 250, 252)
-                                    Note over Bob,Alice: שלב 2: תקשורת (חודשים מאוחר יותר)
-                                    Bob->>Alice: "שלום, אני בוב!"
-                                    Bob->>Alice: שולח את התעודה החתומה שלו
-                                    end
-                                    
-                                    rect rgb(236, 253, 245)
-                                    Note over Alice: שלב 3: תהליך האימות
-                                    Alice->>Alice: בודקת אם ה-CA נמצא במאגר האמון שלה
-                                    Alice->>Alice: שולפת את המפתח הציבורי של ה-CA (PU_ca) מהמאגר
-                                    Alice->>Alice: מפענחת את חתימת התעודה בעזרת PU_ca -> משחזרת את הגיבוב המקורי
-                                    Alice->>Alice: מבצעת גיבוב בעצמה לתעודה -> מחשבת גיבוב חדש
-                                    
-                                    alt הגיבובים תואמים והתעודה בתוקף
-                                        Alice-->>Bob: "אימות הצליח! המפתח הציבורי שייך לך."
-                                        Note over Alice: כעת אליס יכולה להשתמש בבטחה<br>ב-PU_b כדי להצפין מפתח שיחה לבוב.
-                                    else חוסר התאמה בגיבוב או תעודה פגת תוקף
-                                        Alice-->>Bob: "התקשרות בוטלה! תעודה לא חוקית!"
-                                    end
-                                    end
-                            </div>
+                            <!-- CUSTOM RESPONSIVE FLOWCHART: X.509 CERTIFICATE ISSUANCE & VERIFICATION (REPLACING MERMAID) -->
+<div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+        <div>
+            <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים זרימה אינטראקטיבי 2.6
+            </div>
+            <h4 class="text-2xl font-black text-white">מחזור החיים של תעודת X.509: יצירה, הנפקה ב-CA ואימות בדפדפן</h4>
+        </div>
+        <span
+            class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+            PKI & Digital Certificates Flow
+        </span>
+    </div>
+
+    <p class="text-slate-300 text-sm leading-relaxed mb-6">
+        תהליך שלושת השלבים שפותר את בעיית המפתחות המזויפים והתקפות אדם-באמצע:
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- STAGE 1: REGISTRATION & ISSUANCE -->
+        <div class="bg-slate-800/90 border border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                    <span class="px-2 py-0.5 bg-blue-500/20 text-blue-300 text-xs font-bold rounded">שלב 1: הנפקה
+                        ב-CA</span>
+                    <span class="text-xl">📝</span>
+                </div>
+                <h5 class="font-bold text-blue-200 text-base mb-2">בוב פונה לרשות האישורים</h5>
+                <div class="space-y-2 text-xs text-slate-300">
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        1. בוב מייצר זוג מפתחות מקומי: פרטי ($PR_b$) וציבורי ($PU_b$).
+                    </div>
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        2. בוב שולח בקשת אישור (CSR) ל-CA הכוללת את $PU_b$ ופרטי הזיהוי.
+                    </div>
+                    <div class="p-2 bg-blue-950/80 rounded border border-blue-700 text-blue-200">
+                        3. ה-CA מאמת את זהותו של בוב, מייצר תעודת X.509, וחותם עליה בעזרת המפתח הפרטי שלו: <span
+                            class="font-mono text-emerald-400 font-bold">Sign(PR_ca, Hash(Cert))</span>.
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-blue-400 font-semibold">
+                התוצאה: לבוב יש תעודת X.509 חתומה
+            </div>
+        </div>
+
+        <!-- STAGE 2: COMMUNICATION -->
+        <div class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                    <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 text-xs font-bold rounded">שלב 2: יצירת
+                        קשר</span>
+                    <span class="text-xl">🌐</span>
+                </div>
+                <h5 class="font-bold text-amber-200 text-base mb-2">בוב מציג את התעודה לאליס</h5>
+                <div class="space-y-2 text-xs text-slate-300">
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        1. אליס גולשת לאתר של בוב ("שלום, אני בוב").
+                    </div>
+                    <div class="p-2 bg-amber-950/80 rounded border border-amber-700 text-amber-200">
+                        2. בוב שולח לאליס את תעודת ה-X.509 שלו (כולל המפתח הציבורי $PU_b$ והחתימה של ה-CA).
+                    </div>
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        3. אליס מקבלת את התעודה – אך עדיין אינה סומכת עליה לפני אימות!
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-amber-400 font-semibold">
+                העברת התעודה בתווך הציבורי
+            </div>
+        </div>
+
+        <!-- STAGE 3: VERIFICATION CHAIN -->
+        <div
+            class="bg-slate-800/90 border-2 border-emerald-400/80 rounded-2xl p-5 flex flex-col justify-between shadow-lg shadow-emerald-500/10">
+            <div>
+                <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                    <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded">שלב 3: אימות
+                        בדפדפן</span>
+                    <span class="text-xl">🔒</span>
+                </div>
+                <h5 class="font-bold text-emerald-200 text-base mb-2">אליס מאמתת את שרשרת האמון</h5>
+                <div class="space-y-2 text-xs text-slate-300">
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        1. הדפדפן מוצא את ה-CA במאגר ה-Root CA המובנה במערכת ההפעלה ושולף את $PU_{ca}$.
+                    </div>
+                    <div class="p-2 bg-emerald-950/80 rounded border border-emerald-700 text-emerald-200">
+                        2. הדפדפן פותח את החתימה בעזרת $PU_{ca}$ ומשווה לגיבוב שחישב עצמאית על התעודה.
+                    </div>
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        3. הגיבובים זהים? ✓ המפתח הציבורי $PU_b$ שייך בוודאות לבוב! (מונע MitM).
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-emerald-400 font-bold">
+                אימות מושלם: מנעול ירוק בדפדפן (HTTPS)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HASH PROPERTIES, BIRTHDAY PARADOX & HMAC -->
+<div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+    <h4 class="text-2xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+        <span class="text-indigo-600">⚡</span>
+        <span>שלוש תכונות הביטחון של פונקציות גיבוב ופרדוקס יום ההולדת</span>
+    </h4>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <h5 class="font-bold text-slate-800 text-sm mb-1.5">1. Pre-image Resistance (חד-כיווניות)</h5>
+            <p class="text-slate-600 leading-relaxed">
+                בהינתן ערך גיבוב $h$, קשה חישובית למצוא מסר כלשהו $x$ כך ש-$H(x) = h$.
+            </p>
+            <div class="text-[11px] text-indigo-700 font-mono mt-2">סיבוכיות: $2^n$ פעולות</div>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <h5 class="font-bold text-slate-800 text-sm mb-1.5">2. Second Pre-image Resistance</h5>
+            <p class="text-slate-600 leading-relaxed">
+                בהינתן מסר ידוע $x$, קשה חישובית למצוא מסר אחר $x' \ne x$ כך ש-$H(x) = H(x')$.
+            </p>
+            <div class="text-[11px] text-indigo-700 font-mono mt-2">סיבוכיות: $2^n$ פעולות</div>
+        </div>
+
+        <div class="p-4 bg-rose-50/70 rounded-xl border border-rose-200">
+            <h5 class="font-bold text-rose-950 text-sm mb-1.5">3. Collision Resistance (עמידות להתנגשות)</h5>
+            <p class="text-slate-700 leading-relaxed">
+                קשה חישובית למצוא <em>זוג כלשהו</em> של מסרים שונים $x \ne y$ המניבים את אותו הגיבוב: $H(x) = H(y)$.
+            </p>
+            <div class="text-[11px] text-rose-900 font-bold mt-2">פרדוקס יום ההולדת: סיבוכיות $2^{n/2}$ בלבד!</div>
+        </div>
+    </div>
+
+    <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs text-slate-700 leading-relaxed">
+        <strong class="text-amber-900 text-sm block mb-1">מדוע פרדוקס יום ההולדת מקטין את הביטחון בחצי?</strong>
+        בחדר עם 23 אנשים בלבד, הסיכוי ששני אנשים יחלקו את אותו יום הולדת עולה על 50% (כי משווים את כל הזוגות האפשריים,
+        $\approx \binom{k}{2}$).
+        באופן דומה, כדי למצוא התנגשות בפונקציית גיבוב של $n$ ביטים, אין צורך ב-$2^n$ ניסיונות – מספיקים כ-$2^{n/2}$
+        ניסיונות בלבד!
+        לכן, אלגוריתם MD5 (שפלטו 128 ביטים) מספק הגנה של $2^{64}$ בלבד ונפרץ מזמן. כיום חובה להשתמש בלפחות SHA-256
+        (המספק ביטחון מלא של $2^{128}$).
+    </div>
+
+    <div class="p-5 bg-indigo-50/60 rounded-xl border border-indigo-200">
+        <h5 class="font-bold text-indigo-950 text-base mb-2">ארכיטקטורת HMAC ולמה אסור להשתמש ב-$H(K || M)$?</h5>
+        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+            אם נחבר את המפתח וההודעה בצורה פשוטה $H(K || M)$, המערכת פגיעה ל<strong>התקפת הארכת אורך (Length Extension
+                Attack)</strong> – תוקף יכול להוסיף מידע בסוף ההודעה ולחשב את הגיבוב החדש מבלי לדעת את המפתח $K$ כלל!
+        </p>
+        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+            תקן <strong>HMAC</strong> פותר זאת באמצעות עיטוף דו-שכבתי קפדני (Inner and Outer Hash):
+        </p>
+        <div class="p-2.5 bg-white rounded border border-indigo-200 font-mono text-xs text-indigo-950 font-bold text-center"
+            dir="ltr">
+            HMAC(K, M) = H((K^+ ⊕ opad) || H((K^+ ⊕ ipad) || M))
+        </div>
+        <div class="text-[11px] text-slate-600 mt-2">
+            כאשר $ipad = 0x3636...$ ו-$opad = 0x5C5C...$. שתי שכבות ההצפנה מונעות כל אפשרות להארכת ההודעה ומבטיחות אימות
+            ושלמות ללא פשרות.
+        </div>
+    </div>
+</div>
 
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative mt-8">
                                 <!-- Step 1 -->

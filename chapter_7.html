@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -199,6 +200,111 @@
                         </ol>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 7.1: VIRUS 4-STAGE LIFECYCLE & INFECTION MECHANICS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-rose-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">תרשים מחזור חיים ומבנה 7.1</div>
+                                <h4 class="text-2xl font-black text-white">ארבעת שלבי מחזור החיים של וירוס ושיטות הדבקת קבצים (PE / ELF)</h4>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-full border border-rose-500/40 font-semibold">
+                                Virus Lifecycle &amp; File Infection
+                            </span>
+                        </div>
+
+                        <!-- 4-PHASE LIFECYCLE GRID -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-blue-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-blue-400 font-mono text-[10px] block mb-1">שלב 1</span>
+                                    <h5 class="font-bold text-blue-300 text-sm mb-2">Dormant Phase (תרדמת)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        הווירוס רדום ואינו מבצע שום פעילות זדונית גלויה. הוא ממתין לתנאי הפעלה עתידי (למשל: תאריך ספציפי, פעולת משתמש, או מונה ריצות).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-slate-400 text-[10px]">
+                                    מטרה: התחמקות מחשיפה ראשונית.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-amber-400 font-mono text-[10px] block mb-1">שלב 2</span>
+                                    <h5 class="font-bold text-amber-300 text-sm mb-2">Propagation Phase (התרבות)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        הווירוס משכפל את עצמו לקבצי הרצה אחרים, לסקטור האתחול (Boot Sector), או לדיסקים מחוברים. כל קובץ מודבק הופך כעת לנשא של הווירוס.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-amber-400 text-[10px]">
+                                    מטרה: הפצה מקסימלית במערכת.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-purple-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-purple-400 font-mono text-[10px] block mb-1">שלב 3</span>
+                                    <h5 class="font-bold text-purple-300 text-sm mb-2">Triggering Phase (הפעלה)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        התנאי הלוגי (Logic Bomb) מתקיים! לדוגמה: יום שישי ה-13, הגעה ל-1,000 קורבנות, או פקודה מרחוק משרת פיקוד ובקרה (C2).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-purple-400 text-[10px]">
+                                    המעבר ממצב שקט למצב לוחמה.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-rose-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-rose-400 font-mono text-[10px] block mb-1">שלב 4</span>
+                                    <h5 class="font-bold text-rose-300 text-sm mb-2">Execution Phase (ביצוע הנזק)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        מטען החבלה (Payload) מופעל: הצפנת קבצים וכופר, מחיקת נתונים, שאיבת סיסמאות או שיבוש פעולת מערכת ההפעלה.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-rose-400 font-bold text-[10px]">
+                                    גרימת הנזק הממשי לקורבן.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- INFECTION TECHNIQUES ARCHITECTURE -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-cyan-400">💉</span> כיצד וירוס מדביק קובץ הפעלה (PE / Executable)?
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-300 mb-1">1. Appending (הדבקה בסוף הקובץ)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-2">
+                                        השיטה הנפוצה ביותר: הווירוס מוסיף את קודו לסוף הקובץ, ומשנה את כתובת הכניסה (Entry Point) של הקובץ כך שתקפוץ קודם לקוד הווירוס.
+                                    </p>
+                                    <div class="font-mono text-[10px] text-slate-400 bg-slate-950 p-2 rounded">
+                                        Entry Point ➔ [Virus Body] ➔ JMP to [Original Code]
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-emerald-300 mb-1">2. Cavity / Space Filler (מילוי מרווחים)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-2">
+                                        וירוס מתוחכם שמחפש מרווחי ריפוד (Alignment Padding) ריקים בין המקטעים של קובץ ה-PE ומזריק את עצמו לתוכם בחלקים קטנים.
+                                    </p>
+                                    <div class="text-[10px] text-emerald-400 font-semibold">
+                                        יתרון עצום לווירוס: גודל הקובץ אינו גדל כלל!
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-rose-300 mb-1">3. Prepending (הדבקה בראש הקובץ)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-2">
+                                        הווירוס כותב את עצמו ישירות בראש הקובץ ודוחק את הקוד המקורי למטה. בעת ההרצה קוד הווירוס רץ מיד, ולאחר מכן משחרר את הקובץ המקורי לזיכרון.
+                                    </p>
+                                    <div class="text-[10px] text-rose-400 font-semibold">
+                                        קל לזיהוי ע"י אנטי-וירוס בגלל שינוי כותרת הקובץ.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 7.1: Malware Types & Virus Execution -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -352,6 +458,98 @@
                     </div>
                 </div>
 
+                
+                    <!-- CUSTOM VISUAL DIAGRAM 7.2: EVASION TECHNIQUES & EVOLUTION TREE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-purple-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-1">תרשים התפתחות ארכיטקטוני 7.2</div>
+                                <h4 class="text-2xl font-black text-white">אבולוציית טכניקות ההתחמקות של נוזקות: מחמקנות (Stealth) ועד מטאמורפיזם</h4>
+                            </div>
+                            <span class="bg-purple-500/20 text-purple-300 text-xs px-3 py-1.5 rounded-full border border-purple-500/40 font-semibold">
+                                Evasion &amp; Code Mutation
+                            </span>
+                        </div>
+
+                        <!-- 4 EVOLUTION TIERS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-xs">
+                            <!-- 1. STEALTH -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-blue-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-blue-300 text-sm">1. Stealth (חמקנות)</span>
+                                        <span class="bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Syscall Hook</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        חטיפת פסיקות וקריאות מערכת (כגון <code>sys_read / stat</code>). כאשר האנטי-וירוס מבקש לקרוא את הקובץ מהדיסק או לבדוק את גודלו, הווירוס <strong>מזייף את התוצאה</strong> ומחזיר את נתוני הקובץ הנקי המקורי!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-blue-400 font-mono">
+                                    AV Scans ➔ Virus Intercepts ➔ Returns Fake Clean Data
+                                </div>
+                            </div>
+
+                            <!-- 2. ENCRYPTED -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-amber-300 text-sm">2. Encrypted (הצפנה)</span>
+                                        <span class="bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Fixed Stub</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        גוף הווירוס מוצפן במפתח אקראי, ולצידו שגרת פענוח קצרה (Decryptor) בטקסט גלוי. בעת הרצה, ה-Decryptor מפענח את הווירוס לזיכרון.
+                                        <br><strong class="text-amber-400">החולשה:</strong> שגרת הפענוח עצמה קבועה, וה-AV בונה חתימה על ה-Decryptor!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-amber-400 font-mono">
+                                    [Decryptor (Plaintext)] + [Virus Body (Encrypted)]
+                                </div>
+                            </div>
+
+                            <!-- 3. POLYMORPHIC -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-purple-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-purple-300 text-sm">3. Polymorphic (רב-צורתי)</span>
+                                        <span class="bg-purple-950 text-purple-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Mutation Engine</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        מנוע מוטציה פנימי מייצר <strong>שגרת פענוח שונה לחלוטין בכל הדבקה</strong>! 
+                                        שימוש בפקודות זבל (Junk Instructions), החלפת אוגרים ואלגוריתמי הצפנה מתחלפים (XOR/ROR/ADD).
+                                        <br><strong class="text-purple-400">התוצאה:</strong> אין אף רצף בתים קבוע לחתימה!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-purple-400 font-mono">
+                                    [Mutated Decryptor #K] + [Virus Body (Key K')]
+                                </div>
+                            </div>
+
+                            <!-- 4. METAMORPHIC -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-rose-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-rose-300 text-sm">4. Metamorphic (רב-גוני)</span>
+                                        <span class="bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Self-Rewriting</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        אינו משתמש בהצפנה כלל! הווירוס <strong>מפרק את עצמו לאסמבלי וכותב את עצמו מחדש</strong> בכל דור:
+                                        החלפת פקודות (<code>add eax,1 ↔ inc eax</code>), סידור מחדש של פונקציות ושינוי מבנה לוגי. הקוד נראה שונה ב-100% אך שומר על אותה התנהגות!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-rose-400 font-mono">
+                                    100% Brand New Code Every Infection
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HOW ANTIVIRUS DEFEATS POLYMORPHISM -->
+                        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <strong class="text-cyan-400 text-sm block mb-1">כיצד האנטי-וירוס מתמודד עם וירוס פולימורפי?</strong>
+                            מכיוון שאין חתימה סטטית על הקובץ בדיסק, האנטי-וירוס משתמש ב-<strong>Generic Decryption / CPU Emulation (אמולטור חומרה)</strong>:
+                            הוא מריץ את הקובץ החשוד בתוך "בועה מדומה" (Sandbox וירטואלי) למשך כמה אלפי מחזורי שעון. הווירוס הפולימורפי "חושב" שהוא רץ במחשב אמיתי ומפענח את עצמו בזיכרון. ברגע שהווירוס מפוענח – מנוע החתימות הרגיל סורק את הזיכרון ולוכד אותו מיד!
+                        </div>
+                    </div>
+
                 <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
                     <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-malware-intro')">
@@ -430,6 +628,114 @@
                                     ניצלה גלישת חוצץ בשרתי Microsoft IIS. התפשטה באמצעות סריקה אקראית של כתובות IP. בשלב מתקדם יותר, תולעים שכללו את המנגנון באמצעות:
                                     <strong>סריקה איטית מקדימה</strong> להכנת רשימת כתובות פגיעות (Hit-list Scanning), ולאחר מכן הפעלת התולעת בבת אחת תוך השגת אפקט מהירות מירבי מהרגע הראשון!
                                 </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 7.3: WORM PROPAGATION MODEL & SCANNING STRATEGIES -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">מודל אפידמיולוגי 7.3</div>
+                                <h4 class="text-2xl font-black text-white">מודל ההתפשטות המתמטי של תולעי רשת (Logistic S-Curve) ואסטרטגיות סריקה</h4>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+                                Autonomous Worm Dynamics
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: MATHEMATICAL S-CURVE & SCANNING STRATEGIES -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- MATHEMATICAL S-CURVE -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">עקומת ההתפשטות הלוגיסטית (Logistic S-Curve)</h5>
+                                        <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 font-mono text-[11px]">N(t) Equation</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        התפשטות תולעת אוטונומית ברשת האינטרנט מתוארת במשוואת מודל מגפות (Epidemic Model):
+                                    </p>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 text-center font-mono text-cyan-300 text-sm mb-3" dir="ltr">
+                                        $$N(t) = \frac{T}{1 + e^{-a(t - t_0)}}$$
+                                    </div>
+                                    <div class="space-y-2 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                            <span class="text-amber-400 font-bold">1. שלב ההתנעה (Slow Start):</span>
+                                            <span>מספר קורבנות קטן מחפש מטרות. קצב ההדבקה נראה אטי ושקט.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                            <span class="text-rose-400 font-bold">2. פיצוץ אקספוננציאלי (Fast Spread):</span>
+                                            <span>כל מחשב מודבק תוקף במקביל. רוב המטרות הפגיעות נדבקות תוך דקות!</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                            <span class="text-blue-400 font-bold">3. רוויה ודעיכה (Saturation):</span>
+                                            <span>מרבית היעדים כבר מודבקים או כובו; קצב ההדבקות החדשות יורד לאפס.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-slate-400">
+                                    $T$ = סך השרתים הפגיעים בעולם, $a$ = קצב הסריקה האגרסיבי של התולעת.
+                                </div>
+                            </div>
+
+                            <!-- SCANNING STRATEGIES -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-sm">ארבע אסטרטגיות סריקת רשת</h5>
+                                        <span class="px-2 py-0.5 bg-cyan-950 text-cyan-400 font-mono text-[11px]">Scanning Types</span>
+                                    </div>
+                                    <div class="space-y-2.5 text-slate-300">
+                                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                                            <strong class="text-indigo-300 block mb-0.5">1. Random IP Scanning (סריקה אקראית)</strong>
+                                            <span>הגרלה עיוורת של כתובות IPv4 בטווח $0.0.0.0$ עד $255.255.255.255$ (למשל: Code Red). מייצר עומס תעבורה עצום.</span>
+                                        </div>
+                                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                                            <strong class="text-amber-300 block mb-0.5">2. Hit-list Scanning (רשימת פגיעה מוכנה)</strong>
+                                            <span>התוקף מכין מראש רשימה של 100,000 שרתים פגיעים. כל מחשב שמודבק מקבל חצי מהרשימה לתקוף. התפשטות מוחלטת בתוך שניות (Flash Worm)!</span>
+                                        </div>
+                                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                                            <strong class="text-emerald-300 block mb-0.5">3. Subnet / Local Scanning (סריקה מקומית)</strong>
+                                            <span>סריקה מועדפת של אותה רשת Class B/C שבה נמצא הקורבן. עוקף חומות אש חיצוניות ומנצל יחסי אמון פנים-ארגוניים.</span>
+                                        </div>
+                                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                                            <strong class="text-purple-300 block mb-0.5">4. Topological Scanning (סריקה טופולוגית)</strong>
+                                            <span>שאיבת יעדים מתוך הקורבן: קריאת קובץ hosts, היסטוריית גלישה, פנקס כתובות דוא"ל וטבלת ARP.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-cyan-400 font-semibold">
+                                    שילוב של Hit-list עם Local Scanning מייצר תולעים בלתי ניתנות לבלימה.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CASE STUDIES COMPARISON -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-rose-400">🏛️</span> מצעד תולעי הענק בהיסטוריה
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-blue-300 mb-1">Morris Worm (1988)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        תולעת האינטרנט הראשונה בהיסטוריה. ניצלה Buffer Overflow ב-<code>fingerd</code>, דלת אחורית ב-Sendmail, ומילון סיסמאות. שיתקה 10% מכלל האינטרנט עקב באג הדבקה חוזרת שיצר תהליכים ללא סוף.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-rose-300 mb-1">Code Red (2001)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        הדביקה 360,000 שרתי Microsoft IIS תוך 14 שעות באמצעות גלישת חוצץ ב-<code>idq.dll</code>. השחיתה אתרי אינטרנט ("Hacked by Chinese!") ושילחה מתקפת DDoS מרוכזת לעבר הבית הלבן.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-amber-300 mb-1">SQL Slammer (2003)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        חבילת UDP בודדת של 376 בתים בלבד! הדביקה 75,000 שרתי MS-SQL בתוך 10 דקות (הכפילה את עצמה כל 8.5 שניות), והפילה נתבי תקשורת עולמיים עקב הצפת חבילות חסרת תקדים.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -557,6 +863,89 @@
                     </div>
                 </div>
 
+                
+                    <!-- CUSTOM VISUAL DIAGRAM 7.4: DYNAMIC SANDBOXING & BEHAVIORAL MONITORING -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-cyan-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1">תרשים מערך הגנה 7.4</div>
+                                <h4 class="text-2xl font-black text-white">ניתוח התנהגותי דינמי (Sandboxing) וניטור מלכודות פעילות בזמן אמת</h4>
+                            </div>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1.5 rounded-full border border-cyan-500/40 font-semibold">
+                                Dynamic Sandboxing &amp; EDR
+                            </span>
+                        </div>
+
+                        <!-- 4 CORE BEHAVIORAL MONITORS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-blue-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-blue-400 font-mono text-[10px] block mb-1">אינדיקטור 1</span>
+                                    <h5 class="font-bold text-blue-300 text-sm mb-2">שינויי מערכת קבצים</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        ניטור יצירת קבצי הפעלה בספריות זמניות (<code>%TEMP% / /tmp</code>), שינוי קבצי ליבה (<code>ntoskrnl.exe</code>), או הצפנה מהירה ושינוי סיומת של מסמכים (Ransomware Behavior).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-blue-400 text-[10px]">
+                                    חוסם כופרות והורדת מטעני שלב ב'.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-amber-400 font-mono text-[10px] block mb-1">אינדיקטור 2</span>
+                                    <h5 class="font-bold text-amber-300 text-sm mb-2">התבססות ברג'יסטרי (Persistence)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        ניטור ניסיונות כתיבה למפתחות האתחול של Windows כגון: <code>HKLM\Software\Microsoft\Windows\CurrentVersion\Run</code> או יצירת שירות מערכת (Service) חדש כדי לשרוד אתחול.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-amber-400 text-[10px]">
+                                    מזהה סוסים טרויאניים ודלתות אחוריות.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-purple-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-purple-400 font-mono text-[10px] block mb-1">אינדיקטור 3</span>
+                                    <h5 class="font-bold text-purple-300 text-sm mb-2">הזרקת תהליכים (Process Injection)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        זיהוי רצף קריאות API מסווגות: <code>OpenProcess ➔ VirtualAllocEx ➔ WriteProcessMemory ➔ CreateRemoteThread</code> להזרקת קוד זדוני לתוך תהליך לגיטימי כמו <code>explorer.exe</code>!
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-purple-400 text-[10px]">
+                                    חוסם הסוואת נוזקות בזיכרון.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-rose-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-rose-400 font-mono text-[10px] block mb-1">אינדיקטור 4</span>
+                                    <h5 class="font-bold text-rose-300 text-sm mb-2">תקשורת C2 ו-DGA</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        זיהוי פניות DNS לדומיינים מפוברקים שנוצרו באלגוריתם יצירת דומיינים (DGA), או ניסיונות התחברות לכתובות IP מוכרות של שרתי פיקוד ושליטה (Command &amp; Control).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-rose-400 text-[10px]">
+                                    מנתק את הקשר בין הנוזקה לתוקף.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SANDBOXING PIPELINE WORKFLOW -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-emerald-400">🛡️</span> ארכיטקטורת הארגז המבודד (Automated Sandbox Pipeline)
+                            </div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                כאשר קובץ חשוד מתקבל בדוא"ל או ברשת:
+                                <strong>1. יצירת מכונה וירטואלית (Snapshot) נקייה ➔ 2. הרצת הקובץ בתוך הסביבה המבודדת ➔ 3. הקלטת כל פעולות המעבד, הדיסק והרשת ➔ 4. חישוב ציון סיכון (Threat Score) ➔ 5. מחיקת המכונה והחזרתה למצב נקי.</strong>
+                            </p>
+                            <div class="text-[11px] text-amber-300 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                ⚠️ <strong>לוחמת הנגד של הנוזקות (Anti-Sandbox / Evasion):</strong> תוכנות זדוניות מודרניות בודקות האם הן רצות בתוך Sandbox (בדיקת שמות מנהלי התקנים של VMware/VirtualBox, ספירת תנועות עכבר, או השהיית ביצוע ל-20 דקות). אם זוהה Sandbox – הנוזקה מתנהגת כתוכנה תמימה לחלוטין!
+                            </div>
+                        </div>
+                    </div>
+
                 <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
                     <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-colors shadow-sm" onclick="showTab('tab-worms')">
@@ -640,6 +1029,99 @@
                                     המלכודת אינה סורקת את הדיסק, אלא "יושבת ומחכה". ברגע שתוכנה כלשהי מנסה לבצע פעולה האופיינית לווירוסים (כגון ניסיון כתיבה ישיר ל-Boot Sector, עריכת קובץ ה-Hosts, או שינוי הרשאות של קבצי מערכת), המלכודת מקפיצה התרעה מיידית למשתמש וחוסמת את הפעולה.
                                 </p>
                             </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 7.5: 4 GENERATIONS OF ANTIVIRUS ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים ארבעת הדורות 7.5</div>
+                                <h4 class="text-2xl font-black text-white">ארכיטקטורת ארבעת הדורות של מנועי האנטי-וירוס (היסטוריה וטכנולוגיה)</h4>
+                            </div>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Antivirus Evolution Matrix
+                            </span>
+                        </div>
+
+                        <!-- 4 GENERATION CARDS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-xs">
+                            <!-- GEN 1 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-slate-300 text-sm">דור 1: סורק חתימות</span>
+                                        <span class="bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono">1980s</span>
+                                    </div>
+                                    <h6 class="text-blue-300 font-semibold mb-1">Simple Scanners</h6>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        חיפוש רצף בתים סטטי קבוע (Signature) בתוך הקובץ בדיסק, ובדיקת שינוי באורך הקובץ.
+                                        <br><strong class="text-rose-400">חולשה:</strong> שינוי תו בודד או הצפנה עוקפים אותו לחלוטין.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-slate-400">
+                                    התאמת מחרוזות בינאריות מדויקת
+                                </div>
+                            </div>
+
+                            <!-- GEN 2 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-slate-300 text-sm">דור 2: היוריסטיקה</span>
+                                        <span class="bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono">1990s</span>
+                                    </div>
+                                    <h6 class="text-amber-300 font-semibold mb-1">Heuristics &amp; Hashes</h6>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        <strong>ניתוח היוריסטי:</strong> פירוק לאסמבלי וחיפוש קטעי קוד חשודים.
+                                        <br><strong>בדיקת שלמות (Integrity):</strong> שמירת גיבובי SHA/MD5 של כל קבצי המערכת בבסיס נתונים והתרעה על כל שינוי.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-amber-400">
+                                    זיהוי גרסאות חדשות ללא חתימה ידועה
+                                </div>
+                            </div>
+
+                            <!-- GEN 3 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-slate-300 text-sm">דור 3: מלכודות פעילות</span>
+                                        <span class="bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono">2000s</span>
+                                    </div>
+                                    <h6 class="text-purple-300 font-semibold mb-1">Activity Traps</h6>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        תוכנת שירות המיירטת קריאות מערכת בזמן אמת בזיכרון (Memory Interceptors). מזהה פעולות אסורות: ניסיון פירמוט דיסק, שינוי MBR או חטיפת זיכרון תהליך שכן.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-purple-400">
+                                    חסימת הפעולה עוד לפני שנגרם הנזק
+                                </div>
+                            </div>
+
+                            <!-- GEN 4 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-indigo-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-indigo-300 text-sm">דור 4: אמולציה ו-ML</span>
+                                        <span class="bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Modern</span>
+                                    </div>
+                                    <h6 class="text-cyan-300 font-semibold mb-1">Generic Emulation &amp; AI</h6>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        שילוב היברידי: אמולטור CPU וירטואלי המאפשר לווירוס פולימורפי לפענח את עצמו, לצד מנועי למידת מכונה (Machine Learning) בענן המנתחים התנהגות גלובלית במיליוני נקודות קצה.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-indigo-950/80 rounded border border-indigo-500/40 text-[10px] text-cyan-300 font-bold">
+                                    פתרון מלא לפולימורפיזם ו-0-Day
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COMPARATIVE SUMMARY TABLE -->
+                        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <strong class="text-indigo-400 text-sm block mb-1">האתגר הנצחי של עולם האנטי-וירוס: דיוק מול False Positives</strong>
+                            סורק חתימות סובל מ-<strong>False Negatives</strong> (פספוס נוזקות חדשות), בעוד שמנוע היוריסטיקה אגרסיבי מדי סובל מ-<strong>False Positives</strong> (חסימת תוכנות לגיטימיות של משתמשים). הדורות המודרניים מנצחים את הטרייד-אוף באמצעות אמולציה והערכת סיכונים משוקללת (Risk Scoring).
                         </div>
                     </div>
 

@@ -1,0 +1,66 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 3.2: LINUX SHADOW VS WINDOWS SAM & PASS-THE-HASH -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים השוואתי 3.2</div>
+                                <h4 class="text-2xl font-black text-white">אחסון סיסמאות בלינוקס (/etc/shadow) מול Windows SAM וסכנת Pass-the-Hash</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                OS Credential Architecture
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <!-- LINUX SHADOW -->
+                            <div class="bg-slate-800/90 border border-orange-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-orange-300 text-base flex items-center gap-2">
+                                            <i class="fab fa-linux"></i> לינוקס: קובץ הצללים /etc/shadow
+                                        </h5>
+                                        <span class="px-2 py-0.5 bg-orange-500/20 text-orange-300 text-xs font-bold rounded">Root Read-Only</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                                        מבנה שורה תקנית בקובץ הצללים:
+                                    </p>
+                                    <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-700 font-mono text-[11px] text-orange-200 mb-3 overflow-x-auto" dir="ltr">
+                                        danny:$6$qZ8jX$k7B9...:19500:0:90:7:::
+                                    </div>
+                                    <div class="space-y-1.5 text-xs text-slate-300">
+                                        <div><strong class="text-orange-400">$6$:</strong> מזהה אלגוריתם SHA-512 ($1$=MD5, $5$=SHA-256, $6$=SHA-512).</div>
+                                        <div><strong class="text-orange-400">qZ8jX:</strong> ה-Salt (מלח) האקראי הייחודי למשתמש זה.</div>
+                                        <div><strong class="text-orange-400">k7B9...:</strong> תוצאת $H(Salt || Password)$ שחושבה אלפי פעמים ברצף.</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-emerald-400">
+                                    ✓ חסין לחלוטין לטבלאות קשת בזכות ה-Salt הייחודי!
+                                </div>
+                            </div>
+
+                            <!-- WINDOWS SAM & PTH -->
+                            <div class="bg-slate-800/90 border border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-base flex items-center gap-2">
+                                            <i class="fab fa-windows"></i> ווינדוס: מסד ה-SAM ומתקפת Pass-the-Hash
+                                        </h5>
+                                        <span class="px-2 py-0.5 bg-rose-500/20 text-rose-300 text-xs font-bold rounded">פגיע ל-PtH</span>
+                                    </div>
+                                    <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                                        מבנה NTLM hash השמור במסד ה-SAM:
+                                    </p>
+                                    <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-700 font-mono text-[11px] text-cyan-200 mb-3" dir="ltr">
+                                        NTLM = MD4(UTF-16LE(Password)) &nbsp;[ללא Salt!]
+                                    </div>
+                                    <div class="p-2.5 bg-rose-950/60 border border-rose-800/70 rounded-lg text-xs text-rose-200">
+                                        <strong>סכנת Pass-the-Hash (PtH):</strong>
+                                        פרוטוקולי אימות ברשת (SMB / NTLMSSP) אינם דורשים מהמשתמש להזין את הסיסמה הגולמית – הם שולחים את ה-NTLM Hash כאתגר.
+                                        האקר שחודר למחשב ומחלץ את ה-SAM מזיז את ה-Hash ישירות לשרת אחר (Lateral Movement) ומתחבר כמנהל ללא פיצוח הסיסמה!
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-rose-400">
+                                    ✗ היעדר Salt הופך את NTLM לפגיע לטבלאות קשת ול-PtH.
+                                </div>
+                            </div>
+                        </div>
+                    </div>

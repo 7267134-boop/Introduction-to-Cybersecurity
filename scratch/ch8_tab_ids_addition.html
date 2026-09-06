@@ -1,0 +1,94 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 8.2: IDS TOPOLOGY & DETECTION MODELS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים ארכיטקטוני 8.2</div>
+                                <h4 class="text-2xl font-black text-white">מערכות גילוי ומניעת חדירות (HIDS מול NIDS) ומודלי זיהוי חריגות (Anomaly vs Signature)</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                Network &amp; Host Telemetry
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: HIDS VS NIDS ARCHITECTURE -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- HIDS -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-indigo-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-indigo-300 text-sm">HIDS (Host-Based IDS - מבוסס מארח)</h5>
+                                        <span class="bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Agent on Host</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        סוכן (Agent) מותקן על השרת עצמו ומנטר את יומני המערכת, קריאות מערכת (Syscalls), בדיקת שלמות קבצים ושינויי רג'יסטרי:
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ יתרון אדיר:</span>
+                                            <span>רואה את המידע <strong>לאחר פענוח ה-TLS/HTTPS</strong>!</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ זיהוי פנימי:</span>
+                                            <span>מזהה הסלמת הרשאות מקומית ופעולות של משתמשים פנימיים.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-rose-400 font-bold">❌ חיסרון:</span>
+                                            <span>גוזל משאבי CPU/RAM מהשרת, ופגיע להשבתה אם התוקף משיג root.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- NIDS -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-cyan-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-sm">NIDS (Network-Based IDS - מבוסס רשת)</h5>
+                                        <span class="bg-cyan-950 text-cyan-300 px-1.5 py-0.5 rounded text-[10px] font-mono">SPAN / TAP Sensor</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        חיישן ייעודי המחובר ליציאת מראה (SPAN Port / Mirroring) במתג הרשת, ומאזין לכל התעבורה הזורמת ברשת המקומית במצב Promiscuous:
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ אפס תקורה:</span>
+                                            <span>אינו מעמיס כלל על השרתים ואינו דורש התקנת תוכנה.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ חסינות:</span>
+                                            <span>התוקף אינו יכול לראות את החיישן או להשבית אותו ברשת.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-rose-400 font-bold">❌ עיוורון להצפנה:</span>
+                                            <span>אינו מסוגל לנתח תוכן של חבילות מוצפנות ב-HTTPS/TLS!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DETECTION MODELS: SIGNATURE VS ANOMALY -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-amber-400">⚖️</span> השוואת מודלי הזיהוי: חתימות (Signature) מול חריגות (Anomaly)
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-300 mb-1">זיהוי מבוסס חתימות (Signature-based)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        סריקה של חבילות מול מאגר חוקים ידוע מראש (כגון כללי Snort).
+                                        <br><strong class="text-emerald-400">יתרון:</strong> מהיר מאוד, אפס התרעות שווא (Low False Positives) על מתקפות מוכרות.
+                                        <br><strong class="text-rose-400">חיסרון:</strong> עיוורון מוחלט למתקפות יום-אפס (0-Day) או שינויי קידוד קלים של התוקף.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-amber-300 mb-1">זיהוי מבוסס אנומליה (Anomaly-based)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        בניית פרופיל התנהגות סטטיסטי "נורמלי" של הרשת (תעבורה, זמנים, פרוטוקולים), והתרעה על חריגה מהקו הבסיסי ($\mu \pm 3\sigma$).
+                                        <br><strong class="text-emerald-400">יתרון:</strong> מסוגל לזהות מתקפות 0-Day חדשות לחלוטין!
+                                        <br><strong class="text-rose-400">חיסרון:</strong> שיעור גבוה של התרעות שווא (High False Positives), ורגישות ל"הרעלת בסיס" (Baseline Poisoning).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>

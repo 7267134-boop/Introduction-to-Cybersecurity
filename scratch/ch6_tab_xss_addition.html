@@ -1,0 +1,111 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 6.5: XSS TAXONOMY & DEFENSE-IN-DEPTH ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים זרימה והגנות עומק 6.5</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של שלוש משפחות ה-XSS, גניבת Session Cookies ומערך ההגנות (CSP + HttpOnly)</h4>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+                                Browser Security &amp; SOP
+                            </span>
+                        </div>
+
+                        <!-- 3-TIER COMPARISON -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 text-xs">
+                            <!-- STORED XSS -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-rose-300 text-sm">1. Stored XSS (מתמיד)</span>
+                                        <span class="bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded text-[10px] font-mono">מסוכן ביותר</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① תוקף שותל סקריפט בפורום / מסד נתונים.</div>
+                                        <div class="text-rose-400">② הקוד הזדוני נשמר לצמיתות ב-DB!</div>
+                                        <div>③ כל משתמש שנכנס לדף מקבל את הסקריפט.</div>
+                                        <div class="text-emerald-400 font-bold">④ הדפדפן מריץ ושולח עוגיות לתוקף.</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        הקורבן אינו צריך ללחוץ על קישור מוזר; מספיק שהוא גלש לאתר לגיטימי כדי להידבק.
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-rose-400 text-[10px] font-bold">
+                                    הדבקה המונית של כל מבקרי האתר!
+                                </div>
+                            </div>
+
+                            <!-- REFLECTED XSS -->
+                            <div class="bg-slate-800/80 border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-amber-300 text-sm">2. Reflected XSS (משוקף)</span>
+                                        <span class="bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">מבוסס קישור</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① תוקף מרכיב קישור מיוחד עם סקריפט ב-URL.</div>
+                                        <div class="text-amber-400">② התוקף שולח קישור פישינג לקורבן.</div>
+                                        <div>③ הקורבן לוחץ; השרת משקף את הקלט בדף.</div>
+                                        <div class="text-emerald-400 font-bold">④ הדפדפן מריץ את הסקריפט המשוקף.</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        הקוד אינו נשמר בשרת כלל – השרת רק משקף חזרה את הפרמטר מה-URL (למשל: "לא נמצאו תוצאות עבור...").
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-amber-400 text-[10px] font-bold">
+                                    פגיעה פרטנית בקורבנות שלחצו על הקישור.
+                                </div>
+                            </div>
+
+                            <!-- DOM XSS -->
+                            <div class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-blue-300 text-sm">3. DOM-based XSS (לקוח בלבד)</span>
+                                        <span class="bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded text-[10px] font-mono">בתוך הדפדפן</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① קוד ה-JavaScript בדפדפן קורא מה-URL (Source).</div>
+                                        <div class="text-blue-400">② הקוד מעביר את הקלט לפונקציית Sink מסוכנת.</div>
+                                        <div>③ לדוגמה: <code>element.innerHTML = location.hash</code></div>
+                                        <div class="text-emerald-400 font-bold">④ ה-DOM מתעדכן והקוד רץ מקומית!</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        השרת אינו מעורב כלל ואינו רואה את המחרוזת (למשל כאשר היא נמצאת אחרי ה-<code>#</code> ב-URL).
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-blue-400 text-[10px] font-bold">
+                                    הפגיעות היא בלוגיקת צד-הלקוח בלבד.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DEFENSE-IN-DEPTH SYSTEM (HTTPONLY + CSP + ENCODING) -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-cyan-400">🛡️</span> ארכיטקטורת הגנת עומק: כיצד מנטרלים XSS לחלוטין
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-cyan-400 mb-1">1. HttpOnly Cookie Flag (חומת העוגיות)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        כאשר השרת מגדיר עוגיית Session עם הדגל <code>HttpOnly</code>, <strong>דפדפן האינטרנט אוסר לחלוטין על קוד JavaScript לקרוא את העוגייה!</strong>
+                                        פקודת <code>document.cookie</code> תחזיר מחרוזת ריקה. גם אם יש באתר XSS, התוקף אינו יכול לגנוב את זהות המשתמש!
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-400 mb-1">2. Content Security Policy (CSP)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        כותרת HTTP (כגון <code>Content-Security-Policy: default-src 'self'</code>) המגבילה מהיכן מותר לדפדפן להריץ סקריפטים.
+                                        CSP חוסמת הרצת סקריפטים מוטבעים (Inline Scripts) ושליחת מידע לשרתים לא מאושרים של תוקפים.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-emerald-400 mb-1">3. Context-Aware Output Escaping</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        קידוד פלט מותאם להקשר: המרת <code>&lt;</code> ל-<code>&amp;lt;</code>, <code>&gt;</code> ל-<code>&amp;gt;</code>, ו-<code>&quot;</code> ל-<code>&amp;quot;</code>.
+                                        הדפדפן מציג את התווים כטקסט ויזואלי ומסרב לפרש אותם כתגיות HTML או כקוד הרצה.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>

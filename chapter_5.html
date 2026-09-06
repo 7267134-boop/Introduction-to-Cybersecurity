@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -188,6 +189,86 @@
                     </div>
                 </div>
 
+                
+                    <!-- CUSTOM VISUAL DIAGRAM 5.1: DUAL-MODE CPU SWITCH & MEMORY PROTECTION -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-cyan-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1">תרשים ארכיטקטוני 5.1</div>
+                                <h4 class="text-2xl font-black text-white">מנגנוני הגנה בחומרה: מעבר מצבי מעבד (Ring 3 ל-Ring 0) והגנת זיכרון ב-MMU</h4>
+                            </div>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1.5 rounded-full border border-cyan-500/40 font-semibold">
+                                CPU Rings & Hardware Traps
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: DUAL MODE & PAGING -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- DUAL MODE SWITCH -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-sm">מעבר בטוח בין מצבי מעבד (Privilege Rings)</h5>
+                                        <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 text-[11px] rounded font-mono">Ring 3 ➔ Ring 0</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        תוכנית משתמש אינה יכולה לקפוץ סתם כך לכתובת בקרנל. המעבר מתבצע אך ורק דרך "שערים מבוקרים":
+                                    </p>
+                                    <div class="space-y-2 font-mono text-[11px]">
+                                        <div class="p-2 bg-blue-950/80 rounded border border-blue-700 text-blue-200">
+                                            1. User Mode (Ring 3): קריאה ל-syscall / int 0x80
+                                        </div>
+                                        <div class="text-center text-cyan-400 font-bold">↓ חריגת חומרה מבוקרת (Hardware Trap)</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-300">
+                                            2. המעבד מחליף מחסנית, שומר אוגרים, ומפעיל CPL=0
+                                        </div>
+                                        <div class="text-center text-cyan-400 font-bold">↓ קפיצה לכתובת בטוחה בטבלת הפסיקות (IDT)</div>
+                                        <div class="p-2 bg-rose-950/80 rounded border border-rose-700 text-rose-200">
+                                            3. Kernel Mode (Ring 0): ביצוע קריאת המערכת ואימות הרשאות
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-cyan-400">
+                                    ✓ מונע הרצת פקודות מוגנות (כמו שינוי טבלאות זיכרון או גישה פיזית לחומרה).
+                                </div>
+                            </div>
+
+                            <!-- MMU & PAGING BITS -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-indigo-300 text-sm">הגנת דפי זיכרון ב-MMU (Paging Protection)</h5>
+                                        <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 text-[11px] rounded font-mono">Page Table Bits</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        לכל דף וירטואלי של 4KB בטבלת הדפים מוצמדים ביטי הרשאה פיזיים הנבדקים בכל גישה למעבד:
+                                    </p>
+                                    <div class="space-y-2 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 flex justify-between items-center">
+                                            <span class="font-mono text-indigo-300 font-bold">Present Bit (P):</span>
+                                            <span>1 = בזיכרון הראשי, 0 = בדיסק (גורם ל-Page Fault).</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 flex justify-between items-center">
+                                            <span class="font-mono text-indigo-300 font-bold">Read/Write (R/W):</span>
+                                            <span>0 = קריאה בלבד (Read-Only), 1 = קריאה וכתיבה.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 flex justify-between items-center">
+                                            <span class="font-mono text-indigo-300 font-bold">User/Supervisor (U/S):</span>
+                                            <span>0 = קרנל בלבד, 1 = נגיש גם למשתמש (Ring 3).</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 flex justify-between items-center">
+                                            <span class="font-mono text-rose-300 font-bold">NX / XD Bit (No-Execute):</span>
+                                            <span class="text-rose-200">מונע הרצת קוד מתוך המחסנית (חוסם גלישות חוצץ!).</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-indigo-400">
+                                    ✓ תהליך אינו יכול פיזית לגשת לזיכרון של תהליך אחר או לזיכרון הקרנל.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 <!-- Navigation Buttons -->
                 <div class="w-full flex justify-between items-center pb-8 relative z-50">
                     <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="chapter_4.html">
@@ -281,6 +362,78 @@
                                     <strong>הסכנה:</strong> אם בתוכנית כזו יש באג של גלישת חוצץ, התוקף ישיג שליטת root מלאה על כל השרת!
                                 </p>
                             </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 5.2: LINUX 10-CHAR PERMISSIONS & SPECIAL BITS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-orange-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">תרשים מבני 5.2</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של מחרוזת ההרשאות בלינוקס (10 תווים) והביטים המיוחדים (SetUID/SetGID/Sticky)</h4>
+                            </div>
+                            <span class="bg-orange-500/20 text-orange-300 text-xs px-3 py-1.5 rounded-full border border-orange-500/40 font-semibold">
+                                Linux DAC Architecture
+                            </span>
+                        </div>
+
+                        <!-- 10 CHAR STRING BREAKDOWN -->
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 font-mono text-center text-sm md:text-base mb-6 flex flex-wrap justify-center gap-2" dir="ltr">
+                            <span class="p-2 bg-slate-800 text-slate-300 rounded border border-slate-700 font-bold" title="סוג הקובץ">[-]</span>
+                            <span class="p-2 bg-blue-950 text-blue-300 rounded border border-blue-700 font-bold" title="בעלים (User)">[r w s]</span>
+                            <span class="p-2 bg-purple-950 text-purple-300 rounded border border-purple-700 font-bold" title="קבוצה (Group)">[r - s]</span>
+                            <span class="p-2 bg-emerald-950 text-emerald-300 rounded border border-emerald-700 font-bold" title="אחרים (Others)">[r - t]</span>
+                        </div>
+
+                        <!-- 3 SPECIAL BITS EXPLANATION -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-6">
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-blue-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-blue-300 text-sm">SetUID (Octal: 4000)</h5>
+                                    <span class="font-mono text-blue-400 bg-blue-950 px-1.5 py-0.5 rounded">s ב-User</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    התוכנית רצה תחת הרשאות ה-UID של <strong>בעל הקובץ</strong> ולא של המשתמש שהפעיל אותה:
+                                </p>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-400 text-[11px]">
+                                    דוגמה: <code class="text-blue-300">/usr/bin/passwd</code> (בבעלות root). כל משתמש רשאי להריץ, אך התהליך מקבל EUID=0 ויכול לעדכן את <code>/etc/shadow</code>.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-purple-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-purple-300 text-sm">SetGID (Octal: 2000)</h5>
+                                    <span class="font-mono text-purple-400 bg-purple-950 px-1.5 py-0.5 rounded">s ב-Group</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    <strong>על קבצים:</strong> ריצה עם ה-GID של קבוצת הקובץ.<br>
+                                    <strong>על ספריות (קריטי!):</strong> כל קובץ שנוצר בספרייה יירש אוטומטית את <em>קבוצת הספרייה</em> במקום קבוצת המשתמש (שיתוף צוותי).
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-emerald-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-emerald-300 text-sm">Sticky Bit (Octal: 1000)</h5>
+                                    <span class="font-mono text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded">t ב-Others</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    מונע מחיקה עוינת בספריות פתוחות לכולם (כמו <code class="text-emerald-300">/tmp</code> ב-<code>drwxrwxrwt</code>):
+                                </p>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-400 text-[11px]">
+                                    למרות שלכולם יש הרשאת כתיבה בספרייה, <strong>רק בעל הקובץ המקורי או root מורשים למחוק או לשנות את שמו!</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UMASK FORMULA -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">חישוב הרשאות ברירת מחדל עם מסיכת Umask:</strong>
+                            בעת יצירת קובץ, הקרנל מחסר את ה-Umask מהבסיס:
+                            קבצים רגילים נולדים עם בסיס <code>666 (rw-rw-rw-)</code>, וספריות עם <code>777 (rwxrwxrwx)</code>.<br>
+                            עם מסיכת ברירת מחדל של <code>umask 022</code>:<br>
+                            • קובץ חדש יקבל: <code class="font-mono text-cyan-300">666 - 022 = 644 (rw-r--r--)</code><br>
+                            • ספרייה חדשה תקבל: <code class="font-mono text-cyan-300">777 - 022 = 755 (rwxr-xr-x)</code>
                         </div>
                     </div>
 
@@ -411,6 +564,75 @@
                     </div>
 
                 </div>
+
+                
+                    <!-- CUSTOM VISUAL DIAGRAM 5.3: WINDOWS SRM ACE EVALUATION ALGORITHM -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים זרימה אלגוריתמי 5.3</div>
+                                <h4 class="text-2xl font-black text-white">אלגוריתם קבלת החלטות הגישה של מנוע ה-SRM ב-Windows</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                SRM ACE Evaluation Flow
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            בכל פעם שתהליך מבקש לפתוח קובץ עם מסכת גישה מבוקשת (Desired Access Mask), מנוע ה-<strong>Security Reference Monitor (SRM)</strong> משווה את ה-Access Token מול ה-DACL לפי סדר קפדני:
+                        </p>
+
+                        <!-- DECISION TREE FLOW -->
+                        <div class="space-y-3 text-xs mb-6">
+                            <!-- STEP 1: NULL DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">1. האם DACL = NULL (לא הוגדרה רשימה)?</span>
+                                <span class="text-emerald-400 font-bold">✓ גישה מלאה מאושרת לכולם (Full Access ללא בקרה)</span>
+                            </div>
+
+                            <!-- STEP 2: EMPTY DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">2. האם ה-DACL קיים אך ריק (Empty DACL ללא אף ACE)?</span>
+                                <span class="text-rose-400 font-bold">❌ גישה חסומה לחלוטין לכל המשתמשים (Implicit Deny)</span>
+                            </div>
+
+                            <!-- STEP 3: OWNER RIGHTS -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">3. האם המשתמש הוא הבעלים (Owner SID של הקובץ)?</span>
+                                <span class="text-cyan-300 font-semibold">מקבל תמיד READ_CONTROL ו-WRITE_DAC (אינו יכול להינעל בחוץ!)</span>
+                            </div>
+
+                            <!-- STEP 4: SCAN DENY ACES -->
+                            <div class="p-3.5 bg-rose-950/40 rounded-xl border border-rose-500/60 flex items-center justify-between shadow-sm">
+                                <div>
+                                    <strong class="text-rose-300 block mb-0.5">4. סריקת רשומות Access-Denied ACEs (עדיפות עליונה!):</strong>
+                                    <span class="text-slate-300">האם ה-SID של המשתמש או אחת מקבוצותיו מופיע ב-Denied ACE עם אחת מהזכויות המבוקשות?</span>
+                                </div>
+                                <span class="text-rose-400 font-black text-sm">❌ הגישה נדחית מיד! (Deny trumps Allow)</span>
+                            </div>
+
+                            <!-- STEP 5: ACCUMULATE ALLOW ACES -->
+                            <div class="p-3.5 bg-emerald-950/40 rounded-xl border border-emerald-500/60 flex items-center justify-between shadow-sm">
+                                <div>
+                                    <strong class="text-emerald-300 block mb-0.5">5. סריקת רשומות Access-Allowed ACEs (צבירת זכויות):</strong>
+                                    <span class="text-slate-300">הזכויות המאושרות נצברות. האם כל הזכויות שהמשתמש ביקש אושרו במלואן?</span>
+                                </div>
+                                <span class="text-emerald-400 font-black text-sm">✓ הגישה מאושרת מיד! (Access Granted)</span>
+                            </div>
+
+                            <!-- STEP 6: END OF DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">6. הגעה לסוף ה-DACL ועדיין נותרו זכויות שלא אושרו:</span>
+                                <span class="text-rose-400 font-bold">❌ הגישה נדחית (Default Deny)</span>
+                            </div>
+                        </div>
+
+                        <!-- SACL NOTE -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-purple-400 text-sm block mb-1">ומה עושה ה-SACL (System Access Control List)?</strong>
+                            ה-SACL אינו קובע האם להכניס את המשתמש או לא! תפקידו הבלעדי הוא <strong>ביקורת וניטור (Auditing)</strong>: הוא רושם אירוע ביומן האבטחה (Event Viewer) כאשר משתמש ספציפי מנסה לגשת לקובץ (גם בעת הצלחה וגם בעת כישלון).
+                        </div>
+                    </div>
 
                 <!-- NARRATIVE BRIDGE TO CHAPTER 6 -->
                 <div class="my-10 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-2 border-rose-400/60 p-8 rounded-3xl shadow-2xl text-white relative overflow-hidden">

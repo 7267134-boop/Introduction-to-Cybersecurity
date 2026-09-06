@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -202,6 +203,133 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 6.1: STACK FRAME ANATOMY & BUFFER OVERFLOW DEEP-DIVE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-rose-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">תרשים אנטומי מעמיק 6.1</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של מחסנית הקריאות (Stack Frame), מנגנון הדריסה ושילוש ההגנות</h4>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-full border border-rose-500/40 font-semibold">
+                                CPU Memory & Control Flow Hijack
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: NORMAL VS EXPLOITED STACK -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <!-- NORMAL STACK -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">1. מחסנית תקנית (Normal Function Frame)</h5>
+                                        <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 text-[11px] rounded font-mono">ביצוע תקין</span>
+                                    </div>
+                                    <p class="text-slate-300 text-xs mb-3 leading-relaxed">
+                                        בארכיטקטורת x86, המחסנית גדלה <strong>מכתובות גבוהות לכתובות נמוכות</strong>, אך כתיבת מחרוזת מתבצעת בכיוון ההפוך (מכתובת נמוכה לגבוהה):
+                                    </p>
+                                    <div class="space-y-1.5 font-mono text-[11px]">
+                                        <div class="p-2 bg-slate-900 text-slate-400 rounded text-center text-[10px]">כתובות זיכרון גבוהות (High Memory - 0xFFFF...)</div>
+                                        <div class="p-2 bg-indigo-950 rounded border border-indigo-500/60 text-indigo-200 flex justify-between">
+                                            <span>[Parameters] ארגומנטים לפונקציה</span>
+                                            <span class="text-indigo-400">EBP + 8</span>
+                                        </div>
+                                        <div class="p-2 bg-blue-950 rounded border border-blue-500/60 text-blue-200 flex justify-between">
+                                            <span>[Return Address] כתובת חזרה ל-Caller</span>
+                                            <span class="text-blue-400 font-bold">EBP + 4</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-900 rounded border border-slate-600 text-slate-300 flex justify-between">
+                                            <span>[Saved EBP] בסיס המסגרת הקודמת</span>
+                                            <span class="text-slate-400">EBP + 0</span>
+                                        </div>
+                                        <div class="p-2 bg-amber-950/60 rounded border border-amber-600/60 text-amber-200 flex justify-between">
+                                            <span>[Stack Canary] ערך אקראי מגן (אם פעיל)</span>
+                                            <span class="text-amber-400">EBP - 4</span>
+                                        </div>
+                                        <div class="p-2.5 bg-slate-950 rounded border border-emerald-500/60 text-emerald-200 flex justify-between">
+                                            <span>[char buf[16]] חוצץ מקומי מוקצה</span>
+                                            <span class="text-emerald-400 font-bold">ESP (Low)</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-900 text-slate-400 rounded text-center text-[10px]">כתובות זיכרון נמוכות (Low Memory - 0x0000...)</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-slate-300">
+                                    בסיום הפונקציה: <code class="text-indigo-300">mov esp, ebp; pop ebp; ret</code>. פקודת <code class="text-indigo-300">ret</code> שולפת את כתובת החזרה ומטעינה אותה לאוגר EIP/RIP.
+                                </div>
+                            </div>
+
+                            <!-- EXPLOITED STACK -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-rose-300 text-sm">2. מחסנית נדרסת (Buffer Overflow Attack)</h5>
+                                        <span class="px-2 py-0.5 bg-rose-500/20 text-rose-300 text-[11px] rounded font-mono">דריסת EIP/RIP</span>
+                                    </div>
+                                    <p class="text-slate-300 text-xs mb-3 leading-relaxed">
+                                        פונקציה פגיעה (כגון <code class="text-rose-400">gets / strcpy</code>) כותבת לחוצץ ללא בדיקת אורך. הקלט של התוקף "עולה במעלה המחסנית" ודורס הכל:
+                                    </p>
+                                    <div class="space-y-1.5 font-mono text-[11px]">
+                                        <div class="p-2 bg-slate-900 text-slate-400 rounded text-center text-[10px]">כתובות זיכרון גבוהות (High Memory)</div>
+                                        <div class="p-2 bg-rose-950 rounded border-2 border-rose-500 text-rose-200 font-bold flex justify-between animate-pulse">
+                                            <span>[0x7FFFDEAD] Return Address נדרס!</span>
+                                            <span class="text-yellow-300 font-black">➔ קפיצה לקוד תוקף</span>
+                                        </div>
+                                        <div class="p-2 bg-red-950/80 rounded border border-red-700 text-red-300 flex justify-between">
+                                            <span>['AAAA'] Saved EBP נדרס בזבל</span>
+                                            <span class="text-red-400">0x41414141</span>
+                                        </div>
+                                        <div class="p-2 bg-red-950/80 rounded border border-red-700 text-red-300 flex justify-between">
+                                            <span>['AAAA'] Stack Canary נדרס!</span>
+                                            <span class="text-red-400">התרסקות אם נבדק</span>
+                                        </div>
+                                        <div class="p-2 bg-amber-950/80 rounded border border-amber-600 text-amber-200 flex justify-between">
+                                            <span>[Shellcode] קוד אסמבלי זדוני (execve)</span>
+                                            <span class="text-amber-400">מטען החבלה (Payload)</span>
+                                        </div>
+                                        <div class="p-2 bg-yellow-950/70 rounded border border-yellow-600 text-yellow-200 flex justify-between">
+                                            <span>[NOP Sled (0x90)] מגלשת פקודות NOP</span>
+                                            <span class="text-yellow-400">ספיגת סטיות כתובת</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-900 text-slate-400 rounded text-center text-[10px]">כיוון כתיבת הקלט: מלמטה למעלה ↑</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-rose-300">
+                                    כאשר מבוצעת פקודת <code class="text-yellow-300">ret</code>, המעבד קופץ ישירות ל-NOP Sled, "גולש" במורד ה-NOPs, ומריץ את ה-Shellcode בהרשאות התהליך!
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 DEFENSES ARCHITECTURAL MATRIX -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-cyan-400">🛡️</span> שילוש מנגנוני ההגנה המודרניים וכיצד הם בולמים את המתקפה
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-amber-400 mb-1">1. Stack Canary (הקנרית במכרה)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        המהדר שותל ערך אקראי (המכיל לרוב בית אפס <code>0x00</code> לעצירת מחרוזות) בין המשתנים המקומיים לבין ה-Return Address. 
+                                        בפתיחת הפונקציה: נשמר עותק באוגר מוגן. בסיום: השוואת הערכים. אם הותקפנו, הקנרית נדרסה קודם והתוכנית מסתיימת מיידית עם הודעת <code>__stack_chk_fail</code>.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-purple-400 mb-1">2. DEP / W^X / NX Bit</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        חומרה ברמת ה-CPU: דף זיכרון יכול להיות <strong>או בר-כתיבה או בר-הרצה, אך לעולם לא שניהם יחד (Write XOR Execute)</strong>!
+                                        המחסנית היא W (כתיבה), ולכן ה-NX Bit מכובה עבורה. ניסיון לקפוץ ל-Shellcode שנכתב במחסנית מפעיל חריגת חומרה מיידית (General Protection Fault / SIGSEGV).
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-emerald-400 mb-1">3. ASLR (רנדומיזציית כתובות)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        מערכת ההפעלה מטעינה את המחסנית, הערימה וספריות המערכת (כגון <code>libc.so</code>) בכתובות אקראיות בכל הפעלה מחדש.
+                                        התוקף אינו יכול לדעת מראש מהי כתובת ה-NOP Sled או מהי כתובת הפונקציה <code>system()</code>, וניסיון ניחוש מוביל לקריסת התהליך.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 5.3: Interactive Stack Buffer Overflow -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -284,6 +412,113 @@
                         </p>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 6.2: ROP CHAIN ANATOMY & GADGET EXECUTION FLOW -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים זרימת פקודות מעבד 6.2</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של שרשרת ROP (Return-Oriented Programming) ועקיפת DEP</h4>
+                            </div>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Code Reuse & Gadget Chaining
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            כאשר מנגנון DEP/NX אוסר הרצת קוד מתוך המחסנית, התוקף אינו מזריק Shellcode חדש. במקום זאת, הוא משתמש ב<strong>מקטעי קוד קיימים (Gadgets)</strong> שנמצאים ממילא בספריות המערכת (כגון <code>libc</code>) ומסתיימים ב-<code>ret</code>:
+                        </p>
+
+                        <!-- STEP-BY-STEP ROP EXECUTION PIPELINE -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6 text-xs">
+                            <!-- STEP 1 -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-indigo-300">שלב 1: טעינת ארגומנט ראשון</span>
+                                        <span class="bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Gadget 1</span>
+                                    </div>
+                                    <div class="font-mono bg-slate-950 p-2 rounded border border-slate-800 text-indigo-200 mb-2">
+                                        pop rdi ;<br>
+                                        ret ;
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        ה-<code>ret</code> הראשון קופץ לכתובת הגאדג'ט. פקודת ה-<code>pop rdi</code> שולפת את הערך הבא מהמחסנית (הכתובת של מחרוזת <code>"/bin/sh"</code>) ומציבה אותה באוגר הארגומנט הראשון (RDI ב-x86_64).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-indigo-400 font-mono text-[10px]">
+                                    RDI = &amp;("/bin/sh")
+                                </div>
+                            </div>
+
+                            <!-- STEP 2 -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-purple-300">שלב 2: איפוס ארגומנט שני</span>
+                                        <span class="bg-purple-950 text-purple-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Gadget 2</span>
+                                    </div>
+                                    <div class="font-mono bg-slate-950 p-2 rounded border border-slate-800 text-purple-200 mb-2">
+                                        pop rsi ;<br>
+                                        ret ;
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        פקודת ה-<code>ret</code> של גאדג'ט 1 מעבירה את השליטה לגאדג'ט 2. פקודת ה-<code>pop rsi</code> שולפת את הערך <code>0x0 (NULL)</code> ומאפסת את אוגר הארגומנט השני.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-purple-400 font-mono text-[10px]">
+                                    RSI = 0x0
+                                </div>
+                            </div>
+
+                            <!-- STEP 3 -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-cyan-300">שלב 3: זימון הפונקציה</span>
+                                        <span class="bg-cyan-950 text-cyan-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Target Call</span>
+                                    </div>
+                                    <div class="font-mono bg-slate-950 p-2 rounded border border-slate-800 text-cyan-200 mb-2">
+                                        &amp;system() ;
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        פקודת ה-<code>ret</code> של גאדג'ט 2 קופצת ישירות לכתובת הפונקציה <code>system()</code> בספריית <code>libc</code>. מכיוון שהאוגרים כבר מכילים את הארגומנטים, הפונקציה רצה כחוק!
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-cyan-400 font-mono text-[10px]">
+                                    system("/bin/sh")
+                                </div>
+                            </div>
+
+                            <!-- STEP 4 -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-rose-300">תוצאה: פגז מנהל (Shell)</span>
+                                        <span class="bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Pwned</span>
+                                    </div>
+                                    <div class="font-mono bg-slate-950 p-2 rounded border border-slate-800 text-rose-300 mb-2">
+                                        # whoami<br>
+                                        root
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        השרת פותח Shell אינטראקטיבי עבור התוקף. <strong>אף שורת קוד לא הוזרקה למחסנית!</strong> כל הפקודות שבוצעו היו קוד מקורי ומורשה לחלוטין של מערכת ההפעלה.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-rose-400 text-[10px] font-bold">
+                                    ✓ עקיפה מוחלטת של DEP/NX!
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TURING COMPLETENESS BOX -->
+                        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">שלמות טיורינג (Turing Completeness) של ROP:</strong>
+                            הוכח מתמטית שבכל ספריית מערכת סטנדרטית (כגון <code>libc</code>) קיימים מספיק גאדג'טים שמאפשרים לבצע <strong>כל חישוב שקיים</strong>:
+                            פעולות חשבוניות (חיבור וחיסור), השמה בין תאי זיכרון, קפיצות מותנות (בעזרת מניפולציה של מצביע המחסנית <code>ESP/RSP</code>), ולולאות אינסופיות!
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 6.1: Interactive ROP Chain -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -347,6 +582,95 @@
                             <strong class="text-blue-950 block text-base">כיצד מונעים Command Injection?</strong>
                             <p><strong>1. הימנעות מקריאות Shell ישירות:</strong> במקום להשתמש ב-<code>system()</code> המפעילה Shell מלא, להשתמש ב-APIs מובנים המקבלים רשימת ארגומנטים מופרדת (כמו <code>execve</code> או תהליכי שפה ייעודיים).</p>
                             <p><strong>2. אימות קלט מחמיר (Input Validation):</strong> שימוש ברשימה לבנה (Whitelisting) הבודקת שהקלט מכיל אך ורק תווים חוקיים (למשל: ספרות ונקודות בלבד עבור כתובת IP).</p>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 6.3: COMMAND INJECTION ARCHITECTURE & METACHARACTER MATRIX -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-amber-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">תרשים ארכיטקטוני 6.3</div>
+                                <h4 class="text-2xl font-black text-white">ארכיטקטורת החדרת פקודות (Command Injection), תווי הפרדת Shell והגנת Process Whitelisting</h4>
+                            </div>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1.5 rounded-full border border-amber-500/40 font-semibold">
+                                Shell Metacharacters &amp; Execution Tree
+                            </span>
+                        </div>
+
+                        <!-- ARCHITECTURE PIPELINE FLOW -->
+                        <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 mb-6">
+                            <div class="text-xs font-bold text-amber-400 mb-3">מסלול הזרמת הפקודה: מדפדפן התוקף ועד לליבת השרת</div>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-center text-xs">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="text-slate-400 text-[10px]">1. קלט תוקף בטופס</div>
+                                    <div class="font-mono text-amber-300 font-bold my-1">8.8.8.8; id</div>
+                                    <div class="text-[10px] text-slate-400">החדרת מפריד פקודה</div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="text-slate-400 text-[10px]">2. קוד שרת פגיע</div>
+                                    <div class="font-mono text-rose-300 font-bold my-1">system("ping " + ip)</div>
+                                    <div class="text-[10px] text-rose-400">שרשור מחרוזות גולמי</div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="text-slate-400 text-[10px]">3. מפרש מעטפת (Shell)</div>
+                                    <div class="font-mono text-indigo-300 font-bold my-1">/bin/sh -c "..."</div>
+                                    <div class="text-[10px] text-slate-400">פירוק ל-2 פקודות נפרדות!</div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="text-slate-400 text-[10px]">4. ליבת השרת (Kernel)</div>
+                                    <div class="font-mono text-emerald-300 font-bold my-1">execve(/usr/bin/id)</div>
+                                    <div class="text-[10px] text-emerald-400">הרצת הפקודה כ-root/www-data</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- METACHARACTERS COMPARISON -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700">
+                                <h5 class="font-bold text-amber-300 text-sm mb-3">ארסנל תווי המעטפת (Shell Metacharacters)</h5>
+                                <div class="space-y-2 text-slate-300">
+                                    <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                        <span class="font-mono text-amber-400 font-bold">; (Semicolon)</span>
+                                        <span>הרצה סדרתית: הפקודה השנייה תרוץ תמיד מיד אחרי הראשונה.</span>
+                                    </div>
+                                    <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                        <span class="font-mono text-amber-400 font-bold">&amp;&amp; (AND)</span>
+                                        <span>הרצה מותנית: הפקודה השנייה תרוץ אם הראשונה הצליחה (exit code 0).</span>
+                                    </div>
+                                    <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                        <span class="font-mono text-amber-400 font-bold">|| (OR)</span>
+                                        <span>הרצה מותנית: הפקודה השנייה תרוץ אם הראשונה נכשלה (מעולה לעקיפת שגיאות).</span>
+                                    </div>
+                                    <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                        <span class="font-mono text-amber-400 font-bold">| (Pipe)</span>
+                                        <span>העברת פלט: מעביר את פלט הפקודה הראשונה כקלט לפקודה השנייה.</span>
+                                    </div>
+                                    <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                        <span class="font-mono text-amber-400 font-bold">`cmd` / $(cmd)</span>
+                                        <span>הטמעת פקודות: מריץ פקודה פנימית ומשבץ את הפלט שלה בתוך הפקודה הראשית.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <h5 class="font-bold text-emerald-300 text-sm mb-3">הפתרון ההנדסי: ביטול תיווך ה-Shell</h5>
+                                    <p class="text-slate-300 leading-relaxed mb-3">
+                                        הסכנה נוצרת אך ורק מכך שקראנו ל-<code>/bin/sh</code> לתווך. אם מריצים את התהליך ישירות דרך קריאת מערכת <code>execve</code> או תהליך ללא מעטפת:
+                                    </p>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-emerald-500/40 font-mono text-[11px] text-emerald-300 mb-3" dir="ltr">
+                                        # Secure Python Code:<br>
+                                        subprocess.run(["ping", "-c", "4", user_ip], shell=False)
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        כאשר <code>shell=False</code>, המחרוזת <code>"8.8.8.8; id"</code> מועברת בשלמותה כפרמטר בודד לפקודת הפינג. הפינג ייכשל בהודעת שגיאה על כתובת לא חוקית, אך <strong>אף פקודת מעטפת לא תופעל לעולם!</strong>
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] text-emerald-400 font-semibold">
+                                    ✓ בנוסף: בדיקת תקינות קלט ברשימה לבנה: <code>^[0-9]{1,3}(\.[0-9]{1,3}){3}$</code>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -423,6 +747,108 @@
                                 במקום לשרשר מחרוזות, שולחים את מבנה השאילתה מראש למסד הנתונים עם מקום מוקצה (Placeholders כגון <code>?</code> או <code>@username</code>). מסד הנתונים מקמפל את השאילתה ומקבע את הלוגיקה שלה. 
                                 כאשר קלט המשתמש מועבר לאחר מכן, מסד הנתונים מתייחס אליו <strong>כנתון גולמי טהור (Literal Data) בלבד</strong>, ואינו מפרש גרשים או מילות מפתח כחלק מקוד השאילתה!
                             </p>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 6.4: SQL INJECTION AST & THREE ATTACK CLASSES -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-rose-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">תרשים עץ תחביר וסיווג מתקפות 6.4</div>
+                                <h4 class="text-2xl font-black text-white">עצי תחביר (AST) בשאילתות SQL, שלוש משפחות ה-SQLi והגנת Prepared Statements</h4>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-full border border-rose-500/40 font-semibold">
+                                AST Parsing &amp; Database Security
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: AST COMPARISON (VULNERABLE VS PREPARED STATEMENT) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- VULNERABLE AST -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-rose-300 text-sm">1. שרשור מחרוזות: עיוות עץ התחביר (AST Hijack)</h5>
+                                        <span class="px-2 py-0.5 bg-rose-950 text-rose-400 text-[10px] font-mono">SQLi Active</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-2 leading-relaxed">
+                                        כאשר הקוד משרשר מחרוזת: <code class="text-rose-300">WHERE user = 'admin' OR '1'='1'</code>, מנתח השפה (SQL Parser) בונה עץ תחבירי שבו ה-<code>OR</code> הופך לצומת ראשית:
+                                    </p>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-[11px] text-slate-300 mb-3" dir="ltr">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[SELECT Query]<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[WHERE clause]<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-rose-400 font-bold">&lt;OR&gt; (Injected Root!)</span><br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\<br>
+                                        &nbsp;&nbsp;[user = 'admin']&nbsp;&nbsp;&nbsp;<span class="text-emerald-400 font-bold">['1' = '1' (TRUE)]</span>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        מכיוון שהצד הימני הוא <code>TRUE</code>, כל הביטוי מתקיים תמיד! השרת פולט את כל רשומות המשתמשים ומחבר את התוקף.
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-rose-400 text-[10px] font-bold">
+                                    ❌ קלט המשתמש שינה את מבנה הפקודה הלוגית של מסד הנתונים!
+                                </div>
+                            </div>
+
+                            <!-- PREPARED STATEMENT AST -->
+                            <div class="bg-slate-800/80 border border-emerald-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">2. שאילתה מקושרת (Prepared Statement): קיבוע העץ</h5>
+                                        <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] font-mono">100% Protected</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-2 leading-relaxed">
+                                        השאילתה נשלחת קודם עם Placeholder: <code class="text-emerald-300">WHERE user = ?</code>. עץ התחביר מתקמפל ומקובע בזיכרון ה-DB לפני שהקלט בכלל נשלח:
+                                    </p>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-[11px] text-slate-300 mb-3" dir="ltr">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[SELECT Query]<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[WHERE clause]<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[user = <span class="text-cyan-400">Parameter#1</span>]<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-400">"admin' OR '1'='1"</span> (Data Literal)
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        מסד הנתונים מחפש משתמש ששמו <strong>מילולית</strong> המחרוזת: <code>admin' OR '1'='1</code>. אף פקודה לא מורצת, והתוקף נבלם לחלוטין!
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-emerald-400 text-[10px] font-bold">
+                                    ✓ הפרדה הרמטית מוחלטת בין קוד (Code) לבין נתונים (Data)!
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 CLASSES OF SQL INJECTION -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-amber-400">🎯</span> שלוש המשפחות של מתקפות SQL Injection
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-rose-400 mb-1">1. In-band SQLi (קלאסי)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        המתקפה ותוצאותיה מועברות באותו ערוץ תקשורת ישיר. כולל <strong>Tautology</strong> (' OR 1=1) לעקיפת אימות, ו-<strong>UNION-based</strong> להדבקת שאילתת שליפת נתונים נוספת מטבלאות סודיות (כמו <code>UNION SELECT username, password FROM users</code>).
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-amber-400 mb-1">2. Blind / Inferential SQLi (עיוור)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        השרת אינו מציג נתונים או שגיאות SQL. התוקף שואל שאלות של כן/לא: 
+                                        <strong>Boolean Blind:</strong> שינוי קל בעיצוב הדף לפי אמת/שקר. 
+                                        <strong>Time Blind:</strong> הזרקת פקודת השהיה (כמו <code>pg_sleep(5)</code> או <code>WAITFOR DELAY</code>) לשאיבת ביט-אחר-ביט לפי זמני תגובה!
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-blue-400 mb-1">3. Out-of-band SQLi (ערוץ חלופי)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        כאשר התגובה חסומה לחלוטין והשרת איטי, התוקף מפעיל יכולות רשת של ה-DB (כגון שאילתות DNS או בקשות SMB ב-MS-SQL דרך <code>master..xp_dirtree</code>) כדי לשלוח את הסיסמאות אל שרת DNS שנשלט על ידי התוקף.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -505,6 +931,119 @@
                                 <strong>ההגנה הנכונה: קידוד פלט תואם הקשר (Context-aware Output Encoding / Escaping)</strong>: 
                                 לפני שמציגים כל קלט משתמש בדף, ממירים תווים מיוחדים לישויות HTML בטוחות (למשל: <code>&lt;</code> הופך ל-<code>&amp;lt;</code> ו-<code>&gt;</code> הופך ל-<code>&amp;gt;</code>). הדפדפן יציג את התווים על המסך אך יסרב לפרש אותם כקוד להרצה!
                             </p>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 6.5: XSS TAXONOMY & DEFENSE-IN-DEPTH ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים זרימה והגנות עומק 6.5</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של שלוש משפחות ה-XSS, גניבת Session Cookies ומערך ההגנות (CSP + HttpOnly)</h4>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+                                Browser Security &amp; SOP
+                            </span>
+                        </div>
+
+                        <!-- 3-TIER COMPARISON -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 text-xs">
+                            <!-- STORED XSS -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-rose-300 text-sm">1. Stored XSS (מתמיד)</span>
+                                        <span class="bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded text-[10px] font-mono">מסוכן ביותר</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① תוקף שותל סקריפט בפורום / מסד נתונים.</div>
+                                        <div class="text-rose-400">② הקוד הזדוני נשמר לצמיתות ב-DB!</div>
+                                        <div>③ כל משתמש שנכנס לדף מקבל את הסקריפט.</div>
+                                        <div class="text-emerald-400 font-bold">④ הדפדפן מריץ ושולח עוגיות לתוקף.</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        הקורבן אינו צריך ללחוץ על קישור מוזר; מספיק שהוא גלש לאתר לגיטימי כדי להידבק.
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-rose-400 text-[10px] font-bold">
+                                    הדבקה המונית של כל מבקרי האתר!
+                                </div>
+                            </div>
+
+                            <!-- REFLECTED XSS -->
+                            <div class="bg-slate-800/80 border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-amber-300 text-sm">2. Reflected XSS (משוקף)</span>
+                                        <span class="bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">מבוסס קישור</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① תוקף מרכיב קישור מיוחד עם סקריפט ב-URL.</div>
+                                        <div class="text-amber-400">② התוקף שולח קישור פישינג לקורבן.</div>
+                                        <div>③ הקורבן לוחץ; השרת משקף את הקלט בדף.</div>
+                                        <div class="text-emerald-400 font-bold">④ הדפדפן מריץ את הסקריפט המשוקף.</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        הקוד אינו נשמר בשרת כלל – השרת רק משקף חזרה את הפרמטר מה-URL (למשל: "לא נמצאו תוצאות עבור...").
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-amber-400 text-[10px] font-bold">
+                                    פגיעה פרטנית בקורבנות שלחצו על הקישור.
+                                </div>
+                            </div>
+
+                            <!-- DOM XSS -->
+                            <div class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-4 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-blue-300 text-sm">3. DOM-based XSS (לקוח בלבד)</span>
+                                        <span class="bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded text-[10px] font-mono">בתוך הדפדפן</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 mb-3 space-y-1">
+                                        <div>① קוד ה-JavaScript בדפדפן קורא מה-URL (Source).</div>
+                                        <div class="text-blue-400">② הקוד מעביר את הקלט לפונקציית Sink מסוכנת.</div>
+                                        <div>③ לדוגמה: <code>element.innerHTML = location.hash</code></div>
+                                        <div class="text-emerald-400 font-bold">④ ה-DOM מתעדכן והקוד רץ מקומית!</div>
+                                    </div>
+                                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                                        השרת אינו מעורב כלל ואינו רואה את המחרוזת (למשל כאשר היא נמצאת אחרי ה-<code>#</code> ב-URL).
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-blue-400 text-[10px] font-bold">
+                                    הפגיעות היא בלוגיקת צד-הלקוח בלבד.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DEFENSE-IN-DEPTH SYSTEM (HTTPONLY + CSP + ENCODING) -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-cyan-400">🛡️</span> ארכיטקטורת הגנת עומק: כיצד מנטרלים XSS לחלוטין
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-cyan-400 mb-1">1. HttpOnly Cookie Flag (חומת העוגיות)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        כאשר השרת מגדיר עוגיית Session עם הדגל <code>HttpOnly</code>, <strong>דפדפן האינטרנט אוסר לחלוטין על קוד JavaScript לקרוא את העוגייה!</strong>
+                                        פקודת <code>document.cookie</code> תחזיר מחרוזת ריקה. גם אם יש באתר XSS, התוקף אינו יכול לגנוב את זהות המשתמש!
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-400 mb-1">2. Content Security Policy (CSP)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        כותרת HTTP (כגון <code>Content-Security-Policy: default-src 'self'</code>) המגבילה מהיכן מותר לדפדפן להריץ סקריפטים.
+                                        CSP חוסמת הרצת סקריפטים מוטבעים (Inline Scripts) ושליחת מידע לשרתים לא מאושרים של תוקפים.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-emerald-400 mb-1">3. Context-Aware Output Escaping</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        קידוד פלט מותאם להקשר: המרת <code>&lt;</code> ל-<code>&amp;lt;</code>, <code>&gt;</code> ל-<code>&amp;gt;</code>, ו-<code>&quot;</code> ל-<code>&amp;quot;</code>.
+                                        הדפדפן מציג את התווים כטקסט ויזואלי ומסרב לפרש אותם כתגיות HTML או כקוד הרצה.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

@@ -1,0 +1,152 @@
+                        <!-- EXPANDED CONTENT: RSA MATH, DIFFIE-HELLMAN MITM, ECC & CUSTOM VISUAL DIAGRAM 2.5 -->
+                        <div class="mt-12 space-y-8 border-t border-slate-200 pt-8">
+                            <!-- RSA MATHEMATICAL ENGINE -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-blue-600">🔢</span>
+                                    <span>המנוע המתמטי של RSA: יצירת מפתחות, הצפנה ופענוח</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                                    אלגוריתם RSA (שפותח ע"י ריבסט, שמיר ואדלמן ב-MIT) נשען על חוסר הסימטריה החישובי שבין כפל לבין פירוק לגורמים ראשוניים:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div class="font-bold text-slate-800 text-sm mb-2 text-blue-700">שלב 1: יצירת מפתחות (Keygen)</div>
+                                        <ol class="space-y-1.5 list-decimal list-inside text-slate-600">
+                                            <li>בוחרים שני ראשוניים ענקיים $p, q$ בסתר ($p \ne q$).</li>
+                                            <li>מחשבים את המודולוס הפומבי: <strong class="font-mono text-indigo-900">n = p · q</strong>.</li>
+                                            <li>מחשבים את פונקציית אוילר: <strong class="font-mono text-indigo-900">φ(n) = (p-1)(q-1)</strong> (סודי!).</li>
+                                            <li>בוחרים $e$ זר ל-φ(n): $\gcd(e, \phi(n)) = 1$ (בדר"כ 65537).</li>
+                                            <li>מחשבים $d$ המקיים: <strong class="font-mono text-indigo-900">d · e ≡ 1 (mod φ(n))</strong>.</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="p-4 bg-blue-50/70 rounded-xl border border-blue-200">
+                                        <div class="font-bold text-blue-900 text-sm mb-2">שלב 2: הצפנה ופענוח</div>
+                                        <div class="space-y-3 text-slate-700">
+                                            <div>
+                                                <strong>מפתחות:</strong>
+                                                <div class="font-mono text-[11px] text-blue-950">ציבורי: PU = {e, n} | פרטי: PR = {d, n}</div>
+                                            </div>
+                                            <div>
+                                                <strong>הצפנה (כל אחד יכול):</strong>
+                                                <div class="p-2 bg-white rounded border border-blue-100 font-mono text-indigo-900 font-bold" dir="ltr">C = M^e mod n</div>
+                                            </div>
+                                            <div>
+                                                <strong>פענוח (רק בעל הסוד d):</strong>
+                                                <div class="p-2 bg-white rounded border border-blue-100 font-mono text-indigo-900 font-bold" dir="ltr">M = C^d mod n</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-purple-50/70 rounded-xl border border-purple-200">
+                                        <div class="font-bold text-purple-900 text-sm mb-2">חתימה דיגיטלית ב-RSA</div>
+                                        <p class="text-slate-600 leading-relaxed mb-2">
+                                            היופי המתמטי של RSA הוא סימטריית החזקות! ניתן להפוך את הסדר:
+                                        </p>
+                                        <div class="p-2 bg-white rounded border border-purple-100 font-mono text-purple-950 font-bold text-center mb-2" dir="ltr">
+                                            חתימה: S = M^d mod n<br>
+                                            אימות: M = S^e mod n
+                                        </div>
+                                        <p class="text-[11px] text-purple-900">
+                                            רק בעל המפתח הפרטי $d$ יכול לייצר את $S$, וכל אדם בעולם יכול לאמת בעזרת $e$ הפומבי.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DIFFIE HELLMAN & MITM ATTACK -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-purple-600">🤝</span>
+                                    <span>פרוטוקול דיפי-הלמן (Diffie-Hellman) וסכנת אדם-באמצע (MitM)</span>
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                    <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+                                        <h5 class="font-bold text-slate-800 text-base mb-2">איך נוצר המפתח המשותף?</h5>
+                                        <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+                                            <li>פרמטרים גלויים: ראשוני $q$ ובסיס יוצר $\alpha$ ($\alpha < q$).</li>
+                                            <li>אליס בוחרת סוד $X_A$, שולחת לבוב: <span class="font-mono text-indigo-900 font-bold" dir="ltr">Y_A = α^{X_A} mod q</span>.</li>
+                                            <li>בוב בוחר סוד $X_B$, שולח לאליס: <span class="font-mono text-indigo-900 font-bold" dir="ltr">Y_B = α^{X_B} mod q</span>.</li>
+                                            <li>אליס מחשבת: <span class="font-mono text-indigo-900 font-bold" dir="ltr">K = (Y_B)^{X_A} mod q = α^{X_A X_B} mod q</span>.</li>
+                                            <li>בוב מחשב: <span class="font-mono text-indigo-900 font-bold" dir="ltr">K = (Y_A)^{X_B} mod q = α^{X_A X_B} mod q</span>.</li>
+                                        </ol>
+                                        <div class="mt-3 text-[11px] text-emerald-700 font-semibold">
+                                            מאזין פסיבי בקו רואה רק את $Y_A, Y_B, q, \alpha$. חישוב $K$ מחייב פתרון של בעיית הלוגריתם הבדיד – בלתי אפשרי מעשית!
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 bg-rose-50/60 border border-rose-200 rounded-xl">
+                                        <h5 class="font-bold text-rose-950 text-base mb-2">התקפת אדם-באמצע (Man-in-the-Middle)</h5>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                                            <strong>העקב אכילס של דיפי-הלמן המקורי:</strong> הוא אינו כולל אימות זהות (Authentication)!
+                                        </p>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            אם תוקף (Darth) מתיישב בתווך השידור, הוא מיירט את $Y_A$ של אליס ושולח לה מפתח מזויף $Y_{D1}$, ובמקביל מיירט את $Y_B$ של בוב ושולח לו מפתח מזויף $Y_{D2}$.
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-rose-200 text-xs text-rose-900 font-semibold">
+                                            תוצאה הרסנית: אליס משוחחת עם דארת' במפתח $K_1$, ובוב משוחח עם דארת' במפתח $K_2$. דארת' מפענח, קורא ומשנה את כל ההודעות!
+                                            <div class="text-[11px] text-indigo-900 mt-1">פתרון הכרחי: שימוש בתעודות דיגיטליות וחתימות לאימות זהות הצדדים!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.5 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים השוואתי גרפי 2.5</div>
+                                        <h4 class="text-2xl font-black text-white">השוואת ענקי ההצפנה הא-סימטרית: RSA, דיפי-הלמן ועקומים אליפטיים ECC</h4>
+                                    </div>
+                                    <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                        Asymmetric Cryptosystems Compared
+                                    </span>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs text-slate-300 border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-800 text-slate-100 font-bold border-b border-slate-700">
+                                                <th class="p-3">פרוטוקול / אלגוריתם</th>
+                                                <th class="p-3">הבסיס המתמטי הקשה</th>
+                                                <th class="p-3">יכולות (הצפנה / חתימה / מפתחות)</th>
+                                                <th class="p-3">אורך מפתח מקביל ל-128 ביט ביטחון</th>
+                                                <th class="p-3">יתרון מרכזי</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-800">
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-blue-300">RSA</td>
+                                                <td class="p-3">פירוק לגורמים של שלמים ($n = p \cdot q$)</td>
+                                                <td class="p-3 text-emerald-400 font-bold">הכל: הצפנה, חתימה, חלוקת מפתחות</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים (גדול וכבד)</td>
+                                                <td class="p-3">אוניברסלי, פשוט ונתמך בכל מערכת</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-purple-300">Diffie-Hellman</td>
+                                                <td class="p-3">לוגריתם בדיד בשדה סופי ($y = g^x \pmod p$)</td>
+                                                <td class="p-3 text-purple-300">הסכם מפתחות משותף בלבד</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים</td>
+                                                <td class="p-3">מייצר סוד משותף ללא צורך בהעברתו</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50">
+                                                <td class="p-3 font-bold text-teal-300">DSS / DSA</td>
+                                                <td class="p-3">לוגריתם בדיד עם תת-חבורה מודולרית</td>
+                                                <td class="p-3 text-teal-300">חתימות דיגיטליות בלבד</td>
+                                                <td class="p-3 font-mono text-amber-300">3072 ביטים (L=3072, N=256)</td>
+                                                <td class="p-3">תקן רשמי של ממשלת ארה"ב לחתימות</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-800/50 bg-emerald-950/30">
+                                                <td class="p-3 font-bold text-emerald-300">ECC (ECDH / ECDSA)</td>
+                                                <td class="p-3">לוגריתם בדיד בעקומים אליפטיים ($Q = k \cdot P$)</td>
+                                                <td class="p-3 text-emerald-400 font-bold">הצפנה, חתימות, והסכם מפתחות</td>
+                                                <td class="p-3 font-mono text-emerald-300 font-black">256 ביטים בלבד! (קטן פי 12)</td>
+                                                <td class="p-3 text-emerald-300 font-bold">ביצועים מעולים, אידיאלי למובייל ו-IoT</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>

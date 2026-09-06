@@ -1,0 +1,77 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 3.1: 4 FACTORS MATRIX & FAR/FRR TRADE-OFF -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים אנליטי 3.1</div>
+                                <h4 class="text-2xl font-black text-white">מטריצת 4 גורמי האימות ועקומת האיזון FAR לעומת FRR בביומטריה</h4>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+                                Authentication Engineering
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            אימות משתמשים מודרני מבוסס על שילוב גורמים בלתי תלויים. ביומטריה ("משהו שאתה") מהווה את הגורם המורכב ביותר להגדרה כיוון שהיא מערכת הסתברותית:
+                        </p>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <!-- 4 FACTORS MATRIX -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+                                <h5 class="font-bold text-emerald-300 text-base mb-3 border-b border-slate-700 pb-2">ארבעת גורמי האימות (Authentication Factors)</h5>
+                                <div class="space-y-2.5 text-xs">
+                                    <div class="p-2.5 bg-slate-900/80 rounded-xl border border-blue-500/30 flex items-start gap-2.5">
+                                        <span class="text-lg">🧠</span>
+                                        <div>
+                                            <strong class="text-blue-300">1. ידע (Something you KNOW):</strong>
+                                            <div class="text-slate-400">סיסמה, קוד PIN, שאלות שחזור. חולשה: ניתן לגניבה, ניחוש או פישינג.</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-900/80 rounded-xl border border-amber-500/30 flex items-start gap-2.5">
+                                        <span class="text-lg">💳</span>
+                                        <div>
+                                            <strong class="text-amber-300">2. החזקה (Something you HAVE):</strong>
+                                            <div class="text-slate-400">כרטיס חכם, אסימון OTP, מפתח אבטחה FIDO2/YubiKey. חולשה: גניבה פיזית או שכחה.</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-900/80 rounded-xl border border-emerald-500/30 flex items-start gap-2.5">
+                                        <span class="text-lg">👁️</span>
+                                        <div>
+                                            <strong class="text-emerald-300">3. מאפיין אינהרנטי (Something you ARE):</strong>
+                                            <div class="text-slate-400">טביעת אצבע, סריקת רשתית/קשתית, זיהוי פנים דינמי. חולשה: שינויים ביולוגיים והסתברותיות.</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-900/80 rounded-xl border border-purple-500/30 flex items-start gap-2.5">
+                                        <span class="text-lg">📍</span>
+                                        <div>
+                                            <strong class="text-purple-300">4. מיקום / התנהגות (Somewhere you ARE / Something you DO):</strong>
+                                            <div class="text-slate-400">גיאו-לוקליזציה של IP, קצב הקלדה ייחודי, זווית החזקת הטלפון.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- FAR VS FRR CURVE EXPLANATION -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <h5 class="font-bold text-amber-300 text-base mb-3 border-b border-slate-700 pb-2">דילמת האיזון הביומטרי: FAR מול FRR ונקודת EER</h5>
+                                    <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                                        מערכת ביומטרית אינה משווה שוויון מדויק (0 או 1) אלא <strong>ציון התאמה הסתברותי (Score)</strong> מול סף קבוע (Threshold - $\theta$):
+                                    </p>
+                                    <div class="space-y-2 text-xs">
+                                        <div class="p-2 bg-rose-950/60 border border-rose-800/60 rounded-lg text-rose-200">
+                                            <strong>FAR (False Accept Rate - שגיאה מסוג I):</strong> הסיכוי שמתחזה/האקר יזוהה בטעות כמורשה וייכנס פנימה. <span class="text-rose-400 font-bold">סכנה ביטחונית עליונה!</span>
+                                        </div>
+                                        <div class="p-2 bg-blue-950/60 border border-blue-800/60 rounded-lg text-blue-200">
+                                            <strong>FRR (False Reject Rate - שגיאה מסוג II):</strong> הסיכוי שמשתמש אמיתי ומורשה יידחה ויינעל בחוץ. <span class="text-blue-400 font-bold">פגיעה בחוויית משתמש ובתפעול.</span>
+                                        </div>
+                                        <div class="p-2 bg-emerald-950/80 border border-emerald-700 rounded-lg text-emerald-200">
+                                            <strong>EER / CER (Equal Error Rate):</strong> הנקודה המדויקת שבה $FAR = FRR$. זהו המדד האוניברסלי להשוואת איכות בין סורקים ביומטריים שונים (ככל ש-EER נמוך יותר, הסורק איכותי יותר!).
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] text-slate-400">
+                                    💡 <strong>כלל אצבע:</strong> בכספת צבאית נקבע סף מחמיר (FAR שואף ל-0, במחיר של FRR גבוה). בסמארטפון צרכני נקבע סף מקל (חוויית משתמש חלקה).
+                                </div>
+                            </div>
+                        </div>
+                    </div>

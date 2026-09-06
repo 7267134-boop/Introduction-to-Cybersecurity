@@ -1,0 +1,81 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 7.4: DYNAMIC SANDBOXING & BEHAVIORAL MONITORING -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-cyan-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1">תרשים מערך הגנה 7.4</div>
+                                <h4 class="text-2xl font-black text-white">ניתוח התנהגותי דינמי (Sandboxing) וניטור מלכודות פעילות בזמן אמת</h4>
+                            </div>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1.5 rounded-full border border-cyan-500/40 font-semibold">
+                                Dynamic Sandboxing &amp; EDR
+                            </span>
+                        </div>
+
+                        <!-- 4 CORE BEHAVIORAL MONITORS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-blue-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-blue-400 font-mono text-[10px] block mb-1">אינדיקטור 1</span>
+                                    <h5 class="font-bold text-blue-300 text-sm mb-2">שינויי מערכת קבצים</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        ניטור יצירת קבצי הפעלה בספריות זמניות (<code>%TEMP% / /tmp</code>), שינוי קבצי ליבה (<code>ntoskrnl.exe</code>), או הצפנה מהירה ושינוי סיומת של מסמכים (Ransomware Behavior).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-blue-400 text-[10px]">
+                                    חוסם כופרות והורדת מטעני שלב ב'.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-amber-400 font-mono text-[10px] block mb-1">אינדיקטור 2</span>
+                                    <h5 class="font-bold text-amber-300 text-sm mb-2">התבססות ברג'יסטרי (Persistence)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        ניטור ניסיונות כתיבה למפתחות האתחול של Windows כגון: <code>HKLM\Software\Microsoft\Windows\CurrentVersion\Run</code> או יצירת שירות מערכת (Service) חדש כדי לשרוד אתחול.
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-amber-400 text-[10px]">
+                                    מזהה סוסים טרויאניים ודלתות אחוריות.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-purple-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-purple-400 font-mono text-[10px] block mb-1">אינדיקטור 3</span>
+                                    <h5 class="font-bold text-purple-300 text-sm mb-2">הזרקת תהליכים (Process Injection)</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        זיהוי רצף קריאות API מסווגות: <code>OpenProcess ➔ VirtualAllocEx ➔ WriteProcessMemory ➔ CreateRemoteThread</code> להזרקת קוד זדוני לתוך תהליך לגיטימי כמו <code>explorer.exe</code>!
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-purple-400 text-[10px]">
+                                    חוסם הסוואת נוזקות בזיכרון.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-rose-500/40 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-rose-400 font-mono text-[10px] block mb-1">אינדיקטור 4</span>
+                                    <h5 class="font-bold text-rose-300 text-sm mb-2">תקשורת C2 ו-DGA</h5>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        זיהוי פניות DNS לדומיינים מפוברקים שנוצרו באלגוריתם יצירת דומיינים (DGA), או ניסיונות התחברות לכתובות IP מוכרות של שרתי פיקוד ושליטה (Command &amp; Control).
+                                    </p>
+                                </div>
+                                <div class="mt-2 pt-2 border-t border-slate-700 text-rose-400 text-[10px]">
+                                    מנתק את הקשר בין הנוזקה לתוקף.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SANDBOXING PIPELINE WORKFLOW -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-emerald-400">🛡️</span> ארכיטקטורת הארגז המבודד (Automated Sandbox Pipeline)
+                            </div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                כאשר קובץ חשוד מתקבל בדוא"ל או ברשת:
+                                <strong>1. יצירת מכונה וירטואלית (Snapshot) נקייה ➔ 2. הרצת הקובץ בתוך הסביבה המבודדת ➔ 3. הקלטת כל פעולות המעבד, הדיסק והרשת ➔ 4. חישוב ציון סיכון (Threat Score) ➔ 5. מחיקת המכונה והחזרתה למצב נקי.</strong>
+                            </p>
+                            <div class="text-[11px] text-amber-300 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                ⚠️ <strong>לוחמת הנגד של הנוזקות (Anti-Sandbox / Evasion):</strong> תוכנות זדוניות מודרניות בודקות האם הן רצות בתוך Sandbox (בדיקת שמות מנהלי התקנים של VMware/VirtualBox, ספירת תנועות עכבר, או השהיית ביצוע ל-20 דקות). אם זוהה Sandbox – הנוזקה מתנהגת כתוכנה תמימה לחלוטין!
+                            </div>
+                        </div>
+                    </div>

@@ -1,0 +1,67 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 5.3: WINDOWS SRM ACE EVALUATION ALGORITHM -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים זרימה אלגוריתמי 5.3</div>
+                                <h4 class="text-2xl font-black text-white">אלגוריתם קבלת החלטות הגישה של מנוע ה-SRM ב-Windows</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                SRM ACE Evaluation Flow
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            בכל פעם שתהליך מבקש לפתוח קובץ עם מסכת גישה מבוקשת (Desired Access Mask), מנוע ה-<strong>Security Reference Monitor (SRM)</strong> משווה את ה-Access Token מול ה-DACL לפי סדר קפדני:
+                        </p>
+
+                        <!-- DECISION TREE FLOW -->
+                        <div class="space-y-3 text-xs mb-6">
+                            <!-- STEP 1: NULL DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">1. האם DACL = NULL (לא הוגדרה רשימה)?</span>
+                                <span class="text-emerald-400 font-bold">✓ גישה מלאה מאושרת לכולם (Full Access ללא בקרה)</span>
+                            </div>
+
+                            <!-- STEP 2: EMPTY DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">2. האם ה-DACL קיים אך ריק (Empty DACL ללא אף ACE)?</span>
+                                <span class="text-rose-400 font-bold">❌ גישה חסומה לחלוטין לכל המשתמשים (Implicit Deny)</span>
+                            </div>
+
+                            <!-- STEP 3: OWNER RIGHTS -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">3. האם המשתמש הוא הבעלים (Owner SID של הקובץ)?</span>
+                                <span class="text-cyan-300 font-semibold">מקבל תמיד READ_CONTROL ו-WRITE_DAC (אינו יכול להינעל בחוץ!)</span>
+                            </div>
+
+                            <!-- STEP 4: SCAN DENY ACES -->
+                            <div class="p-3.5 bg-rose-950/40 rounded-xl border border-rose-500/60 flex items-center justify-between shadow-sm">
+                                <div>
+                                    <strong class="text-rose-300 block mb-0.5">4. סריקת רשומות Access-Denied ACEs (עדיפות עליונה!):</strong>
+                                    <span class="text-slate-300">האם ה-SID של המשתמש או אחת מקבוצותיו מופיע ב-Denied ACE עם אחת מהזכויות המבוקשות?</span>
+                                </div>
+                                <span class="text-rose-400 font-black text-sm">❌ הגישה נדחית מיד! (Deny trumps Allow)</span>
+                            </div>
+
+                            <!-- STEP 5: ACCUMULATE ALLOW ACES -->
+                            <div class="p-3.5 bg-emerald-950/40 rounded-xl border border-emerald-500/60 flex items-center justify-between shadow-sm">
+                                <div>
+                                    <strong class="text-emerald-300 block mb-0.5">5. סריקת רשומות Access-Allowed ACEs (צבירת זכויות):</strong>
+                                    <span class="text-slate-300">הזכויות המאושרות נצברות. האם כל הזכויות שהמשתמש ביקש אושרו במלואן?</span>
+                                </div>
+                                <span class="text-emerald-400 font-black text-sm">✓ הגישה מאושרת מיד! (Access Granted)</span>
+                            </div>
+
+                            <!-- STEP 6: END OF DACL -->
+                            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <span class="font-bold text-slate-300">6. הגעה לסוף ה-DACL ועדיין נותרו זכויות שלא אושרו:</span>
+                                <span class="text-rose-400 font-bold">❌ הגישה נדחית (Default Deny)</span>
+                            </div>
+                        </div>
+
+                        <!-- SACL NOTE -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-purple-400 text-sm block mb-1">ומה עושה ה-SACL (System Access Control List)?</strong>
+                            ה-SACL אינו קובע האם להכניס את המשתמש או לא! תפקידו הבלעדי הוא <strong>ביקורת וניטור (Auditing)</strong>: הוא רושם אירוע ביומן האבטחה (Event Viewer) כאשר משתמש ספציפי מנסה לגשת לקובץ (גם בעת הצלחה וגם בעת כישלון).
+                        </div>
+                    </div>

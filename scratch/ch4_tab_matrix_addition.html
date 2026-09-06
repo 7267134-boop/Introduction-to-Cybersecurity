@@ -1,0 +1,71 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 4.1: THEORETICAL ACCESS MATRIX & DECOMPOSITION -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים מבני 4.1</div>
+                                <h4 class="text-2xl font-black text-white">מטריצת הגישה התיאורטית (Access Matrix) ופירוקה ל-ACL ול-C-List</h4>
+                            </div>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Matrix Decomposition
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            מטריצת הגישה מחברת בין נושאים (שורות) לעצמים (עמודות). בשל דלילותה, מערכות הפעלה מפרקות אותה לאחת משתי הגישות:
+                        </p>
+
+                        <div class="overflow-x-auto mb-6">
+                            <table class="w-full text-center text-xs text-slate-200 border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800 text-slate-100 font-bold border-b border-slate-700">
+                                        <th class="p-3 text-right">נושא / סובייקט (S)</th>
+                                        <th class="p-3 bg-blue-950/60 border-r border-slate-700 text-blue-300">קובץ 1 (/etc/passwd)</th>
+                                        <th class="p-3 bg-purple-950/60 border-r border-slate-700 text-purple-300">קובץ 2 (/etc/shadow)</th>
+                                        <th class="p-3 bg-emerald-950/60 border-r border-slate-700 text-emerald-300">התקן מדפסת (Printer)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-amber-300">משתמש א' (Alice)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-cyan-400 font-bold">Print</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-rose-300">מנהל (Root)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read, Write</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-rose-400 font-bold">Read, Write</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-cyan-400 font-bold">Print, Manage</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-blue-300">תהליך אורח (Guest)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-blue-500/40">
+                                <h5 class="font-bold text-blue-300 text-sm mb-1.5 flex items-center gap-2">
+                                    <span>↓</span> פירוק לפי עמודות: ACL (Access Control Lists)
+                                </h5>
+                                <p class="text-slate-300 leading-relaxed">
+                                    כל עמודה נשמרת כרשימה צמודה לקובץ: "מי מורשה לגשת לקובץ זה?".
+                                    <strong class="text-blue-400 block mt-1">יתרון:</strong> קל מאוד לבדוק מי מורשה לקובץ מסוים, וקל לשלול גישה למשתמש על קובץ ספציפי. (בשימוש בלינוקס וב-Windows).
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-amber-500/40">
+                                <h5 class="font-bold text-amber-300 text-sm mb-1.5 flex items-center gap-2">
+                                    <span>→</span> פירוק לפי שורות: C-List (Capability Lists)
+                                </h5>
+                                <p class="text-slate-300 leading-relaxed">
+                                    כל שורה נשמרת כ"צרור מפתחות" בלתי ניתן לזיוף אצל המשתמש: "לאילו קבצים יש לי מפתח?".
+                                    <strong class="text-amber-400 block mt-1">יתרון:</strong> ביצועים מהירים בעת פנייה למשאב. <strong>חיסרון:</strong> קשה מאוד לשלול הרשאה (Revocation) שכבר הוענקה.
+                                </p>
+                            </div>
+                        </div>
+                    </div>

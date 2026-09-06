@@ -1,0 +1,61 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 4.4: BELL-LAPADULA ARCHITECTURE & COVERT CHANNELS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים זרימה מתמטי 4.4</div>
+                                <h4 class="text-2xl font-black text-white">מודל בל-לפדולה (Bell-LaPadula): סודיות מנדטורית וערוצים סמויים</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                Multi-Level Security (MLS)
+                            </span>
+                        </div>
+
+                        <!-- 4 LEVEL LATTICE & ARROWS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-xs">
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+                                <h5 class="font-bold text-blue-300 text-sm mb-3 border-b border-slate-700 pb-2">זרימת מידע מותרת וחסומה ב-BLP</h5>
+                                <div class="space-y-2 text-center">
+                                    <div class="p-2.5 bg-rose-950/80 rounded-xl border border-rose-700 font-bold text-rose-300">
+                                        סודי ביותר (Top Secret)
+                                    </div>
+                                    <div class="flex justify-around items-center text-slate-400 font-bold text-sm">
+                                        <span class="text-emerald-400">↑ קריאה מותרת (Read Down)</span>
+                                        <span class="text-rose-400">↓ כתיבה מטה חסומה! (No Write Down)</span>
+                                    </div>
+                                    <div class="p-2.5 bg-amber-950/80 rounded-xl border border-amber-700 font-bold text-amber-300">
+                                        סודי (Secret)
+                                    </div>
+                                    <div class="flex justify-around items-center text-slate-400 font-bold text-sm">
+                                        <span class="text-rose-400">↑ קריאה מעלה חסומה! (No Read Up)</span>
+                                        <span class="text-emerald-400">↓ כתיבה מעלה מותרת (Write Up)</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-700 font-bold text-slate-300">
+                                        בלתי מסווג (Unclassified)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- COVERT CHANNELS EXPLANATION -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <h5 class="font-bold text-amber-300 text-sm mb-2 border-b border-slate-700 pb-2">ערוצים סמויים (Covert Channels) לעקיפת BLP</h5>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        גם כאשר חוקי BLP נאכפים ב-100%, תוכנה זדונית (Trojan) ברמת סודיות גבוהה יכולה להבריח מידע לרמה נמוכה:
+                                    </p>
+                                    <div class="space-y-2">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                                            <strong class="text-blue-300">1. ערוץ אחסון סמוי (Covert Storage Channel):</strong>
+                                            <div class="text-slate-400">תהליך סודי נועל או משחרר קובץ משותף. תהליך בלתי-מסווג מנסה לגשת לקובץ ומפרש נעילה כ-'1' ושחרור כ-'0'.</div>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                                            <strong class="text-amber-300">2. ערוץ תזמון סמוי (Covert Timing Channel):</strong>
+                                            <div class="text-slate-400">תהליך סודי מעמיס את המעבד ל-100% כדי לשדר '1' (גורם להאטה במערכת), או נח כדי לשדר '0'. התהליך הנמוך מודד זמני תגובה!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] text-slate-400">
+                                    💡 <strong>מסקנה:</strong> ערוצים סמויים אינם מנצלים פירצה בקבצים אלא במשאבי החומרה והתשתית המשותפים.
+                                </div>
+                            </div>
+                        </div>
+                    </div>

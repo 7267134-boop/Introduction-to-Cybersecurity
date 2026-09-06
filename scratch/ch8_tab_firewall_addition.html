@@ -1,0 +1,75 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 8.3: 3 GENERATIONS OF FIREWALL ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-amber-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">תרשים התפתחות טכנולוגי 8.3</div>
+                                <h4 class="text-2xl font-black text-white">שלושת הדורות של חומות אש: סינון חבילות, בדיקת מצב (Stateful) ופרוקסי אפליקטיבי (WAF)</h4>
+                            </div>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1.5 rounded-full border border-amber-500/40 font-semibold">
+                                Network Perimeter Security
+                            </span>
+                        </div>
+
+                        <!-- 3 GENERATIONS CARDS -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 text-xs">
+                            <!-- GEN 1 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-slate-300 text-sm">דור 1: סינון חבילות (Stateless)</span>
+                                        <span class="bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono">Layer 3-4</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        בוחן כל חבילה בנפרד לפי כותרות: IP מקור/יעד, פורט מקור/יעד, ודגלי TCP (כגון SYN/ACK).
+                                        <br><strong class="text-rose-400">חולשה חמורה:</strong> חסר זיכרון! אינו יודע האם חבילה נכנסת היא תגובה לגיטימית לבקשה שיצאה מהארגון, או סריקה עוינת של האקר.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-slate-400">
+                                    בדיקת חוקים בודדים בלבד (Access Lists)
+                                </div>
+                            </div>
+
+                            <!-- GEN 2 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-amber-300 text-sm">דור 2: בדיקת מצב (Stateful)</span>
+                                        <span class="bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">State Table</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        מנהל <strong>טבלת מצב דינמית (Connection State Table)</strong>: כאשר מחשב פנימי גולש לאתר, נרשמת רשומה.
+                                        חבילה נכנסת מבחוץ מורשית להיכנס <strong>אך ורק אם היא שייכת לחיבור קיים ברשימה (ESTABLISHED / RELATED)</strong>!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-amber-400 font-semibold">
+                                    חוסם סריקות פורטים וזיופי דגלים
+                                </div>
+                            </div>
+
+                            <!-- GEN 3 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-emerald-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-emerald-300 text-sm">דור 3: פרוקסי ו-WAF</span>
+                                        <span class="bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Layer 7</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        מפרק את החיבור ומנתח את תוכן האפליקציה במלואו (HTTP/HTTPS).
+                                        מסוגל לזהות מתקפות עמוקות בתוכן: <strong>SQL Injection, XSS, והזרקות פקודה</strong> שחומת אש רגילה אינה מסוגלת להבחין בהן.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-emerald-400 font-bold">
+                                    הגנה עמוקה על שרתי Web (WAF)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STATE TABLE EXAMPLE -->
+                        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">דוגמה לרשומת טבלת מצב (State Table Entry):</strong>
+                            <div class="font-mono bg-slate-900 p-2.5 rounded border border-slate-700 text-cyan-300 text-[11px] my-1" dir="ltr">
+                                [TCP] 192.168.1.50:52410 ➔ 142.250.190.46:443 | State: ESTABLISHED | Timeout: 3600s
+                            </div>
+                            חבילה שנשלחת מ-<code>142.250.190.46</code> תאושר רק אם היא מכוונת בדיוק לפורט 52410 ועם מספרי רצף (Sequence Numbers) תואמים. כל שאר התעבורה נחסמת כברירת מחדל (Default Drop).
+                        </div>
+                    </div>

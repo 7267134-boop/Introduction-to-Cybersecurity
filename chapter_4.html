@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -170,6 +171,79 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 4.1: THEORETICAL ACCESS MATRIX & DECOMPOSITION -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים מבני 4.1</div>
+                                <h4 class="text-2xl font-black text-white">מטריצת הגישה התיאורטית (Access Matrix) ופירוקה ל-ACL ול-C-List</h4>
+                            </div>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Matrix Decomposition
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            מטריצת הגישה מחברת בין נושאים (שורות) לעצמים (עמודות). בשל דלילותה, מערכות הפעלה מפרקות אותה לאחת משתי הגישות:
+                        </p>
+
+                        <div class="overflow-x-auto mb-6">
+                            <table class="w-full text-center text-xs text-slate-200 border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800 text-slate-100 font-bold border-b border-slate-700">
+                                        <th class="p-3 text-right">נושא / סובייקט (S)</th>
+                                        <th class="p-3 bg-blue-950/60 border-r border-slate-700 text-blue-300">קובץ 1 (/etc/passwd)</th>
+                                        <th class="p-3 bg-purple-950/60 border-r border-slate-700 text-purple-300">קובץ 2 (/etc/shadow)</th>
+                                        <th class="p-3 bg-emerald-950/60 border-r border-slate-700 text-emerald-300">התקן מדפסת (Printer)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-amber-300">משתמש א' (Alice)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-cyan-400 font-bold">Print</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-rose-300">מנהל (Root)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read, Write</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-rose-400 font-bold">Read, Write</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-cyan-400 font-bold">Print, Manage</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-800/50">
+                                        <td class="p-3 font-bold text-right text-blue-300">תהליך אורח (Guest)</td>
+                                        <td class="p-3 border-r border-slate-700 font-mono text-emerald-400 font-bold">Read</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                        <td class="p-3 border-r border-slate-700 text-slate-500">- (חסום)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-blue-500/40">
+                                <h5 class="font-bold text-blue-300 text-sm mb-1.5 flex items-center gap-2">
+                                    <span>↓</span> פירוק לפי עמודות: ACL (Access Control Lists)
+                                </h5>
+                                <p class="text-slate-300 leading-relaxed">
+                                    כל עמודה נשמרת כרשימה צמודה לקובץ: "מי מורשה לגשת לקובץ זה?".
+                                    <strong class="text-blue-400 block mt-1">יתרון:</strong> קל מאוד לבדוק מי מורשה לקובץ מסוים, וקל לשלול גישה למשתמש על קובץ ספציפי. (בשימוש בלינוקס וב-Windows).
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-amber-500/40">
+                                <h5 class="font-bold text-amber-300 text-sm mb-1.5 flex items-center gap-2">
+                                    <span>→</span> פירוק לפי שורות: C-List (Capability Lists)
+                                </h5>
+                                <p class="text-slate-300 leading-relaxed">
+                                    כל שורה נשמרת כ"צרור מפתחות" בלתי ניתן לזיוף אצל המשתמש: "לאילו קבצים יש לי מפתח?".
+                                    <strong class="text-amber-400 block mt-1">יתרון:</strong> ביצועים מהירים בעת פנייה למשאב. <strong>חיסרון:</strong> קשה מאוד לשלול הרשאה (Revocation) שכבר הוענקה.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 4.1: Access Matrix & Storage Decomposition -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -272,6 +346,63 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 4.2: TOCTTOU RACE CONDITION TIMELINE & REVOCATION -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-rose-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">תרשים זמנים אנליטי 4.2</div>
+                                <h4 class="text-2xl font-black text-white">ציר הזמן של כשל מרוץ TOCTTOU (Time-of-Check to Time-of-Use)</h4>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-full border border-rose-500/40 font-semibold">
+                                Race Condition Attack
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            כשל אבטחה קלאסי בבקרת גישה הנובע מהיעדר פעולה אטומית בין שלב אימות ההרשאה לבין שלב ביצוע הגישה בפועל:
+                        </p>
+
+                        <div class="space-y-4 text-xs mb-6">
+                            <!-- T1 -->
+                            <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 bg-blue-500/20 text-blue-300 rounded font-bold font-mono">T = 1 (Check)</span>
+                                    <span class="font-bold text-slate-200">בדיקת הרשאה: access("/tmp/myfile", W_OK)</span>
+                                </div>
+                                <span class="text-emerald-400 font-semibold">✓ הקובץ תקין ובבעלות המשתמש</span>
+                            </div>
+
+                            <!-- T2: ATTACKER WINDOW -->
+                            <div class="p-3.5 bg-rose-950/60 rounded-xl border-2 border-rose-500/70 flex items-center justify-between shadow-md shadow-rose-500/10">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 bg-rose-500 text-white rounded font-bold font-mono">T = 2 (The Race Window)</span>
+                                    <div>
+                                        <strong class="text-rose-300">התוקף מבצע החלפה זדונית (Symlink Race):</strong>
+                                        <div class="font-mono text-rose-200 text-[11px] mt-0.5" dir="ltr">unlink("/tmp/myfile"); symlink("/etc/shadow", "/tmp/myfile");</div>
+                                    </div>
+                                </div>
+                                <span class="text-rose-400 font-black">⚠️ חלון הפירצה נפתח!</span>
+                            </div>
+
+                            <!-- T3 -->
+                            <div class="p-3.5 bg-slate-800/90 rounded-xl border border-slate-700 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="px-2.5 py-1 bg-amber-500/20 text-amber-300 rounded font-bold font-mono">T = 3 (Use)</span>
+                                    <span class="font-bold text-slate-200">פתיחה וכתיבה: fd = open("/tmp/myfile", O_WRONLY)</span>
+                                </div>
+                                <span class="text-rose-400 font-bold">❌ התוכנית (בעלת הרשאות root) דורסת את /etc/shadow!</span>
+                            </div>
+                        </div>
+
+                        <!-- DEFENSE STRATEGIES -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-emerald-400 text-sm block mb-1">כיצד מונעים TOCTTOU בארכיטקטורת תוכנה?</strong>
+                            1. <strong>פעולה אטומית:</strong> שימוש ישיר ב-<code class="font-mono text-cyan-300">open()</code> עם דגלי אבטחה <code class="font-mono text-cyan-300">O_CREAT | O_EXCL</code> או <code class="font-mono text-cyan-300">O_NOFOLLOW</code> שמונעים מעקב אחר קישורים סמליים.<br>
+                            2. <strong>מעבר ל-File Descriptors:</strong> עבודה על מצביע קובץ פתוח (<code class="font-mono text-cyan-300">fstat, fchmod</code>) במקום שמות נתיב הניתנים להחלפה ברקע.
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 4.2: DAC Interactive Inspector -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -362,6 +493,97 @@
                                 <strong>מטריצה 2: Role-to-Object ($M_{RO}$)</strong>
                                 <p class="text-slate-600 mt-1">מקשרת בין התפקידים לבין זכויות הגישה על המשאבים השונים במערכת.</p>
                             </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 4.3: TWO-TIER RBAC ARCHITECTURE & SOD -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים ארכיטקטוני 4.3</div>
+                                <h4 class="text-2xl font-black text-white">ארכיטקטורת RBAC דו-שלבית: משתמשים, תפקידים, הרשאות והפרדת סמכויות (SoD)</h4>
+                            </div>
+                            <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Enterprise RBAC Engineering
+                            </span>
+                        </div>
+
+                        <!-- 3 COLUMNS FLOW -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 text-xs">
+                            <!-- USERS -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-blue-300 text-sm">1. משתמשים (Users)</h5>
+                                        <span class="text-xl">👥</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        בני אדם בארגון (דני, אליס, משה).
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">דני ➔ מפתח תוכנה</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">אליס ➔ מנהלת פרויקט</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">יוסי ➔ מבקר פנימי</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-blue-400 font-semibold">
+                                    שיוך משתמש-תפקיד (UA)
+                                </div>
+                            </div>
+
+                            <!-- ROLES -->
+                            <div class="bg-slate-800/90 border-2 border-indigo-500 rounded-2xl p-5 flex flex-col justify-between shadow-lg shadow-indigo-500/10">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-indigo-300 text-sm">2. תפקידים (Roles & Hierarchy)</h5>
+                                        <span class="text-xl">👔</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        משרה פונקציונלית בארגון עם ירושת הרשאות:
+                                    </p>
+                                    <div class="space-y-2">
+                                        <div class="p-2 bg-indigo-950 rounded border border-indigo-700 text-indigo-200">
+                                            👑 מנהל בכיר (יורש מפתח ומבקר)
+                                        </div>
+                                        <div class="text-center text-indigo-400 font-bold">↓ ירושה</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-300">
+                                            💻 מהנדס תוכנה
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-indigo-400 font-semibold">
+                                    שיוך תפקיד-הרשאה (PA)
+                                </div>
+                            </div>
+
+                            <!-- PERMISSIONS -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">3. הרשאות (Permissions)</h5>
+                                        <span class="text-xl">🔐</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        זכויות גישה ספציפיות על משאבים:
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 font-mono text-emerald-400">Git Commit: Write</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 font-mono text-cyan-400">Production DB: Read</div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 font-mono text-rose-400">Payroll: Manage</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-emerald-400 font-semibold">
+                                    הגנה על משאבי ליבה
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SOD BOX -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">הפרדת סמכויות (Separation of Duties - SoD):</strong>
+                            <strong>Static SoD (סטטי):</strong> משתמש אינו יכול להיות רשום בו-זמנית לשני תפקידים מתנגשים (למשל "מבצע רכש" ו"מאשר חשבוניות").<br>
+                            <strong>Dynamic SoD (דינמי):</strong> מותר להחזיק בשני התפקידים, אך לא להפעיל את שניהם באותו ה-Session (למניעת הונאות פנימיות).
                         </div>
                     </div>
 
@@ -463,6 +685,69 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 4.4: BELL-LAPADULA ARCHITECTURE & COVERT CHANNELS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים זרימה מתמטי 4.4</div>
+                                <h4 class="text-2xl font-black text-white">מודל בל-לפדולה (Bell-LaPadula): סודיות מנדטורית וערוצים סמויים</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                Multi-Level Security (MLS)
+                            </span>
+                        </div>
+
+                        <!-- 4 LEVEL LATTICE & ARROWS -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-xs">
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+                                <h5 class="font-bold text-blue-300 text-sm mb-3 border-b border-slate-700 pb-2">זרימת מידע מותרת וחסומה ב-BLP</h5>
+                                <div class="space-y-2 text-center">
+                                    <div class="p-2.5 bg-rose-950/80 rounded-xl border border-rose-700 font-bold text-rose-300">
+                                        סודי ביותר (Top Secret)
+                                    </div>
+                                    <div class="flex justify-around items-center text-slate-400 font-bold text-sm">
+                                        <span class="text-emerald-400">↑ קריאה מותרת (Read Down)</span>
+                                        <span class="text-rose-400">↓ כתיבה מטה חסומה! (No Write Down)</span>
+                                    </div>
+                                    <div class="p-2.5 bg-amber-950/80 rounded-xl border border-amber-700 font-bold text-amber-300">
+                                        סודי (Secret)
+                                    </div>
+                                    <div class="flex justify-around items-center text-slate-400 font-bold text-sm">
+                                        <span class="text-rose-400">↑ קריאה מעלה חסומה! (No Read Up)</span>
+                                        <span class="text-emerald-400">↓ כתיבה מעלה מותרת (Write Up)</span>
+                                    </div>
+                                    <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-700 font-bold text-slate-300">
+                                        בלתי מסווג (Unclassified)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- COVERT CHANNELS EXPLANATION -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <h5 class="font-bold text-amber-300 text-sm mb-2 border-b border-slate-700 pb-2">ערוצים סמויים (Covert Channels) לעקיפת BLP</h5>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        גם כאשר חוקי BLP נאכפים ב-100%, תוכנה זדונית (Trojan) ברמת סודיות גבוהה יכולה להבריח מידע לרמה נמוכה:
+                                    </p>
+                                    <div class="space-y-2">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                                            <strong class="text-blue-300">1. ערוץ אחסון סמוי (Covert Storage Channel):</strong>
+                                            <div class="text-slate-400">תהליך סודי נועל או משחרר קובץ משותף. תהליך בלתי-מסווג מנסה לגשת לקובץ ומפרש נעילה כ-'1' ושחרור כ-'0'.</div>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                                            <strong class="text-amber-300">2. ערוץ תזמון סמוי (Covert Timing Channel):</strong>
+                                            <div class="text-slate-400">תהליך סודי מעמיס את המעבד ל-100% כדי לשדר '1' (גורם להאטה במערכת), או נח כדי לשדר '0'. התהליך הנמוך מודד זמני תגובה!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-[11px] text-slate-400">
+                                    💡 <strong>מסקנה:</strong> ערוצים סמויים אינם מנצלים פירצה בקבצים אלא במשאבי החומרה והתשתית המשותפים.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 4.4: Interactive BLP Simulator -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -556,6 +841,73 @@
                                     <em>ההיגיון:</em> משתמש פשוט אינו יכול לערוך או לדרוס קבצי מערכת של מנהל הרשת (Root/Kernel).
                                 </p>
                             </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 4.5: BIBA INTEGRITY MODEL VS BLP COMPARISON -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים השוואתי 4.5</div>
+                                <h4 class="text-2xl font-black text-white">קרב המודלים: BLP (סודיות) מול Biba (שלמות) – חצים הפוכים במדויק!</h4>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+                                Confidentiality vs Integrity
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                            מודל Biba פותח כדי לפתור את העובדה ש-BLP מגן רק על סודיות ואינו מונע השחתת נתונים. חוקי ביבא הם תמונת ראי הפוכה לחלוטין:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- BLP COLUMN -->
+                            <div class="bg-slate-800/80 border border-blue-500/40 rounded-2xl p-5">
+                                <h5 class="font-bold text-blue-300 text-base mb-3 border-b border-slate-700 pb-2 flex items-center justify-between">
+                                    <span>מודל Bell-LaPadula</span>
+                                    <span class="text-xs text-blue-400 font-normal">מטרה: סודיות (Confidentiality)</span>
+                                </h5>
+                                <div class="space-y-3">
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                        <strong class="text-rose-400 block mb-1">No Read Up (Simple Security):</strong>
+                                        <div class="text-slate-300">אסור לקרוא מידע בסיווג גבוה יותר (מונע חשיפת סודות).</div>
+                                    </div>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                        <strong class="text-rose-400 block mb-1">No Write Down (Star Property):</strong>
+                                        <div class="text-slate-300">אסור לכתוב מידע לסיווג נמוך יותר (מונע הדלפת סודות).</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-blue-400 font-semibold">
+                                    מידע זורם רק כלפי מעלה (Upward Information Flow)
+                                </div>
+                            </div>
+
+                            <!-- BIBA COLUMN -->
+                            <div class="bg-slate-800/80 border border-emerald-500/40 rounded-2xl p-5">
+                                <h5 class="font-bold text-emerald-300 text-base mb-3 border-b border-slate-700 pb-2 flex items-center justify-between">
+                                    <span>מודל Biba</span>
+                                    <span class="text-xs text-emerald-400 font-normal">מטרה: שלמות ואמינות (Integrity)</span>
+                                </h5>
+                                <div class="space-y-3">
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                        <strong class="text-emerald-400 block mb-1">No Read Down (Simple Integrity):</strong>
+                                        <div class="text-slate-300">אסור לקרוא מידע ברמת שלמות נמוכה (מונע זיהום תהליך אמין בנתוני זבל).</div>
+                                    </div>
+                                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                                        <strong class="text-emerald-400 block mb-1">No Write Up (Star Integrity):</strong>
+                                        <div class="text-slate-300">אסור לכתוב מידע לרמת שלמות גבוהה (מונע השחתת קבצי מערכת ע"י תוכנה מפוקפקת).</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-emerald-400 font-semibold">
+                                    מידע זורם רק כלפי מטה (Downward Information Flow)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 bg-slate-800/60 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong>💡 האם אפשר להפעיל את שניהם יחד באותה מערכת?</strong>
+                            אם נפעיל גם את חוקי BLP וגם את חוקי Biba בו-זמנית, סובייקט יוכל לקרוא ולכתוב <em>אך ורק באותה רמת סיווג ושלמות מדויקת שבה הוא נמצא</em> (קריאה וכתיבה רוחבית בלבד)!
                         </div>
                     </div>
 
@@ -663,6 +1015,75 @@
                     </div>
 
                 </div>
+
+                
+                    <!-- CUSTOM VISUAL DIAGRAM 4.6: COMMERCIAL INTEGRITY & CHINESE WALL DYNAMIC ACCESS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-cyan-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1">תרשים זרימה מסחרי 4.6</div>
+                                <h4 class="text-2xl font-black text-white">מודלים מסחריים: עסקאות מבוקרות בקלארק-ווילסון ומחסום החומה הסינית</h4>
+                            </div>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1.5 rounded-full border border-cyan-500/40 font-semibold">
+                                Commercial Access Control
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- CLARK-WILSON -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-amber-300 text-base">מודל Clark-Wilson: עסקאות מוגדרות כהלכה</h5>
+                                        <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 text-xs font-bold rounded">שלמות עסקית</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        אף משתמש אינו רשאי לשנות נתון רגיש (CDI) ישירות, אלא אך ורק דרך תוכנית מתווכת מוסמכת (TP):
+                                    </p>
+                                    <div class="space-y-2 font-mono text-[11px]">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 text-slate-300">
+                                            קלט גולמי (UDI) ➔ [ TP: המרת נתון + ולידציה ]
+                                        </div>
+                                        <div class="text-center text-amber-400 font-bold">↓ כתיבה מבוקרת ורישום לוג</div>
+                                        <div class="p-2 bg-amber-950/80 rounded border border-amber-700 text-amber-200">
+                                            נתון מוגן בשלמות מלאה (CDI: יתרת בנק)
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-700 text-cyan-300">
+                                            נוהל אימות תקופתי (IVP): בדיקת מאזן חשבונאי
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-amber-300">
+                                    ✓ מונע הונאות ושינויים שגויים ע"י אכיפת תוכניות ייעודיות והפרדת סמכויות.
+                                </div>
+                            </div>
+
+                            <!-- CHINESE WALL -->
+                            <div class="bg-slate-800/80 border border-cyan-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-base">החומה הסינית (Chinese Wall / Brewer-Nash)</h5>
+                                        <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 text-xs font-bold rounded">מניעת ניגוד עניינים</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        בקרת גישה דינמית: היסטוריית הפעולות של העובד קובעת אילו דלתות יינעלו בפניו לתמיד!
+                                    </p>
+                                    <div class="space-y-2 text-slate-300">
+                                        <div class="p-2.5 bg-slate-950 rounded border border-slate-700">
+                                            <strong class="text-cyan-400 block mb-1">מחלקת ניגוד עניינים (CoI: ענף הבנקאות):</strong>
+                                            חברה א' (בנק לאומי) מול חברה ב' (בנק הפועלים).
+                                        </div>
+                                        <div class="p-2.5 bg-cyan-950/80 rounded border border-cyan-700 text-cyan-200">
+                                            <strong>החוק הדינמי:</strong> יועץ יכול לבחור לגשת ללאומי. ברגע שניגש – החומה הסינית ננעלת: נאסר עליו מעתה לגשת להפועלים!
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-cyan-400">
+                                    ✓ מונע זליגת מידע פנים (Insider Trading) בין חברות מתחרות.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                 <!-- NARRATIVE BRIDGE TO CHAPTER 5 -->
                 <div class="my-10 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-2 border-cyan-400/60 p-8 rounded-3xl shadow-2xl text-white relative overflow-hidden">

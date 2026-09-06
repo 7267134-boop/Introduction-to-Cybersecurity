@@ -1,0 +1,70 @@
+                    <!-- CUSTOM VISUAL DIAGRAM 5.2: LINUX 10-CHAR PERMISSIONS & SPECIAL BITS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-orange-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-1">תרשים מבני 5.2</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של מחרוזת ההרשאות בלינוקס (10 תווים) והביטים המיוחדים (SetUID/SetGID/Sticky)</h4>
+                            </div>
+                            <span class="bg-orange-500/20 text-orange-300 text-xs px-3 py-1.5 rounded-full border border-orange-500/40 font-semibold">
+                                Linux DAC Architecture
+                            </span>
+                        </div>
+
+                        <!-- 10 CHAR STRING BREAKDOWN -->
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 font-mono text-center text-sm md:text-base mb-6 flex flex-wrap justify-center gap-2" dir="ltr">
+                            <span class="p-2 bg-slate-800 text-slate-300 rounded border border-slate-700 font-bold" title="סוג הקובץ">[-]</span>
+                            <span class="p-2 bg-blue-950 text-blue-300 rounded border border-blue-700 font-bold" title="בעלים (User)">[r w s]</span>
+                            <span class="p-2 bg-purple-950 text-purple-300 rounded border border-purple-700 font-bold" title="קבוצה (Group)">[r - s]</span>
+                            <span class="p-2 bg-emerald-950 text-emerald-300 rounded border border-emerald-700 font-bold" title="אחרים (Others)">[r - t]</span>
+                        </div>
+
+                        <!-- 3 SPECIAL BITS EXPLANATION -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-6">
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-blue-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-blue-300 text-sm">SetUID (Octal: 4000)</h5>
+                                    <span class="font-mono text-blue-400 bg-blue-950 px-1.5 py-0.5 rounded">s ב-User</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    התוכנית רצה תחת הרשאות ה-UID של <strong>בעל הקובץ</strong> ולא של המשתמש שהפעיל אותה:
+                                </p>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-400 text-[11px]">
+                                    דוגמה: <code class="text-blue-300">/usr/bin/passwd</code> (בבעלות root). כל משתמש רשאי להריץ, אך התהליך מקבל EUID=0 ויכול לעדכן את <code>/etc/shadow</code>.
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-purple-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-purple-300 text-sm">SetGID (Octal: 2000)</h5>
+                                    <span class="font-mono text-purple-400 bg-purple-950 px-1.5 py-0.5 rounded">s ב-Group</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    <strong>על קבצים:</strong> ריצה עם ה-GID של קבוצת הקובץ.<br>
+                                    <strong>על ספריות (קריטי!):</strong> כל קובץ שנוצר בספרייה יירש אוטומטית את <em>קבוצת הספרייה</em> במקום קבוצת המשתמש (שיתוף צוותי).
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-xl border border-emerald-500/40">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h5 class="font-bold text-emerald-300 text-sm">Sticky Bit (Octal: 1000)</h5>
+                                    <span class="font-mono text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded">t ב-Others</span>
+                                </div>
+                                <p class="text-slate-300 leading-relaxed mb-2">
+                                    מונע מחיקה עוינת בספריות פתוחות לכולם (כמו <code class="text-emerald-300">/tmp</code> ב-<code>drwxrwxrwt</code>):
+                                </p>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-400 text-[11px]">
+                                    למרות שלכולם יש הרשאת כתיבה בספרייה, <strong>רק בעל הקובץ המקורי או root מורשים למחוק או לשנות את שמו!</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UMASK FORMULA -->
+                        <div class="p-4 bg-slate-800/70 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">חישוב הרשאות ברירת מחדל עם מסיכת Umask:</strong>
+                            בעת יצירת קובץ, הקרנל מחסר את ה-Umask מהבסיס:
+                            קבצים רגילים נולדים עם בסיס <code>666 (rw-rw-rw-)</code>, וספריות עם <code>777 (rwxrwxrwx)</code>.<br>
+                            עם מסיכת ברירת מחדל של <code>umask 022</code>:<br>
+                            • קובץ חדש יקבל: <code class="font-mono text-cyan-300">666 - 022 = 644 (rw-r--r--)</code><br>
+                            • ספרייה חדשה תקבל: <code class="font-mono text-cyan-300">777 - 022 = 755 (rwxr-xr-x)</code>
+                        </div>
+                    </div>

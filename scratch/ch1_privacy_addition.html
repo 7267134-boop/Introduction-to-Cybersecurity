@@ -1,0 +1,303 @@
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p class="text-xl text-slate-800 font-medium leading-relaxed">
+                            האינטרנט תוכנן במקור כרשת שיתופית ואמינה, אך במרוצת השנים הפך לתווך שבו כל לחיצה, חיפוש, מיקום ודפוס התנהגות מנוטרים, נשמרים וממוסחרים. פרטיות (Privacy) איננה "הרצון להסתיר מעשים רעים", אלא <strong>הזכות היסודית של אדם לקבוע איזה מידע ייחשף עליו, למי, לאיזו מטרה ולכמה זמן</strong>. בפרק זה ננתח את מושגי היסוד של הפרטיות, את ארכיטקטורות ההגנה המובילות ואת הסטנדרטים התעשייתיים.
+                        </p>
+                        
+                        <!-- 4 CORE DIMENSIONS OF PRIVACY -->
+                        <div class="my-8">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3 border-b-2 border-indigo-200 pb-3">
+                                <span class="p-2 bg-indigo-600 text-white rounded-xl text-lg shadow-sm">🎭</span>
+                                <span>ארבעת ממדי היסוד של הגנת הפרטיות</span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-gradient-to-br from-indigo-50/80 to-purple-50/80 border border-indigo-200 p-6 rounded-2xl shadow-sm">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-black text-sm">01</span>
+                                        <h4 class="font-bold text-indigo-950 text-xl">אנונימיות (Anonymity)</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        מצב שבו צופה או יריב אינו מסוגל לזהות את הישות (המשתמש) שביצעה פעולה מסוימת מתוך קבוצת ישויות פוטנציאליות.
+                                    </p>
+                                    <div class="p-3 bg-white/80 rounded-xl border border-indigo-100 text-xs text-slate-600 leading-snug">
+                                        <strong class="text-indigo-900">קבוצת האנונימיות (Anonymity Set):</strong> ככל שקבוצת המשתמשים הפעילים ברשת גדולה יותר והתנהגותם הומוגנית יותר, כך קשה יותר לתוקף לבודד משתמש ספציפי ($P = 1/|S|$).
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-blue-50/80 to-cyan-50/80 border border-blue-200 p-6 rounded-2xl shadow-sm">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-9 h-9 bg-blue-600 text-white rounded-xl flex items-center justify-center font-black text-sm">02</span>
+                                        <h4 class="font-bold text-blue-950 text-xl">פסאודונימיות (Pseudonymity)</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        שימוש במזהה תחליפי קבוע (כינוי/Pseudonym) שאינו קשור ישירות לזהותו האמיתית של האדם בעולם הפיזי (כמו ת"ז או שם מלא).
+                                    </p>
+                                    <div class="p-3 bg-white/80 rounded-xl border border-blue-100 text-xs text-slate-600 leading-snug">
+                                        <strong class="text-blue-900">הערך המרכזי:</strong> מאפשר צבירת מוניטין, היסטוריית שיחות ואחריותיות (Accountability) לאורך זמן, מבלי שספק השירות יוכל לדעת מי עומד פיזית מאחורי הכינוי.
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-emerald-50/80 to-teal-50/80 border border-emerald-200 p-6 rounded-2xl shadow-sm">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-9 h-9 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-black text-sm">03</span>
+                                        <h4 class="font-bold text-emerald-950 text-xl">אי-קישוריות (Unlinkability)</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        חוסר יכולת של יריב לקשר בין שתי פעולות, בקשות תקשורת או פריטי מידע שונים של אותו משתמש ולקבוע שהם בוצעו על ידי אותה ישות.
+                                    </p>
+                                    <div class="p-3 bg-white/80 rounded-xl border border-emerald-100 text-xs text-slate-600 leading-snug">
+                                        <strong class="text-emerald-900">דוגמה קלאסית:</strong> משתמש שנכנס לאתר רפואי ולאחר מכן לאתר קניות - התוקף אינו יכול לקשור בין שני הביקורים כדי לבנות פרופיל צרכני/רפואי מאוחד.
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-purple-50/80 to-pink-50/80 border border-purple-200 p-6 rounded-2xl shadow-sm">
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <span class="w-9 h-9 bg-purple-600 text-white rounded-xl flex items-center justify-center font-black text-sm">04</span>
+                                        <h4 class="font-bold text-purple-950 text-xl">אי-יכולת צפייה (Unobservability)</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        המצב המחמיר ביותר באבטחת מידע: צד שלישי שמאזין לקו אינו יכול אפילו לדעת האם התרחשה פעולת תקשורת כלשהי או לא!
+                                    </p>
+                                    <div class="p-3 bg-white/80 rounded-xl border border-purple-100 text-xs text-slate-600 leading-snug">
+                                        <strong class="text-purple-900">איך משיגים זאת?</strong> שילוב של אנונימיות יחד עם הסתרת עצם השידור (Covert Communication) - שליחת תעבורת סרק תמידית (Dummy Traffic) או סטגנוגרפיה (הסתרת מידע בתוך תמונות).
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 INTERNET PRIVACY ARCHITECTURES -->
+                        <div class="my-10">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3 border-b-2 border-indigo-200 pb-3">
+                                <span class="p-2 bg-blue-600 text-white rounded-xl text-lg shadow-sm">🌐</span>
+                                <span>ארבע ארכיטקטורות מובילות להגנת פרטיות ברשת</span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- ANONYMIZER -->
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="px-3 py-1 bg-amber-100 text-amber-800 font-bold rounded-lg text-xs">Single Proxy</span>
+                                            <span class="text-2xl">🔒</span>
+                                        </div>
+                                        <h4 class="font-bold text-xl text-slate-800 mb-2">1. Anonymizer (פרוקסי מרכזי יחיד)</h4>
+                                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                            שרת ייעודי הפועל כמתווך (Proxy) יחיד בין המשתמש לבין שרתי האינטרנט. המשתמש מפנה את כל הבקשות אל ה-Anonymizer, השרת מחליף את כתובת ה-IP האמיתית בכתובת שלו, מעביר את הבקשה לאתר היעד, ומחזיר את התשובה למשתמש.
+                                        </p>
+                                    </div>
+                                    <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                        <div class="text-emerald-700"><strong>יתרונות:</strong> פשוט מאוד ליישום, מהיר, מסתיר את כתובת ה-IP מאתר היעד.</div>
+                                        <div class="text-rose-700"><strong>חסרון קריטי:</strong> <em>Single Point of Trust & Failure</em> - מפעיל הפרוקסי רואה הכל (את המקור ואת היעד) ויכול לשמור לוגים, להיפרץ או למסור נתונים לרשויות.</div>
+                                    </div>
+                                </div>
+
+                                <!-- TOR -->
+                                <div class="bg-white p-6 rounded-2xl border-2 border-cyan-300 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="px-3 py-1 bg-cyan-100 text-cyan-800 font-bold rounded-lg text-xs">Multi-Hop Routing</span>
+                                            <span class="text-2xl">🧅</span>
+                                        </div>
+                                        <h4 class="font-bold text-xl text-slate-800 mb-2">2. Tor (The Onion Router)</h4>
+                                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                            רשת מבוזרת שבה חבילת המידע עוטה 3 שכבות הצפנה (באמצעות מפתחות סימטריים נפרדים) ומועברת דרך שלושה צמתים: צומת כניסה (Guard/Entry), צומת ביניים (Middle Relay) וצומת יציאה (Exit Node). כל צומת "מקלף" שכבה אחת בלבד.
+                                        </p>
+                                    </div>
+                                    <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                        <div class="text-emerald-700"><strong>יתרונות:</strong> אף צומת אינו מכיר בו-זמנית גם את המקור וגם את היעד! אנונימיות גבוהה ביותר.</div>
+                                        <div class="text-rose-700"><strong>נקודת תורפה:</strong> צומת יציאה זדוני רואה את התוכן אם אינו מוצפן (פתיר ע"י HTTPS); פגיעות להתקפות תזמון וקורלציה עולמית (End-to-End Timing Analysis).</div>
+                                    </div>
+                                </div>
+
+                                <!-- CROWDS -->
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="px-3 py-1 bg-purple-100 text-purple-800 font-bold rounded-lg text-xs">P2P Random Walk</span>
+                                            <span class="text-2xl">👥</span>
+                                        </div>
+                                        <h4 class="font-bold text-xl text-slate-800 mb-2">3. Crowds (היטמעות בקהל P2P)</h4>
+                                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                            כל משתמש מריץ תהליך עמית (נקרא <em>Jondo</em>). כשמשתמש מייצר בקשה, ה-Jondo שלו מעביר אותה לחבר אקראי בקהל. כל חבר שמקבל בקשה מטיל מטבע בהסתברות $p_f$: בהסתברות $p_f$ הוא מעביר הלאה לחבר אקראי אחר, ובהסתברות $1-p_f$ הוא פונה ישירות לשרת היעד.
+                                        </p>
+                                    </div>
+                                    <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                        <div class="text-emerald-700"><strong>יתרונות:</strong> ביזור מלא, שרת היעד רואה רק שהבקשה הגיעה מתוך "הקהל" ולא מי התחיל אותה.</div>
+                                        <div class="text-rose-700"><strong>מגבלות:</strong> אם יש משתפי פעולה זדוניים (Collaborators) בקהל, ככל שהם רבים יותר, גדל הסיכוי שלהם לחשוף את השולח הראשון.</div>
+                                    </div>
+                                </div>
+
+                                <!-- LPWA -->
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-bold rounded-lg text-xs">Persona Vault</span>
+                                            <span class="text-2xl">🎭</span>
+                                        </div>
+                                        <h4 class="font-bold text-xl text-slate-800 mb-2">4. LPWA (Lucent Personalized Web Assistant)</h4>
+                                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                            פתרון לבעיית הפרסונליזציה: משתמשים רוצים שאתרים יזכרו את העדפותיהם מבלי לחשוף את זהותם. ה-LPWA מחזיק סוד יחיד ($Secret\ Key$) ומחשב באמצעות פונקציה פסאודו-אקראית (PRF / Hash) פרסונה ייחודית ושונה לכל אתר: שם משתמש, סיסמה ואימייל מנותב שונים לכל Domain.
+                                        </p>
+                                    </div>
+                                    <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                                        <div class="text-emerald-700"><strong>יתרונות:</strong> אי-קישוריות מושלמת (Unlinkability) - שני אתרים שונים אינם יכולים להצליב נתונים כדי לזהות שמדובר באותו אדם.</div>
+                                        <div class="text-slate-600"><strong>התאוששות:</strong> המשתמש צריך לזכור רק מפתח סודי אחד כדי לשחזר את כל הזהויות בכל האתרים.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CUSTOM VISUAL DIAGRAM: PRIVACY ARCHITECTURES COMPARISON -->
+                        <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-purple-500/40 shadow-2xl text-white">
+                            <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                <div>
+                                    <div class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-1">תרשים השוואתי גרפי 1.11</div>
+                                    <h4 class="text-2xl font-black text-white">השוואת מנגנוני ניתוב והגנה על פרטיות ברשת האינטרנט</h4>
+                                </div>
+                                <span class="bg-purple-600/30 text-purple-300 text-xs px-3 py-1.5 rounded-full border border-purple-500/40 font-semibold">
+                                    Privacy Routing Models Compared
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                ניתוח מסלול התעבורה וחלוקת האמון בין 4 המנגנונים: מי יודע מי השולח? מי יודע מה היעד? ואיפה נקודת הכשל?
+                            </p>
+
+                            <div class="space-y-4">
+                                <!-- ROW 1: ANONYMIZER -->
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/30">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 rounded font-bold text-xs border border-amber-500/40">Anonymizer</span>
+                                            <span class="font-bold text-slate-200 text-sm">פרוקסי יחיד: ריכוז מלא של אמון</span>
+                                        </div>
+                                        <span class="text-xs text-rose-400 font-semibold">נקודת תורפה: מפעיל הפרוקסי יודע הכל</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs py-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                        <span class="p-1.5 bg-blue-900/60 rounded text-blue-300">👤 משתמש (IP אמיתי)</span>
+                                        <span class="text-slate-500">──────►</span>
+                                        <span class="p-1.5 bg-amber-900/60 rounded text-amber-200 border border-amber-600">🛡️ שרת Anonymizer (יודע מקור ויעד!)</span>
+                                        <span class="text-slate-500">──────►</span>
+                                        <span class="p-1.5 bg-emerald-900/60 rounded text-emerald-300">🌐 שרת יעד (רואה רק IP של הפרוקסי)</span>
+                                    </div>
+                                </div>
+
+                                <!-- ROW 2: TOR -->
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-cyan-500/40 shadow-sm">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 bg-cyan-500/20 text-cyan-300 rounded font-bold text-xs border border-cyan-500/40">Tor Onion Routing</span>
+                                            <span class="font-bold text-slate-200 text-sm">3 צמתים נפרדים עם קילוף הצפנה שכבתית</span>
+                                        </div>
+                                        <span class="text-xs text-emerald-400 font-semibold">רמת הגנה: מירבית (איבוד קשר מקור-יעד)</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs py-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                        <span class="p-1.5 bg-blue-900/60 rounded text-blue-300">👤 משתמש [הצפנה משולשת]</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-cyan-950 rounded text-cyan-300 border border-cyan-700"> צומת כניסה (Guard)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-cyan-950 rounded text-cyan-300 border border-cyan-700"> צומת ביניים (Middle)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-rose-950 rounded text-rose-300 border border-rose-700"> צומת יציאה (Exit)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-emerald-900/60 rounded text-emerald-300">🌐 אתר יעד</span>
+                                    </div>
+                                </div>
+
+                                <!-- ROW 3: CROWDS -->
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-purple-500/30">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 rounded font-bold text-xs border border-purple-500/40">Crowds P2P</span>
+                                            <span class="font-bold text-slate-200 text-sm">הילוכים אקראיים (Random Walk) בין חברי הקהל</span>
+                                        </div>
+                                        <span class="text-xs text-purple-300 font-semibold">הסתברות העברה $p_f$ מול פנייה ליעד $1-p_f$</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs py-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                        <span class="p-1.5 bg-blue-900/60 rounded text-blue-300">👤 Jondo 1 (יוזם)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-purple-950 rounded text-purple-300">Jondo 2 (הטלת מטבע)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-purple-950 rounded text-purple-300">Jondo 3 (הטלת מטבע)</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-emerald-900/60 rounded text-emerald-300">🌐 שרת יעד</span>
+                                    </div>
+                                </div>
+
+                                <!-- ROW 4: LPWA -->
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-emerald-500/30">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded font-bold text-xs border border-emerald-500/40">LPWA</span>
+                                            <span class="font-bold text-slate-200 text-sm">מחולל פרסונות מבוסס PRF לכל Domain</span>
+                                        </div>
+                                        <span class="text-xs text-emerald-400 font-semibold">אי-קישוריות מלאה בין אתרים</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs py-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                                        <span class="p-1.5 bg-blue-900/60 rounded text-blue-300">🔑 מפתח סודי K</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-emerald-950 rounded text-emerald-300 border border-emerald-600">LPWA Proxy: $PRF_K(\text{Domain})$</span>
+                                        <span class="text-slate-500">──►</span>
+                                        <span class="p-1.5 bg-amber-900/40 rounded text-amber-200">אתר א': זהות 123#</span>
+                                        <span class="text-slate-500">|</span>
+                                        <span class="p-1.5 bg-cyan-900/40 rounded text-cyan-200">אתר ב': זהות 987#</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COOKIES, P3P & TRUSTE -->
+                        <div class="my-8">
+                            <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3 border-b-2 border-indigo-200 pb-3">
+                                <span class="p-2 bg-indigo-600 text-white rounded-xl text-lg shadow-sm">🍪</span>
+                                <span>ניהול עוגיות (Cookies), תקן P3P וחותמת TRUSTe</span>
+                            </h3>
+                            
+                            <div class="space-y-6">
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                    <h4 class="font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                                        <span class="text-amber-600">🍪</span>
+                                        <span>עוגיות צד-ראשון (First-Party) לעומת עוגיות צד-שלישי (Third-Party)</span>
+                                    </h4>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        <strong>First-Party Cookies:</strong> נוצרות על ידי האתר שבו גולשים ישירות. מטרתן חיובית: שמירת מצב ההתחברות (Session), העדפות שפה ועגלת קניות.
+                                    </p>
+                                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                                        <strong>Third-Party Cookies:</strong> נוצרות על ידי שרת חיצוני (למשל רשת פרסום או ניטור כמו Google/Facebook) המוטמע בדפים רבים ברשת. מאפשרות מעקב חוצה-אתרים (Cross-Site Tracking) ובניית פרופיל גלישה אישי מפורט.
+                                    </p>
+                                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
+                                        <strong>סוכני עוגיות (Cookie Agents):</strong> תוספי דפדפן וכלי הגנה החוסמים אוטומטית עוגיות צד-שלישי, מוחקים עוגיות עם סגירת החלון, ואוכפים תגיות אבטחה כגון <code class="font-mono bg-white px-1 py-0.5 rounded">SameSite=Strict</code> ו-<code class="font-mono bg-white px-1 py-0.5 rounded">HttpOnly</code>.
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 font-bold rounded text-xs">תקן W3C</span>
+                                            <h4 class="font-bold text-slate-800 text-lg">P3P (Platform for Privacy Preferences)</h4>
+                                        </div>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                            פרוטוקול תקני שפותח על ידי ארגון ה-W3C. מאפשר לאתרים לפרסם את מדיניות הפרטיות שלהם בקובץ XML מובנה וקריא למכונה (Machine-Readable).
+                                        </p>
+                                        <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                                            <li>מצהיר אילו נתונים נאספים (שם, מיקום, דפוסי רכישה).</li>
+                                            <li>מגדיר לאיזו מטרה הנתונים נשמרים ולמי הם מועברים.</li>
+                                            <li>דפדפן המשתמש משווה אוטומטית את מדיניות האתר להעדפות שקבע המשתמש, וחוסם גישה או מתריע בעת אי-התאמה.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-bold rounded text-xs">חותמת אמון</span>
+                                            <h4 class="font-bold text-slate-800 text-lg">TRUSTe (Trustmark / Seal)</h4>
+                                        </div>
+                                        <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                            תו תקן ואישור פרטיות המוענק לאתרים על ידי גוף ביקורת צרכני עצמאי (Non-profit / Independent Auditor).
+                                        </p>
+                                        <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                                            <li>האתר מתחייב לעמוד בסטנדרטים קפדניים של שקיפות והגנת מידע אישי.</li>
+                                            <li>הצגת ה"חותמת" (Seal) באתר נוסכת ביטחון בגולשים.</li>
+                                            <li>הארגון מספק מנגנון לבוררות ויישוב סכסוכים (Dispute Resolution) במקרה של תלונת צרכן על הפרת פרטיות.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>

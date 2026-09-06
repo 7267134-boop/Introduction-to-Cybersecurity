@@ -1,0 +1,27 @@
+    <!-- KaTeX for Math & Cryptographic Formula Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script>
+        function triggerMathRender() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError: false,
+                    ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+                });
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            triggerMathRender();
+            setTimeout(triggerMathRender, 150);
+            setTimeout(triggerMathRender, 500);
+            setTimeout(triggerMathRender, 1200);
+        });
+        window.addEventListener("load", triggerMathRender);
+    </script>

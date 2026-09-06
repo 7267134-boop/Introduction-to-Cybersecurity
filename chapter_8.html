@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="assets/js/math_render.js"></script>
     <style>
         body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
@@ -207,6 +208,97 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 8.1: TCP SYN FLOOD & DOS MITIGATION ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-rose-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">תרשים זרימת פרוטוקול 8.1</div>
+                                <h4 class="text-2xl font-black text-white">אנטומיה של מתקפת TCP SYN Flood, מנגנון SYN Cookies והצפות שירות (DDoS)</h4>
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-3 py-1.5 rounded-full border border-rose-500/40 font-semibold">
+                                Protocol Exhaustion &amp; Cryptographic Defense
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: TCP 3-WAY HANDSHAKE VS SYN FLOOD -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- NORMAL HANDSHAKE -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">1. לחיצת יד משולשת תקינה (TCP 3-Way Handshake)</h5>
+                                        <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 font-mono text-[10px]">Normal State</span>
+                                    </div>
+                                    <div class="space-y-2 font-mono text-[11px] mb-3">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-300 flex justify-between">
+                                            <span class="text-emerald-400">1. Client ➔ Server:</span>
+                                            <span>SYN (Seq = x)</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-300 flex justify-between">
+                                            <span class="text-blue-400">2. Server ➔ Client:</span>
+                                            <span>SYN-ACK (Seq = y, Ack = x+1)</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-300 flex justify-between">
+                                            <span class="text-emerald-400">3. Client ➔ Server:</span>
+                                            <span>ACK (Ack = y+1)</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        השרת שומר רשומת TCB (Transmission Control Block) בתור ה-Backlog רק לרגע קצר עד קבלת ה-ACK, ואז החיבור הופך ל-ESTABLISHED.
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-emerald-400 font-semibold text-[10px]">
+                                    ✓ תור החיבורים החצי-פתוחים מתרוקן במהירות.
+                                </div>
+                            </div>
+
+                            <!-- SYN FLOOD EXPLOIT -->
+                            <div class="bg-slate-800/80 border border-rose-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-rose-300 text-sm">2. מתקפת SYN Flood (הצפת תור ה-Backlog)</h5>
+                                        <span class="px-2 py-0.5 bg-rose-950 text-rose-400 font-mono text-[10px]">DoS Attack</span>
+                                    </div>
+                                    <div class="space-y-1.5 font-mono text-[11px] mb-3">
+                                        <div class="p-2 bg-rose-950/60 rounded border border-rose-700 text-rose-200">
+                                            Attacker ➔ SYN (Spoofed Source IPs: 1.2.3.4, 5.6.7.8...)
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-400">
+                                            Server ➔ שולח SYN-ACK לכתובות המזויפות ➔ אין מענה לעולם!
+                                        </div>
+                                        <div class="p-2 bg-red-950/80 rounded border-2 border-red-500 text-red-200 font-bold animate-pulse">
+                                            Server Backlog Queue Full (SYN_RCVD Exhausted!)
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        הזיכרון המוקצה לתור החיבורים מתמלא עד אפס מקום. כאשר משתמש לגיטימי שולח SYN – השרת זורק את החבילה (Drop) והאתר מושבת!
+                                    </p>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-rose-400 font-bold text-[10px]">
+                                    ❌ חסימת שירות מוחלטת עקב מיצוי משאבי זיכרון ה-OS.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SYN COOKIES & MITIGATION BOX -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-cyan-400">🛡️</span> הפתרון המתמטי: SYN Cookies (ביטול הקצאת זיכרון לחיבורים חצי-פתוחים)
+                            </div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                כאשר תור ה-Backlog של השרת מתמלא, השרת <strong>מפסיק להקצות זיכרון TCB עבור חבילות SYN</strong>!
+                                במקום זאת, הוא מחשב את מספר הרצף ההתחלתי (Initial Sequence Number - ISN) של ה-SYN-ACK בעזרת פונקציית גיבוב קריפטוגרפית:
+                            </p>
+                            <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 text-center font-mono text-cyan-300 text-[11px] mb-3" dir="ltr">
+                                $$y = \text{ISN} = \text{HMAC}_K(\text{Client IP, Client Port, Server IP, Server Port, Timestamp}) + \text{MSS}$$
+                            </div>
+                            <p class="text-slate-300 text-[11px] leading-relaxed">
+                                אם התוקף לא שולח ACK – שום זיכרון לא בוזבז! אם משתמש לגיטימי שולח ACK המכיל $y+1$, השרת מחשב מחדש את הגיבוב, מוודא את תקפות ה-Cookie, ורק ברגע זה מקצה זיכרון ומקים את החיבור.
+                            </p>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 8.2: Interactive DoS Simulator -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -313,6 +405,102 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 8.2: IDS TOPOLOGY & DETECTION MODELS -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-blue-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">תרשים ארכיטקטוני 8.2</div>
+                                <h4 class="text-2xl font-black text-white">מערכות גילוי ומניעת חדירות (HIDS מול NIDS) ומודלי זיהוי חריגות (Anomaly vs Signature)</h4>
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-3 py-1.5 rounded-full border border-blue-500/40 font-semibold">
+                                Network &amp; Host Telemetry
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: HIDS VS NIDS ARCHITECTURE -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- HIDS -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-indigo-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-indigo-300 text-sm">HIDS (Host-Based IDS - מבוסס מארח)</h5>
+                                        <span class="bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Agent on Host</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        סוכן (Agent) מותקן על השרת עצמו ומנטר את יומני המערכת, קריאות מערכת (Syscalls), בדיקת שלמות קבצים ושינויי רג'יסטרי:
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ יתרון אדיר:</span>
+                                            <span>רואה את המידע <strong>לאחר פענוח ה-TLS/HTTPS</strong>!</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ זיהוי פנימי:</span>
+                                            <span>מזהה הסלמת הרשאות מקומית ופעולות של משתמשים פנימיים.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-rose-400 font-bold">❌ חיסרון:</span>
+                                            <span>גוזל משאבי CPU/RAM מהשרת, ופגיע להשבתה אם התוקף משיג root.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- NIDS -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-cyan-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-sm">NIDS (Network-Based IDS - מבוסס רשת)</h5>
+                                        <span class="bg-cyan-950 text-cyan-300 px-1.5 py-0.5 rounded text-[10px] font-mono">SPAN / TAP Sensor</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        חיישן ייעודי המחובר ליציאת מראה (SPAN Port / Mirroring) במתג הרשת, ומאזין לכל התעבורה הזורמת ברשת המקומית במצב Promiscuous:
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ אפס תקורה:</span>
+                                            <span>אינו מעמיס כלל על השרתים ואינו דורש התקנת תוכנה.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-emerald-400 font-bold">✓ חסינות:</span>
+                                            <span>התוקף אינו יכול לראות את החיישן או להשבית אותו ברשת.</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span class="text-rose-400 font-bold">❌ עיוורון להצפנה:</span>
+                                            <span>אינו מסוגל לנתח תוכן של חבילות מוצפנות ב-HTTPS/TLS!</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DETECTION MODELS: SIGNATURE VS ANOMALY -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-amber-400">⚖️</span> השוואת מודלי הזיהוי: חתימות (Signature) מול חריגות (Anomaly)
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-300 mb-1">זיהוי מבוסס חתימות (Signature-based)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        סריקה של חבילות מול מאגר חוקים ידוע מראש (כגון כללי Snort).
+                                        <br><strong class="text-emerald-400">יתרון:</strong> מהיר מאוד, אפס התרעות שווא (Low False Positives) על מתקפות מוכרות.
+                                        <br><strong class="text-rose-400">חיסרון:</strong> עיוורון מוחלט למתקפות יום-אפס (0-Day) או שינויי קידוד קלים של התוקף.
+                                    </p>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-amber-300 mb-1">זיהוי מבוסס אנומליה (Anomaly-based)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed">
+                                        בניית פרופיל התנהגות סטטיסטי "נורמלי" של הרשת (תעבורה, זמנים, פרוטוקולים), והתרעה על חריגה מהקו הבסיסי ($\mu \pm 3\sigma$).
+                                        <br><strong class="text-emerald-400">יתרון:</strong> מסוגל לזהות מתקפות 0-Day חדשות לחלוטין!
+                                        <br><strong class="text-rose-400">חיסרון:</strong> שיעור גבוה של התרעות שווא (High False Positives), ורגישות ל"הרעלת בסיס" (Baseline Poisoning).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 8.4: Interactive IDS Topology -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -413,6 +601,83 @@
                                     הלקוח שולח פקודת <code>PASV</code> בערוץ הפיקוד. השרת מודיע ללקוח לאיזה פורט להתחבר, ו<strong>הלקוח הוא זה שיוזם את שני החיבורים</strong> (גם פיקוד וגם נתונים) מבפנים החוצה. חומת אש Stateful מאשרת זאת בקלות ובבטחה!
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 8.3: 3 GENERATIONS OF FIREWALL ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-amber-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">תרשים התפתחות טכנולוגי 8.3</div>
+                                <h4 class="text-2xl font-black text-white">שלושת הדורות של חומות אש: סינון חבילות, בדיקת מצב (Stateful) ופרוקסי אפליקטיבי (WAF)</h4>
+                            </div>
+                            <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1.5 rounded-full border border-amber-500/40 font-semibold">
+                                Network Perimeter Security
+                            </span>
+                        </div>
+
+                        <!-- 3 GENERATIONS CARDS -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 text-xs">
+                            <!-- GEN 1 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-slate-300 text-sm">דור 1: סינון חבילות (Stateless)</span>
+                                        <span class="bg-slate-950 text-slate-400 px-1.5 py-0.5 rounded text-[10px] font-mono">Layer 3-4</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        בוחן כל חבילה בנפרד לפי כותרות: IP מקור/יעד, פורט מקור/יעד, ודגלי TCP (כגון SYN/ACK).
+                                        <br><strong class="text-rose-400">חולשה חמורה:</strong> חסר זיכרון! אינו יודע האם חבילה נכנסת היא תגובה לגיטימית לבקשה שיצאה מהארגון, או סריקה עוינת של האקר.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-slate-400">
+                                    בדיקת חוקים בודדים בלבד (Access Lists)
+                                </div>
+                            </div>
+
+                            <!-- GEN 2 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-amber-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-amber-300 text-sm">דור 2: בדיקת מצב (Stateful)</span>
+                                        <span class="bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-mono">State Table</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        מנהל <strong>טבלת מצב דינמית (Connection State Table)</strong>: כאשר מחשב פנימי גולש לאתר, נרשמת רשומה.
+                                        חבילה נכנסת מבחוץ מורשית להיכנס <strong>אך ורק אם היא שייכת לחיבור קיים ברשימה (ESTABLISHED / RELATED)</strong>!
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-amber-400 font-semibold">
+                                    חוסם סריקות פורטים וזיופי דגלים
+                                </div>
+                            </div>
+
+                            <!-- GEN 3 -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-emerald-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-bold text-emerald-300 text-sm">דור 3: פרוקסי ו-WAF</span>
+                                        <span class="bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-mono">Layer 7</span>
+                                    </div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-3">
+                                        מפרק את החיבור ומנתח את תוכן האפליקציה במלואו (HTTP/HTTPS).
+                                        מסוגל לזהות מתקפות עמוקות בתוכן: <strong>SQL Injection, XSS, והזרקות פקודה</strong> שחומת אש רגילה אינה מסוגלת להבחין בהן.
+                                    </p>
+                                </div>
+                                <div class="p-2 bg-slate-950 rounded border border-slate-800 text-[10px] text-emerald-400 font-bold">
+                                    הגנה עמוקה על שרתי Web (WAF)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STATE TABLE EXAMPLE -->
+                        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
+                            <strong class="text-amber-400 text-sm block mb-1">דוגמה לרשומת טבלת מצב (State Table Entry):</strong>
+                            <div class="font-mono bg-slate-900 p-2.5 rounded border border-slate-700 text-cyan-300 text-[11px] my-1" dir="ltr">
+                                [TCP] 192.168.1.50:52410 ➔ 142.250.190.46:443 | State: ESTABLISHED | Timeout: 3600s
+                            </div>
+                            חבילה שנשלחת מ-<code>142.250.190.46</code> תאושר רק אם היא מכוונת בדיוק לפורט 52410 ועם מספרי רצף (Sequence Numbers) תואמים. כל שאר התעבורה נחסמת כברירת מחדל (Default Drop).
                         </div>
                     </div>
 
@@ -517,6 +782,104 @@
                         </div>
                     </div>
 
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 8.4: IPSEC PROTOCOL ARCHITECTURE & MODES -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים ארכיטקטורת רשת 8.4</div>
+                                <h4 class="text-2xl font-black text-white">ארכיטקטורת פרוטוקול IPsec: השוואת AH מול ESP, ומצבי Transport מול Tunnel (VPN)</h4>
+                            </div>
+                            <span class="bg-indigo-500/20 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                Network Layer Security (L3)
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: AH VS ESP -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- AH -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-blue-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-blue-300 text-sm">AH (Authentication Header - פרוטוקול 51)</h5>
+                                        <span class="bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded text-[10px] font-mono">אימות ושלמות בלבד</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        מספק <strong>אימות מקור (Authentication), שלמות נתונים (Integrity), והגנה מפני שידור חוזר (Anti-Replay)</strong>.
+                                        מחשב גיבוב קריפטוגרפי (ICV) על כלל החבילה, כולל שדות קבועים בכותרת ה-IP המקורית!
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300 font-mono text-[11px]">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span>סודיות (הצפנה):</span>
+                                            <span class="text-rose-400 font-bold">❌ אין הצפנה (המידע גלוי!)</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span>תאימות ל-NAT:</span>
+                                            <span class="text-rose-400 font-bold">❌ שובר NAT (שינוי IP שובר הגיבוב)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ESP -->
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-emerald-500/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-emerald-300 text-sm">ESP (Encapsulating Security Payload - פרוטוקול 50)</h5>
+                                        <span class="bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded text-[10px] font-mono">סודיות + אימות</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        מספק <strong>הצפנה מלאה (Confidentiality עם AES)</strong> של תוכן המידע (Payload) בנוסף לאימות ושלמות אופציונליים.
+                                    </p>
+                                    <div class="space-y-1.5 text-slate-300 font-mono text-[11px]">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span>סודיות (הצפנה):</span>
+                                            <span class="text-emerald-400 font-bold">✓ הצפנה סימטרית חזקה (AES-GCM)</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 flex justify-between">
+                                            <span>תאימות ל-NAT:</span>
+                                            <span class="text-emerald-400 font-bold">✓ נתמך מלא (NAT-Traversal על UDP 4500)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODES COMPARISON: TRANSPORT VS TUNNEL -->
+                        <div class="p-5 bg-slate-950 rounded-2xl border border-slate-800 text-xs mb-4">
+                            <div class="font-bold text-slate-200 text-sm mb-3 flex items-center gap-2">
+                                <span class="text-purple-400">🛡️</span> השוואת מצבי הפעולה: Transport Mode מול Tunnel Mode (VPN)
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-indigo-300 mb-1">Transport Mode (תקשורת בין שני מארחים)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-2">
+                                        משמש לתקשורת מוצפנת מנקודה לנקודה בין שני מחשבי קצה. כותרת ה-IP המקורית נשארת גלויה בחוץ, ורק תוכן ה-TCP מוצפן.
+                                    </p>
+                                    <div class="font-mono text-[10px] text-slate-400 bg-slate-950 p-2 rounded" dir="ltr">
+                                        [Original IP Header] + [ESP Header] + [TCP / Data (Encrypted)]
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-slate-900 rounded-xl border border-slate-700">
+                                    <div class="font-bold text-emerald-300 mb-1">Tunnel Mode (VPN Site-to-Site)</div>
+                                    <p class="text-slate-300 text-[11px] leading-relaxed mb-2">
+                                        משמש לחיבור בין רשתות ונתבים (Gateway-to-Gateway). <strong>כל חבילת ה-IP המקורית מוצפנת במלואה</strong>, ונוצרת כותרת IP חדשה של הנתב החיצוני!
+                                    </p>
+                                    <div class="font-mono text-[10px] text-slate-400 bg-slate-950 p-2 rounded" dir="ltr">
+                                        [New IP Header] + [ESP Header] + [Original IP + Data (Encrypted)]
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SPD VS SAD BOX -->
+                        <div class="p-4 bg-slate-900 rounded-xl border border-slate-700 text-xs text-slate-300">
+                            <strong class="text-cyan-400 text-sm block mb-1">בסיסי הנתונים של IPsec: מ-SPD ל-SAD</strong>
+                            <strong>SPD (Security Policy Database):</strong> קובע <em>מה המדיניות</em> עבור החבילה (Bypass, Discard, או Protect).
+                            <br><strong>SAD (Security Association Database):</strong> מכיל את <em>המפתחות והאלגוריתמים הפעילים</em> ומזוהה לפי אינדקס פרמטרי אבטחה (SPI) בן 32 ביט.
+                        </div>
+                    </div>
+
                     <!-- SIMULATION 22.5: IPsec Interactive Visualizer -->
                     <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
@@ -612,6 +975,82 @@
                                 <div>
                                     <strong class="text-indigo-900 block mb-1">רמת האמון באדם (Owner Trust):</strong>
                                     מידת האמון האישית שאנו רוחשים לאותו אדם <strong>כחותם על מפתחות של אחרים</strong> (האם הוא בודק תעודת זהות לפני שהוא חותם, או חותם לכל אחד בעיניים עצומות).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- CUSTOM VISUAL DIAGRAM 8.5: TLS 1.3 HANDSHAKE & PGP WEB OF TRUST ARCHITECTURE -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-cyan-500/40 shadow-2xl text-white">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1">תרשים פרוטוקול מתקדם 8.5</div>
+                                <h4 class="text-2xl font-black text-white">לחיצת יד TLS 1.3 (מהירות 1-RTT) ומודל ההצפנה ההיברידי של PGP (Web of Trust)</h4>
+                            </div>
+                            <span class="bg-cyan-500/20 text-cyan-300 text-xs px-3 py-1.5 rounded-full border border-cyan-500/40 font-semibold">
+                                TLS 1.3 &amp; PGP Cryptosystems
+                            </span>
+                        </div>
+
+                        <!-- 2 COLUMNS: TLS 1.3 VS PGP HYBRID ENCRYPTION -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 text-xs">
+                            <!-- TLS 1.3 HANDSHAKE -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-cyan-300 text-sm">לחיצת יד TLS 1.3 מודרנית (1-RTT בלבד!)</h5>
+                                        <span class="px-2 py-0.5 bg-cyan-950 text-cyan-400 font-mono text-[10px]">Zero Delay PFS</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        TLS 1.3 ביטל את כל האלגוריתמים המיושנים (RSA Key Exchange, CBC) וקיצר את לחיצת היד מ-2 סבבים לסבב בודד:
+                                    </p>
+                                    <div class="space-y-2 font-mono text-[11px] mb-3">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-300">
+                                            <span class="text-cyan-400 font-bold">1. Client ➔ Server (ClientHello):</span><br>
+                                            שולח רשימת Ciphers + חצי מפתח ציבורי Diffie-Hellman ($g^x$)!
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800 text-slate-300">
+                                            <span class="text-emerald-400 font-bold">2. Server ➔ Client (ServerHello):</span><br>
+                                            בוחר Cipher, שולח $g^y$, תעודת X.509 והודעת Finished מוצפנת!
+                                        </div>
+                                        <div class="p-2 bg-indigo-950 rounded border border-indigo-500/50 text-indigo-200">
+                                            <span class="font-bold">שני הצדדים גוזרים מיד:</span> $K_{session} = g^{xy} \pmod p$
+                                        </div>
+                                        <div class="p-2 bg-emerald-950/70 rounded border border-emerald-500/50 text-emerald-200">
+                                            <span class="font-bold">3. החל מהסבב הבא:</span> נתוני אפליקציה מוצפנים לחלוטין!
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-slate-700 text-cyan-400 font-semibold text-[10px]">
+                                    ✓ Perfect Forward Secrecy (PFS) מובנה: חשיפת מפתח השרת בעתיד לא תפענח תקשורת עבר!
+                                </div>
+                            </div>
+
+                            <!-- PGP HYBRID ENCRYPTION & WEB OF TRUST -->
+                            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                                        <h5 class="font-bold text-indigo-300 text-sm">הצפנה היברידית ב-PGP (אבטחת דוא"ל)</h5>
+                                        <span class="px-2 py-0.5 bg-indigo-950 text-indigo-400 font-mono text-[10px]">End-to-End PGP</span>
+                                    </div>
+                                    <p class="text-slate-300 mb-3 leading-relaxed">
+                                        PGP משלב יעילות סימטרית עם נוחות א-סימטרית:
+                                    </p>
+                                    <div class="space-y-2 text-slate-300 text-[11px] mb-3">
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800">
+                                            <strong>1. הצפנת גוף ההודעה:</strong> הצפנה סימטרית (AES) באמצעות מפתח סשן אקראי וחד-פעמי $K_s$.
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800">
+                                            <strong>2. נעילת מפתח הסשן:</strong> המפתח $K_s$ מוצפן באמצעות המפתח הציבורי של הנמען (RSA).
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded border border-slate-800">
+                                            <strong>3. חתימה דיגיטלית:</strong> גיבוב ההודעה מוצפן עם המפתח הפרטי של השולח (הוכחת זהות ואי-התכחשות).
+                                        </div>
+                                    </div>
+                                    <div class="p-2 bg-slate-950 rounded border border-purple-500/40 text-[10px] text-purple-300">
+                                        <strong>Web of Trust (רשת אמון):</strong> במקום רשויות אישורים מרכזיות (CAs), משתמשים חותמים זה למפתחו של זה ומאמתים טביעות אצבע (Fingerprints) פנים אל פנים.
+                                    </div>
                                 </div>
                             </div>
                         </div>
