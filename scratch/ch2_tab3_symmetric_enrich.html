@@ -1,0 +1,75 @@
+<!-- ENRICHED SECTION: SYMMETRIC CIPHERS ESSENTIAL PRINCIPLES & DES SUBKEYS -->
+<div class="mt-8 p-6 bg-blue-50/80 rounded-2xl border-2 border-blue-200 text-slate-800 text-sm leading-relaxed">
+    <h4 class="font-bold text-blue-950 text-base mb-3 flex items-center gap-2">
+        <span>🏠</span>
+        <span>עקרונות הברזל של ההצפנה הסימטרית: מפתח משותף, גודל מפתח ו-16 תת-המפתחות ב-DES</span>
+    </h4>
+    
+    <div class="space-y-4 text-xs">
+        <!-- KEY SIZE & BRUTE FORCE -->
+        <div class="p-4 bg-white rounded-xl border border-blue-100 shadow-sm">
+            <strong class="text-blue-900 block mb-1 text-sm">הגדרת היסוד וגודל המפתח הסימטרי (עמ' 54):</strong>
+            <p class="text-slate-700 leading-relaxed mb-2">
+                הצפנה סימטרית מתבססת על כך ש<strong>לשני הצדדים יש את אותו המפתח בדיוק</strong> – איתו מצפינים ואיתו גם מפענחים.
+            </p>
+            <p class="text-slate-700 leading-relaxed mb-2">
+                בבסיס הרעיון להצפנה סימטרית עומד <strong>גודל המפתח</strong>. היות ומדובר במפתח סימטרי, יש לוודא שגודלו יהיה ארוך מספיק כך שהתקפת כוח גס (Brute-Force) תהיה בלתי אפשרית חישובית.
+            </p>
+            <div class="p-2.5 bg-blue-100/70 rounded text-blue-950 font-medium">
+                🔒 <strong>כלל האצבע המודרני:</strong> במחשבים החזקים שנמצאים בשימוש כיום, <strong>מספיקים 128 ביט</strong> על מנת להקשות על פענוח ולהפוך התקפת Brute-force לבלתי אפשרית לחלוטין במשאבים מעשיים ($2^{128}$ ניסיונות דורשים טריליוני שנים!).
+            </div>
+        </div>
+
+        <!-- 3 SYMMETRIC ALGORITHMS SUMMARY CARD -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- DES SPECIFIC HIGHLIGHT -->
+            <div class="p-4 bg-white rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <strong class="text-slate-900 text-sm">1. DES</strong>
+                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px]">מפתח 56 ביט</span>
+                </div>
+                <p class="text-slate-600 mb-2">
+                    עובד על בלוקים של 64 ביט ומפתח באורך 56 ביט בלבד (קצר, ולכן נחשב לא בטוח כיום).
+                </p>
+                <div class="p-2 bg-slate-50 rounded text-slate-700 space-y-1 mb-2">
+                    <div>• רשת פייסטל (Feistel): הבלוק מחולק לשני חצאים שווים – $L$ ו-$R$, 32 ביט כל אחד.</div>
+                    <div>• 16 סבבים: הפעלת פונקציה מתמטית $F$ על צד אחד, שילוב ב-XOR עם הצד השני, והחלפת צדדים.</div>
+                    <div>• <strong>48 ביט תת-מפתחות:</strong> המפתח עובר ערבוב מיוחד שממנו נוצרים 16 מפתחות משנה קטנים – כל אחד באורך <strong>48 ביט</strong>!</div>
+                </div>
+                <div class="text-[11px] text-emerald-800 font-semibold">
+                    תהליך הפענוח מתבצע באותה דרך בדיוק, רק בסדר הפוך של הסבבים ומפתחות המשנה.
+                </div>
+            </div>
+
+            <!-- 3DES SPECIFIC HIGHLIGHT -->
+            <div class="p-4 bg-white rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between mb-2">
+                    <strong class="text-slate-900 text-sm">2. Triple DES (3DES)</strong>
+                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px]">הרצה משולשת</span>
+                </div>
+                <p class="text-slate-600 mb-2">
+                    מריצים את אלגוריתם ה-DES שלוש פעמים ברצף בעזרת שניים או שלושה מפתחות שונים (במודל EDE: הצפנה, פענוח, הצפנה).
+                </p>
+                <p class="text-slate-600 mb-2">
+                    השיטה בטוחה יותר מ-DES רגיל ומבטלת את חולשת ה-Brute-Force, אך היא <strong>איטית בהרבה בתוכנה</strong>, ולכן הוחלפה עם השנים ב-AES שנחשב לסטנדרט החדש.
+                </p>
+            </div>
+
+            <!-- AES SPECIFIC HIGHLIGHT -->
+            <div class="p-4 bg-white rounded-xl border border-blue-200">
+                <div class="flex items-center justify-between mb-2">
+                    <strong class="text-blue-900 text-sm">3. AES</strong>
+                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[10px]">הסטנדרט המודרני</span>
+                </div>
+                <p class="text-slate-600 mb-2">
+                    צופן בלוקים הפועל על בלוקים קבועים של <strong>128 ביט</strong>. אורך המפתח: 128, 192 או 256 ביט.
+                </p>
+                <div class="p-2 bg-blue-50 rounded text-slate-700 space-y-1 mb-2 text-[11px]">
+                    <div>• ככל שהמפתח ארוך יותר, מספר הסבבים (rounds: 10, 12, 14) גדל והבטיחות עולה.</div>
+                    <div>• משלב באופן מלא את עקרונות הבלבול והפיזור (Confusion & Diffusion).</div>
+                    <div>• 4 פעולות בכל סבב: <strong>SubBytes</strong> (S-Box, בלבול), <strong>ShiftRows</strong> (הזזת שורות, פיזור בבלוק), <strong>MixColumns</strong> (ערבוב עמודות, פיזור נוסף – לא בסבב האחרון!), ו-<strong>AddRoundKey</strong> (חיבור XOR עם מפתח הסבב).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

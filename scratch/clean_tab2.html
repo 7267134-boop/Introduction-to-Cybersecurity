@@ -1,0 +1,283 @@
+<section id="tab-classical" class="tab-content animate-fade-in" hidden>
+    <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+        
+        <!-- HEADER -->
+        <header class="mb-8 border-b pb-6">
+            <div class="flex items-center gap-3 text-sm font-bold text-amber-600 mb-2">
+                <span class="bg-amber-100 text-amber-800 py-1 px-3 rounded-full">פרק 2 • סעיף 2.2</span>
+                <span>קריפטוגרפיה קלאסית</span>
+            </div>
+            <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">צפנים היסטוריים וקלאסיים</h2>
+            <p class="text-slate-500 text-lg">מצפני החלפה (קיסר וויז'ניר), דרך צפני תמורה (סקייטל ועמודות), ועד לפנקס חד-פעמי (ורנם).</p>
+        </header>
+
+        <p class="text-lg text-slate-700 font-medium leading-relaxed bg-amber-50/50 p-6 rounded-2xl border-r-4 border-amber-500 shadow-sm mb-10">
+            לפני עידן המחשבים האלקטרוניים, הצפנה התבססה על שני מנגנונים בסיסיים בלבד: <strong>החלפת אותיות (Substitution)</strong> או <strong>שינוי מיקומן של האותיות (Transposition)</strong>. בואו נסקור את הצפנים המרכזיים באופן לינארי ויסודי – מהבסיסי ועד למושלם.
+        </p>
+
+        <!-- TOPIC 1: SUBSTITUTION CIPHERS -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">1</span>
+                <h3 class="text-2xl font-black text-slate-900">משפחת צפני ההחלפה (Substitution Ciphers)</h3>
+            </div>
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                בצפני החלפה, כל תו בטקסט הגלוי מוחלף בתו אחר על פי חוקיות קבועה או מפתח. המיקום של התו במשפט נשמר, אך זהותו משתנה.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- CAESAR CIPHER -->
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🏛️</span> צופן קיסר (Caesar Cipher)
+                        </h4>
+                        <span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded">מונו-אלפביתי</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        צופן ההחלפה העתיק ביותר. כל אות מוחלפת באות הנמצאת במרחק קבוע (היסט $k$) קדימה באלפבית.
+                    </p>
+                    
+                    <div class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 text-xs mb-3 text-amber-950">
+                        <strong class="block mb-1 text-amber-900">דוגמה בעברית עם היסט של 3 ($k=3$):</strong>
+                        <div class="grid grid-cols-2 gap-2 text-center font-mono">
+                            <div class="bg-white p-1.5 rounded border border-amber-200">א' ➔ ד'</div>
+                            <div class="bg-white p-1.5 rounded border border-amber-200">ג' ➔ ו'</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700">
+                        <div class="font-bold text-slate-800">שתי אסטרטגיות הפיצוח של צופן קיסר:</div>
+                        <div class="p-2 bg-white rounded-lg border border-slate-200">
+                            <strong>א. כוח גס (Brute-Force):</strong> מרחב המפתחות הוא זעיר לחלוטין (רק 21 אפשרויות בעברית או 25 באנגלית). ניתן לנסות את כל ההיסטים האפשריים ידנית תוך דקה בודדת!
+                        </div>
+                        <div class="p-2 bg-white rounded-lg border border-slate-200">
+                            <strong>ב. ניתוח תדירויות (Frequency Analysis):</strong> בשפה טבעית, אותיות מסוימות מופיעות בשכיחות גבוהה בהרבה מאחרות (למשל 'י' ו-'ה' בעברית, או 'E' באנגלית). האות הנפוצה ביותר בטקסט המוצפן תואמת ישירות לאות הנפוצה בשפה.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIGENERE CIPHER -->
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🎭</span> צופן ויז'ניר (Vigenère Cipher)
+                        </h4>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded">פולי-אלפביתי</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        צופן החלפה המשתמש במילת מפתח מחזורית (למשל "KEY"). כל אות במילת המפתח מגדירה היסט קיסר שונה עבור האות המקבילה לה בטקסט.
+                    </p>
+
+                    <div class="bg-blue-50/80 p-3.5 rounded-xl border border-blue-200 text-xs mb-3 text-blue-950">
+                        <strong>מרחב מפתחות עצום:</strong>
+                        <p class="mt-1 leading-relaxed text-slate-600">
+                            שימוש בלוח אלפבית שלם מעניק תיאורטית מרחב מפתחות של עד <strong>$26!$ (26 עצרת)</strong>, מה שמנע לחלוטין התקפת כוח גס בתקופה הקלאסית והקנה לו את התואר "הצופן שלא ניתן לפענוח" (Le Chiffre Indéchiffrable).
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700">
+                        <div class="font-bold text-slate-800">שיטת הפיצוח – מבחן קאסיסקי (Kasiski Test):</div>
+                        <div class="p-2 bg-white rounded-lg border border-slate-200">
+                            מכיוון שמילת המפתח חוזרת על עצמה באופן מחזורי, מילים נפוצות בטקסט הגלוי יקבלו לעיתים הצפנה זהה. איתור המרחקים בין רצפים מוצפנים חוזרים חושף את <strong>אורך מילת המפתח ($m$)</strong>. ברגע שאורך המפתח ידוע, מפרקים את הצופן ל-$m$ צפני קיסר נפרדים שפוצחו בקלות ע"י ניתוח תדירויות!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION CONTAINER CLASSICAL -->
+            <div id="deep-sim-classical-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 2: TRANSPOSITION CIPHERS -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">2</span>
+                <h3 class="text-2xl font-black text-slate-900">משפחת צפני התמורה (Transposition Ciphers)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                בניגוד לצפני החלפה, בצפני תמורה <strong>האותיות עצמן אינן משתנות כלל!</strong> הצופן משנה אך ורק את <strong>מיקומן הגיאוגרפי והסדר הפנימי של האותיות</strong> במשפט. לכן, היסטוגרמת התדירויות של האותיות נותרת זהה לחלוטין לשפה הטבעית, אך צירופי המילים והסדר נהרסו.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- SCYTALE -->
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>📜</span> צופן מוט / גליל (ספרטה - Scytale)
+                        </h4>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded">תמורה מכנית</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        המכשיר הקריפטוגרפי הצבאי הראשון בהיסטוריה. רצועת עור או קלף מלופפת סביב מוט בעל קוטר קבוע.
+                    </p>
+                    
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2 mb-3">
+                        <div class="font-bold text-slate-800">דוגמה קונקרטית עם מוט של 5 שורות ו-4 עמודות:</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600">
+                            <li><strong>הצפנה:</strong> מלפפים את הרצועה על המוט וכותבים את ההודעה לאורך המוט (בשורות או עמודות על פני הגליל).</li>
+                            <li><strong>תוצאה בהסרה:</strong> כשמשחררים את הרצועה, סדר האותיות מתבלגן לחלוטין (אותיות שהיו צמודות מופרדות עכשיו במרחק של 5 או 4 מקומות).</li>
+                            <li><strong>פענוח:</strong> המקבל חייב להחזיק במוט בעל <strong>קוטר ועובי זהים בדיוק</strong> (המפתח הסודי). ליפוף הרצועה על המוט הנכון מחזיר את האותיות לקריאה רציפה.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- COLUMNAR TRANSPOSITION -->
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>📊</span> תמורה טורית / בסיסית (Columnar Transposition)
+                        </h4>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded">תמורה טבלאית</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        סידור הטקסט מחדש באמצעות טבלה ומילת מפתח סודית.
+                    </p>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2 mb-3">
+                        <div class="font-bold text-slate-800">אופן הביצוע:</div>
+                        <ul class="list-disc list-inside space-y-1 text-slate-600">
+                            <li>כותבים את הטקסט הגלוי בשורות אופקיות לתוך טבלה בעלת מספר עמודות קבוע.</li>
+                            <li>בראש כל עמודה מציבים אות מתוך מילת מפתח (Key Word).</li>
+                            <li><strong>סידור העמודות:</strong> ממספרים ומסדרים את העמודות מחדש לפי <strong>סדר אלפביתי</strong> של אותיות מילת המפתח.</li>
+                            <li><strong>קריאת הטקסט המוצפן:</strong> קוראים את האותיות כלפי מטה לאורך העמודות לפי הסדר האלפביתי החדש.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION CONTAINER TRANSPOSITION -->
+            <div id="deep-sim-transposition-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 3: ONE-TIME PAD (VERNAM CIPHER) -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">3</span>
+                <h3 class="text-2xl font-black text-slate-900">פסגת הקריפטוגרפיה: פנקס חד-פעמי (One-Time Pad - Vernam)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                בשנת 1917, המהנדס גילברט ורנם (Gilbert Vernam) פיתח צופן שמהווה עד היום המערכת היחידה בעולם המשיגה <strong>סודיות מושלמת</strong>. הצופן מבוסס על שילוב של ההודעה עם מפתח אקראי באמצעות פעולת XOR בינארית.
+            </p>
+
+            <div class="bg-emerald-50/80 border-2 border-emerald-400 p-6 rounded-2xl shadow-sm mb-6">
+                <h4 class="text-lg font-bold text-emerald-950 mb-4 flex items-center gap-2">
+                    <span>⚡</span> חמשת שלבי הביצוע של צופן ורנם (Vernam Cipher Flow):
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                    <div class="p-3 bg-white rounded-xl border border-emerald-200 text-center">
+                        <div class="font-bold text-emerald-800 text-sm mb-1">שלב 1</div>
+                        <p class="text-slate-600">יצירת מפתח אקראי לחלוטין באורך השווה או ארוך מאורך ההודעה.</p>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-emerald-200 text-center">
+                        <div class="font-bold text-emerald-800 text-sm mb-1">שלב 2</div>
+                        <p class="text-slate-600">המרת תווי ההודעה והמפתח לייצוג בינארי (מחרוזות ביטים 0 ו-1).</p>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-emerald-200 text-center">
+                        <div class="font-bold text-emerald-800 text-sm mb-1">שלב 3</div>
+                        <p class="text-slate-600">ביצוע פעולת XOR סיבית-אחר-סיבית בין ההודעה לבין המפתח.</p>
+                        <span class="font-mono text-[11px] text-emerald-900 font-bold block mt-1" dir="ltr">C = P ⊕ K</span>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-emerald-200 text-center">
+                        <div class="font-bold text-emerald-800 text-sm mb-1">שלב 4</div>
+                        <p class="text-slate-600">תוצאת ה-XOR היא הטקסט המוצפן (C) שנשלח בבטחה ברשת.</p>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-emerald-200 text-center">
+                        <div class="font-bold text-emerald-800 text-sm mb-1">שלב 5</div>
+                        <p class="text-slate-600">בצד הקולט: ביצוע XOR חוזר עם אותו מפתח סודי לקבלת ההודעה!</p>
+                        <span class="font-mono text-[11px] text-emerald-900 font-bold block mt-1" dir="ltr">P = C ⊕ K</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-white rounded-xl border border-emerald-300 text-xs text-slate-700 flex items-start gap-2">
+                    <span class="text-rose-600 text-base">⚠️</span>
+                    <div>
+                        <strong class="text-rose-900">מדוע חייבים שימוש חד-פעמי (סכנת Two-Time Pad)?</strong>
+                        אם מצפינים שתי הודעות ($P_1, P_2$) באותו מפתח $K$, תוקף שמבצע XOR בין שני הטקסטים המוצפנים מקבל:
+                        <span class="font-mono font-bold text-rose-700 inline-block px-1" dir="ltr">C1 ⊕ C2 = (P1 ⊕ K) ⊕ (P2 ⊕ K) = P1 ⊕ P2</span>.
+                        המפתח מתבטל לחלוטין! ה-XOR של שני הטקסטים הגלויים נשבר בקלות ע"י ניתוח סטטיסטי.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION CONTAINER OTP -->
+            <div id="deep-sim-otp-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 4: SINGLE COMPARATIVE SYNTHESIS TABLE -->
+        <div class="mb-10">
+            <h3 class="text-2xl font-black text-slate-900 mb-4">טבלת השוואה מסכמת: הצפנים ההיסטוריים</h3>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+                <table class="w-full text-right text-xs text-slate-700 border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
+                            <th class="p-3">שם הצופן</th>
+                            <th class="p-3">משפחה וסוג פעולה</th>
+                            <th class="p-3">גודל מרחב מפתחות</th>
+                            <th class="p-3">שיטת פיצוח עיקרית</th>
+                            <th class="p-3">מעמד ואבטחה כיום</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">צופן קיסר (Caesar)</td>
+                            <td class="p-3">החלפה מונו-אלפביתית (היסט קבוע)</td>
+                            <td class="p-3 font-mono">25 (אנגלית) / 21 (עברית)</td>
+                            <td class="p-3">כוח גס מיידי או ניתוח תדירויות</td>
+                            <td class="p-3 text-rose-600 font-bold">אפסית (נשבר תוך שניות)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">צופן ויז'ניר (Vigenère)</td>
+                            <td class="p-3">החלפה פולי-אלפביתית (מילת מפתח)</td>
+                            <td class="p-3 font-mono">עד $26!$ (תמורות מלאות)</td>
+                            <td class="p-3">מבחן קאסיסקי + ניתוח תדירויות</td>
+                            <td class="p-3 text-rose-600 font-bold">שבור ואינו מאובטח מול מחשב</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">צופן גליל (Scytale)</td>
+                            <td class="p-3">תמורה מכנית (ליפוף סביב קוטר)</td>
+                            <td class="p-3 font-mono">מספר קטרי המוט האפשריים</td>
+                            <td class="p-3">ניסוי קטרים שונים של מוט</td>
+                            <td class="p-3 text-rose-600 font-bold">היסטורי בלבד</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold text-slate-900">תמורה טורית (Columnar)</td>
+                            <td class="p-3">תמורה טבלאית (סדר אלפביתי של מפתח)</td>
+                            <td class="p-3 font-mono">$m!$ ($m$ מספר העמודות)</td>
+                            <td class="p-3">חיבור מחדש של צירופי אותיות נפוצים (N-grams)</td>
+                            <td class="p-3 text-rose-600 font-bold">היסטורי בלבד</td>
+                        </tr>
+                        <tr class="bg-emerald-50/50">
+                            <td class="p-3 font-bold text-emerald-950">פנקס חד-פעמי (Vernam OTP)</td>
+                            <td class="p-3">XOR סיביתי עם מפתח אקראי</td>
+                            <td class="p-3 font-mono">$2^{|M|}$ (שווה למסר)</td>
+                            <td class="p-3 text-emerald-800 font-bold">בלתי ניתן לפיצוח מתמטית!</td>
+                            <td class="p-3 text-emerald-700 font-bold">סודיות מושלמת (אך דורש ניהול מפתחות כבד)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TAB FOOTER NAVIGATION -->
+    <div class="w-full flex justify-between items-center pb-8 relative z-50">
+        <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-fundamentals')">
+            <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            <span>הקודם</span>
+        </button>
+        <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-symmetric')">
+            <span>הבא</span>
+            <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+        </button>
+    </div>
+</section>

@@ -1,0 +1,292 @@
+<section id="tab-auth" class="tab-content animate-fade-in" hidden>
+    <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+        
+        <!-- HEADER -->
+        <header class="mb-8 border-b pb-6">
+            <div class="flex items-center gap-3 text-sm font-bold text-teal-600 mb-2">
+                <span class="bg-teal-100 text-teal-800 py-1 px-3 rounded-full">פרק 2 • סעיף 2.6</span>
+                <span>אימות, שלמות ותעודות</span>
+            </div>
+            <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">אימות, שלמות ותעודות דיגיטליות</h2>
+            <p class="text-slate-500 text-lg">תוקף פסיבי מול אקטיבי, פונקציות גיבוב (Hash), תגי MAC ו-CBC-MAC, תעודות CA והמודל ההיברידי של SSL/TLS.</p>
+        </header>
+
+        <!-- TOPIC 1: PASSIVE VS ACTIVE ATTACKERS -->
+        <div class="bg-gradient-to-br from-teal-50 to-slate-50 border-r-4 border-teal-500 p-6 rounded-2xl mb-8 shadow-sm">
+            <h3 class="text-xl font-bold text-teal-950 mb-3 flex items-center gap-2">
+                <span>🛡️</span> מסגור האיום: תוקף פסיבי מול תוקף אקטיבי
+            </h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                עד כה התמקדנו בעיקר בהשגת <strong>סודיות (Confidentiality)</strong>. אולם בעולם הסייבר, התקפות אינן מסתכמות רק בהאזנה:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
+                    <strong class="text-blue-800 text-sm block mb-1">1. תוקף פסיבי (Passive Attacker)</strong>
+                    <p class="text-slate-600 leading-relaxed mb-2">
+                        מצותת לקו התקשורת בלבד מבלי לשנות נתונים. מטרתו היא חשיפת המידע.
+                    </p>
+                    <div class="text-blue-900 font-semibold bg-blue-50 p-2 rounded">
+                        המענה הבלעדי: <strong>הצפנה (Encryption)</strong> המספקת סודיות מלאה.
+                    </div>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-rose-200 shadow-sm">
+                    <strong class="text-rose-800 text-sm block mb-1">2. תוקף אקטיבי (Active Attacker)</strong>
+                    <p class="text-slate-600 leading-relaxed mb-2">
+                        מתערב באופן פעיל בתווך השידור: משנה ביטים בהודעה, מוחק, מזריק נתונים מזויפים או מתחזה לשולח.
+                    </p>
+                    <div class="text-rose-950 font-semibold bg-rose-50 p-2 rounded">
+                        המענה הנדרש: הצפנה לבדה אינה עוזרת! דרוש <strong>בלוק אימות (Authentication Block)</strong> להבטחת שלמות וזהות.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOPIC 2: HASH FUNCTIONS & 3 SECURITY PROPERTIES -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">פונקציות גיבוב (Cryptographic Hash Functions)</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                פונקציית Hash מקבלת קלט בכל גודל אפשרי, ופולטת מחרוזת קצרה באורך קבוע מראש (למשל 256 סיביות ב-SHA-256) המשמשת כ"טביעת אצבע" דיגיטלית ייחודית של המידע.
+            </p>
+
+            <!-- 3 CORE PROPERTIES -->
+            <div class="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm mb-6">
+                <h4 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span>⚡</span> שלוש תכונות האבטחה הקריפטוגרפיות המוחלטות של פונקציית Hash:
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="font-bold text-indigo-700 block mb-1">תכונה 1</span>
+                        <h5 class="text-sm font-bold text-slate-900 mb-2">חד-כיווניות / חסינות לקדם-תמונה (Preimage Resistance)</h5>
+                        <p class="text-slate-600 leading-relaxed">
+                            בהינתן ערך גיבוב $h$, בלתי אפשרי מבחינה חישובית למצוא הודעה $x$ כך ש-$H(x) = h$. פעולה בלתי הפיכה (כמו לנסות להחזיר המבורגר לפרה).
+                        </p>
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="font-bold text-purple-700 block mb-1">תכונה 2</span>
+                        <h5 class="text-sm font-bold text-slate-900 mb-2">חסינות לקדם-תמונה שנייה (Second Preimage Resistance)</h5>
+                        <p class="text-slate-600 leading-relaxed">
+                            בהינתן הודעה ידועה $x$, בלתי אפשרי מעשית למצוא הודעה שונה $y \ne x$ כך ששתיהן יתנו בדיוק את אותו ה-Hash: $H(y) = H(x)$. מונע זיוף חוזים חתומים.
+                        </p>
+                    </div>
+                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="font-bold text-rose-700 block mb-1">תכונה 3</span>
+                        <h5 class="text-sm font-bold text-slate-900 mb-2">חסינות להתנגשויות (Collision Resistance)</h5>
+                        <p class="text-slate-600 leading-relaxed">
+                            הדרישה המחמירה ביותר: בלתי אפשרי למצוא <strong>כל זוג הודעות כלשהו</strong> בעולם ($x \ne y$) כך ש-$H(x) = H(y)$. לפי פרדוקס יום ההולדת, מספיק לבצע כ-$2^{n/2}$ בדיקות כדי למצוא התנגשות אם הפונקציה אינה מתוכננת כראוי.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHA FAMILY -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-6">
+                <div class="p-4 bg-rose-50 rounded-xl border border-rose-200">
+                    <strong class="text-rose-900 font-bold text-sm block mb-1">SHA-1 (160 ביט)</strong>
+                    <p class="text-slate-600 mb-2">פותח בשנות ה-90 ע"י NSA. בשנת 2017 הציגו חוקרי גוגל התנגשות מעשית (SHAttered).</p>
+                    <span class="text-rose-700 font-bold">פסול לחלוטין ואסור לשימוש!</span>
+                </div>
+                <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-300">
+                    <strong class="text-emerald-950 font-bold text-sm block mb-1">SHA-2 (256 / 512 ביט)</strong>
+                    <p class="text-slate-700 mb-2">התקן העולמי הנוכחי (SHA-256). עמוד השדרה של HTTPS, בלוקצ'יין ותעודות דיגיטליות.</p>
+                    <span class="text-emerald-700 font-bold">מאובטח ומומלץ לשימוש מלא כיום.</span>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-200">
+                    <strong class="text-blue-950 font-bold text-sm block mb-1">SHA-3 (Keccak)</strong>
+                    <p class="text-slate-600 mb-2">תקן חדש המבוסס על ארכיטקטורת ספוג (Sponge). מהווה חלופה מבנית למקרה שתימצא חולשה עתידית ב-SHA-2.</p>
+                    <span class="text-blue-700 font-bold">תקן העתיד של NIST.</span>
+                </div>
+            </div>
+
+            <!-- SIMULATION CONTAINER HASH -->
+            <div id="deep-sim-hashing-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 3: MESSAGE AUTHENTICATION - HASH WITH SECRET, MAC & CBC-MAC -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">אימות מסרים סימטרי: Hash עם סוד משותף, MAC ו-CBC-MAC</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                פונקציית Hash גלויה לבדה אינה מוכיחה את זהות השולח (תוקף יכול לשנות את ההודעה ולחשב לה Hash חדש). כדי לספק אימות, יש לשלב מפתח סודי:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- SHARED SECRET HASH -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-base mb-2">1. Hash עם סוד משותף</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            השולח והמקבל חולקים מפתח סודי $K$. השולח משרשר את המפתח להודעה ומחשב את ה-Hash:
+                        </p>
+                        <div class="p-2 bg-white rounded border border-slate-200 font-mono text-xs text-indigo-900 font-bold text-center mb-3" dir="ltr">
+                            Tag = H(M || K)
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            השולח שולח את ההודעה ואת התג (המפתח $K$ לעולם אינו נשלח ברשת!). המקבל משרשר את $K$ שלו, מחשב Hash ומשווה.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- HMAC -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-base mb-2">2. HMAC (Keyed-Hash MAC)</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            תקן תקני מחמיר המונע התקפות הארכת אורך (Length Extension Attacks) ע"י שילוב כפול של המפתח עם ריפוד פנימי וחיצוני ($ipad, opad$):
+                        </p>
+                        <div class="p-2 bg-white rounded border border-slate-200 font-mono text-[11px] text-purple-900 font-bold text-center mb-3" dir="ltr">
+                            HMAC = H( (K ⊕ opad) || H((K ⊕ ipad) || M) )
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            מהיר ביותר ואינו דורש מנוע הצפנה כבד. בשימוש גורף ב-API ובאימות פקטות רשת.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CBC-MAC -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-base mb-2">3. CBC-MAC (מבוסס צופן בלוק)</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            שימוש בצופן בלוק סימטרי (כגון AES) ליצירת תג אימות:
+                        </p>
+                        <div class="p-2 bg-white rounded border border-slate-200 font-mono text-xs text-teal-900 font-bold text-center mb-3" dir="ltr">
+                            MAC = C_n (הבלוק המוצפן האחרון)
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            מצפינים את ההודעה כולה ב-AES-CBC עם מפתח סודי. <strong>הבלוק המוצפן האחרון בלבד ($C_n$) משמש כתג ה-MAC של ההודעה!</strong> מכיוון שב-CBC כל בלוק תלוי בכל הבלוקים שקדמו לו, הבלוק האחרון מכיל "סיכום מעורבל" של כל המסר.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 4: PUBLIC KEY CERTIFICATES & CA LIFECYCLE -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">תעודות דיגיטליות (X.509) ורשות אישורים (CA)</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                כדי לסכל התחזות והתקפות אדם-באמצע (MITM) בהצפנה א-סימטרית, יש צורך בגורם שלישי מהימן המאשר כי מפתח ציבורי מסוים שייך אכן לבעליו החוקיים. זהו תפקידה של רשות האישורים (CA - Certificate Authority).
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- 4 STEPS OF ISSUANCE -->
+                <div class="bg-blue-50/60 p-6 rounded-2xl border border-blue-200">
+                    <h4 class="text-lg font-bold text-blue-950 mb-3 flex items-center gap-2">
+                        <span>📝</span> ארבעת שלבי הנפקת תעודה על ידי CA:
+                    </h4>
+                    <ol class="text-xs text-slate-700 space-y-2.5 list-decimal list-inside">
+                        <li><strong>יצירת מפתחות מקומית:</strong> בעל השרת (בוב) מייצר זוג מפתחות במחשבו: מפתח פרטי ($PR_b$) ומפתח ציבורי ($PU_b$).</li>
+                        <li><strong>שליחת בקשת אישור (CSR):</strong> בוב יוצר בקשת CSR הכוללת את מפתחו הציבורי $PU_b$ ופרטי הזיהוי שלו, ושולח אותה ל-CA.</li>
+                        <li><strong>אימות זהות מחמיר:</strong> ה-CA מאמת באופן עצמאי וחוקי שבוב הוא אכן הבעלים האמיתיים של הדומיין והארגון.</li>
+                        <li><strong>חתימה דיגיטלית של ה-CA:</strong> ה-CA מפיק תעודת תקן X.509 הכוללת את פרטי בוב ו-$PU_b$, וחותם עליה במפתח הפרטי של ה-CA:
+                            <span class="font-mono font-bold text-blue-900 block mt-1" dir="ltr">Signature = Sign(PR_{CA}, H(Certificate))</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- 3 STEPS OF VERIFICATION -->
+                <div class="bg-emerald-50/60 p-6 rounded-2xl border border-emerald-200">
+                    <h4 class="text-lg font-bold text-emerald-950 mb-3 flex items-center gap-2">
+                        <span>🔒</span> שלושת שלבי אימות התעודה על ידי הדפדפן (אליס):
+                    </h4>
+                    <ol class="text-xs text-slate-700 space-y-2.5 list-decimal list-inside">
+                        <li><strong>קבלת התעודה ושליפת מפתח ה-CA:</strong> בעת גלישה לאתר, הדפדפן מקבל את התעודה, ושולף את המפתח הציבורי של ה-CA ($PU_{CA}$) מתוך מאגר שורשי האמון (Root CAs) המובנה במערכת ההפעלה.</li>
+                        <li><strong>פענוח החתימה:</strong> הדפדפן מפענח את חתימת ה-CA בעזרת $PU_{CA}$ המהימן ומשחזר את ה-Hash המקורי של התעודה.</li>
+                        <li><strong>השוואת גיבובים:</strong> הדפדפן מחשב עצמאית את ה-Hash על תוכן התעודה שקיבל. אם שני הערכים זהים בדיוק – התעודה אותנטית, לא שונתה, והמפתח הציבורי שייך בוודאות לשרת!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 5: THE HYBRID CRYPTOSYSTEM (SSL/TLS / HTTPS) -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">הסינתזה המנצחת: המודל ההיברידי של SSL/TLS (איך עובד HTTPS?)</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                בעולם האמיתי איננו בוחרים רק בשיטה אחת, אלא משלבים את כל כלי הקריפטוגרפיה שלמדנו למערכת מושלמת אחת:
+            </p>
+
+            <div class="bg-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+                    <div class="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                        <div>
+                            <span class="text-emerald-400 font-bold block mb-1">שלב 1: אימות זהות</span>
+                            <h4 class="text-base font-bold text-white mb-2">תעודות CA ו-X.509</h4>
+                            <p class="text-slate-300 leading-relaxed">
+                                הדפדפן מאמת את זהות שרת האינטרנט באמצעות תעודת ה-CA שלו. מונע התחזות ומתקפות אדם-באמצע.
+                            </p>
+                        </div>
+                        <div class="text-[10px] text-emerald-400 font-semibold mt-3 pt-2 border-t border-slate-700">
+                            מבטיח אותנטיות ושלמות
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                        <div>
+                            <span class="text-amber-400 font-bold block mb-1">שלב 2: החלפת מפתח סודי</span>
+                            <h4 class="text-base font-bold text-white mb-2">הצפנה א-סימטרית (RSA / DH)</h4>
+                            <p class="text-slate-300 leading-relaxed">
+                                שני הצדדים משתמשים במפתח הציבורי של השרת או בפרוטוקול דיפי-הלמן כדי להסכים בבטחה על <strong>מפתח סשן סימטרי זמני</strong>.
+                            </p>
+                        </div>
+                        <div class="text-[10px] text-amber-400 font-semibold mt-3 pt-2 border-t border-slate-700">
+                            פתרון בעיית הפצת המפתחות
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/90 p-5 rounded-2xl border border-slate-700 flex flex-col justify-between">
+                        <div>
+                            <span class="text-blue-400 font-bold block mb-1">שלב 3: הצפנת תעבורה שוטפת</span>
+                            <h4 class="text-base font-bold text-white mb-2">הצפנה סימטרית מהירה (AES-GCM)</h4>
+                            <p class="text-slate-300 leading-relaxed">
+                                כל המידע השוטף (דפי אינטרנט, תמונות, סיסמאות) מוצפן במהירות שיא באמצעות AES עם מפתח הסשן הזמני שנוצר.
+                            </p>
+                        </div>
+                        <div class="text-[10px] text-blue-400 font-semibold mt-3 pt-2 border-t border-slate-700">
+                            מהירות ויעילות מקסימלית
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 6: RANDOMNESS & DATA AT REST -->
+        <div class="mb-10">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">אקראיות והגנה על נתונים במנוחה</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 text-sm mb-2">מחוללי אקראיות: TRNG מול PRNG</h4>
+                    <ul class="space-y-2 text-slate-600 list-disc list-inside">
+                        <li><strong>TRNG (True Random Number Generator):</strong> אקראיות פיזיקלית אמיתית המבוססת על תופעות טבעיות (רעש תרמי, פוטונים). חיוני ליצירת מפתחות ראשיים ו-OTP.</li>
+                        <li><strong>PRNG (Pseudo-Random Number Generator):</strong> אלגוריתם דטרמיניסטי המייצר זרם מספרים הנראה אקראי סטטיסטית מתוך גרעין (Seed) קצר. משמש למספרי סבב ו-IV.</li>
+                    </ul>
+                </div>
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 text-sm mb-2">הצפנת נתונים במנוחה (Data at Rest)</h4>
+                    <ul class="space-y-2 text-slate-600 list-disc list-inside">
+                        <li><strong>הצפנת דיסק מלאה (FDE - Full Disk Encryption / BitLocker):</strong> כל הסקטורים בכונן מוצפנים פיזית; גניבת המחשב הנייד אינה מאפשרת קריאת מידע ללא מפתח ההתנעה.</li>
+                        <li><strong>הצפנת קבצים ודואר (PGP / GPG):</strong> הצפנה היברידית ברמת הקובץ הבודד המגנה על מסמכים וגיבויים.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TAB FOOTER NAVIGATION -->
+    <div class="w-full flex justify-between items-center pb-8 relative z-50">
+        <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-asymmetric')">
+            <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            <span>הקודם</span>
+        </button>
+        <a class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-sm flex items-center gap-2" href="chapter_3.html">
+            <span>לפרק 3 הבא</span>
+            <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+        </a>
+    </div>
+</section>

@@ -1,0 +1,11 @@
+$lines = Get-Content 'chapter_1.html' -Encoding UTF8
+Write-Host ("Line 2567: " + $lines[2566])
+Write-Host ("Line 2568: " + $lines[2567])
+Write-Host ("Line 2569: " + $lines[2568])
+Write-Host ("Line 3391: " + $lines[3390])
+Write-Host ("Line 3392: " + $lines[3391])
+Write-Host ("Line 3393: " + $lines[3392])
+Write-Host ("Line 3750: " + $lines[3749])
+Write-Host ("Line 3751: " + $lines[3750])
+Write-Host ("Line 3752: " + $lines[3751])
+Write-Host ("Total lines: " + $lines.Count)

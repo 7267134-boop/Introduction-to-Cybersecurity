@@ -1,17 +1,18 @@
 $utf8 = [System.Text.Encoding]::UTF8
-$ch2Path = "chapter_2.html"
-$content = [System.IO.File]::ReadAllText($ch2Path, $utf8)
+$content = [System.IO.File]::ReadAllText("chapter_2.html", $utf8)
 
-$a1 = "(Computational Security)"
-$a2 = '<div id="deep-sim-otp-container"'
-$a3 = '<i class="fas fa-rocket"></i>'
-$a4 = "<!-- SIMULATION: Modes of Operation -->"
-$a5 = "<!-- Tab-asymmetric footer nav -->"
-$a6 = '<div class="mermaid text-center w-full flex justify-center mb-8" dir="ltr">'
+$a1 = "<!-- EXPANDED CONTENT: FUNDAMENTALS, ATTACK MODELS, SHANNON & SECURITY TYPES -->"
+$a2 = "<!-- SNIPPET 1: SCYTALE & TRANSPOSITION SPECIFIC DETAILS (TAB-CLASSICAL) -->"
+$a3 = "<!-- CUSTOM VISUAL DIAGRAM 2.3 -->"
+$a4 = "<!-- CUSTOM VISUAL DIAGRAM 2.4 -->"
+$a5 = "<!-- CUSTOM VISUAL DIAGRAM 2.5 -->"
+$a6_start = "<!-- CHAPTER 2 TAB-AUTH & ASYMMETRIC DEEP ENRICHMENT -->"
+$a6_end = "<!-- NARRATIVE BRIDGE TO CHAPTER 3 -->"
 
-Write-Output "A1: $($content.IndexOf($a1))"
-Write-Output "A2: $($content.IndexOf($a2))"
-Write-Output "A3: $($content.IndexOf($a3))"
-Write-Output "A4: $($content.IndexOf($a4))"
-Write-Output "A5: $($content.IndexOf($a5))"
-Write-Output "A6: $($content.IndexOf($a6))"
+Write-Output ("Anchor 1 found at index: " + $content.IndexOf($a1))
+Write-Output ("Anchor 2 found at index: " + $content.IndexOf($a2))
+Write-Output ("Anchor 3 found at index: " + $content.IndexOf($a3))
+Write-Output ("Anchor 4 found at index: " + $content.IndexOf($a4))
+Write-Output ("Anchor 5 found at index: " + $content.IndexOf($a5))
+Write-Output ("Anchor 6 start found at index: " + $content.IndexOf($a6_start))
+Write-Output ("Anchor 6 end found at index: " + $content.IndexOf($a6_end))

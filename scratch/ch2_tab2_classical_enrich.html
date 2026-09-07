@@ -1,0 +1,52 @@
+<!-- ENRICHED SECTION: CAESAR HEBREW EXAMPLE & VIGENERE KEYSPACE ANALYSIS -->
+<div class="mt-6 p-5 bg-amber-50/90 rounded-2xl border-2 border-amber-200 text-slate-800 text-sm leading-relaxed">
+    <h5 class="font-bold text-amber-950 text-base mb-3 flex items-center gap-2">
+        <span>📜</span>
+        <span>דגשי עומק מהסילבוס: צופן קיסר בעברית ומרחב המפתחות של ויז'ניר</span>
+    </h5>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <!-- CAESAR HEBREW DEEP DIVE -->
+        <div class="p-4 bg-white rounded-xl border border-amber-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-amber-900 text-sm">1. צופן קיסר (Caesar Cipher) באלפבית העברי</strong>
+                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[11px]">היסט קבוע</span>
+            </div>
+            <p class="text-slate-700 mb-2">
+                מבוסס על אותיות הא"ב, כאשר כל אות מתחלפת באות אחרת בהתאם ל-<strong>Offset (היסט)</strong> שנקבע מראש.
+            </p>
+            <div class="p-2.5 bg-amber-100/60 rounded text-amber-950 font-mono text-[11px] mb-3">
+                <strong>דוגמה (היסט של 3 אותיות):</strong><br>
+                • האות <strong>א'</strong> מתחלפת עם האות <strong>ד'</strong> (א &rarr; ב, ג, ד).<br>
+                • האות <strong>ג'</strong> מתחלפת עם האות <strong>ו'</strong> (ג &rarr; ד, ה, ו).
+            </div>
+            <strong class="text-slate-800 block mb-1">כיצד ניתן לפענח הצפנה כזאת?</strong>
+            <ul class="space-y-1.5 list-disc list-inside text-slate-600">
+                <li>
+                    <strong>שיטה 1: חיפוש ממצה (Brute Force)</strong> – מעבר שיטתי על כל האפשרויות. מאחר ומספר ה-offsets מוגבל בכמות האותיות באלפבית (22 בעברית או 26 באנגלית), נתחיל מ-offset 1, נמשיך ל-offset 2 וכו', עד שנגיע לפיענוח של טקסט בעל משמעות.
+                </li>
+                <li>
+                    <strong>שיטה 2: סטטיסטיקה ותדירות אותיות (Frequency Analysis)</strong> – חישוב האות השכיחה ביותר באלפבית (למשל האות 'ה' או 'י' בעברית, 'E' באנגלית), בדיקה איזו אות חוזרת על עצמה הכי הרבה בטקסט המוצפן, והבנת ה-Offset המדויק מתוך ההפרש ביניהן!
+                </li>
+            </ul>
+        </div>
+
+        <!-- VIGENERE DEEP DIVE -->
+        <div class="p-4 bg-white rounded-xl border border-amber-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-amber-900 text-sm">2. צופן ויז'ניר (Vigenère) – כוח גס מול סטטיסטיקה</strong>
+                <span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-bold text-[11px]">פולי-אלפביתי</span>
+            </div>
+            <p class="text-slate-700 mb-2">
+                צופן זה מאפשר מרחב מפתחות עצום הגדול בהרבה מזה של צופן קיסר:
+            </p>
+            <div class="p-2.5 bg-purple-50 rounded text-purple-950 font-mono text-[11px] mb-3 border border-purple-100">
+                למעשה, <strong>כל מילה באורך עד 26 אותיות יכולה לשמש כמפתח</strong>, כך שיש לפחות <strong>26! (עצרת)</strong> אפשרויות שונות למפתח!
+            </div>
+            <div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-rose-950 text-xs">
+                <strong>שבירת המיתוס:</strong><br>
+                על פניו נראה שהצופן חסין לחלוטין. עם זאת, הוא <strong>אולי חסין לחיפוש ממצה (Brute-Force)</strong> עקב מרחב המפתחות הענק, אך הוא <strong>פגיע לחלוטין לניצול תדירויות וסטטיסטיקה</strong> (מבחן קאסיסקי, גילוי מחזוריות אורך המפתח ופירוק לצפני קיסר פשוטים)!
+            </div>
+        </div>
+    </div>
+</div>

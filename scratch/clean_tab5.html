@@ -1,0 +1,299 @@
+<section id="tab-asymmetric" class="tab-content animate-fade-in" hidden>
+    <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+        
+        <!-- HEADER -->
+        <header class="mb-8 border-b pb-6">
+            <div class="flex items-center gap-3 text-sm font-bold text-amber-600 mb-2">
+                <span class="bg-amber-100 text-amber-800 py-1 px-3 rounded-full">פרק 2 • סעיף 2.5</span>
+                <span>הצפנה א-סימטרית ומפתחות</span>
+            </div>
+            <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">הצפנה א-סימטרית וניהול מפתחות</h2>
+            <p class="text-slate-500 text-lg">פתרון בעיית הפצת המפתחות ($O(n^2)$ לעומת $2n$), ארבעת האלגוריתמים (RSA, Diffie-Hellman, ECC, DSS) וחתימות דיגיטליות.</p>
+        </header>
+
+        <!-- TOPIC 1: KEY MANAGEMENT PROBLEM & ASYMMETRIC REVOLUTION -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 border-r-4 border-amber-500 p-6 rounded-2xl mb-8 shadow-sm">
+            <h3 class="text-xl font-bold text-amber-950 mb-3 flex items-center gap-2">
+                <span>🌐</span> מהפכת ניהול המפתחות: מדוע נזקקנו להצפנה א-סימטרית?
+            </h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                להצפנה סימטרית יש חסרון מבני קריטי כשמדובר ברשתות גדולות:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 bg-white rounded-xl border border-amber-200">
+                    <div class="font-bold text-rose-800 text-sm mb-1.5">התרחבות אקספוננציאלית ברשת סימטרית</div>
+                    <p class="text-slate-600 leading-relaxed mb-2">
+                        כדי שכל זוג משתמשים ברשת של $n$ משתתפים יוכל לתקשר באופן סודי וישיר, נדרש מפתח סודי ייחודי לכל זוג. מספר המפתחות הדרוש ברשת הוא:
+                    </p>
+                    <div class="font-mono text-center font-bold text-rose-700 text-sm bg-rose-50 p-1.5 rounded" dir="ltr">
+                        Keys = n(n - 1) / 2 = O(n^2)
+                    </div>
+                    <p class="text-slate-500 mt-2">
+                        ברשת של 1,000 עובדים נדרשים כמעט <strong>חצי מיליון מפתחות סודיים</strong>! ניהול, הפצה ועדכון של כמות כזו הם משימה בלתי אפשרית.
+                    </p>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-emerald-200">
+                    <div class="font-bold text-emerald-800 text-sm mb-1.5">הפתרון הא-סימטרי: רק $2n$ מפתחות לכל הרשת!</div>
+                    <p class="text-slate-600 leading-relaxed mb-2">
+                        בשנת 1976 הציגו דיפי והלמן את רעיון המפתח הציבורי: לכל משתמש יש <strong>זוג מפתחות אחד בלבד</strong> – מפתח ציבורי ($PU$) שפתוח לעולם, ומפתח פרטי ($PR$) שנשמר אצלו בלבד.
+                    </p>
+                    <div class="font-mono text-center font-bold text-emerald-700 text-sm bg-emerald-50 p-1.5 rounded" dir="ltr">
+                        Total Keys = 2n
+                    </div>
+                    <p class="text-slate-500 mt-2">
+                        עבור אותם 1,000 משתמשים נדרשים כעת <strong>2,000 מפתחות בלבד</strong> (1,000 ציבוריים בספר טלפונים, ו-1,000 פרטיים). פתרון אלגנטי של $O(n)$ במקום $O(n^2)$!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOPIC 2: HOW ASYMMETRIC ENCRYPTION WORKS -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-6 pb-2 border-b">איך אליס שולחת הודעה לבוב? (הצפנת מפתח ציבורי)</h3>
+
+            <div class="grid md:grid-cols-4 gap-3 text-center mb-6">
+                <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-2xl">
+                    <div class="text-lg mb-1">👤 אליס</div>
+                    <div class="text-xs text-blue-900 font-bold">1. כותבת הודעה M</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl">
+                    <div class="text-lg mb-1">🔑 מפתח ציבורי של בוב</div>
+                    <div class="text-xs text-emerald-900 font-bold">2. מצפינה עם PU_b</div>
+                    <span class="font-mono text-[10px] text-slate-500">C = E(PU_b, M)</span>
+                </div>
+                <div class="bg-pink-50 border border-pink-200 p-3.5 rounded-2xl">
+                    <div class="text-lg mb-1">🌐 רשת האינטרנט</div>
+                    <div class="text-xs text-pink-900 font-bold">3. שליחת C גלוי</div>
+                    <span class="text-[10px] text-slate-500">האקר רואה רק C</span>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl">
+                    <div class="text-lg mb-1">🛡️ בוב (מפתח פרטי)</div>
+                    <div class="text-xs text-amber-900 font-bold">4. מפענח עם PR_b</div>
+                    <span class="font-mono text-[10px] text-slate-500">M = D(PR_b, C)</span>
+                </div>
+            </div>
+
+            <!-- 6 CONDITIONS -->
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 mb-8">
+                <h4 class="font-bold text-slate-900 text-base mb-3">ששת התנאים המתמטיים שחייב לקיים כל צופן מפתח ציבורי (דיפי והלמן):</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 bg-white rounded-xl border border-slate-200">
+                        <strong>1. קלות יצירה:</strong> קל חישובית לייצר זוג מפתחות ($PU, PR$).
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-slate-200">
+                        <strong>2. קלות הצפנה:</strong> קל ומהיר להצפין טקסט בעזרת המפתח הציבורי של הנמען.
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-slate-200">
+                        <strong>3. קלות פענוח:</strong> קל ומהיר לפענח את הטקסט המוצפן אך ורק בעזרת המפתח הפרטי התואם.
+                    </div>
+                    <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-950">
+                        <strong>4. חסינות מפתח פרטי:</strong> בלתי אפשרי חישובית לחלץ את המפתח הפרטי מתוך המפתח הציבורי הגלוי!
+                    </div>
+                    <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-950">
+                        <strong>5. חסינות ההודעה:</strong> בלתי אפשרי חישובית לשחזר את ההודעה $M$ מתוך $C$ ו-$PU$.
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-xl border border-blue-200 text-blue-950">
+                        <strong>6. הפיכות (רשות):</strong> הצפנה עם מפתח פרטי מאפשרת פענוח עם הציבורי (הבסיס לחתימה דיגיטלית).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 3: FOUR BIG ASYMMETRIC ALGORITHMS -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-black text-slate-900 mb-6 pb-2 border-b">ארבעת האלגוריתמים הא-סימטריים המובילים</h3>
+
+            <div class="space-y-6">
+                <!-- 1. RSA -->
+                <div class="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-200 pb-4 mb-4">
+                        <div>
+                            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">MIT • 1977</span>
+                            <h4 class="text-3xl font-black text-slate-900 mt-1">RSA (Rivest, Shamir, Adleman)</h4>
+                        </div>
+                        <span class="bg-blue-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl self-start md:self-auto">
+                            הצפנה + חתימות + החלפת מפתחות
+                        </span>
+                    </div>
+
+                    <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                        האלגוריתם המפורסם ביותר. נשען על חוסר הסימטריה החישובי שבין כפל לבין פירוק לגורמים: <strong>קל מאוד לכפול שני ראשוניים ענקיים ($P \times Q = N$), אך בלתי אפשרי מעשית לפרק את $N$ בחזרה לגורמיו הראשוניים!</strong>
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                        <div class="p-4 bg-white rounded-xl border border-slate-200">
+                            <strong class="text-slate-800 text-sm block mb-1">הנוסחאות המתמטיות של RSA:</strong>
+                            <div class="space-y-1 font-mono text-indigo-900" dir="ltr">
+                                N = P · Q &nbsp;|&nbsp; φ(N) = (P - 1)(Q - 1)<br>
+                                d · e ≡ 1 (mod φ(N))<br>
+                                <strong>הצפנה:</strong> C = M^e mod N<br>
+                                <strong>פענוח:</strong> M = C^d mod N
+                            </div>
+                        </div>
+                        <div class="p-4 bg-white rounded-xl border border-slate-200">
+                            <strong class="text-slate-800 text-sm block mb-1">זוג המפתחות:</strong>
+                            <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                                <li><strong>מפתח ציבורי:</strong> $PU = \{e, N\}$ (מפורסם ברבים).</li>
+                                <li><strong>מפתח פרטי:</strong> $PR = \{d, N\}$ (סודי ביותר).</li>
+                                <li>אורך מפתח מומלץ כיום: לפחות 2048 או 4096 סיביות.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- RSA 4 ATTACKS -->
+                    <div class="bg-rose-50/70 p-5 rounded-2xl border border-rose-200">
+                        <h5 class="font-bold text-rose-950 text-sm mb-3 flex items-center gap-2">
+                            <span>🛡️</span> ארבעת וקטורי ההתקפה המרכזיים על RSA ודרכי ההתגוננות:
+                        </h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-rose-100 shadow-sm">
+                                <strong class="text-rose-900 block mb-1">1. התקפת כוח גס (Brute-Force על המפתח הפרטי d)</strong>
+                                <p class="text-slate-600 leading-relaxed mb-1">ניסיון שיטתי של כל ערכי $d$ האפשריים.</p>
+                                <div class="text-emerald-700 font-semibold">הגנה: שימוש במפתחות באורך 2048 עד 4096 סיביות, ההופכים סריקה לבלתי אפשרית.</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-rose-100 shadow-sm">
+                                <strong class="text-rose-900 block mb-1">2. פירוק מתמטי לגורמים (Mathematical Factoring of N)</strong>
+                                <p class="text-slate-600 leading-relaxed mb-1">אלגוריתמים מתמטיים (כמו GNFS) המנסים לחלץ את $P$ ו-$Q$ מתוך $N$.</p>
+                                <div class="text-emerald-700 font-semibold">הגנה: בחירת $P$ ו-$Q$ אקראיים אמיתיים, שאינם קרובים זה לזה ומספיק גדולים.</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-rose-100 shadow-sm">
+                                <strong class="text-rose-900 block mb-1">3. התקפות ערוץ צדדי ומדידת זמנים (Side-Channel & Timing Attacks)</strong>
+                                <p class="text-slate-600 leading-relaxed mb-1">מדידת משך הזמן או צריכת החשמל של המעבד בעת ביצוע הפענוח ($C^d$) כדי להסיק על ביטים של $d$.</p>
+                                <div class="text-emerald-700 font-semibold">הגנה: פעולות בזמן קבוע (Constant-Time) או טכניקת ערפול/עיוורון (Blinding).</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-rose-100 shadow-sm">
+                                <strong class="text-rose-900 block mb-1">4. התקפות על דטרמיניזם ללא ריפוד (Textbook RSA / Chosen-Ciphertext)</strong>
+                                <p class="text-slate-600 leading-relaxed mb-1">בהצפנה נאיבית, אותו טקסט $M$ מייצר תמיד אותו $C$, מה שמאפשר השוואות וניחוש תכנים.</p>
+                                <div class="text-emerald-700 font-semibold">הגנה: חובת ריפוד אקראי תקני מחמיר (OAEP - Optimal Asymmetric Encryption Padding).</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DIFFIE-HELLMAN -->
+                <div class="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-200 pb-4 mb-4">
+                        <div>
+                            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full">1976</span>
+                            <h4 class="text-3xl font-black text-slate-900 mt-1">Diffie-Hellman (דיפי-הלמן)</h4>
+                        </div>
+                        <span class="bg-purple-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl self-start md:self-auto">
+                            הסכם מפתחות בלבד (Key Exchange)
+                        </span>
+                    </div>
+
+                    <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                        נועד למטרה אחת ויחידה: <strong>לאפשר לשני צדדים לייצר מפתח סודי סימטרי משותף מעל תווך רשת גלוי</strong>, מבלי שאף מאזין יוכל לחשב אותו! מבוסס על קושי חישוב של <strong>לוגריתם בדיד (Discrete Logarithm)</strong>:
+                    </p>
+
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2 mb-4">
+                        <div class="font-bold text-slate-900">זרימת הפרוטוקול:</div>
+                        <div class="font-mono text-indigo-900" dir="ltr">
+                            אליס שולחת: Y_A = α^{X_A} mod q &nbsp;|&nbsp; בוב שולח: Y_B = α^{X_B} mod q<br>
+                            שני הצדדים מחשבים עצמאית את המפתח המשותף: K = α^{X_A · X_B} mod q
+                        </div>
+                    </div>
+
+                    <!-- MITM ON DH -->
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-xs text-slate-700">
+                        <strong class="text-amber-900 block mb-1">⚠️ נקודת התורפה הקריטית: פגיעות להתקפת אדם-באמצע (Man-in-the-Middle - MITM)!</strong>
+                        <p class="leading-relaxed mb-2">
+                            לפרוטוקול דיפי-הלמן הבסיסי <strong>אין שום מנגנון אימות זהות</strong>. תוקף אקטיבי הנמצא בתווך (Eve) יכול ליירט את $Y_A$ ו-$Y_B$, להתחזות לבוב מול אליס ולהתחזות לאליס מול בוב, ולייצר שני מפתחות נפרדים כך שהוא קורא ועורך את כל התעבורה!
+                        </p>
+                        <div class="text-emerald-800 font-bold">
+                            ההגנה: שילוב חתימות דיגיטליות או תעודות מפתח ציבורי (CA) המאמתות את זהות השולח טרם ביצוע הסכם המפתחות.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. ECC & DSS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- ECC -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full mb-2 inline-block">מודרני ויעיל</span>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2">ECC (הצפנת עקומים אליפטיים)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                משתמש במתמטיקה מורכבת של עקומים אלגבריים במרחב. 
+                            </p>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 mb-3">
+                                <strong>היתרון המכריע:</strong> מעניק אותה רמת אבטחה של RSA במפתחות <strong>זעירים במיוחד</strong>!
+                                <ul class="list-disc list-inside mt-1 text-[11px] text-slate-600">
+                                    <li>מפתח 256 סיביות ב-ECC שווה ערך למפתח 3072 סיביות ב-RSA.</li>
+                                    <li>חיסכון אדיר בזיכרון ובזמן עיבוד – התקן המועדף לסמארטפונים, מכשירי IoT ומסחר מקוון.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DSS -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="bg-slate-200 text-slate-800 text-xs font-bold px-2.5 py-0.5 rounded-full mb-2 inline-block">NIST Standard</span>
+                            <h4 class="text-xl font-bold text-slate-900 mb-2">DSS (Digital Signature Standard)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                תקן ייעודי פדרלי לחתימות דיגיטליות (מבוסס אלגוריתם DSA).
+                            </p>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 mb-3">
+                                <strong>אלגוריתם מומחה בלבד:</strong>
+                                <p class="mt-1 text-slate-600">
+                                    נועד אך ורק לייצור ואימות חתימות דיגיטליות. <strong>אינו תומך בהצפנת בלוקים ואינו תומך בהחלפת מפתחות סודיים!</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 4: DIGITAL SIGNATURES -->
+        <div class="mb-10">
+            <h3 class="text-2xl font-black text-slate-900 mb-4 pb-2 border-b">חתימה דיגיטלית ואי-התכחשות (Digital Signature)</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                חתימה דיגיטלית נוצרת על ידי שילוב של פונקציית גיבוב (Hash) יחד עם הצפנה א-סימטרית. על פי NIST, חתימה דיגיטלית מספקת שלושה שירותי אבטחה:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-6">
+                <div class="p-4 bg-white rounded-xl border border-slate-200 text-center">
+                    <span class="text-xl block mb-1">👤</span>
+                    <strong class="text-slate-800 block mb-1">אימות מקור (Authentication)</strong>
+                    <p class="text-slate-500">הוכחה חד-משמעית שההודעה נחתמה ע"י בעל המפתח הפרטי.</p>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-slate-200 text-center">
+                    <span class="text-xl block mb-1">🛡️</span>
+                    <strong class="text-slate-800 block mb-1">שלמות נתונים (Data Integrity)</strong>
+                    <p class="text-slate-500">הבטחה שהתוכן לא שונה אפילו בביט אחד מהרגע שנחתם.</p>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-slate-200 text-center">
+                    <span class="text-xl block mb-1">⚖️</span>
+                    <strong class="text-slate-800 block mb-1">אי-התכחשות (Non-repudiation)</strong>
+                    <p class="text-slate-500">השולח אינו יכול לטעון בדיעבד "זה לא אני חתמתי".</p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 mb-6">
+                <strong>אזהרה קריטית:</strong> חתימה דיגיטלית <strong>אינה מספקת סודיות!</strong> ההודעה נשלחת כטקסט גלוי לצד החתימה. אם מעוניינים בסודיות, יש להצפין את ההודעה בנפרד בעזרת מפתח ציבורי או מפתח סשן.
+            </div>
+
+            <!-- SIMULATION CONTAINER ASYM -->
+            <div id="deep-sim-asym-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+    </div>
+
+    <!-- TAB FOOTER NAVIGATION -->
+    <div class="w-full flex justify-between items-center pb-8 relative z-50">
+        <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-modes')">
+            <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            <span>הקודם</span>
+        </button>
+        <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-auth')">
+            <span>הבא</span>
+            <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+        </button>
+    </div>
+</section>

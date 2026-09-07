@@ -1,0 +1,84 @@
+<!-- ENRICHED SECTION: MODES OF OPERATION CORE SYLLABUS HIGHLIGHTS -->
+<div class="mt-8 p-6 bg-purple-50/80 rounded-2xl border-2 border-purple-200 text-slate-800 text-sm leading-relaxed">
+    <div class="flex items-center justify-between border-b border-purple-200 pb-3 mb-4">
+        <h4 class="font-bold text-purple-950 text-base flex items-center gap-2">
+            <span>⚙️</span>
+            <span>מצבי פעולה של צופני גוש (Modes of Operation – עמ' 64)</span>
+        </h4>
+        <span class="px-2.5 py-1 bg-purple-200 text-purple-900 rounded-lg text-xs font-bold">סילבוס חובה</span>
+    </div>
+
+    <p class="text-xs text-slate-700 mb-4">
+        <strong>כלל היסוד:</strong> כאשר רוצים להצפין מידע גדול מ-128 ביט, עלינו לחלק את המידע לבלוקים כך שכל אחד מהם הוא בגודל קבוע של 128 ביט. לכן ישנן מספר אפשרויות לחלוקת המידע ולשרשורו:
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <!-- 1. ECB -->
+        <div class="p-4 bg-white rounded-xl border border-rose-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-rose-950 text-sm">1. ECB – Electronic Code Book</strong>
+                <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px]">נאיבי ולא מומלץ</span>
+            </div>
+            <p class="text-slate-700 mb-2 leading-relaxed">
+                ב-ECB <strong>כל בלוק מוצפן בנפרד באותו מפתח</strong>, ללא שום קשר או תלות בבלוקים שלפניו.
+            </p>
+            <div class="p-2.5 bg-rose-50 rounded text-rose-900 mb-2">
+                <strong>החיסרון המרכזי:</strong> אם שני בלוקי מידע זהים בטקסט הגלוי, גם התוצר המוצפן שלהם יהיה זהה לחלוטין! לכן נוצרות תבניות חוזרות שניתן לזהות, מה שמאפשר לתוקף ללמוד על מבנה ההודעה והנתונים.
+            </div>
+            <p class="text-slate-600 text-[11px]">
+                השיטה מהירה ופשוטה ליישום, אך נחשבת לא בטוחה ואינה מומלצת להצפנה של מידע אמיתי.
+            </p>
+        </div>
+
+        <!-- 2. CBC -->
+        <div class="p-4 bg-white rounded-xl border border-indigo-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-indigo-950 text-sm">2. CBC – Cipher Block Chaining</strong>
+                <span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded font-bold text-[10px]">שרשור בלוקים</span>
+            </div>
+            <p class="text-slate-700 mb-2 leading-relaxed">
+                לפני שמצפינים כל בלוק, מבצעים עליו <strong>פעולת XOR עם הבלוק המוצפן הקודם</strong>. הבלוק הראשון מבצע XOR עם ערך רנדומלי שנקרא <strong>IV (Initial Vector – וקטור אתחול)</strong>.
+            </p>
+            <div class="p-2.5 bg-indigo-50 rounded text-indigo-900 mb-2">
+                <strong>היתרון:</strong> גם אם ישנם בלוקים זהים במידע המקורי, תוצאת ההצפנה תהיה שונה לחלוטין בכל פעם!
+            </div>
+            <p class="text-slate-600 text-[11px]">
+                השיטה בטוחה בהרבה מ-ECB, אך תלויה ב-IV ייחודי ו<strong>אינה מתאימה להצפנת זרם (Stream)</strong> כיוון שהיא דורשת בלוקים שלמים וסדרתיים.
+            </p>
+        </div>
+
+        <!-- 3. CFB -->
+        <div class="p-4 bg-white rounded-xl border border-purple-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-purple-950 text-sm">3. CFB – Cipher Feedback</strong>
+                <span class="px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-bold text-[10px]">משוב צופן ל-Stream</span>
+            </div>
+            <p class="text-slate-700 mb-2 leading-relaxed">
+                ב-CFB <strong>לא מצפינים את הטקסט עצמו</strong>, אלא מצפינים את ה-IV או את הפלט הקודם של AES וכך יוצרים פלט שישמש להצפנה.
+            </p>
+            <div class="p-2.5 bg-purple-50 rounded text-purple-900 mb-2">
+                לוקחים חלק מהפלט (למשל 8 ביט) ומבצעים עליו XOR עם המידע כדי לקבל את הבלוק המוצפן. הפלט שהתקבל מוזן חזרה לסבב הבא.
+            </div>
+            <p class="text-slate-600 text-[11px]">
+                לכן ההצפנה תלויה בנתונים ו<strong>מתאימה לזרמי מידע (Stream)</strong>. השיטה מאפשרת להצפין גם נתונים קצרים (כגון הקשות מקלדת), אך דורשת IV ייחודי ו<strong>אסור למחזר אותו!</strong>
+            </p>
+        </div>
+
+        <!-- 4. OFB -->
+        <div class="p-4 bg-white rounded-xl border border-teal-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <strong class="text-teal-950 text-sm">4. OFB – Output Feedback</strong>
+                <span class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded font-bold text-[10px]">משוב פלט ללא שגיאות</span>
+            </div>
+            <p class="text-slate-700 mb-2 leading-relaxed">
+                גם כאן מצפינים את ה-IV, אבל בשונה מ-CFB, הפלט של AES עובר להצפנה נוספת (Feedback) כ<strong>זרם מפתחות קבוע ועצמאי</strong>, ואינו משולב עם המידע המוצפן.
+            </p>
+            <div class="p-2.5 bg-teal-50 rounded text-teal-900 mb-2">
+                הפלט של AES מבצע פעולת XOR ישירה עם המידע הגלוי לקבלת הטקסט המוצפן.
+            </div>
+            <p class="text-slate-600 text-[11px]">
+                מאחר שהטקסט המוצפן אינו מוזן חזרה, <strong>שגיאה בביט משפיעה רק על אותו ביט בודד ואינה מתפשטת!</strong> OFB מתאים במיוחד להצפנת stream (תקשורת רועשת ולוויינים), אך <strong>אסור להשתמש באותו IV יותר מפעם אחת</strong>.
+            </p>
+        </div>
+    </div>
+</div>

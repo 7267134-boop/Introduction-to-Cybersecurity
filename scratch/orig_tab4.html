@@ -1,0 +1,336 @@
+﻿<section id="tab-modes" class="tab-content animate-fade-in" hidden>
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center gap-4">
+                            <div class="bg-indigo-100 text-indigo-600 p-3 rounded-xl shadow-inner"><i class="fas fa-layer-group"></i></div>
+                            מצבי פעולה של צופני גוש
+                        </h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                            <div class="bg-white rounded-3xl relative overflow-hidden">
+                                <h4 class="font-extrabold text-2xl text-slate-800 mb-4 hidden">
+                                    אופני פעולה של צופני בלוקים (Modes of Operation)
+                                </h4>
+                                <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-4xl">
+                                    כשיש לנו מסר ארוך שמחולק למאות בלוקים (למשל סרט שלם), אנחנו לא יכולים סתם להצפין כל בלוק בפני עצמו בעזרת AES. אם נעשה זאת, דפוסים זהים בטקסט המקורי ייצרו דפוסים זהים בטקסט המוצפן (מה שנקרא "הפינגווין של לינוקס"). כדי לפתור זאת, ישנן שיטות (Modes) לשרשר את הבלוקים יחד:
+                                </p>
+                                <div class="grid md:grid-cols-3 gap-6">
+                                    <div class="bg-slate-50 p-6 rounded-2xl shadow-inner border border-slate-200">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg">ECB (Electronic Codebook)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            השיטה הנאיבית. מצפין כל בלוק לחלוטין בנפרד. 
+                                            <br><strong class="text-red-500 mt-2 block">התוצאה:</strong> מסוכן ביותר. דפוסים ויזואליים או מבניים נשמרים. לעולם אין להשתמש בזה למידע שאורכו עולה על בלוק בודד.
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg flex items-center gap-2"><i class="fas fa-link text-indigo-400"></i> CBC (Cipher Block Chaining)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            הגישה החכמה. כל בלוק גלוי מעורבב (בפעולת XOR) עם הבלוק המוצפן הקודם <strong>לפני</strong> שהוא נכנס לאלגוריתם ההצפנה. 
+                                            <br><strong class="text-indigo-600 mt-2 block">התוצאה:</strong> מסתיר דפוסים לחלוטין. כדי להתחיל את השרשרת לבלוק הראשון, משתמשים בוקטור אתחול (IV) אקראי.
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg flex items-center gap-2"><i class="fas fa-stopwatch text-indigo-400"></i> CTR (Counter Mode)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            הגישה המהירה. באופן מבריק, השיטה הזו לא מצפינה את המידע שלנו בכלל! היא מצפינה "מונה" מיוחד שהולך וגדל. התוצאה המוצפנת של המונה מעורבבת עם המידע שלנו.
+                                            <br><strong class="text-indigo-600 mt-2 block">התוצאה:</strong> מאפשרת ביצוע פעולות במקביל (Parallel processing). יעילה במיוחד ונמצאת בשימוש רחב כיום.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 mt-12 shadow-inner max-w-5xl mx-auto">
+                            <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">השוואה חזותית: אופני הפעולה המרכזיים של צופני בלוקים</h3>
+                            <div class="grid md:grid-cols-3 gap-6 text-right">
+                                <!-- ECB -->
+                                <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">לא מומלץ</span>
+                                            <h4 class="font-bold text-red-900 text-lg">ECB</h4>
+                                        </div>
+                                        <p class="text-xs text-red-700 mb-4 font-mono">Electronic Codebook</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-red-200 flex items-center justify-between">
+                                                <span>בלוק גלוי 1</span>
+                                                <span class="text-red-500 font-bold">➔ הצפנה ➔</span>
+                                                <span class="font-mono text-red-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-red-200 flex items-center justify-between">
+                                                <span>בלוק גלוי 2</span>
+                                                <span class="text-red-500 font-bold">➔ הצפנה ➔</span>
+                                                <span class="font-mono text-red-800">C2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-red-200 text-xs text-red-800 font-medium">
+                                        ⚠️ בלוקים זהים מניבים תוצאה מוצפנת זהה! מסוכן למסרים ארוכים.
+                                    </div>
+                                </div>
+
+                                <!-- CBC -->
+                                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">מאובטח</span>
+                                            <h4 class="font-bold text-indigo-900 text-lg">CBC</h4>
+                                        </div>
+                                        <p class="text-xs text-indigo-700 mb-4 font-mono">Cipher Block Chaining</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-indigo-200 flex items-center justify-between">
+                                                <span>IV + בלוק 1</span>
+                                                <span class="text-indigo-600 font-bold">➔ XOR ➔ E</span>
+                                                <span class="font-mono text-indigo-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-indigo-200 flex items-center justify-between">
+                                                <span>C1 + בלוק 2</span>
+                                                <span class="text-indigo-600 font-bold">➔ XOR ➔ E</span>
+                                                <span class="font-mono text-indigo-800">C2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-indigo-200 text-xs text-indigo-800 font-medium">
+                                        🔗 שרשור בלוקים: כל בלוק תלוי בבלוק הקודם שלו. מונע דפוסים.
+                                    </div>
+                                </div>
+
+                                <!-- CTR -->
+                                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">מהיר ומקבילי</span>
+                                            <h4 class="font-bold text-emerald-900 text-lg">CTR</h4>
+                                        </div>
+                                        <p class="text-xs text-emerald-700 mb-4 font-mono">Counter Mode</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-emerald-200 flex items-center justify-between">
+                                                <span>מונה 1 ➔ E</span>
+                                                <span class="text-emerald-600 font-bold">➔ XOR בלוק 1 ➔</span>
+                                                <span class="font-mono text-emerald-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-emerald-200 flex items-center justify-between">
+                                                <span>מונה 2 ➔ E</span>
+                                                <span class="text-emerald-600 font-bold">➔ XOR בלוק 2 ➔</span>
+                                                <span class="font-mono text-emerald-800">C2</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-emerald-200 text-xs text-emerald-800 font-medium">
+                                            ⚡ מפתח מוזרם: הצפנה מקבילית מהירה במיוחד. תומך בגישה אקראית.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- EXPANDED CONTENT: CFB, OFB & 5-WAY COMPARISON MATRIX & CUSTOM VISUAL DIAGRAM 2.4 -->
+                        <div class="mt-12 space-y-8 border-t border-slate-200 pt-8">
+                            <!-- CFB & OFB DETAILED SECTION -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-purple-600">🔄</span>
+                                    <span>צפני משוב: CFB (Cipher Feedback) ו-OFB (Output Feedback)</span>
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                                    במקרים רבים (כגון תקשורת בזמן אמת, שיחות קוליות או תעבורת מקלדת), אנו רוצים להצפין תווים בודדים מייד עם הקלדתם מבלי לחכות לצבירת 16 בתים מלאים של בלוק. שני המצבים הבאים הופכים צופן בלוקים ל<strong>צופן זרם (Stream Cipher)</strong>:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <!-- CFB -->
+                                    <div class="p-5 bg-purple-50/70 border border-purple-200 rounded-xl">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h5 class="font-bold text-purple-950 text-base">CFB (Cipher Feedback)</h5>
+                                            <span class="px-2 py-0.5 bg-purple-200 text-purple-800 text-xs font-bold rounded">משוב טקסט מוצפן</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            הטקסט המוצפן של הבלוק הקודם ($C_{i-1}$) מוזן למנוע ההצפנה $E_K$. התוצאה מחוברת ב-XOR עם הטקסט הגלוי הנוכחי ($P_i$):
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-purple-100 font-mono text-xs text-purple-900 font-bold mb-3" dir="ltr">
+                                            C_i = P_i ⊕ E_K(C_{i-1}) &nbsp;(C_0 = IV)<br>
+                                            P_i = C_i ⊕ E_K(C_{i-1})
+                                        </div>
+                                        <div class="text-[11px] text-purple-900 space-y-1">
+                                            <div><strong>תכונה מרכזית:</strong> שים לב שבפענוח משתמשים בפונקציית ההצפנה $E_K$ ולא בפענוח!</div>
+                                            <div class="text-rose-700"><strong>התפשטות שגיאות (Error Propagation):</strong> שגיאת שידור בביט אחד של $C_i$ הורסת את $P_i$ ומשבשת גם את הבלוק הבא $P_{i+1}$.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- OFB -->
+                                    <div class="p-5 bg-teal-50/70 border border-teal-200 rounded-xl">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h5 class="font-bold text-teal-950 text-base">OFB (Output Feedback)</h5>
+                                            <span class="px-2 py-0.5 bg-teal-200 text-teal-800 text-xs font-bold rounded">משוב פלט עצמאי</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                            מנוע ההצפנה מייצר זרם מפתחות (Keystream) בלתי תלוי לחלוטין בטקסט הגלוי או המוצפן, ע"י הזנה רקורסיבית של הפלט הקודם:
+                                        </p>
+                                        <div class="p-2.5 bg-white rounded border border-teal-100 font-mono text-xs text-teal-900 font-bold mb-3" dir="ltr">
+                                            O_i = E_K(O_{i-1}) &nbsp;(O_0 = IV)<br>
+                                            C_i = P_i ⊕ O_i &nbsp;|&nbsp; P_i = C_i ⊕ O_i
+                                        </div>
+                                        <div class="text-[11px] text-teal-900 space-y-1">
+                                            <div><strong>יתרון אדיר ללוויינים ותקשורת רועשת:</strong> אין התפשטות שגיאות! שגיאה בביט בשידור של $C_i$ גורמת לשגיאה בביט בודד בלבד ב-$P_i$.</div>
+                                            <div><strong>חישוב מקדים:</strong> ניתן לייצר את כל זרם ה-Keystream מראש (Pre-computation) עוד לפני שההודעה נכתבה!</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5-WAY COMPARISON TABLE -->
+                            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm">
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <span class="text-indigo-600">📊</span>
+                                    <span>טבלת השוואה מקיפה: 5 מצבי הפעולה של צופני בלוק</span>
+                                </h4>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-right text-xs text-slate-700 border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
+                                                <th class="p-3">מצב פעולה (Mode)</th>
+                                                <th class="p-3">סוג צופן</th>
+                                                <th class="p-3">דורש ריפוד (Padding)?</th>
+                                                <th class="p-3">מקביליות (Parallel)?</th>
+                                                <th class="p-3">גישה אקראית (Random Access)?</th>
+                                                <th class="p-3">התפשטות שגיאות בשידור</th>
+                                                <th class="p-3">המלצת שימוש</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200">
+                                            <tr class="bg-rose-50/50">
+                                                <td class="p-3 font-bold text-rose-900">ECB</td>
+                                                <td class="p-3">בלוקים עצמאיים</td>
+                                                <td class="p-3">כן</td>
+                                                <td class="p-3 text-emerald-700 font-bold">כן (הצפנה ופענוח)</td>
+                                                <td class="p-3 text-emerald-700 font-bold">כן</td>
+                                                <td class="p-3">בלוק יחיד בלבד</td>
+                                                <td class="p-3 text-rose-700 font-black">❌ אסור למסרים ארוכים!</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-indigo-900">CBC</td>
+                                                <td class="p-3">בלוקים משורשרים</td>
+                                                <td class="p-3">כן</td>
+                                                <td class="p-3 text-slate-600">בפענוח בלבד (לא בהצפנה)</td>
+                                                <td class="p-3">בפענוח בלבד</td>
+                                                <td class="p-3">2 בלוקים (הנוכחי והבא)</td>
+                                                <td class="p-3 text-emerald-700 font-semibold">✓ סטנדרטי ואמין</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-purple-900">CFB</td>
+                                                <td class="p-3">צופן זרם אסינכרוני</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-slate-600">בפענוח בלבד</td>
+                                                <td class="p-3">בפענוח בלבד</td>
+                                                <td class="p-3">משפיע על בלוקים הבאים</td>
+                                                <td class="p-3 text-slate-700">תקשורת תווים בזמן אמת</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-bold text-teal-900">OFB</td>
+                                                <td class="p-3">צופן זרם סינכרוני</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-slate-600">לא (סדרתי)</td>
+                                                <td class="p-3 text-rose-700 font-bold">לא</td>
+                                                <td class="p-3 text-emerald-700 font-bold">ביט בודד (ללא התפשטות!)</td>
+                                                <td class="p-3 text-slate-700">ערוצי תקשורת לווינית ורעש</td>
+                                            </tr>
+                                            <tr class="bg-emerald-50/50">
+                                                <td class="p-3 font-bold text-emerald-950">CTR</td>
+                                                <td class="p-3">צופן זרם מבוסס מונה</td>
+                                                <td class="p-3 text-emerald-700 font-bold">לא</td>
+                                                <td class="p-3 text-emerald-700 font-black">כן! מלא (הצפנה ופענוח)</td>
+                                                <td class="p-3 text-emerald-700 font-black">כן! לכל בלוק ישירות</td>
+                                                <td class="p-3 text-emerald-700 font-bold">ביט בודד (ללא התפשטות!)</td>
+                                                <td class="p-3 text-emerald-800 font-black">⭐ המומלץ ביותר כיום!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- CUSTOM VISUAL DIAGRAM 2.4 -->
+                            <div class="p-6 bg-slate-900 rounded-3xl border-2 border-indigo-500/40 shadow-2xl text-white">
+                                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                                    <div>
+                                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-1">תרשים זרימה אנליטי 2.4</div>
+                                        <h4 class="text-2xl font-black text-white">זרימת נתונים ושרשור: השוואת חמשת מצבי הפעולה (ECB, CBC, CFB, OFB, CTR)</h4>
+                                    </div>
+                                    <span class="bg-indigo-600/30 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-500/40 font-semibold">
+                                        Modes of Operation Flow
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                                    <!-- ECB CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border border-rose-500/40">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-rose-300">
+                                            <span>ECB (נאיבי)</span>
+                                            <span class="text-xs text-rose-400">חשיפת תבניות</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            P_1 ➔ [ E_K ] ➔ C_1<br>
+                                            P_2 ➔ [ E_K ] ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">ללא תלות בין בלוקים, אותה תמונה תחזור על עצמה.</div>
+                                    </div>
+
+                                    <!-- CBC CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border border-blue-500/40">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-blue-300">
+                                            <span>CBC (שרשור ב-XOR)</span>
+                                            <span class="text-xs text-blue-400">תלוי ב-C הקודם</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            (P_1 ⊕ IV) ➔ [ E_K ] ➔ C_1<br>
+                                            (P_2 ⊕ C_1) ➔ [ E_K ] ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">דורש IV אקראי, הסתרת דפוסים מלאה.</div>
+                                    </div>
+
+                                    <!-- CTR CARD -->
+                                    <div class="p-4 bg-slate-800/90 rounded-xl border-2 border-emerald-400/60 shadow-md shadow-emerald-500/10">
+                                        <div class="flex justify-between items-center mb-2 font-bold text-emerald-300">
+                                            <span>CTR (מונה מקבילי)</span>
+                                            <span class="text-xs text-emerald-400">מהיר ומאובטח</span>
+                                        </div>
+                                        <div class="p-2 bg-slate-950 rounded font-mono text-[11px] text-center mb-2">
+                                            [ E_K(Nonce || 1) ] ⊕ P_1 ➔ C_1<br>
+                                            [ E_K(Nonce || 2) ] ⊕ P_2 ➔ C_2
+                                        </div>
+                                        <div class="text-[11px] text-emerald-300">ביצוע בכל הליבות בו-זמנית, אפס עיכוב.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+</section>
+                    <!-- SIMULATION: Modes of Operation -->
+                    <div class="my-10 p-6 bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-3">
+                            <h3 class="text-white font-bold text-xl flex items-center gap-2">
+                                <span class="text-emerald-400">⚙️</span> סימולציה אינטראקטיבית 2.5: מצבי פעולה של צופני גוש (ECB, CBC, CFB, OFB)
+                            </h3>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1 rounded-full border border-emerald-500/30">מעבדת הצפנה חיה</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            התנסו בהצפנת תמונת הפינגווין של לינוקס או טקסט חוזר בכל אחד ממצבי הפעולה. צפו בחשיפת הדפוסים ב-ECB, בהתפשטות שגיאות ב-CBC, ובהבדל בין משוב פלט (OFB) למשוב צופן (CFB).
+                        </p>
+                        <div id="sim-container-modes" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[450px]"></div>
+                    </div>
+                </div>
+
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-symmetric')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-md flex items-center gap-2" onclick="showTab('tab-asymmetric')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section> <!-- End of tab-modes -->
+
+            <!-- TAB 5: Asymmetric Key -->
+            

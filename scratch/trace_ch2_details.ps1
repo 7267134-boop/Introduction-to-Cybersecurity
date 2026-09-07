@@ -1,29 +1,17 @@
-﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$lines = [System.IO.File]::ReadAllLines("chapter_2.html", [System.Text.Encoding]::UTF8)
+$utf8 = [System.Text.Encoding]::UTF8
+$content = [System.IO.File]::ReadAllText("chapter_2.html", $utf8)
 
-function Trace-Section($name, $startLine, $endLine) {
-    Write-Output "--- Tracing $name (lines $startLine-$endLine) ---"
-    $stack = New-Object System.Collections.ArrayList
-    for ($i = $startLine - 1; $i -lt $endLine; $i++) {
-        $matches = [regex]::Matches($lines[$i], '<div\b[^>]*>|</div>', 'IgnoreCase')
-        foreach ($m in $matches) {
-            if ($m.Value -like '</div>*') {
-                if ($stack.Count -gt 0) {
-                    $stack.RemoveAt($stack.Count - 1)
-                } else {
-                    Write-Output "EXTRA </div> at Line $($i+1): $($lines[$i].Trim())"
-                }
-            } else {
-                $null = $stack.Add([PSCustomObject]@{ Line = $i + 1; Tag = $m.Value })
-            }
-        }
-    }
-    Write-Output "Remaining unclosed ($($stack.Count)):"
-    foreach ($item in $stack) {
-        Write-Output "  Line $($item.Line): $($item.Tag)"
-    }
-}
+$a3 = "<!-- CUSTOM VISUAL DIAGRAM 2.3 -->"
+$sec3End = $content.IndexOf("</section>", $content.IndexOf($a3))
+Write-Output "--- SEC 3 END CONTEXT ---"
+Write-Output $content.Substring($sec3End - 60, 80)
 
-Trace-Section "tab-symmetric" 361 747
-Trace-Section "tab-modes" 749 897
-Trace-Section "tab-auth" 1193 1750
+$a4 = "<!-- CUSTOM VISUAL DIAGRAM 2.4 -->"
+$sec4End = $content.IndexOf("</section>", $content.IndexOf($a4))
+Write-Output "--- SEC 4 END CONTEXT ---"
+Write-Output $content.Substring($sec4End - 60, 80)
+
+$a5 = "<!-- CUSTOM VISUAL DIAGRAM 2.5 -->"
+$sec5End = $content.IndexOf("</section>", $content.IndexOf($a5))
+Write-Output "--- SEC 5 END CONTEXT ---"
+Write-Output $content.Substring($sec5End - 60, 80)

@@ -1,0 +1,335 @@
+<section id="tab-fundamentals" class="tab-content active animate-fade-in">
+    <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+        
+        <!-- HEADER -->
+        <header class="mb-8 border-b pb-6">
+            <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
+                <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 2 • סעיף 2.1</span>
+                <span>יסודות הקריפטוגרפיה</span>
+            </div>
+            <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">עקרונות יסוד קריפטוגרפיים</h2>
+            <p class="text-slate-500 text-lg">עקרון קרקהופס, אסטרטגיות פיצוח, עקרונות שנון, סוגי בטיחות ומודלי הצפנה.</p>
+        </header>
+
+        <!-- NARRATIVE CONNECTION: CHAPTER 1 TO CHAPTER 2 -->
+        <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 border-r-4 border-blue-400 p-6 rounded-2xl text-white shadow-md mb-8">
+            <h3 class="text-xl font-bold text-blue-300 mb-2 flex items-center gap-2">
+                <span>🗺️</span> התמונה הגדולה: איך הגענו לכאן מפרק 1?
+            </h3>
+            <p class="text-slate-300 text-base leading-relaxed mb-3">
+                בפרק 1 למדנו שארגונים ומערכות מותקפים ללא הרף, והגדרנו את שלוש מטרות העל של ההגנה: <strong>סודיות (Confidentiality), שלמות (Integrity) וזמינות (Availability)</strong>.
+            </p>
+            <p class="text-slate-300 text-sm leading-relaxed">
+                אבל איך מייצרים סודיות ושלמות בעולם שבו כל כבל רשת או נתב חשופים להאזנה? אי אפשר להציב שומר חמוש ליד כל חוט אינטרנט. הפתרון היחיד הוא <strong>מתמטי</strong>: להפוך את המידע לחידה שרק מי שמחזיק בסוד יש לו את המפתח לפתור אותה. זהו מדע הקריפטוגרפיה. בסעיף זה נניח את עמודי התווך של התחום כולו.
+            </p>
+        </div>
+
+        <p class="text-lg text-slate-700 font-medium leading-relaxed bg-blue-50/50 p-6 rounded-2xl border-r-4 border-blue-500 shadow-sm mb-10">
+            ברוכים הבאים לפרק השני! נפתח את הלימוד במסע לינארי דרך מושגי היסוד: מעקרון הזהב של סודיות המפתח, דרך אסטרטגיות הפיצוח והעקרונות המתמטיים של ערבול ופעפוע, ועד להבחנה בין סודיות מושלמת לאבטחה מעשית.
+        </p>
+
+        <!-- TOPIC 1: KERCKHOFFS PRINCIPLE -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">1</span>
+                <h3 class="text-2xl font-black text-slate-900">עקרון קרקהופס (Kerckhoffs's Principle)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-4">
+                עקרון היסוד החשוב ביותר בקריפטוגרפיה מודרנית, שנוסח במאה ה-19 ע"י אוגוסט קרקהופס, קובע כי:
+                <strong>סודיות המערכת ובטיחותה צריכות להיות תלויות אך ורק בסודיות המפתח, גם אם אלגוריתם ההצפנה כולו ידוע ומפורסם ברבים!</strong>
+            </p>
+
+            <div class="bg-indigo-50/70 border-r-4 border-indigo-500 p-5 rounded-l-2xl text-indigo-950 font-semibold text-base mb-6 shadow-sm">
+                "מערכת הצפנה אינה צריכה לדרוש סודיות, ועליה להיות מסוגלת ליפול לידי האויב מבלי לגרום נזק לביטחון המידע המוצפן – כל עוד המפתח נשמר בסוד."
+            </div>
+
+            <div class="bg-rose-50 border border-rose-200 p-6 rounded-2xl mb-6">
+                <h4 class="text-rose-900 font-bold text-lg mb-2 flex items-center gap-2">
+                    <span>⚠️</span> מדוע הגישה הנגדית – "אבטחה דרך עמימות" (Security through Obscurity) – נדונה תמיד לכישלון?
+                </h4>
+                <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                    אם מערכת הצפנה תלויה בסודיות האלגוריתם (הסתרת הקוד), ברגע שהאלגוריתם ייחשף – ההצפנה תישבר לחלוטין ויהיה צורך להמציא, לפתח ולהטמיע <strong>אלגוריתם חדש לחלוטין בכל המערכות והמכשירים בעולם</strong>. גישה זו נכשלת משלוש סיבות מרכזיות:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 bg-white rounded-xl border border-rose-100 shadow-sm">
+                        <div class="font-bold text-rose-800 text-sm mb-1.5">1. הנדסה לאחור (Reverse Engineering)</div>
+                        <p class="text-slate-600 leading-relaxed">כל קובץ ריצה, שבב חומרה או פרוטוקול רשת שנמסרים ללקוח ניתנים לפירוק וניתוח מעמיק. אי אפשר לשמור אלגוריתם סודי לאורך זמן.</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-rose-100 shadow-sm">
+                        <div class="font-bold text-rose-800 text-sm mb-1.5">2. עלות החלפה בלתי אפשרית</div>
+                        <p class="text-slate-600 leading-relaxed">דליפת אלגוריתם מחייבת החלפת כל התוכנות והחומרה בארגון. לעומת זאת, אם מפתח סודי נחשף – פשוט מחליפים מפתח בשבריר שניה ללא עלות תשתיתית.</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-emerald-200 shadow-sm">
+                        <div class="font-bold text-emerald-800 text-sm mb-1.5">3. כוחה של ביקורת עמיתים פומבית</div>
+                        <p class="text-slate-600 leading-relaxed">כשאלגוריתם מפורסם בציבור (כמו AES), אלפי מתמטיקאים ומומחי סייבר ברחבי העולם תוקפים אותו במשך עשרות שנים. אם הוא שורד – יש לנו ביטחון מוחלט בחוזקו.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION CONTAINER 1 -->
+            <div id="deep-sim-kerckhoffs-container" class="w-full mt-4 mb-4"></div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 2: CRACKING STRATEGIES & ATTACK MODELS -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">2</span>
+                <h3 class="text-2xl font-black text-slate-900">אסטרטגיות פיצוח צפנים (Cracking Strategies)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                כאשר תוקף ניצב מול מידע מוצפן המוצפן באלגוריתם ידוע (בהתאם לעקרון קרקהופס), עומדות לרשותו שתי אסטרטגיות פעולה אפשריות בלבד:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🔨</span> התקפת כוח גס (Brute-Force)
+                        </h4>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md">סריקת מרחב</span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        ניסיון שיטתי ובדיקה עיוורת של <strong>כל המפתחות האפשריים במרחב המפתחות</strong>, בזה אחר זה, עד שמתקבל טקסט קריא והגיוני.
+                    </p>
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1">
+                        <div><strong>ההגנה היחידה מפני התקפה זו:</strong> הגדלת מרחב המפתחות (אורך המפתח בביטים) כך שמספר האפשרויות יהיה כה אסטרונומי ששום מחשב-על לא יוכל לסרוק אותו בזמן סביר.</div>
+                        <div class="text-indigo-600 font-semibold">לדוגמה: מפתח של 128 סיביות מכיל $2^{128}$ אפשרויות – טריליוני שנות חישוב!</div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>🧠</span> ניתוח צפנים (Cryptanalysis / Crypto Analysis)
+                        </h4>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded-md">חולשות מבניות</span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        הגישה המתמטית והאנליטית. ניסיון לגלות את הטקסט הגלוי או לחלץ את המפתח הסודי על ידי <strong>ניצול חולשות מתמטיות, פגמים סטטיסטיים או דפוסים מבניים</strong> באלגוריתם עצמו, ללא צורך בבדיקת כל המפתחות.
+                    </p>
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1">
+                        <div><strong>משמעות הפיצוח:</strong> אם חוקר מוצא קיצור דרך מתמטי שמוצא את המפתח בפחות פעולות מכוח גס מלא – האלגוריתם נחשב ל"שבור" אקדמית!</div>
+                        <div class="text-purple-700 font-semibold">דוגמה: ניתוח תדירויות של אותיות המאפשר לפצח צפנים קלאסיים בשניות.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTACK MODELS SUBSECTION -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h4 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span>🎯</span> ארבעת מודלי התקיפה בקריפטואנליזה (לפי כמות המידע בידי התוקף)
+                </h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                    כאשר בוחנים עמידות של אלגוריתם מול קריפטואנליזה, ממיינים את עוצמת התוקף לארבעה מודלים תקניים מהקל לכבד:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="font-mono font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-800">COA</span>
+                        <div class="font-bold text-slate-800 mt-2 mb-1">Ciphertext-Only</div>
+                        <p class="text-slate-600 leading-relaxed">לתוקף יש גישה אך ורק להודעות מוצפנות שיורטו ברשת. הוא מנסה לפצח ע"י ניתוח סטטיסטי ותדירויות תווים.</p>
+                    </div>
+                    <div class="p-3 bg-blue-50/60 rounded-xl border border-blue-200">
+                        <span class="font-mono font-bold bg-blue-100 px-2 py-0.5 rounded text-blue-800">KPA</span>
+                        <div class="font-bold text-blue-900 mt-2 mb-1">Known-Plaintext</div>
+                        <p class="text-slate-600 leading-relaxed">התוקף מחזיק במספר זוגות ידועים של טקסט גלוי והטקסט המוצפן המתאים לו $(P_i, C_i)$ ומנסה לחלץ את המפתח $K$.</p>
+                    </div>
+                    <div class="p-3 bg-purple-50/60 rounded-xl border border-purple-200">
+                        <span class="font-mono font-bold bg-purple-100 px-2 py-0.5 rounded text-purple-800">CPA</span>
+                        <div class="font-bold text-purple-900 mt-2 mb-1">Chosen-Plaintext</div>
+                        <p class="text-slate-600 leading-relaxed">התוקף יכול לבחור טקסטים גלויים כרצונו, להזינם למכשיר ההצפנה ולקבל את המוצפן (מצב טבעי בהצפנה א-סימטרית).</p>
+                    </div>
+                    <div class="p-3 bg-rose-50/60 rounded-xl border border-rose-200">
+                        <span class="font-mono font-bold bg-rose-100 px-2 py-0.5 rounded text-rose-800">CCA</span>
+                        <div class="font-bold text-rose-900 mt-2 mb-1">Chosen-Ciphertext</div>
+                        <p class="text-slate-600 leading-relaxed">התוקף יכול להזין טקסטים מוצפנים למכונת הפענוח ולקבל את הטקסט הגלוי שלהם. מבחן הזהב של צופן מודרני!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 3: CONFUSION AND DIFFUSION -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">3</span>
+                <h3 class="text-2xl font-black text-slate-900">עקרונות קלוד שנון: ערבול ופעפוע (Confusion & Diffusion)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                בשנת 1949 ניסח קלוד שנון, אבי תורת המידע, את שני העקרונות המתמטיים שחייבים להתקיים בכל צופן חזק כדי לסכל קריפטואנליזה וניתוח סטטיסטי:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- CONFUSION -->
+                <div class="bg-gradient-to-br from-indigo-50 to-blue-50/60 p-6 rounded-2xl border border-indigo-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-indigo-900 flex items-center gap-2">
+                            <span>🔀</span> ערבול (בלבול - Confusion)
+                        </h4>
+                        <span class="text-xs bg-indigo-200 text-indigo-800 font-bold px-2.5 py-1 rounded">החלפה (Substitution)</span>
+                    </div>
+                    <div class="text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <p>
+                            <strong>הגדרה אינטואיטיבית:</strong> החלפת תווים או סיביות באחרים, כך שהקשר בין המפתח לבין הטקסט המוצפן יהיה מסובך ומעורפל ככל האפשר.
+                        </p>
+                        <p>
+                            <strong>הגדרה פורמלית:</strong> הסתרת הקשר הסטטיסטי והאלגברי בין המפתח הסודי ($K$) לבין הטקסט המוצפן ($C$). אם מפתח משתנה בביט אחד, לא ניתן לחזות כיצד ישתנה הפלט.
+                        </p>
+                        <div class="p-3 bg-white/90 rounded-xl border border-indigo-100 text-xs text-indigo-950 font-medium">
+                            <strong>מימוש טכנולוגי בצפנים מודרניים:</strong> תיבות החלפה (S-Boxes - Substitution Boxes) הממירות קבוצות ביטים לפי טבלאות המרה לא-לינאריות מורכבות.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIFFUSION -->
+                <div class="bg-gradient-to-br from-teal-50 to-emerald-50/60 p-6 rounded-2xl border border-teal-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-teal-900 flex items-center gap-2">
+                            <span>🌊</span> פעפוע (פיזור - Diffusion)
+                        </h4>
+                        <span class="text-xs bg-teal-200 text-teal-800 font-bold px-2.5 py-1 rounded">תמורה (Permutation)</span>
+                    </div>
+                    <div class="text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <p>
+                            <strong>הגדרה אינטואיטיבית:</strong> שינוי מיקום של התווים או הסיביות ללא שינוי ערכם, כך שהמבנה והסדר המקורי נהרסים ומתפזרים על פני כל ההודעה.
+                        </p>
+                        <p>
+                            <strong>הגדרה פורמלית:</strong> פיזור המבנה הסטטיסטי של הטקסט הגלוי ($P$) על פני כל הטקסט המוצפן ($C$) כולו, כך שכל ביט של טקסט גלוי ישפיע על ביטים רבים בטקסט המוצפן.
+                        </p>
+                        <div class="p-3 bg-white/90 rounded-xl border border-teal-100 text-xs text-teal-950 font-medium">
+                            <strong>אפקט המפולת (Avalanche Effect):</strong> שינוי של סיבית בודדת אחת בטקסט הגלוי מוביל לשינוי של כ-50% מסיביות הטקסט המוצפן! ממומש ע"י תיבות תמורה (P-Boxes) וערבוב טורים (MixColumns).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 4: SECURITY TYPES - PERFECT VS COMPUTATIONAL -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">4</span>
+                <h3 class="text-2xl font-black text-slate-900">סוגי בטיחות: סודיות מושלמת מול אבטחה חישובית</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                כשאנו מעריכים את עוצמתה של מערכת הצפנה, קיימת הבחנה מתמטית קריטית בין ביטחון תיאורטי מוחלט לבין ביטחון מעשי:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- PERFECT SECRECY -->
+                <div class="bg-emerald-50/70 border-2 border-emerald-300 p-6 rounded-2xl shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-emerald-950">סודיות מושלמת (Perfect Secrecy / Unconditional Security)</h4>
+                        <span class="px-2.5 py-0.5 bg-emerald-600 text-white text-xs font-bold rounded">בלתי שביר</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-4">
+                        מערכת שבה הטקסט המוצפן אינו מספק לתוקף <strong>שום מידע נוסף</strong> על הטקסט הגלוי, אפילו אם לתוקף יש כוח מחשוב אינסופי וזמן אינסופי:
+                    </p>
+                    <div class="p-2.5 bg-white rounded-lg border border-emerald-200 text-center font-mono text-xs text-emerald-900 font-bold mb-4" dir="ltr">
+                        P(M = m | C = c) = P(M = m)
+                    </div>
+                    <div class="bg-white/90 p-4 rounded-xl border border-emerald-200">
+                        <div class="font-bold text-xs text-emerald-900 mb-2">שלושת התנאים המתמטיים המוחלטים לקיומה (One-Time Pad):</div>
+                        <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                            <li><strong>1. מפתח אקראי באמת (Truly Random):</strong> מיוצר ממקור אקראיות פיזיקלי (רעש תרמי/קרינה) ולא נוסחה חישובית.</li>
+                            <li><strong>2. אורך המפתח:</strong> אורך המפתח חייב להיות שווה או ארוך יותר מאורך ההודעה המוצפנת ($|K| \ge |M|$).</li>
+                            <li><strong>3. שימוש חד-פעמי לחלוטין (One-Time):</strong> אסור להצפין בשום אופן שתי הודעות עם אותו מפתח!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- COMPUTATIONAL SECURITY -->
+                <div class="bg-slate-50 border-2 border-slate-300 p-6 rounded-2xl shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xl font-bold text-slate-900">אבטחה חישובית (Computational Security)</h4>
+                        <span class="px-2.5 py-0.5 bg-slate-700 text-white text-xs font-bold rounded">תקן מעשי</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-4">
+                        בטיחות מעשית המבוססת על העובדה שפיצוח הצופן דורש משאבי חישוב וזמן שחורגים מעבר לכל יכולת אנושית או טכנולוגית קיימת.
+                    </p>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 mb-4">
+                        <div class="font-bold text-xs text-slate-800 mb-2">שלושת המאפיינים המעשיים של מערכות אלו:</div>
+                        <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                            <li><strong>1. מפתח ממחולל פסאודו-אקראי (PRNG):</strong> המפתח מיוצר ע"י אלגוריתם מתמטי מתוך גרעין (Seed) קצר.</li>
+                            <li><strong>2. אורך מפתח קצר בהרבה מההודעה:</strong> מפתח קצר (128 או 256 ביט) משמש להצפנת ג'יגה-בייטים של נתונים ($|K| \ll |M|$).</li>
+                            <li><strong>3. שימוש חוזר במפתח:</strong> אותו מפתח משמש להצפנת הודעות ובלוקים רבים.</li>
+                        </ul>
+                    </div>
+                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 font-medium">
+                        <strong>מסקנת יסוד:</strong> כל הצפנים המודרניים בעולם (AES, RSA, ECC) מעניקים <strong>אבטחה חישובית בלבד</strong>! פיצוחם אפשרי תיאורטית בהינתן אינסוף זמן וכוח, אך בלתי ישים מעשית.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 my-8">
+
+        <!-- TOPIC 5: STREAM CIPHERS VS BLOCK CIPHERS -->
+        <div class="mb-10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">5</span>
+                <h3 class="text-2xl font-black text-slate-900">צופן זרם מול צופן בלוק (Stream Cipher vs Block Cipher)</h3>
+            </div>
+            
+            <p class="text-slate-700 text-base leading-relaxed mb-6">
+                בקריפטוגרפיה סימטרית קיימות שתי ארכיטקטורות יסוד לעיבוד והצפנת זרם המידע הגולמי:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span>💧</span> צופן זרם (Stream Cipher)
+                        </h4>
+                        <span class="text-xs bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">רציף</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        מצפין את המידע <strong>סיבית-אחר-סיבית או תו-אחר-תו</strong> ברצף מתמשך. מחולל זרם מפתחות (Keystream) פסאודו-אקראי שמוצמד להודעה באמצעות פעולת XOR פשוטה.
+                    </p>
+                    <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                        <li>מהיר ביותר ואינו דורש זיכרון אגירה (Buffer).</li>
+                        <li>אידיאלי לערוצי תקשורת בזמן אמת (שיחות קול, וידאו, מקלדת).</li>
+                        <li>שגיאה בסיבית מוצפנת פוגעת רק באותה סיבית בטקסט הגלוי (ללא התפשטות שגיאות).</li>
+                    </ul>
+                </div>
+
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span>🧱</span> צופן בלוקים / גוש (Block Cipher)
+                        </h4>
+                        <span class="text-xs bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded">גושים קבועים</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        מחלק את המידע הגלוי למקטעים קבועים בגודל מוגדר מראש (<strong>בלוקים של 64 או 128 סיביות</strong>), ומצפין כל בלוק כמקשה אחת שלמה בעזרת המפתח.
+                    </p>
+                    <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                        <li>אם המסר אינו מתחלק בדיוק בגודל הבלוק, מוסיפים לו ריפוד (Padding).</li>
+                        <li>בסיס התקנים המובילים בעולם: DES (64 ביט) ו-AES (128 ביט).</li>
+                        <li>מחייב שימוש ב"אופני פעולה" (Modes of Operation) להצפנת קבצים ארוכים.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TAB FOOTER NAVIGATION -->
+    <div class="w-full flex justify-between items-center pb-8 relative z-50">
+        <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="chapter_1.html">
+            <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            <span>הקודם</span>
+        </a>
+        <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-classical')">
+            <span>הבא</span>
+            <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+        </button>
+    </div>
+</section>
