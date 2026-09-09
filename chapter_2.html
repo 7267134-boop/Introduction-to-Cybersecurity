@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 
 <head>
@@ -297,7 +297,26 @@
                         </p>
                         
                         <h3 class="text-2xl font-bold text-slate-800 mb-4 mt-8 border-b-2 border-indigo-200 pb-2 inline-block">1. עקרון קרקהופס (Kerckhoffs's Principle)</h3>
-                        <p>עקרון יסוד בקריפטוגרפיה מודרנית שנוסח במאה ה-19, הקובע כי <strong>בטיחות מערכת ההצפנה אינה צריכה להיות תלויה בסודיות האלגוריתם, אלא אך ורק בסודיות המפתח</strong>. כלומר, גם אם התוקף יודע בדיוק כיצד המערכת עובדת, הוא לא יוכל לפענח את המידע ללא המפתח הסודי. עקרון זה עומד בניגוד לגישת "אבטחה דרך עמימות" (Security through Obscurity).</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            עקרון יסוד בקריפטוגרפיה מודרנית שנוסח במאה ה-19, הקובע כי <strong>בטיחות מערכת ההצפנה אינה צריכה להיות תלויה בסודיות האלגוריתם, אלא אך ורק בסודיות המפתח</strong>. כלומר, גם אם התוקף יודע בדיוק כיצד המערכת עובדת, הוא לא יוכל לפענח את המידע ללא המפתח הסודי. עקרון זה עומד בניגוד מוחלט לגישת "אבטחה דרך עמימות" (Security through Obscurity).
+                        </p>
+
+                        <!-- USER EMPHASIS: PRACTICAL BREACH & COMPUTATIONAL SECURITY -->
+                        <div class="mt-4 mb-6 p-5 bg-gradient-to-r from-indigo-50 via-blue-50 to-slate-50 rounded-2xl border-r-4 border-indigo-600 shadow-sm">
+                            <h4 class="text-lg font-bold text-indigo-950 flex items-center gap-2 mb-2">
+                                <i class="fas fa-bullseye text-indigo-600"></i>
+                                <span>הדגש הקריטי: הכל עניין של פריצה מעשית למערכת!</span>
+                            </h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-2">
+                                בקריפטוגרפיה מעשית אנחנו לא מחפשים "חוסר אפשרות מתמטית מוחלטת" שבלתי שבירה גם עוד אינסוף שנים (בטיחות תיאורטית מושלמת קיימת כמעט אך ורק ב-One-Time Pad, והיא אינה מעשית לשימוש יומיומי). 
+                                <strong>כל הפואנטה באבטחת מידע היא מניעת פריצה מעשית למערכת (Computational Security)!</strong>
+                            </p>
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                אם לתוקף חזק המצויד במחשב-על ייקח <span class="text-indigo-900 font-bold underline">מיליון שנה</span> (או אפילו אלף שנה) לנחש את המפתח בכוח גס (Brute-Force) – <span class="bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded border border-emerald-300">מבחינתנו זה סבבה לגמרי!</span> 
+                                המידע המוצפן כבר מזמן יאבד מכל ערך, המערכת מוגנת הרמטית מבחינה יישומית, והפריצה הופכת לחסרת כל היתכנות כלכלית או טכנולוגית.
+                            </p>
+                        </div>
+
                         <div id="deep-sim-kerckhoffs-container" class="w-full mt-8 mb-8"></div>
                         
                         <h3 class="text-2xl font-bold text-slate-800 mb-4 mt-8 border-b-2 border-indigo-200 pb-2 inline-block">2. אסטרטגיות פיצוח</h3>
@@ -314,8 +333,8 @@
                         
                         <h3 class="text-2xl font-bold text-slate-800 mb-4 mt-8 border-b-2 border-indigo-200 pb-2 inline-block">4. סוגי בטיחות</h3>
                         <ul class="list-disc pl-5 rtl:pr-5 space-y-4 marker:text-indigo-500">
-                            <li><strong>בטיחות מלאה (Unconditional Security):</strong> בלתי ניתן לפענוח גם עם משאבי חישוב וזמן אינסופיים (כמו One-Time Pad).</li>
-                            <li><strong>בטיחות חישובית (Computational Security):</strong> בטוח לשימוש מעשי כיוון שעלות או זמן הפיצוח עולים בהרבה על ערך המידע או אורך החיים שלו.</li>
+                            <li><strong>בטיחות מלאה (Unconditional Security):</strong> בלתי ניתן לפענוח גם עם משאבי חישוב וזמן אינסופיים (מתקיים רק כאשר המפתח אקראי לחלוטין, באורך ההודעה ולשימוש חד-פעמי – כגון One-Time Pad).</li>
+                            <li><strong>בטיחות חישובית (Computational Security):</strong> הסטנדרט המודרני של כל עולם הסייבר (AES, RSA, ECC). המערכת נחשבת בטוחה לחלוטין כיוון ש<strong>פריצה מעשית אינה אפשרית</strong> – זמן הפיצוח או כוח המחשוב הנדרש עולים לאין שיעור על ערך המידע או אורך החיים שלו (אם ייקח מיליון שנה לפרוץ בכוח גס – מבחינתנו זה סבבה ומאובטח במאה אחוז!).</li>
                         </ul>
                         <!-- EXPANDED CONTENT: FUNDAMENTALS, ATTACK MODELS, SHANNON & SECURITY TYPES -->
                         <div class="mt-10 space-y-8">
@@ -334,9 +353,9 @@
                                 <p class="text-slate-600 text-sm leading-relaxed mb-4">
                                     עקרון זה עומד בסתירה מוחלטת לגישה הנאיבית המכונה <strong>"אבטחה דרך עמימות" (Security through Obscurity)</strong> – הניסיון להסתיר את אופן פעולת האלגוריתם או התוכנה. מדוע גישת העמימות נכשלת תמיד?
                                 </p>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-rose-700">1. הנדסה לאחור (Reverse Engineering)</div>
+                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-rose-700">1. הנדסה לאחור</div>
                                         <p class="text-slate-600 leading-relaxed">כל תוכנה או חומרה שנמסרת למשתמשים ניתנת לפירוק, ניתוח ובחינת קוד המכונה שלה. אי אפשר לשמור אלגוריתם סודי לאורך זמן.</p>
                                     </div>
                                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
@@ -344,8 +363,12 @@
                                         <p class="text-slate-600 leading-relaxed">אם האלגוריתם הסודי דולף, יש להחליף את כל התוכנות והחומרה בארגון. לעומת זאת, אם מפתח סודי נחשף – פשוט מחליפים מפתח בשבריר שניה.</p>
                                     </div>
                                     <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-emerald-700">3. כוחה של ביקורת עמיתים (Public Scrutiny)</div>
+                                        <div class="font-bold text-slate-800 text-sm mb-1.5 text-emerald-700">3. כוחה של ביקורת עמיתים</div>
                                         <p class="text-slate-600 leading-relaxed">כשאלגוריתם מפורסם בציבור (כמו AES), אלפי מתמטיקאים ומומחי סייבר ברחבי העולם תוקפים אותו במשך שנים. אם הוא שורד – יש לנו ביטחון מלא בחוזקו.</p>
+                                    </div>
+                                    <div class="p-4 bg-indigo-50/80 rounded-xl border border-indigo-200">
+                                        <div class="font-bold text-indigo-900 text-sm mb-1.5">4. פריצה מעשית (סבבה לגמרי!)</div>
+                                        <p class="text-slate-700 leading-relaxed">אין צורך בשבירות קוסמית אינסופית; אם לתוקף ייקח מיליון שנה לפרוץ את המפתח בכוח גס – מבחינתנו המערכת מאובטחת הרמטית בפועל (ביטחון חישובי).</p>
                                     </div>
                                 </div>
                             </div>
@@ -484,10 +507,11 @@
                                                 <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ עמידות בהנדסה לאחור</div>
                                                 <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ ביקורת עמיתים בינלאומית</div>
                                                 <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700">✓ החלפת מפתח מיידית וזולה</div>
+                                                <div class="p-1.5 bg-slate-950/70 rounded border border-slate-700 text-amber-300">✓ מניעת פריצה מעשית (מיליון שנה? סבבה!)</div>
                                             </div>
                                         </div>
                                         <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] text-blue-400 font-semibold">
-                                            הגנה מפני חשיפת האלגוריתם
+                                            הגנה מפני חשיפת האלגוריתם • ביטחון חישובי מעשי
                                         </div>
                                     </div>
 
@@ -995,6 +1019,10 @@
                                         </p>
                                         <p>
                                             האלגוריתם חייב להיות בנוי כך שגם אם לתוקף יש גישה להרבה מאוד טקסטים מוצפנים, ואפילו אם הוא יודע איזה טקסט גלוי יצר אותם (Known-Plaintext Attack), הוא עדיין לא יצליח לנחש או להסיק בצורה מתמטית מהו המפתח הסודי.
+                                        </p>
+                                        <p class="text-blue-200 text-sm bg-blue-900/40 p-3 rounded-xl border border-blue-400/30">
+                                            <i class="fas fa-lightbulb text-yellow-400 ml-1"></i>
+                                            <strong>פריצה מעשית היא שם המשחק:</strong> אין צורך להוכיח חוסר שבירות קוסמית אינסופית; ברגע שניחוש המפתח בכוח גס דורש מיליון שנות חישוב – מבחינתנו זה סבבה ומספק ביטחון מלא (Computational Security).
                                         </p>
                                     </div>
                                 </div>
@@ -1758,7 +1786,7 @@
                         </div>
                         
                         <div class="inline-block bg-teal-100 text-teal-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 mt-12 shadow-sm border border-teal-200">
-                            עמודים 67-69</div>
+                            דרישות יסוד מתמטיות</div>
                         <h2 class="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
                             <div class="bg-amber-100 text-amber-600 p-2 rounded-lg"><i class="fas fa-list-check"></i>
                             </div>
@@ -1966,7 +1994,7 @@
                             <div class="relative z-10 md:w-2/3">
                                 <h2 class="text-3xl font-bold mb-4 text-rose-400">בעיית הפצת המפתחות המזויפים</h2>
                                 <p class="text-slate-300 mb-6 leading-relaxed">
-                                    אנחנו נתקלים כאן (כפי שמוסבר בעמוד 74) בחולשה קריטית בקונספט של מפתח ציבורי: הרי אם כל הפואנטה היא שהמפתח
+                                    אנחנו נתקלים כאן בחולשה קריטית בקונספט של מפתח ציבורי: הרי אם כל הפואנטה היא שהמפתח
                                     מפורסם בחינם לכולם, <strong>איך אליס בכלל יכולה להיות בטוחה שהמפתח הציבורי שכתוב לידו "שייך לבוב",
                                         באמת שייך לבוב?</strong>
                                 </p>
@@ -2226,7 +2254,7 @@
 
                     <div
                         class="inline-block bg-teal-100 text-teal-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 mt-12 shadow-sm border border-teal-200">
-                        עמודים 64-66</div>
+                        קריטריונים תקניים לפונקציות גיבוב</div>
                     <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
                         <div class="bg-cyan-100 text-cyan-600 p-3 rounded-xl shadow-inner"><i class="fas fa-list-ol"></i></div>
                         שש הדרישות מפונקציית גיבוב (Hash) מאובטחת
@@ -2384,7 +2412,7 @@
                     <section class="pt-2">
                         <div
                             class="inline-block bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1 rounded-full mb-3">
-                            עמודים 74-76</div>
+                            תשתיות מפתח ציבורי (PKI)</div>
                         <h2 class="text-3xl font-bold text-slate-900 mb-4 flex items-center gap-3">
                             <div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg"><i
                                     class="fas fa-certificate"></i></div>
@@ -2602,7 +2630,7 @@
 
                     <section class="border-t-2 border-dashed border-slate-200 pt-16 mt-16">
                         <div class="inline-block bg-indigo-100 text-indigo-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-indigo-200">
-                            עמוד 76
+                            הצפנה היברידית
                         </div>
                         <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
                             <div class="bg-indigo-100 text-indigo-600 p-3 rounded-xl shadow-inner"><i
@@ -2635,7 +2663,7 @@
 
                     <section class="border-t-2 border-dashed border-slate-200 pt-16 mt-16">
                         <div class="inline-block bg-cyan-100 text-cyan-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-cyan-200">
-                            עמודים 77-79
+                            יסודות האקראיות הקריפטוגרפית
                         </div>
                         <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
                             <div class="bg-cyan-100 text-cyan-600 p-3 rounded-xl shadow-inner"><i class="fas fa-dice"></i></div>
@@ -2732,7 +2760,7 @@
 
                     <section class="border-t-2 border-dashed border-slate-200 pt-16 pb-12 mt-16">
                         <div class="inline-block bg-slate-200 text-slate-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-slate-300">
-                            עמודים 79-80
+                            אבטחת אחסון נתונים
                         </div>
                         <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
                             <div class="bg-slate-200 text-slate-700 p-3 rounded-xl shadow-inner"><i class="fas fa-hdd"></i></div>
@@ -2807,7 +2835,7 @@
         <div class="flex items-center justify-between border-b border-indigo-100 pb-3 mb-4">
             <h5 class="font-bold text-indigo-950 text-base flex items-center gap-2">
                 <span>🔐</span>
-                <span>ארבעת נתיבי התקיפה המרכזיים על RSA וההגנות (עמ' 669–671)</span>
+                <span>ארבעת נתיבי התקיפה המרכזיים על RSA ושיטות ההגנה</span>
             </h5>
             <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-bold">סילבוס חובה</span>
         </div>
@@ -2842,7 +2870,7 @@
         <div class="flex items-center justify-between border-b border-emerald-100 pb-3 mb-4">
             <h5 class="font-bold text-emerald-950 text-base flex items-center gap-2">
                 <span>🛡️</span>
-                <span>אימות שלמות: CBC-MAC ותהליך 4 השלבים של CA (עמ' 72–75)</span>
+                <span>אימות שלמות: CBC-MAC ותהליך 4 השלבים של רשות אישורים (CA)</span>
             </h5>
             <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-bold">דגשי בחינה</span>
         </div>
@@ -2861,7 +2889,7 @@
         <!-- 4 STEPS OF CERTIFICATE ISSUANCE & 3 STEPS OF VERIFICATION -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <strong class="text-blue-900 text-sm block mb-2">4 שלבי יצירת תעודת מפתח ציבורי ב-CA (עמ' 74):</strong>
+                <strong class="text-blue-900 text-sm block mb-2">4 שלבי יצירת תעודת מפתח ציבורי ב-CA:</strong>
                 <ol class="space-y-1.5 list-decimal list-inside text-slate-700">
                     <li><strong>בקשה:</strong> בוב שולח לרשות האישורים (CA) את פרטי הזיהוי שלו ואת המפתח הציבורי שלו ($PU_{Bob}$).</li>
                     <li><strong>בניית תעודה:</strong> ה-CA מאמת את זהותו ובונה תעודה הכוללת את פרטי בוב, המפתח הציבורי שלו ותוקף התעודה.</li>
