@@ -1,11 +1,15 @@
-$files = Get-ChildItem -Path . -Filter "chapter_*.html"
-foreach ($file in $files) {
-    $text = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
-    $hasKatex = $text.Contains("katex")
-    $hasMathJax = $text.Contains("mathjax") -or $text.Contains("MathJax")
-    $hasAutoRender = $text.Contains("auto-render")
-    $hasDelimiterConfig = $text.Contains("delimiters")
-    Write-Output "$($file.Name) -> KaTeX: $hasKatex | MathJax: $hasMathJax | AutoRender: $hasAutoRender | DelimitersConfig: $hasDelimiterConfig"
+$files = Get-ChildItem -Filter "*.html"
+
+foreach ($f in $files) {
+    $c = [System.IO.File]::ReadAllText($f.FullName)
+    $hasMathJax = $c -match 'mathjax'
+    $hasKaTeX = $c -match 'katex'
+    $hasMathRender = $c -match 'math_render\.js'
+    
+    # Check for math scripts
+    $mathScripts = [regex]::Matches($c, '(?i)<script[^>]*src="[^"]*(mathjax|katex|math_render)[^"]*"[^>]*></script>')
+    $scriptList = ($mathScripts | ForEach-Object { $_.Value }) -join "; "
+    
+    Write-Host "$($f.Name): MathJax=$hasMathJax, KaTeX=$hasKaTeX, math_render=$hasMathRender"
+    if ($scriptList) { Write-Host "  Scripts: $scriptList" }
 }
-$idxText = [System.IO.File]::ReadAllText("index.html", [System.Text.Encoding]::UTF8)
-Write-Output "index.html -> KaTeX: $($idxText.Contains('katex')) | MathJax: $($idxText.Contains('mathjax') -or $idxText.Contains('MathJax'))"

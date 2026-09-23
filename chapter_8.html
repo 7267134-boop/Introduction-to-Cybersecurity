@@ -1,4 +1,4 @@
-﻿﻿﻿<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -2764,7 +2764,7 @@
                         - <strong>ניתוח עומק של פרמטרי HTTP:</strong> סריקת ה-Query Strings, ה-POST Body, ה-Headers, והעוגיות (Cookies).
                         - <strong>זיהוי מתקפות OWASP Top 10:</strong>
                         זיהוי דפוסי SQL Injection (שימוש בגרשים, פסוקיות `UNION`, פונקציות מסד נתונים).
-                        זיהוי דפוסי XSS (תגיות `<script>`, מאפייני `onerror`, סכמות `javascript:`).
+                        זיהוי דפוסי XSS (תגיות `&lt;script&gt;`, מאפייני `onerror`, סכמות `javascript:`).
                         זיהוי Path Traversal (`../../etc/passwd`).
                         זיהוי הזרקת פקודות מערכת (Command Injection: `;`, `&&`, `|`).
                         - <strong>אכיפת הגנות התנהגותיות:</strong> הגבלת קצב בקשות (Rate Limiting להגנה מפני Brute Force על דפי התחברות), זיהוי בוטים וסורקי פגיעות אוטומטיים.
@@ -4166,33 +4166,70 @@
             modal.classList.add('opacity-0', 'pointer-events-none');
         }
 
-        function handleOptionClick(button, isCorrect, expText) {
+        function handleOptionClick(button, isCorrect, expOrTargetId) {
             const parent = button.closest('.q-item-box');
             if (!parent) return;
 
             const buttons = parent.querySelectorAll('.q-option-btn');
-            const feedbackEl = parent.querySelector('.q-feedback-box');
+            const targetEl = expOrTargetId ? document.getElementById(expOrTargetId) : null;
 
-            if (isCorrect) {
+            if (targetEl) {
+                // Format B: Option-specific explanation element by ID
+                parent.querySelectorAll('[id*="_opt"]').forEach(el => el.classList.add('hidden'));
+                targetEl.classList.remove('hidden');
+
                 buttons.forEach(btn => {
                     btn.disabled = true;
-                    if (btn !== button) btn.style.opacity = '0.5';
+                    btn.classList.remove('hover:bg-slate-50', 'border-slate-200');
+                    const icon = btn.querySelector('.opt-icon');
+                    if (btn === button) {
+                        if (isCorrect) {
+                            btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-medium');
+                            if (icon) {
+                                icon.textContent = '✅';
+                                icon.classList.remove('opacity-0');
+                            }
+                        } else {
+                            btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+                            if (icon) {
+                                icon.textContent = '❌';
+                                icon.classList.remove('opacity-0');
+                            }
+                        }
+                    } else {
+                        btn.style.opacity = '0.6';
+                    }
                 });
-                button.className = 'q-option-btn correct';
-                if (feedbackEl) {
-                    feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-medium block animate-fadeIn';
-                    feedbackEl.innerHTML = '<b>כל הכבוד, תשובה נכונה! 🎉</b><br>' + expText;
+
+                if (typeof triggerMathRender === 'function') {
+                    triggerMathRender(targetEl);
                 }
             } else {
-                button.className = 'q-option-btn incorrect';
-                button.disabled = true;
-                if (feedbackEl) {
-                    feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs font-medium block animate-fadeIn';
-                    feedbackEl.innerHTML = '<b>תשובה לא נכונה. נסו שוב או עיינו בהסבר:</b><br>' + expText;
+                // Format A: Injected feedback box
+                const feedbackEl = parent.querySelector('.q-feedback-box');
+
+                if (isCorrect) {
+                    buttons.forEach(btn => {
+                        btn.disabled = true;
+                        if (btn !== button) btn.style.opacity = '0.5';
+                    });
+                    button.className = 'q-option-btn correct';
+                    if (feedbackEl) {
+                        feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-medium block animate-fadeIn';
+                        feedbackEl.innerHTML = '<b>כל הכבוד, תשובה נכונה! 🎉</b><br>' + (expOrTargetId || '');
+                    }
+                } else {
+                    button.className = 'q-option-btn incorrect';
+                    button.disabled = true;
+                    if (feedbackEl) {
+                        feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs font-medium block animate-fadeIn';
+                        feedbackEl.innerHTML = '<b>תשובה לא נכונה. נסו שוב או עיינו בהסבר:</b><br>' + (expOrTargetId || '');
+                    }
                 }
-            }
-            if (window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([feedbackEl]).catch(err => console.log(err.message));
+
+                if (feedbackEl && typeof triggerMathRender === 'function') {
+                    triggerMathRender(feedbackEl);
+                }
             }
         }
 

@@ -1,9 +1,11 @@
-1..8 | ForEach-Object {
-    $f = "chapter_$_.html"
-    $text = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
-    $hasHeebo = $text.Contains("Heebo")
-    $hasFA = $text.Contains("font-awesome") -or $text.Contains("fontawesome")
-    $hasTailwind = $text.Contains("tailwindcss")
-    $hasKatex = $text.Contains("katex")
-    Write-Output "$f -> Heebo: $hasHeebo | FA: $hasFA | Tailwind: $hasTailwind | KaTeX: $hasKatex"
+$files = @("chapter_1.html", "chapter_2.html", "chapter_3.html", "chapter_4.html", "chapter_5.html", "chapter_6.html", "chapter_7.html", "chapter_8.html", "index.html")
+
+foreach ($f in $files) {
+    $c = [System.IO.File]::ReadAllText($f)
+    Write-Host "=== $f ==="
+    $head = [regex]::Match($c, '(?s)<head>([\s\S]*?)</head>').Groups[1].Value
+    $mathLines = ($head -split "`r?`n") | Where-Object { $_ -match "katex|mathjax|math_render" }
+    foreach ($line in $mathLines) {
+        Write-Host "  $($line.Trim())"
+    }
 }
