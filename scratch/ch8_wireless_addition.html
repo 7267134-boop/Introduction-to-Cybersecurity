@@ -1,0 +1,184 @@
+                    <!-- SECTION: LAYER 2 WIRELESS SECURITY (WEP / WPA / WPA2) -->
+                    <div class="my-8 space-y-6 text-slate-700 leading-relaxed text-base">
+                        <div class="border-b-2 border-indigo-200 pb-3">
+                            <div class="flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">
+                                <span>שכבה 2 • Data Link Layer</span>
+                            </div>
+                            <h3 class="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                                <span>📡</span> אבטחת רשתות אלחוטיות (Layer 2): מ-WEP השבורה ועד WPA2 ומתקפת KRACK
+                            </h3>
+                            <p class="text-sm text-slate-500 mt-1">
+                                התווך הפתוח של IEEE 802.11: וקטורי אתחול קצרים, זיהום צופן זרם RC4, אימות Michael ופרוטוקול AES-CCMP בלחיצת היד המרובעת (4-Way Handshake).
+                            </p>
+                        </div>
+
+                        <!-- MOTIVATION / THE OPEN AIR PROBLEM -->
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-r-4 border-amber-500 p-6 rounded-l-2xl shadow-sm">
+                            <h4 class="font-extrabold text-amber-950 text-lg mb-2 flex items-center gap-2">
+                                <span>📻</span> האתגר הייחודי של שכבה 2 באלחוט: תווך פיזי משותף ופתוח לכולם
+                            </h4>
+                            <p class="text-slate-700 leading-relaxed text-sm">
+                                ברשת קווית מסורתית (Ethernet), כדי להאזין לתעבורה התוקף נדרש לחבר כבל פיזי למתג (Switch) בתוך בניין הארגון.
+                                <strong>ברשת אלחוטית (Wi-Fi), התווך הוא גלי רדיו באוויר הפתוח!</strong> כל אדם עם מחשב נייד או סמארטפון בחניון מחוץ לבניין יכול לקלוט כל אות וכל חבילה הנעה באוויר.
+                                לפיכך, אבטחת שכבה 2 (שכבת הקישור) חייבת לספק הצפנה ואימות ברמת החומרה בטרם חבילת ה-IP מועברת לשכבה 3.
+                            </p>
+                        </div>
+
+                        <!-- 3 STANDARDS CARDS: WEP, WPA, WPA2 -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 my-6">
+                            
+                            <!-- WEP CARD -->
+                            <div class="bg-white rounded-2xl border-2 border-rose-300 p-5 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between border-b border-rose-100 pb-2 mb-3">
+                                        <h5 class="font-bold text-rose-950 text-lg">1. תקן WEP (1999)</h5>
+                                        <span class="px-2 py-0.5 bg-rose-100 text-rose-800 text-xs font-bold rounded">שבור לחלוטין ⚠️</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        <strong>Wired Equivalent Privacy:</strong> תקן האבטחה הראשון של 802.11b. נועד לספק הגנה ברמה הדומה לכבל קווי. מבוסס על צופן הזרם <strong>RC4</strong> עם מפתח סימטרי סטטי (40 או 104 סיביות).
+                                    </p>
+                                    
+                                    <div class="space-y-2 text-xs">
+                                        <div class="p-2.5 bg-rose-50/70 rounded-xl border border-rose-200">
+                                            <strong class="text-rose-900 block mb-0.5">① IV זעיר (24 סיביות בלבד):</strong>
+                                            ה-IV נשלח בטקסט גלוי בראש החבילה. מכיוון שיש רק $2^{24} \approx 16.7$ מיליון ערכים, על פי <strong>פרדוקס יום ההולדת</strong> לאחר קליטת כ-$2^{12} = 4,096$ חבילות קיימת הסתברות של 50% לחזרה על אותו IV!
+                                        </div>
+                                        <div class="p-2.5 bg-rose-50/70 rounded-xl border border-rose-200">
+                                            <strong class="text-rose-900 block mb-0.5">② שבירת צופן הזרם (Keystream Reuse):</strong>
+                                            ברגע ששתי חבילות משתמשות באותו IV ובאותו מפתח, פעולת ה-XOR ביניהן מבטלת את מפתח הזרם וחושפת את הטקסטים הגלויים:
+                                            $$C_1 \oplus C_2 = (P_1 \oplus K) \oplus (P_2 \oplus K) = P_1 \oplus P_2$$
+                                        </div>
+                                        <div class="p-2.5 bg-rose-50/70 rounded-xl border border-rose-200">
+                                            <strong class="text-rose-900 block mb-0.5">③ מתקפת FMS (Fluhrer-Mantin-Shamir):</strong>
+                                            חולשה במנגנון תזמון המפתחות (KSA) של RC4 מאפשרת לתוקף שאסף מספר קטן של "IVs חלשים" לשחזר את מפתח ההצפנה כולו בתוך דקות ספורות!
+                                        </div>
+                                        <div class="p-2.5 bg-rose-50/70 rounded-xl border border-rose-200">
+                                            <strong class="text-rose-900 block mb-0.5">④ שינוי תוכן (Bit-Flipping עם CRC-32):</strong>
+                                            בדיקת השלמות (ICV) התבססה על CRC-32 שהוא ליניארי: $CRC(P \oplus \Delta) = CRC(P) \oplus CRC(\Delta)$. תוקף יכול לערוך שדות מוצפנים ולתקן את ה-CRC ללא ידיעת המפתח!
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-2 border-t border-rose-200 text-rose-700 text-[11px] font-bold">
+                                    מסקנה: אסור לשימוש בשום מערכת מודרנית (נפרץ בשניות ב-Aircrack-ng).
+                                </div>
+                            </div>
+
+                            <!-- WPA CARD -->
+                            <div class="bg-white rounded-2xl border-2 border-amber-300 p-5 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between border-b border-amber-100 pb-2 mb-3">
+                                        <h5 class="font-bold text-amber-950 text-lg">2. תקן WPA (2003)</h5>
+                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded">תקן מעבר זמני</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        <strong>Wi-Fi Protected Access:</strong> תקן ביניים מהיר שנועד להציל את העולם מנפילת WEP <strong>מבלי לחייב החלפת כרטיסי רשת ונתבים</strong>. פותח כעדכון תוכנה/קושחה (Firmware) הממשיך להשתמש במעבדי RC4 הקיימים.
+                                    </p>
+                                    
+                                    <div class="space-y-2 text-xs">
+                                        <div class="p-2.5 bg-amber-50/70 rounded-xl border border-amber-200">
+                                            <strong class="text-amber-900 block mb-0.5">① פרוטוקול TKIP:</strong>
+                                            <strong>Temporal Key Integrity Protocol:</strong> עוטף את RC4 בשכבת הגנה חדשה. ה-IV הורחב מ-24 ל-<strong>48 סיביות</strong>, מה שהופך חזרה על IV לבלתי-אפשרית מעשית (מאות שנים בקצב תעבורה מרבי).
+                                        </div>
+                                        <div class="p-2.5 bg-amber-50/70 rounded-xl border border-amber-200">
+                                            <strong class="text-amber-900 block mb-0.5">② ערבוב מפתחות לכל חבילה (Per-Packet Mixing):</strong>
+                                            בניגוד ל-WEP שבו המפתח המשותף הוצמד ישירות ל-IV, ב-TKIP מופעלת פונקציית גיבוב דו-שלבית המערבבת את מפתח הבסיס, ה-IV וכתובת ה-MAC של המשדר. <strong>לכל חבילה נוצר מפתח RC4 ייחודי לחלוטין!</strong>
+                                        </div>
+                                        <div class="p-2.5 bg-amber-50/70 rounded-xl border border-amber-200">
+                                            <strong class="text-amber-900 block mb-0.5">③ קוד שלמות Michael MIC:</strong>
+                                            החלפת ה-CRC-32 הליניארי בקוד אימות הודעה ייעודי (MIC) בן 64 סיביות. מכיוון ש-Michael תוכנן לרוץ על חומרה חלשה ויש לו חולשות קריפטוגרפיות, הוגדר מנגנון נגד: <strong>אם מתגלות 2 שגיאות MIC בתוך 60 שניות, הנתב משבית את כל התקשורת ל-60 שניות ומחליף מפתחות!</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-2 border-t border-amber-200 text-amber-700 text-[11px] font-bold">
+                                    תקן הצלה מוצלח לשעתו, אך הוחלף ב-WPA2 עקב מגבלות ביצועים של RC4.
+                                </div>
+                            </div>
+
+                            <!-- WPA2 CARD -->
+                            <div class="bg-white rounded-2xl border-2 border-emerald-400 p-5 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between border-b border-emerald-100 pb-2 mb-3">
+                                        <h5 class="font-bold text-emerald-950 text-lg">3. תקן WPA2 (IEEE 802.11i)</h5>
+                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-bold rounded">תקן התעשייה המלא 🛡️</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        <strong>תקן האבטחה המודרני המלא:</strong> זנח כליל את RC4 ודרש חומרה חדשה בעלת האצת הצפנה. מתבסס על <strong>AES-CCMP</strong> המספק הצפנה צבאית ואימות חזק.
+                                    </p>
+                                    
+                                    <div class="space-y-2 text-xs">
+                                        <div class="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200">
+                                            <strong class="text-emerald-900 block mb-0.5">① פרוטוקול AES-CCMP:</strong>
+                                            משלב את אלגוריתם AES במצב <strong>Counter Mode (CTR)</strong> לסודיות מהירה, יחד עם <strong>CBC-MAC</strong> לאימות שלמות החבילה ומניעת שינויים.
+                                        </div>
+                                        <div class="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200">
+                                            <strong class="text-emerald-900 block mb-0.5">② שתי תצורות הפעלה:</strong>
+                                            <strong>WPA2-Personal (PSK):</strong> סיסמה משותפת המעובדת עם פונקציית PBKDF2 (4,096 סבבי HMAC-SHA1).<br>
+                                            <strong>WPA2-Enterprise (802.1X):</strong> אימות מול שרת RADIUS מרכזי עם תעודות דיגיטליות ייחודיות לכל עובד.
+                                        </div>
+                                        <div class="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200">
+                                            <strong class="text-emerald-900 block mb-0.5">③ לחיצת היד המרובעת (4-Way Handshake):</strong>
+                                            גוזרת מפתח שיחה זמני (PTK - Pairwise Transient Key) מתוך מפתח האב (PMK), בעזרת ערכים אקראיים מנקודת הגישה (ANonce) ומהתחנה (SNonce) וכתובות ה-MAC.
+                                        </div>
+                                        <div class="p-2.5 bg-rose-50/80 rounded-xl border border-rose-200">
+                                            <strong class="text-rose-900 block mb-0.5">⚠️ מתקפת KRACK (2017):</strong>
+                                            <strong>Key Reinstallation Attack:</strong> פגיעות במכונת המצבים של תקן 802.11i. תוקף שידר שוב ושוב את הודעה 3 בלחיצת היד, וגרם לקליינט להתקין מחדש את מפתח ה-PTK ולאפס את מונה ה-Nonce ל-0! איפוס זה אפשר פענוח ושידור חוזר (Replay) של חבילות. תוקן בעדכון תוכנה.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-2 border-t border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                                    התקן המרכזי והבטוח בעולם (יחד עם הרחבת WPA3 המודרנית).
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- COMPARISON TABLE CARD -->
+                        <div class="overflow-x-auto bg-slate-900 rounded-2xl border border-slate-700 shadow-xl p-5 text-white">
+                            <h4 class="text-base font-bold text-indigo-300 mb-3 flex items-center gap-2">
+                                <span>📊</span> טבלת השוואה הנדסית: WEP לעומת WPA לעומת WPA2
+                            </h4>
+                            <table class="w-full text-xs text-right border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-2.5">פרמטר הנדסי</th>
+                                        <th class="p-2.5 text-rose-300">WEP (802.11b)</th>
+                                        <th class="p-2.5 text-amber-300">WPA (Draft 802.11i)</th>
+                                        <th class="p-2.5 text-emerald-300">WPA2 (IEEE 802.11i)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800 text-slate-300">
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-white">אלגוריתם הצפנה</td>
+                                        <td class="p-2.5 font-mono text-rose-400">RC4 (צופן זרם)</td>
+                                        <td class="p-2.5 font-mono text-amber-400">RC4 עטוף ב-TKIP</td>
+                                        <td class="p-2.5 font-mono text-emerald-400">AES (צופן בלוקים במצב CTR)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-white">אורך וקטור אתחול (IV)</td>
+                                        <td class="p-2.5 font-mono text-rose-400">24 סיביות (סכנת שימוש חוזר)</td>
+                                        <td class="p-2.5 font-mono text-amber-400">48 סיביות (מונע שימוש חוזר)</td>
+                                        <td class="p-2.5 font-mono text-emerald-400">48 סיביות (Packet Number - PN)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-white">ניהול מפתחות</td>
+                                        <td class="p-2.5 text-rose-400">מפתח סטטי קבוע לכל החבילות</td>
+                                        <td class="p-2.5 text-amber-400">ערבוב מפתח דינמי לכל חבילה</td>
+                                        <td class="p-2.5 text-emerald-400">גזירה דינמית ב-4-Way Handshake</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-white">בדיקת שלמות (Integrity)</td>
+                                        <td class="p-2.5 text-rose-400">CRC-32 (ליניארי, פגיע לעריכה)</td>
+                                        <td class="p-2.5 text-amber-400">Michael MIC (64-bit + נעילה)</td>
+                                        <td class="p-2.5 text-emerald-400">CBC-MAC קריפטוגרפי מלא</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2.5 font-bold text-white">סטטוס אבטחה כיום</td>
+                                        <td class="p-2.5 font-bold text-rose-400">שבור לחלוטין (חדיר בתוך דקה)</td>
+                                        <td class="p-2.5 font-bold text-amber-400">מיושן ולא מומלץ (Deprecated)</td>
+                                        <td class="p-2.5 font-bold text-emerald-400">סטנדרט התעשייה המאובטח</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>

@@ -1,0 +1,12 @@
+                        <!-- NAT-TRAVERSAL (NAT-T) CARD -->
+                        <div class="bg-indigo-50/80 border-r-4 border-indigo-600 p-5 rounded-l-2xl my-4 text-sm text-indigo-950 shadow-sm">
+                            <h4 class="font-bold text-indigo-950 text-base mb-1.5 flex items-center gap-2">
+                                <span>🌐</span> פתרון בעיית ה-NAT ב-IPsec: מנגנון NAT Traversal (NAT-T) בפורט UDP 4500
+                            </h4>
+                            <p class="leading-relaxed mb-2 text-xs">
+                                בעוד שפרוטוקול AH אינו מסוגל לעבור דרך נתבי NAT כלל (כי שינוי כתובת ה-IP שובר את ה-ICV), גם פרוטוקול ESP נתקל באתגר חמור כאשר נתב מבצע <strong>Port Address Translation (PAT/NAPT)</strong> – משום של-ESP אין מספרי פורטים בכותרת שהנתב יכול לשנות ולמפות בטבלה שלו!
+                            </p>
+                            <p class="leading-relaxed text-xs">
+                                <strong>הפתרון ההנדסי של התעשייה (RFC 3948):</strong> כאשר שני הקצוות מזהים נתב NAT בדרך (במהלך לחיצת היד של IKE), מופעל מנגנון <strong>NAT-T</strong>. המנגנון אורז (Encapsulates) את כל חבילת ה-ESP המוצפנת בתוך <strong>מעטפת UDP בפורט 4500</strong>. נתב ה-NAT רואה חבילת UDP רגילה לחלוטין, משנה את ה-IP והפורט בחופשיות, וכאשר החבילה מגיעה ליעד, שכבת ה-IPsec מסירה את מעטפת ה-UDP ומפענחת את ה-ESP ללא שום שגיאת שלמות!
+                            </p>
+                        </div>

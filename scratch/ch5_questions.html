@@ -1,0 +1,1191 @@
+<!-- ========================================================================= -->
+<!-- CENTRAL QUESTIONS REPOSITORY FOR CHAPTER 5 -->
+<!-- ========================================================================= -->
+<div id="questions-repo" class="hidden">
+
+    <!-- SUB-CHAPTER 5.1: tab-os-basics -->
+    <div id="questions-tab-os-basics">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות במנגנוני הגנת החומרה במעבד, Dual-Mode Operation וטבעות x86 (Rings 0/3), זיכרון וירטואלי, ביטי הגנה בטבלאות דפים (PTEs), שערי קריאות מערכת (Syscalls), ומתקפת Meltdown עם מנגנון KPTI.
+            </div>
+
+            <!-- Q 5.1.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.1.1: כיצד ממומש מנגנון Dual-Mode Operation ברמת החומרה במעבדי x86, מה מבדיל בין הוראות מיוחסות (Privileged) לרגילות, וכיצד נקבע ה-CPL?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מה מונע מתוכנית פשוטה שכתבת ב-C לגשת ישירות לחומרת הדיסק הקשיח, לכבות את פסיקות המעבד (Interrupts), או לשנות את טבלת דפי הזיכרון של תוכנית אחרת? כיצד המעבד הפיזי אוכף את ההפרדה בין קוד משתמש לקוד קרנל?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מפעל שבו פועלים רגילים עובדים ליד מכונות ספציפיות, אך רק למנהל המשמרת יש מפתח ללוח החשמל הראשי. אם פועל ינסה לגעת בלוח החשמל – תישמע אזעקה והמפעל יקפיא את הפועל מיד. במעבד, ביט חומרה קטן קובע מי עובד כרגע: מנהל (קרנל) או פועל (אפליקציה).
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>טבעות ההגנה (x86 Protection Rings):</strong>
+                        ארכיטקטורת x86 מגדירה 4 טבעות הגנה היררכיות ($0, 1, 2, 3$). מערכות הפעלה מודרניות (Linux, Windows, macOS) משתמשות בשתיים בלבד:
+                        - <strong>Ring 0 (Kernel Mode / Supervisor):</strong> הרשאות מלאות ובלתי מוגבלות לכל רכיבי החומרה, מרחב הכתובות הפיזי, והוראות המעבד.
+                        - <strong>Ring 3 (User Mode):</strong> סביבה מוגבלת ומנוטרת שבה רצות אפליקציות משתמש.
+                        2. <strong>אינדיקטור החומרה - CPL (Current Privilege Level):</strong>
+                        - רמת ההרשאה הנוכחית מאוחסנת בשני הביטים הנמוכים ביותר של אוגר ה-Code Segment ($CS$ register):
+                        $$\text{CPL} = CS \ \& \ \text{0x03}$$
+                        - אם $\text{CPL} = 00_2$, המעבד נמצא ב-Ring 0; אם $\text{CPL} = 11_2$, המעבד נמצא ב-Ring 3.
+                        3. <strong>הוראות מיוחסות (Privileged Instructions):</strong>
+                        הוראות מעבד מסוימות מורשות לביצוע אך ורק כאשר $\text{CPL} = 0$:
+                        - שליטה בפסיקות: `cli` (Clear Interrupts), `sti` (Set Interrupts).
+                        - טעינת טבלאות זיכרון ומערכת: `mov cr3, reg` (החלפת מרחב כתובות), `lidt` (טעינת טבלת פסיקות), `lgdt` (טעינת GDT).
+                        - עצירת מעבד: `hlt`.
+                        - אם תוכנית ב-Ring 3 תנסה לבצע אחת מהוראות אלו, המעבד חוסם את הביצוע ומייצר פסיקת חומרה מיידית: **General Protection Fault (#GP - Exception 13)**, מה שגורם לקריסת התהליך (Segmentation Fault).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אוגר ה-$CS$ אינו ניתן לכתיבה ישירה ע''י פקודת `mov cs, ax`. הדרך היחידה לשנות CPL היא באמצעות שערי חומרה מבוקרים בלבד (Syscall, Interrupt, Call Gate).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Dual-Mode נאכף ע''י אוגר $CS$ (ביטי CPL). ביצוע הוראה מיוחסת ב-Ring 3 מייצר General Protection Fault ומבטיח בידוד מוחלט.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.1.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.1.2: כיצד מנגנון הדפדוף (Paging) וה-MMU אוכפים הגנת זיכרון, ומהם תפקידי הביטים U/S, R/W ו-NX/DEP ברשומת טבלת הדפים (PTE)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> לכל תהליך במערכת 64-ביט יש מרחב כתובות וירטואלי ענק (תיאורטית $2^{64}$, מעשית 48/52 ביט). כיצד יחידת ה-MMU של המעבד מתרגמת כתובות אלו לזיכרון פיזי, וכיצד ביטי בקרה בודדים בכל דף (Page) מונעים קריאת קוד קרנל והרצת Shellcode מהמחסנית?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו שכל תושב בעיר מקבל ספר טלפונים פיקטיבי שבו הכתובות רשומות כ"רחוב הראשי 1 עד 1000". שוטר ה-MMU יושב בתווך ומחזיק מילון תרגום שממפה את "הרחוב הראשי" לבתים אמיתיים בעולם. אם התושב מנסה לגשת לבית שמוגדר כ"שטח צבאי סגור" – השוטר עוצר אותו במקום!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>תרגום רב-שלבי ע''י ה-MMU (4-Level Paging ב-x86-64):</strong>
+                        - כתובת וירטואלית מתפרקת ל-PML4, PDPT, PD, PT, ו-Offset בתוך דף בגודל 4KB.
+                        - בכל שלב במעבר העץ נבדקת רשומת דף (Page Table Entry - PTE).
+                        2. <strong>ביטי ההגנה הקריטיים ב-PTE:</strong>
+                        - <strong>ביט 0: Present (P):</strong> האם הדף נמצא בזיכרון ה-RAM הפיזי ($P=1$) או שנזרק לדיסק ב-Swap ($P=0$). גישה לדף עם $P=0$ מייצרת פסיקת **Page Fault (#PF)**.
+                        - <strong>ביט 1: Read/Write (R/W):</strong> אם $R/W = 0$, הדף הוא קריאה בלבד (Read-Only). כל ניסיון כתיבה מייצר Page Fault מיידי (שימושי לקוד תוכנה ולמנגנוני Copy-on-Write).
+                        - <strong>ביט 2: User/Supervisor (U/S):</strong> אם $U/S = 0$, הדף שייך לקרנל (Supervisor); קוד ב-Ring 3 אינו רשאי לגשת אליו כלל! אם $U/S = 1$, הדף נגיש למשתמש.
+                        - <strong>ביט 63: No-Execute / Execute-Disable (NX / XD / DEP):</strong>
+                          - מונע הרצת קוד מדפי נתונים (כגון מחסנית ה-Stack או ה-Heap).
+                          - אם ה-Instruction Pointer ($RIP$) מופנה לכתובת בדף שבו ביט ה-NX דלוק, המעבד מסרב לטעון את ההוראות ומייצר Page Fault. זהו הבסיס ל-Data Execution Prevention (DEP)!
+                        3. <strong>מטמון ה-TLB (Translation Lookaside Buffer):</strong>
+                        מטמון מהיר במעבד ששומר תרגומי כתובות אחרונים. החלפת מרחב כתובות דורשת טיהור TLB (TLB Flush) או שימוש ב-PCID למניעת זליגות זיכרון בין תהליכים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם דף מוגדר כ-Writable וגם כ-Executable ($W \oplus X$ מופר), תוקף שמנצל גלישת חוצץ יכול להזריק קוד למחסנית ולהריצו ישירות. DEP אוכף את העיקרון: דף זיכרון יכול להיות כתיב או בר-הרצה, אך לעולם לא שניהם יחד.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: הגנת זיכרון נאכפת ע''י ה-MMU ברמת הדף: ביט U/S מונע גישת משתמש לקרנל, ביט R/W מונע דריסה, וביט NX מונע הרצת Shellcode (DEP).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.1.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.1.3: כיצד מתבצע מעבר מבוקר מ-User Mode ל-Kernel Mode בעת ביצוע System Call, ומדוע אסור לאפשר למשתמש לקפוץ לכל כתובת בקרנל?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר תוכנית רוצה לפתוח קובץ (`open()`) או לשלוח מידע ברשת (`send()`), היא חייבת לבקש מהקרנל לבצע זאת עבורה. מדוע התוכנית אינה יכולה לבצע קריאת פונקציה פשוטה (`call 0xffffffff81001234`) אל תוך קוד הקרנל, וכיצד מנגנון שערי החומרה (Syscall Gates) מונע פריצות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם תרצה להיכנס לשגרירות זרה מאובטחת, אינך יכול לטפס על הגדר בכל נקודה שתרצה (קפיצה ישירה). ישנו שער כניסה רשמי יחיד שבו יושב שומר חמוש. אתה מציג תעודה ובקשה מוגדרת, השומר בודק את הניירת שלך, מכניס אותך דרך השער המאובטח ומלווה אותך.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>סכנת הקפיצה השרירותית (Arbitrary Jump):</strong>
+                        אם תוכנית ב-User Mode הייתה יכולה לקפוץ לכל כתובת בקרנל, היא הייתה קופצת **אחרי** בדיקות האבטחה (Security Checks) ומבצעת ישירות את הפקודות המיוחסות, ובכך עוקפת לחלוטין את כל מנגנוני בקרת הגישה.
+                        2. <strong>שערי כניסה יחידים ומבוקרים (System Call Gates):</strong>
+                        - בעבר: פסיקת תוכנה `int 0x80` דרך טבלת הפסיקות (Interrupt Descriptor Table - IDT).
+                        - במעבדים מודרניים: הוראות ייעודיות ומהירות `syscall` / `sysret` (ב-x86-64) או `sysenter` / `sysexit` (ב-x86-32).
+                        3. <strong>רצף המעבר האטומי בחומרה בעת הרצת `syscall`:</strong>
+                        - המעבד שומר את ה-$RIP$ של המשתמש באוגר $RCX$, ואת ה-Flags באוגר $R11$.
+                        - המעבד מעלה אוטומטית את ההרשאה ל-Ring 0 ($\text{CPL} \gets 0$).
+                        - המעבד טוען ל-$RIP$ כתובת קבועה מראש הנמצאת באוגר מודל מיוחד: **$MSR\_LSTAR$** (המצביע לשער הכניסה של הקרנל, למשל `entry_SYSCALL_64`).
+                        - <strong>החלפת מחסנית אטומית:</strong> הקרנל מחליף מיד את מחסנית המשתמש ($RSP$) במחסנית קרנל ייעודית ומאובטחת (Kernel Stack) באמצעות הוראת `swapgs`. אסור לקרנל להשתמש במחסנית המשתמש מחשש להזרקות קוד ומרוצי נתונים!
+                        - הקרנל מחלץ את מספר הקריאה מאוגר $RAX$, בודק את תקינות הפרמטרים (Pointer Validation), ומפנה לפונקציה המתאימה בטבלת ה-`sys_call_table`.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        פגיעות Time-of-Check to Time-of-Use (TOCTOU): אם הקרנל קורא מצביע מזיכרון המשתמש, בודק אותו, ואז קורא אותו שוב מאוחר יותר – תהליך משתמש מקבילי יכול לשנות את הזיכרון בין הבדיקה לשימוש! לכן הקרנל מעתיק תמיד נתוני משתמש למחסנית הקרנל (`copy_from_user`) לפני הבדיקה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: `syscall` מעביר ל-Ring 0 בכתובת קבועה מראש ($MSR\_LSTAR$), מחליף מחסנית, ומנתב דרך `sys_call_table`. קפיצה שרירותית לקרנל חסומה בחומרה.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.1.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.1.4: כיצד מבטיח מנגנון החלפת ההקשר (Context Switching) בידוד מלא בין תהליכים, ומה תפקידו של אוגר CR3?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> על אותו מעבד רצים במקביל עשרות תהליכים שונים (למשל דפדפן, עורך קוד, ותוכנה זדונית). כולם משתמשים באותן כתובות וירטואליות בדיוק (למשל `0x00400000`). כיצד מערכת ההפעלה מבטיחה שאף תהליך לא יוכל להציץ לזיכרון של תהליך אחר, ומה קורה ברמת המעבד בעת Context Switch?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על שחקן תיאטרון שמגלם שתי דמויות שונות באותה הצגה. כשהוא יורד אל מאחורי הקלעים, הוא מחליף את כל התחפושת, המסכה והתסריט שלו (ההקשר), ועולה שוב לבמה כדמות חדשה לחלוטין. הקהל (המעבד) רואה עולם שונה לגמרי בכל פעם שהשחקן מתחלף.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מבנה ה-Process Control Block (PCB):</strong>
+                        - עבור כל תהליך במערכת, הקרנל מתחזק מבנה נתונים בזיכרון (`struct task_struct` בלינוקס, `EPROCESS` ב-Windows).
+                        - ה-PCB מכיל: ערכי כל אוגרי המעבד ($RAX, RBX, RSP, RIP, \dots$), מצב ה-FPU/SSE/AVX, טבלת מזהי קבצים פתוחים (File Descriptors), והכתובת הפיזית של טבלת הדפים הראשית.
+                        2. <strong>תפקידו של אוגר CR3:</strong>
+                        - אוגר הבקרה $CR3$ במעבד מצביע לכתובת הפיזית ב-RAM של טבלת הדפים הבסיסית (PML4) של התהליך הרץ כעת:
+                        $$CR3 \to \text{Physical Address of Process Page Table}$$
+                        - כל עוד $CR3$ מצביע על טבלת דפים של תהליך $A$, המעבד פיזית **אינו מסוגל** למפות אף כתובת השייכת לתהליך $B$ (אלא אם הוגדר זיכרון משותף מפורש ע''י הקרנל).
+                        3. <strong>שלבי ה-Context Switch:</strong>
+                        - פסיקת שעון (Timer Interrupt) מפקיעה את השליטה ומעבירה את המעבד למתזמן הקרנל (Scheduler).
+                        - הקרנל שומר את כל אוגרי תהליך $A$ בתוך ה-PCB שלו.
+                        - הקרנל בוחר את תהליך $B$ ומחליף את ערך $CR3$:
+                          $$\text{mov cr3, } \text{PCB}_B.\text{cr3\_value}$$
+                        - פעולה זו מחליפה את כל עולם הזיכרון של המעבד בהרף עין!
+                        - הקרנל משחזר את אוגרי תהליך $B$ מה-PCB שלו ומבצע `iretq` או `sysret` לחזרה ל-Ring 3.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        טעינת $CR3$ גורמת כברירת מחדל לטיהור כל רשומות ה-TLB (מחיקת מטמון התרגומים), מה שגורם להאטה זמנית בביצועים (TLB Misses). מעבדים חדישים משתמשים ב-PCID (Process Context ID) של 12 ביט כדי לאפשר ל-TLB להחזיק תרגומים של מספר תהליכים במקביל ללא צורך בטיהור.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: בידוד תהליכים מושג ע''י החלפת אוגר $CR3$ בעת Context Switch, מה שמנתב את ה-MMU לטבלת דפים נפרדת לחלוטין עבור כל תהליך.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.1.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.1.5: כיצד פריצת Meltdown (2018) עקפה את הגנת הזיכרון באמצעות Speculative Execution, וכיצד מנגנון KPTI פותר זאת?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> במשך עשרות שנים מיפו מערכות הפעלה את כל זיכרון הקרנל לתוך החצי העליון של מרחב הכתובות של כל תהליך משתמש, כשהוא מוגן ע''י ביט $U/S = 0$. בינואר 2018 התגלתה פרצת Meltdown, שאפשרה לכל תוכנית משתמש פשוטה לקרוא את כל זיכרון הקרנל בתוך שניות! כיצד ביצוע ספקולטיבי שבר את ההגנה, וכיצד KPTI הציל את המצב?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> מעבדים מודרניים פועלים כמו שחמטאי שמנחש מהלכים קדימה כדי לחסוך זמן. אם השחמטאי מדלג ספקולטיבית מעל בדיקת אבטחה, קורא סוד מהקרנל ומשתמש בו כדי לגעת במגירה במטבח (Cache), גם אם המעבד מבין בדיעבד שאסור היה לקרוא את הסוד ומבטל את הפעולה – המגירה במטבח נשארה פתוחה! התוקף רק צריך לבדוק איזו מגירה נפתחה מהר יותר כדי לדעת מה היה הסוד.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>אנטומיה של מתקפת Meltdown (CVE-2017-5754):</strong>
+                        - קוד התקיפה מבצע קריאה לא חוקית מכתובת קרנל סודית:
+                          ```c
+                          // x86 assembly conceptual snippet
+                          char secret = *(char *)kernel_address; // Raises #PF exception!
+                          int dummy = probe_array[secret * 4096];
+                          ```
+                        - <em>ביצוע ספקולטיבי ולא מסודר (Out-of-Order Execution):</em>
+                          המעבד מתחיל לבצע את הפקודה השנייה עוד לפני שפקודת הגישה לזיכרון סיימה לבדוק את ביט ה-$U/S$ ברמת ה-PTE!
+                        - הבית הסודי `secret` נטען ספקולטיבית ומשמש כאינדקס לתוך `probe_array`. הדבר גורם לטעינת הדף התואם לתוך מטמון ה-L1/L2 Cache של המעבד.
+                        - המעבד מסיים את בדיקת ההרשאות, רואה ש-$\text{CPL}=3$ ו-$U/S=0$, זורק פסיקת Page Fault, ומבטל את כל הרישומים באוגרים (Rollback).
+                        - <strong>חילוץ המידע דרך ערוץ צדדי (Flush+Reload Cache Side-Channel):</strong>
+                          השינוי במטמון לא בוטל! התוקף מודד את זמני הגישה לכל 256 הדפים של `probe_array`. הדף שנטען הכי מהר (Cache Hit) מסגיר במדויק את הערך המספרי של `secret`!
+                        2. <strong>הפתרון: Kernel Page Table Isolation (KPTI / KAISER):</strong>
+                        - הקרנל הפסיק לחלוק טבלת דפים משותפת עם המשתמש!
+                        - כעת לכל תהליך יש <strong>שתי טבלאות דפים נפרדות לחלוטין</strong>:
+                          1. <strong>טבלת משתמש (User Page Table):</strong> ממפה את זיכרון המשתמש בלבד, ובחלק של הקרנל ממפה אך ורק את קוד ה-Trampoline המינימלי הנדרש לקבלת `syscall`. שאר כל זיכרון הקרנל כלל אינו ממופה ($P=0$)!
+                          2. <strong>טבלת קרנל (Kernel Page Table):</strong> מכילה את המיפוי המלא של כל הזיכרון.
+                        - בעת ביצוע `syscall` מתבצעת החלפת $CR3$ מטבלת משתמש לטבלת קרנל, ובעת חזרה מוחלף ה-$CR3$ חזרה.
+                        - גם אם המעבד מנסה לנחש ספקולטיבית – הכתובת פשוט אינה קיימת בטבלה, ואין שום אפשרות פיזית לגשת לנתונים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        המחיר של KPTI היה פגיעה מורגשת בביצועים (5% עד 30% בשרתי מסדי נתונים ורשת עתירי Syscalls), עקב החלפת $CR3$ תכופה בכל קריאת מערכת וטיהור ה-TLB.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Meltdown קראה זיכרון קרנל ספקולטיבית דרך Cache Side-Channel. KPTI פתר זאת ע''י הפרדת טבלאות דפים (CR3 כפול) כך שזיכרון הקרנל אינו קיים כלל במרחב המשתמש.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בטבעות מעבד x86, ביטי PTE, פקודות Syscall, אוגר CR3, ו-KPTI.
+            </div>
+
+            <!-- MCQ 5.1.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">היכן מאוחסנת רמת ההרשאה הנוכחית של המעבד (Current Privilege Level - CPL) בארכיטקטורת x86?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אוגר EFLAGS מכיל דגלי מצב כגון Carry, Zero ו-IOPL, אך לא את ה-CPL.')" class="q-option-btn">
+                        <span>בשני הביטים העליונים של אוגר הדגלים EFLAGS.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-CPL מאוחסן בשני הביטים הנמוכים ביותר (Bits 0-1) של אוגר ה-Code Segment (CS). ערך 00 מייצג Ring 0 וערך 11 מייצג Ring 3!')" class="q-option-btn">
+                        <span>בשני הביטים הנמוכים ביותר (Bits 0-1) של אוגר המקטע $CS$ (Code Segment).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אוגר CR0 שולט בהפעלת Paging ומצב מוגן, אך אינו מכיל את ה-CPL.')" class="q-option-btn">
+                        <span>באוגר הבקרה $CR0$ בביט ה-PE (Protection Enable).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CPL נאכף בחומרה ואינו מאוחסן בזיכרון ה-RAM.')" class="q-option-btn">
+                        <span>ברשומת ה-MBR בדיסק הקשיח הפיזי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מנגנון המעקב של המעבד אחרי רמת ההרשאה הפעילה.</p>
+                        <p><strong>ניתוח מעמיק:</strong> בכל פעם שהמעבד טוען פקודה מהכתובת $CS:RIP$, הוא בוחן את שני הביטים התחתונים של $CS$. זהו ה-CPL. המעבד משווה את ה-CPL ל-DPL של המקטע או לביטי ה-PTE כדי לאשר ביצוע פקודות וגישה לזיכרון.</p>
+                        <p><strong>שורה תחתונה:</strong> CPL = שני הביטים התחתונים של אוגר $CS$.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.1.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה מתרחש כאשר תוכנית ב-User Mode מנסה להריץ פקודת אסמבלי מתוך דף זיכרון שבו דולק ביט ה-NX (No-Execute / XD)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המעבד אינו מתעלם מביט ה-NX, הוא אוכף אותו בחומרה.')" class="q-option-btn">
+                        <span>הפקודה מתבצעת כרגיל אך המעבד מוחק את תוצאתה בסיום.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ביט ה-NX (Execute-Disable) גורם ל-MMU לחסום שליפת פקודות (Instruction Fetch) מאותו דף ולייצר פסיקת חומרה מסוג Page Fault (#PF) עם קוד שגיאה המציין הפרת הרצת הוראה (DEP Violation)!')" class="q-option-btn">
+                        <span>המעבד חוסם את שליפת הפקודה ומייצר פסיקת חומרה מסוג Page Fault (#PF) הגורמת להפסקת התהליך (DEP Exception).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ביט NX אינו מצפין את הזיכרון אלא מונע ביצוע פקודות.')" class="q-option-btn">
+                        <span>התוכנית מועברת אוטומטית להרצה ב-Ring 0 כדי לעקוף את החסימה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המערכת אינה מאתחלת את המחשב עקב שגיאת תוכנה מקומית.')" class="q-option-btn">
+                        <span>המעבד עובר אתחול חומרתי מיידי (Reboot).</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מנגנון הגנת הרצת נתונים (DEP / NX Bit).</p>
+                        <p><strong>ניתוח מעמיק:</strong> ביט ה-NX (ביט 63 ב-PTE) מבחין בין נתונים לקוד. מחסניות ומאגרי נתונים מקבלים $NX=1$. כל ניסיון של תוקף להפנות את ה-$RIP$ לשם יגרור #PF מיידי עוד לפני שפקודת ה-Shellcode הראשונה בוצעה.</p>
+                        <p><strong>שורה תחתונה:</strong> גישת הרצה לדף עם $NX=1$ מייצרת Page Fault מיידי.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.1.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזה צעד מבוצע על ידי הקרנל מיד עם קבלת הוראת `syscall` מ-User Mode, כדי להגן על שלמות הזיכרון?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הקרנל אינו יכול לבטוח במחסנית המשתמש (RSP של User Mode) כי תהליך עוין עלול לחבל בה או להריץ מתקפות מרוץ; לכן הקרנל מחליף מיד את המחסנית למחסנית קרנל ייעודית ומבודדת (Kernel Stack)!')" class="q-option-btn">
+                        <span>החלפה אטומית של מצביע המחסנית ($RSP$) ממחסנית המשתמש למחסנית קרנל ייעודית ומאובטחת (Kernel Stack).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקרנל אינו מוחק את כל זיכרון ה-RAM בעת קריאת מערכת.')" class="q-option-btn">
+                        <span>איפוס מלא של כל אוגרי המעבד לערך אפס.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: כתובת ה-Syscall נקבעת בחומרה ע''י MSR_LSTAR ולא ע''י המשתמש.')" class="q-option-btn">
+                        <span>קריאת כתובת היעד שסיפק המשתמש וקפיצה ישירה אליה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פסיקות אינן מושבתות לצמיתות.')" class="q-option-btn">
+                        <span>ניתוק כרטיס הרשת מהאינטרנט עד לסיום הקריאה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> בידוד סביבת הביצוע של הקרנל מקלט משתמש עוין.</p>
+                        <p><strong>ניתוח מעמיק:</strong> מחסנית המשתמש נמצאת במרחב הזיכרון של התהליך. אם הקרנל היה דוחף אליה משתנים מקומיים וכתובות חזרה, Thread מקבילי היה יכול לשנותם בזיכרון. לכן הקרנל עובר מיד למחסנית קרנל פנימית.</p>
+                        <p><strong>שורה תחתונה:</strong> החלפת מחסנית למחסנית קרנל מבודדת היא הצעד הראשון בכל Syscall.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.1.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע החלפת הערך באוגר הבקרה $CR3$ במהלך Context Switch מבטיחה בידוד כתובות מלא בין תהליכים שונים?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CR3 אינו מצפין את הזיכרון אלא מצביע לטבלת תרגום.')" class="q-option-btn">
+                        <span>משום ש-CR3 מפעיל מודול הצפנת חומרה שמצפין מחדש את כל הדיסק.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! אוגר CR3 מצביע על הכתובת הפיזית של טבלת הדפים הראשית (PML4). טעינת ערך חדש גורמת ל-MMU להשתמש במיפוי שונה לחלוטין, כך שאותה כתובת וירטואלית מצביעה לדפי זיכרון פיזיים נפרדים לגמרי!')" class="q-option-btn">
+                        <span>משום ש-CR3 מצביע על בסיס טבלת הדפים של התהליך, ושינויו גורם ל-MMU למפות את הכתובות הוירטואליות לדפי זיכרון פיזיים נפרדים לחלוטין.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תהליכים אינם מוחקים זה את זה ב-Context Switch.')" class="q-option-btn">
+                        <span>משום ש-CR3 מוחק את התהליך הקודם מהזיכרון לצמיתות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CR3 פועל ברמת החומרה עבור כל שפות התכנות.')" class="q-option-btn">
+                        <span>משום ש-CR3 פועל רק על תוכניות שנכתבו בשפת Java.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההפרדה הפיזית שמאחורי מרחבי כתובות וירטואליים מקבילים.</p>
+                        <p><strong>ניתוח מעמיק:</strong> שתי תוכניות שונות יכולות לקרוא מכתובת `0x1000`. כשהאחת רצה, $CR3$ מכוון לטבלה A והכתובת מתורגמת לבית פיזי 50,000. כשהשנייה רצה, $CR3$ מכוון לטבלה B והיא מתורגמת לבית פיזי 90,000. אין שום חפיפה פיזית.</p>
+                        <p><strong>שורה תחתונה:</strong> שינוי $CR3$ מנתב את תרגום הכתובות לטבלה נפרדת ומבטיח בידוד מוחלט.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.1.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד פותר מנגנון ה-KPTI (Kernel Page Table Isolation) את פרצת האבטחה Meltdown?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ביטול ביצוע ספקולטיבי לחלוטין אינו מעשי ויפגע בביצועי המעבד ב-90%.')" class="q-option-btn">
+                        <span>על ידי ביטול מוחלט של מנגנון ה-Speculative Execution במעבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! KPTI מפריד בין טבלאות הדפים: בזמן שתוכנית משתמש רצה, טבלת הדפים שלה כלל אינה מכילה מיפוי לזיכרון הקרנל (מלבד שער Syscall זעיר). לכן ביצוע ספקולטיבי אינו יכול להציץ לזיכרון שאינו ממופה כלל!')" class="q-option-btn">
+                        <span>על ידי החזקת שתי טבלאות דפים נפרדות: בזמן ריצת קוד משתמש, זיכרון הקרנל אינו ממופה כלל בטבלת הדפים של התהליך ולכן אינו נגיש ספקולטיבית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: KPTI אינו דורש הצפנת קוד אסמבלי.')" class="q-option-btn">
+                        <span>על ידי הצפנת כל פקודות האסמבלי של המשתמש בעזרת מפתח RSA 2048.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: KPTI אינו מסתמך על עדכון קושחת מעבד בלבד אלא על שינוי מבני בקרנל.')" class="q-option-btn">
+                        <span>על ידי הגבלת זיכרון ה-RAM המקסימלי במחשב ל-4GB בלבד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ביטול פיזי של מיפוי הקרנל במרחב המשתמש.</p>
+                        <p><strong>ניתוח מעמיק:</strong> Meltdown התאפשר כי דפי הקרנל היו קיימים בטבלה, ורק ביט ה-$U/S$ חסם אותם (ובדיקתו קרתה מאוחר מדי ב-Pipeline הספקולטיבי). KPTI הסיר את הדפים מהטבלה לחלוטין: אין רשומת דף = אין מה לטעון ספקולטיבית ל-Cache.</p>
+                        <p><strong>שורה תחתונה:</strong> KPTI מפריד טבלאות דפים ומסלק את זיכרון הקרנל מעיני קוד המשתמש.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 5.2: tab-linux -->
+    <div id="questions-tab-linux">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בארכיטקטורת Linux Security Modules (LSM), מערכת SELinux ו-Type Enforcement, השוואה מול AppArmor, יכולות לינוקס (Linux Capabilities), וסינון קריאות מערכת באמצעות Seccomp-BPF.
+            </div>
+
+            <!-- Q 5.2.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.2.1: מהו מודל ה-Linux Security Modules (LSM), היכן ממוקמים ה-Hooks בקרנל, ומדוע הוא מתוכנן כמנגנון בוררות מגביל (Restrictive) בלבד?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בקרנל לינוקס המסורתי היו קיימות הרשאות DAC בלבד (`rwx`). בתחילת שנות ה-2000 רצו להטמיע מודלי MAC מתקדמים (SELinux, Smack, AppArmor). במקום לשכתב את כל הקרנל עבור כל מודל, פותח ה-LSM Framework. כיצד מובנה ה-LSM, ומדוע מודול LSM לעולם אינו יכול להעניק גישה שנדחתה ע''י ה-DAC?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מועדון לילה שבו יש שני שומרים בזה אחר זה: השומר הראשון (DAC) בודק תעודת זהות רגילה. השומר השני (LSM) הוא שוטר מיוחד שבודק רקע פלילי. אם השומר הראשון אומר "אתה לא נכנס", אתה עף הביתה מיד! השומר השני נכנס לתמונה רק אם השומר הראשון אישר, וגם אז – לשומר השני יש סמכות רק לומר "לא", ולא להכניס מישהו שהראשון פסל.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת ה-LSM Hooks:</strong>
+                        - קרנל לינוקס שותל מאות נקודות ביקורת (Hooks) בתוך קריאות המערכת הקריטיות, ממש לפני הגישה למשאב הפיזי:
+                          - קבצים: `security_file_open()`, `security_inode_permission()`.
+                          - תהליכים: `security_task_kill()`, `security_bprm_check()`.
+                          - תקשורת: `security_socket_connect()`, `security_socket_bind()`.
+                        2. <strong>סדר הבדיקה הקשיח:</strong>
+                        בכל קריאת מערכת:
+                        1. הקרנל מבצע תחילה בדיקת DAC סטנדרטית (בדיקת UID, GID, וביטי `rwx`).
+                        2. אם בדיקת ה-DAC נכשלת $\implies$ הקריאה נדחית מידית עם `-EACCES` (ה-LSM כלל אינו נקרא!).
+                        3. אם בדיקת ה-DAC עברה בהצלחה $\implies$ הקרנל קורא לפונקציית ה-Hook של ה-LSM המוטמע.
+                        4. אם ה-LSM דוחה $\implies$ הקריאה נדחית.
+                        5. רק אם שניהם אישרו $\implies$ הפעולה מבוצעת!
+                        3. <strong>עקרון הבוררות המגבילה (Restrictive Hooking):</strong>
+                        LSM מתוכנן במכוון כך שהוא יכול רק **להגביל הרשאות** (Restrict), ולעולם אינו יכול **להרחיב הרשאות** מעבר למה שה-DAC התיר.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בעבר היה ניתן לטעון מודולי LSM דינמית בזמן ריצה כ-Kernel Modules. החל מקרנל 2.6.24 הדבר נחסם לחלוטין משיקולי אבטחה: מודולי LSM חייבים להיות מקומפלים סטטית לתוך הקרנל ונבחרים בפרמטרי האתחול (Boot Parameters).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: LSM מציב Hooks פנימיים בקרנל לאחר בדיקת ה-DAC. הוא פועל כמנגנון מגביל בלבד: מאושר רק אם DAC וגם LSM אישרו יחד.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.2.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.2.2: כיצד מובנה הקשר האבטחה (Security Context) ב-SELinux, מהו מנגנון ה-Type Enforcement (TE), וכיצד מוגדרים חוקי ה-`allow`?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שרת אינטרנט Apache רץ תחת משתמש `root` בלינוקס עקב שגיאת קינפוג. האקר הצליח לנצל פרצת Remote Code Execution (RCE) והשיג Shell מלא כ-`root`. למרות זאת, כשהוא מנסה לקרוא את קובץ הצללים `/etc/shadow`, הפקודה נכשלת עם הודעת Permission Denied! כיצד SELinux עוצר משתמש root?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> בלינוקס רגיל, root הוא אלוהים. ב-SELinux, root הוא סתם עוד תהליך שמסתובב עם תגית על החולצה שכתוב עליה "מלצר". למלצר מותר להביא צלחות מהמטבח, אבל אסור לו לפתוח את הכספת במשרד של המנהל, גם אם קוראים לו "המלצר הראשי".
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מבנה הקשר האבטחה (Security Context Label):</strong>
+                        לכל תהליך וקובץ מוצמדת תווית בת 4 שדות (המנוהלת ב-Extended Attributes של מערכת הקבצים, `xattr`):
+                        $$\text{user} : \text{role} : \text{type} : \text{level}$$
+                        - דוגמה לתהליך Apache: `system_u:system_r:httpd_t:s0`
+                        - דוגמה לדף אינטרנט: `system_u:object_r:httpd_sys_content_t:s0`
+                        - דוגמה לקובץ סיסמאות: `system_u:object_r:shadow_t:s0`
+                        2. <strong>מנגנון Type Enforcement (TE):</strong>
+                        המרכיב החשוב ביותר הוא ה-**Type** (עבור תהליכים הוא מכונה לעיתים **Domain**).
+                        בברירת מחדל, ב-SELinux **הכל חסום** (Default Deny).
+                        גישה מותרת אך ורק אם קיים חוק `allow` מפורש במדיניות:
+                        $$\text{allow } \text{Source\_Domain } \text{Target\_Type} : \text{Class } \text{Permissions};$$
+                        - דוגמה לחוק לגיטימי של שרת אינטרנט:
+                          $$\text{allow httpd\_t httpd\_sys\_content\_t : file \{ read open getattr \};}$$
+                        3. <strong>מדוע תקיפת ה-root נכשלה?</strong>
+                        - התהליך רץ ב-Domain של `httpd_t`.
+                        - הקובץ `/etc/shadow` הוא מסוג `shadow_t`.
+                        - במדיניות של SELinux **אין שום חוק allow** המאפשר ל-`httpd_t` לקרוא קבצים מטיפוס `shadow_t`!
+                        - ה-Reference Monitor חוסם את הפעולה מידית ורושם התרעת AVC (Access Vector Cache Denial), ללא שום קשר לעובדה שה-UID היה 0!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        קיימים 3 מצבי פעולה ב-SELinux:
+                        - <strong>Enforcing:</strong> המדיניות נאכפת וחסימות מתבצעות בפועל.
+                        - <strong>Permissive:</strong> חסימות אינן מתבצעות בפועל, אך כל הפרה נרשמת בלוג לצורכי דיבאג.
+                        - <strong>Disabled:</strong> המודול כבוי לחלוטין.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: SELinux מבוסס Type Enforcement. שום תהליך אינו יכול לגשת למושא ללא חוק `allow` מפורש בין ה-Domain שלו ל-Type של המשאב, גם אם מדובר ב-root.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.2.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.2.3: מה ההבדל בין AppArmor ל-SELinux, כיצד פועל מודל מבוסס נתיבים (Path-Based), ומהן נקודות התורפה של גישה זו מול קישורים קשים (Hardlinks)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בעוד ש-Red Hat ו-Android בחרו ב-SELinux, הפצות כמו Ubuntu ו-Debian משתמשות ב-AppArmor כברירת מחדל. מדוע AppArmor נחשב לקל ופשוט בהרבה לתחזוקה עבור מפתחים, אך נחשב לפחות חסין תיאורטית ברמת הקרנל מול מניפולציות של שמות קבצים ונתיבים?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ההבדל שקול לזיהוי אדם לפי שמו וכתובת מגוריו (AppArmor - Path-Based) לעומת זיהוי לפי מספר תעודת הזהות הקבוע שלו (SELinux - Inode Labeling). אם אדם עובר דירה או מחליף שם, קל להתבלבל ולפספס אותו (חולשת נתיבים). אך הרבה יותר קל לקרוא רשימת כתובות מאשר לנהל מאגר טביעות אצבע עולמי.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הארכיטקטורה של AppArmor (Path-Based MAC):</strong>
+                        - ההגנה מבוססת על פרופילים טקסטואליים פשוטים המוצמדים ישירות ל-**Path של קובץ ההרצה** (למשל `/usr/bin/ping` או `/usr/sbin/nginx`).
+                        - בתוך הפרופיל מוגדרים נתיבי מערכת הקבצים המדויקים שהתוכנה מורשית לגשת אליהם:
+                          ```text
+                          /usr/sbin/nginx {
+                              /etc/nginx/** r,
+                              /var/log/nginx/* w,
+                              /var/www/html/** r,
+                              network inet tcp,
+                          }
+                          ```
+                        - <em>יתרון:</em> קריא להפליא, ללא צורך בסימון תוויות על הדיסק (No Relabeling), ומאפשר מצב למידה אוטומטי (`aa-genprof`).
+                        2. <strong>חולשות מובנות של גישה מבוססת נתיבים:</strong>
+                        - <em>בעיית הקישורים הקשים (Hardlinks):</em> אם קובץ רגיש `/etc/secret` מקבל קישור קשה חדש בשם `/tmp/safe_file`, הנתיב השתנה לחלוטין אך ה-Inode זהה! תוכנה שמוגבלת מלגשת ל-`/etc/secret` עלולה לקרוא אותו דרך `/tmp/safe_file`.
+                        - <em>כינויי נתיב ו-Mount Points:</em> שימוש ב-Bind Mounts, Chroot או Symlinks מורכבים עלול להטעות את מנגנון פענוח הנתיב (Path Canonicalization) ברמת הקרנל.
+                        3. <strong>החוסן של SELinux (Label-Based / Inode-Based):</strong>
+                        - התווית שמורה ישירות ב-Inode של הקובץ בדיסק (`xattr`). לא משנה כמה קישורים קשים תיצור, לאיזה שם תשנה את הקובץ או לאיזו ספרייה תעביר אותו – התווית שלו נשארת צמודה אליו לעד, ומערכת ההפעלה בודקת את האובייקט הפיזי ולא את שמו.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        AppArmor מודרני הוסיף בדיקות קשיחות למניעת יצירת Hardlinks חוצי פרופילים כדי לגשר על פער האבטחה ההיסטורי.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: AppArmor מבוסס נתיבים (קל לניהול וקריא); SELinux מבוסס תוויות ב-Inode (חסין מפני שינויי שמות וקישורים קשים אך מורכב לקינפוג).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.2.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.2.4: מהו מנגנון ה-Linux Capabilities, כיצד הוא מפרק את שלטון ה-root המונוליטי, ומה תפקידן של חמש קבוצות היכולות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שרת אינטרנט רוצה להאזין לפורט 80 (פורט שמור מתחת ל-1024). בלינוקס מסורתי, הדרך היחידה הייתה להריץ את השרת כ-root בעל הרשאות בלתי מוגבלות. אם השרת נפרץ, התוקף קיבל שליטה מוחלטת בכל המחשב! כיצד Linux Capabilities פותר זאת באמצעות חלוקה ל-40+ יכולות בדידות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לתת לאדם מפתח מאסטר אוניברסלי שפותח את כל הדלתות בעיר (מפתח ה-root), אתה מעניק לו מפתח בודד שפותח אך ורק את הברז בחצר (`CAP_NET_BIND_SERVICE`). גם אם שודד גונב ממנו את המפתח, הוא יכול לכל היותר לפתוח את הברז בחצר, אך לא יכול לפתוח את דלת הבית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>דוגמאות ליכולות קריטיות (POSIX 1003.1e):</strong>
+                        - <code>CAP_NET_BIND_SERVICE</code>: האזנה לשקעי תקשורת מתחת לפורט 1024.
+                        - <code>CAP_DAC_OVERRIDE</code>: עקיפת בדיקות הרשאות קבצים רגילות (`rwx`).
+                        - <code>CAP_SYS_ADMIN</code>: "יכולת העל" המקבילה כמעט ל-root (טעינת מודולים, Mount, ניהול זיכרון).
+                        - <code>CAP_NET_RAW</code>: יצירת חבילות רשת גולמיות (Raw Sockets / Ping).
+                        - <code>CAP_SYS_PTRACE</code>: מעקב ודיבאג אחרי תהליכים אחרים (פגיעה קשה בבידוד זיכרון).
+                        2. <strong>חמש קבוצות היכולות (Capability Sets לכל תהליך):</strong>
+                        - <strong>Permitted ($P$):</strong> תקרת היכולות המקסימלית שהתהליך מוסמך להפעיל.
+                        - <strong>Effective ($E$):</strong> היכולות האקטיביות בפועל ברגע זה שהקרנל בודק.
+                        - <strong>Inheritable ($I$):</strong> יכולות שמועברות בירושה דרך קריאת מערכת `execve()`.
+                        - <strong>Bounding Set ($B$):</strong> חסם עליון מוחלט – שום תהליך בן לא יכול לרכוש יכולת שאינה ב-Bounding Set שלו, אפילו אם הוא מריץ קובץ SUID root!
+                        - <strong>Ambient ($A$):</strong> יכולות שנשמרות אוטומטית בעת הרצת תוכניות שאינן בעלות הרשאות מיוחדות (נוספו בקרנל 4.3 לשיפור תמיכה בקונטיינרים).
+                        3. <strong>הסרת הרשאות לצמיתות (Dropping Capabilities):</strong>
+                        תוכנית מאובטחת יכולה לקרוא ל-`capng_drop_perms()` או `prctl(PR_CAPBSET_DROP, ...)` ולמחוק יכולות ממאגר ה-Permitted שלה מיד לאחר האתחול, כך שגם אם קוד עוין יוזרק מאוחר יותר – היכולות נעלמו מהזיכרון לעד!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הענקת `CAP_SYS_ADMIN` שקולה כמעט לחלוטין להענקת root מלא: ישנן עשרות דרכים ידועות להסלים מ-`CAP_SYS_ADMIN` לשליטה בקרנל. יש להימנע ממנה בכל מחיר.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Capabilities מחלק את root ליכולות פרטניות (כגון `CAP_NET_BIND_SERVICE`). מנגנון ה-Bounding Set מבטיח שמשאבים מוגבלים לא יוכלו להסלים הרשאות.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.2.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.2.5: מהו מנגנון Seccomp-BPF, כיצד פועל מסנן קריאות המערכת, וכיצד הוא משמש כתשתית אבטחה בקונטיינרים (Docker/K8s)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בקרנל לינוקס קיימות למעלה מ-450 קריאות מערכת שונות. אפליקציית Web פשוטה זקוקה ל-30 קריאות בלבד (קריאה, כתיבה, האזנה לרשת). אם יש באג אבטחה בקריאת מערכת נדירה (כגון `ptrace` או `keyctl`), תוקף שיפרוץ לאפליקציה יוכל לנצל באג זה כדי להתרסק או להשתלט על הקרנל. כיצד Seccomp-BPF מאפשר לחסום מראש 400+ קריאות מערכת מיותרות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על אדם שנכנס למתחם שמור וידיו קשורות כך שהוא יכול להזיז רק אצבע אחת כדי ללחוץ על כפתור קבוע. Seccomp הוא חוסם עורקים קריפטוגרפי: התוכנית עצמה מכריזה בפני הקרנל: "מרגע זה ואילך, אם אנסה לבצע שום קריאת מערכת מלבד 5 הקריאות האלו – תהרוג אותי מיד!".
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>התפתחות Seccomp (Secure Computing Mode):</strong>
+                        - <em>Strict Mode (קרנל 2.6.12):</em> התיר 4 קריאות מערכת בלבד: `read`, `write`, `exit`, `sigreturn`. נוקשה מדי ובלתי שמיש לרוב התוכנות.
+                        - <em>Seccomp-BPF (קרנל 3.5):</em> שימוש בשפת הסינון הגרפית של Berkeley Packet Filter (BPF) לכתיבת תוכניות סינון מתוחכמות המופעלות בכל קריאת מערכת.
+                        2. <strong>ארכיטקטורת הסינון:</strong>
+                        - התוכנית טוענת תוכנית סינון BPF מקומפלת לתוך הקרנל באמצעות:
+                          $$\text{prctl}(\text{PR\_SET\_SECCOMP}, \text{SECCOMP\_MODE\_FILTER}, \&\text{prog})$$
+                        - חוק ברזל: חובה לקרוא תחילה ל-`prctl(PR_SET_NO_NEW_PRIVS, 1)` כדי להבטיח שהתוכנית לא תוכל לעולם לבטל את הסינון דרך הרצת קובץ SUID.
+                        - בכל פעם שהתהליך מבצע קריאת מערכת, מנוע ה-BPF בקרנל מריץ את המסנן ומקבל החלטה:
+                          - `SECCOMP_RET_ALLOW`: הקריאה מאושרת ומבוצעת.
+                          - `SECCOMP_RET_KILL_PROCESS`: התהליך מחוסל מיידית!
+                          - `SECCOMP_RET_ERRNO`: הקריאה נדחית ומחזירה שגיאה מדומה (למשל `EPERM`).
+                          - `SECCOMP_RET_TRAP`: שליחת אות `SIGSYS` לתהליך.
+                        3. <strong>תפקיד Seccomp בקונטיינרים (Docker/Kubernetes):</strong>
+                        - פרופיל ברירת המחדל של Docker (`default.json`) חוסם למעלה מ-40 קריאות מערכת מסוכנות (כגון `acct`, `add_key`, `bpf`, `clone` עם דגלי הרשאות מסוימים, `kcmp`, `reboot`, `syslog`).
+                        - גם אם תוקף הצליח לקבל root מלא בתוך הקונטיינר (Container Escape), ה-Seccomp חוסם את קריאות המערכת הנדרשות לפריצת בידוד הקרנל.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        Seccomp בודק את מספרי הקריאות והארגומנטים הבסיסיים (ערכים מספריים באוגרים). הוא אינו יכול לבדוק מחרוזות מורכבות המועברות כמצביעים בזיכרון (עקב סכנת TOCTOU מול זיכרון משתמש).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Seccomp-BPF מאפשר הגדרת רשימה לבנה (Allowlist) של קריאות מערכת מותרות. הוא מהווה שכבת הגנה קריטית בארנקי שרתים ובקונטיינרים.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם ב-LSM, SELinux TE, AppArmor, Linux Capabilities, ו-Seccomp-BPF.
+            </div>
+
+            <!-- MCQ 5.2.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">בארכיטקטורת Linux Security Modules (LSM), מה מתרחש כאשר בדיקת ה-DAC המסורתית (ביטי rwx) נכשלת עבור בקשת קריאת קובץ?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! בקרנל לינוקס, בדיקת ה-DAC מתבצעת תמיד לפני ה-LSM. אם ה-DAC נכשל, הקרנל מחזיר מידית שגיאת EACCES ומודול ה-LSM כלל אינו נקרא לבוררות!')" class="q-option-btn">
+                        <span>הקריאה נדחית מיידית עם שגיאת הרשאה, ומודול ה-LSM כלל אינו מופעל או נשאל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: LSM תוכנן כבורר מגביל (Restrictive) בלבד ולעולם אינו יכול להעניק גישה ש-DAC דחה.')" class="q-option-btn">
+                        <span>מודול ה-LSM בודק את המדיניות ויכול לאשר את הגישה גם אם ה-DAC חסם אותה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא קופץ חלון למשתמש והקרנל אינו מבצע פעולות אינטראקטיביות כאלו.')" class="q-option-btn">
+                        <span>הקרנל משהה את התהליך ומציג למשתמש הודעת אזהרה גרפית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקובץ אינו נמחק.')" class="q-option-btn">
+                        <span>הקובץ ננעל אוטומטית לצמיתות.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> העיקרון המגביל (Restrictive Hooks) של ה-LSM.</p>
+                        <p><strong>ניתוח מעמיק:</strong> LSM פותח כהרחבה שנועדה להוסיף הגבלות MAC על גבי ה-DAC הקיים, מבלי לשבור את מודל ההרשאות המסורתי של יוניקס. לכן הוא נקרא רק אם ה-DAC הרגיל אישר את הפעולה.</p>
+                        <p><strong>שורה תחתונה:</strong> אם DAC דוחה - הפעולה נדחית מיד ללא קריאה ל-LSM.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.2.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">ב-SELinux, איזה רכיב בתוך ה-Security Context (למשל `system_u:system_r:httpd_t:s0`) קובע בפועל את הרשאות הגישה תחת מנגנון ה-Type Enforcement?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-user (system_u) משמש להגדרת תפקידים מותרים בלבד, אך אינו קובע את חוקי ה-allow הישירים.')" class="q-option-btn">
+                        <span>שדה ה-User (`system_u`) בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שדה ה-role (system_r) מקשר בין משתמשים ל-Domains, אך אינו קובע את הגישה למשאבים.')" class="q-option-btn">
+                        <span>שדה ה-Role (`system_r`) בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! שדה ה-Type (במקרה זה httpd_t, המכונה Domain עבור תהליכים) הוא הרכיב המרכזי שעליו מוגדרים חוקי ה-allow במדיניות ה-Type Enforcement של SELinux!')" class="q-option-btn">
+                        <span>שדה ה-Type (`httpd_t`), המגדיר את ה-Domain של התהליך ואת סוג המשאב.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שדה ה-Level (s0) שייך למנגנון ה-MLS/MCS בלבד.')" class="q-option-btn">
+                        <span>שדה ה-Level (`s0`) בלבד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מרכזיות ה-Type במודל Type Enforcement.</p>
+                        <p><strong>ניתוח מעמיק:</strong> רוב מוחלט של החוקים ב-SELinux נכתבים במבנה: `allow source_type target_type : class permissions`. לכן ה-Type הוא הגורם הקובע והדומיננטי בבקרת הגישה.</p>
+                        <p><strong>שורה תחתונה:</strong> שדה ה-Type הוא המפתח לאכיפת הרשאות ב-SELinux TE.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.2.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהו ההבדל המבני המרכזי בין שיטת האכיפה של AppArmor לבין זו של SELinux?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! AppArmor מצמיד פרופילי אבטחה לנתיבי קבצים טקסטואליים (Path-based), בעוד ש-SELinux מצמיד תוויות אבטחה ישירות ל-Inodes בדיסק (Label/Inode-based)!')" class="q-option-btn">
+                        <span>AppArmor מבוסס נתיבי קבצים טקסטואליים (Path-Based), בעוד ש-SELinux מבוסס תוויות אבטחה המוצמדות ל-Inodes (Label-Based).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שני המודלים פועלים ברמת הקרנל דרך תשתית ה-LSM.')" class="q-option-btn">
+                        <span>AppArmor פועל ב-User Mode בלבד ו-SELinux פועל ב-Kernel Mode בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AppArmor תומך באכיפה מלאה (Enforce Mode).')" class="q-option-btn">
+                        <span>AppArmor מסוגל רק לתעד הפרות בלוג אך אינו מסוגל לחסום פעולות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AppArmor נתמך במערכות קבצים סטנדרטיות לחלוטין (ext4, btrfs וכו'').')" class="q-option-btn">
+                        <span>AppArmor דורש מערכת קבצים ייעודית שאינה תואמת ללינוקס רגיל.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההשוואה הארכיטקטונית בין שני מודולי ה-LSM הפופולריים בעולם.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ב-AppArmor כותבים `/var/log/nginx.log w`. ב-SELinux מתייגים את ה-Inode של הקובץ ב-`httpd_log_t`. לכל שיטה יתרונות וחסרונות (פשטות מול עמידות בקישורים קשים).</p>
+                        <p><strong>שורה תחתונה:</strong> AppArmor = Path-based; SELinux = Inode/Label-based.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.2.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזו יכולת (Capability) נדרשת מתהליך שאינו רץ כ-root כדי לפתוח שקע האזנה בפורט 443 (HTTPS)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAP_NET_ADMIN מיועדת לקינפוג כרטיסי רשת וטבלאות ניתוב (Routing).')" class="q-option-btn">
+                        <span>`CAP_NET_ADMIN`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! היכולת CAP_NET_BIND_SERVICE מאפשרת במדויק האזנה לשקעי תקשורת מתחת לפורט 1024 ללא צורך בהרשאות root מלאות!')" class="q-option-btn">
+                        <span>`CAP_NET_BIND_SERVICE`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAP_SYS_ADMIN היא יכולת ניהול כללית כבדה מדי שאינה נדרשת להאזנה לפורט בלבד.')" class="q-option-btn">
+                        <span>`CAP_SYS_ADMIN`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAP_DAC_OVERRIDE מיועדת לעקיפת הרשאות קבצים ולא לרשת.')" class="q-option-btn">
+                        <span>`CAP_DAC_OVERRIDE`</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> פירוק סמכויות הרשת בלינוקס דרך Capabilities.</p>
+                        <p><strong>ניתוח מעמיק:</strong> פורטים $0-1023$ מוגדרים היסטורית כ-Privileged Ports. `CAP_NET_BIND_SERVICE` מעניקה אך ורק את הזכות לבצע `bind()` לפורטים אלו, ותו לא.</p>
+                        <p><strong>שורה תחתונה:</strong> האזנה לפורטים נמוכים מ-1024 נשלטת ע''י `CAP_NET_BIND_SERVICE`.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.2.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהי הפעולה המקדימה שחובה לבצע במערכת לפני טעינת מסנן Seccomp-BPF עבור תהליך שאינו בעל הרשאות root?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אתחול שרת אינו קשור לטעינת Seccomp.')" class="q-option-btn">
+                        <span>אתחול מחדש של שרת הלינוקס במצב Recovery.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! חובה להגדיר את דגל prctl(PR_SET_NO_NEW_PRIVS, 1) המונע מהתהליך וכל צאצאיו לקבל הרשאות מוגברות (למשל ע''י הפעלת קובץ SUID), כדי להבטיח שמסנן ה-Seccomp לא ייעקף!')" class="q-option-btn">
+                        <span>הגדרת הדגל `PR_SET_NO_NEW_PRIVS` המונע מהתהליך וצאצאיו לרכוש הרשאות חדשות (כגון SUID).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Seccomp אינו דורש כיבוי של חומת האש iptables.')" class="q-option-btn">
+                        <span>כיבוי של חומת האש iptables.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Seccomp פועל בכל מערכת קבצים.')" class="q-option-btn">
+                        <span>פירמוט הדיסק במערכת קבצים מסוג FAT32.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מניעת עקיפת מגבלות Seccomp.</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם תהליך מוגבל ב-Seccomp היה יכול להריץ בינארי SUID של root, הוא היה מפעיל קוד מיוחס תחת מסנן שעלול לשבור את פעולתו בצורה מסוכנת. לכן החומרה דורשת `no_new_privs=1` כתנאי מקדים.</p>
+                        <p><strong>שורה תחתונה:</strong> `PR_SET_NO_NEW_PRIVS` הוא תנאי סף חובה לטעינת מסנן Seccomp-BPF לא מיוחס.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 5.3: tab-windows -->
+    <div id="questions-tab-windows">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בארכיטקטורת האבטחה של Windows: מזהי אבטחה (SIDs), אסימוני גישה (Access Tokens: Primary מול Impersonation), מבנה ה-Security Descriptor (DACL ו-SACL), פריבילגיות מול הרשאות, ומנגנון User Account Control (UAC).
+            </div>
+
+            <!-- Q 5.3.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.3.1: מהו המבנה הבינארי של Security Identifier (SID) ב-Windows, מה תפקידם של ה-Authority וה-RID, ומדוע שינוי שם משתמש אינו משפיע על הרשאותיו?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> עובדת בחברה התחתנה ושינתה את שם משפחתה. מנהל הרשת שינה את שם המשתמש שלה ב-Active Directory מ-`alice_cohen` ל-`alice_levi`. להפתעתה, כל ההרשאות שלה לתיקיות, למדפסות ולשרתים נשמרו בדיוק כפי שהיו ללא שום צורך בעדכון! כיצד ה-SID מבטיח חסינות מוחלטת לשינויי שמות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> שם משתמש הוא רק "תווית נוחות" עבור בני אדם, בדיוק כמו שם פרטי. מערכת ההפעלה אינה מכירה שמות – היא מכירה אך ורק מספר תעודת זהות קבוע, חד-חד-ערכי ובלתי ניתן לשינוי (ה-SID). גם אם תחליף את שמך עשר פעמים במשרד הפנים, מספר תעודת הזהות שלך יישאר זהה לעד.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פורמט ה-SID הסטנדרטי:</strong>
+                        מיוצג כמחרוזת:
+                        $$\text{S-}R\text{-}I\text{-}S_1\text{-}S_2\text{-}\dots\text{-}S_n\text{-}\text{RID}$$
+                        - <strong>`S`:</strong> קידומת קבועה המציינת שזו מחרוזת SID.
+                        - <strong>$R$ (Revision):</strong> גרסת ה-SID (תמיד 1 במערכות Windows מודרניות).
+                        - <strong>$I$ (Identifier Authority):</strong> הרשות המנפיקה העליונה (למשל `5` עבור `SECURITY_NT_AUTHORITY`).
+                        - <strong>$S_1 \dots S_n$ (Sub-authorities):</strong> מזהה ייחודי של הדומיין או המחשב המקומי (מספר אקראי בן 96 ביט המופק בעת התקנת הדומיין).
+                        - <strong>RID (Relative Identifier):</strong> המספר הסידורי היחסי של החשבון הספציפי בתוך אותו דומיין:
+                          - RID 500: מנהל המערכת המובנה (`Administrator`).
+                          - RID 501: משתמש אורח (`Guest`).
+                          - RID 512: קבוצת מנהלי הדומיין (`Domain Admins`).
+                          - RID $\ge 1000$: משתמשים וקבוצות רגילים שנוצרים במערכת.
+                        2. <strong>חסינות לשינויי שמות ומניעת מחזור זהויות (Identity Reuse):</strong>
+                        - מערכת הקבצים וה-ACL שומרים אך ורק את ה-Binary SID.
+                        - אם משתמש נמחק ונוצר משתמש חדש בעל **אותו שם בדיוק** (`alice`), המערכת מנפיקה לו RID חדש לחלוטין (למשל 1045 במקום 1012), ולכן המשתמש החדש לא יקבל שום גישה לקבצים של המשתמש הישן!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        קיימים Well-Known SIDs גלובליים שאינם תלויים בדומיין:
+                        - `S-1-1-0`: `Everyone`
+                        - `S-1-5-18`: `NT AUTHORITY\SYSTEM` (הרשאת העל של מערכת ההפעלה)
+                        - `S-1-5-32-544`: `BUILTIN\Administrators`
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: SIDs הם מזהים בינאריים חד-ערכיים שאינם משתנים לעולם. זכויות ב-DACL מוצמדות ל-SID ולא לשם המשתמש.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.3.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.3.2: מהו אסימון הגישה (Access Token) ב-Windows, מה ההבדל בין Primary Token ל-Impersonation Token, ומהן ארבע רמות ההתחזות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שרת קבצים ארגוני מקבל בקשה ממשתמש רחוק לקרוא מסמך. שרת הקבצים רץ עם הרשאות מנהל מערכת (`SYSTEM`), אך אינו רוצה להשתמש בהרשאותיו שלו כדי לקרוא את הקובץ עבור המשתמש, מחשש שיפתח קובץ שהמשתמש אינו מורשה אליו. כיצד מנגנון ה-Impersonation ב-Windows מאפשר לשרת לפעול בזהות הלקוח?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על עורך דין שפועל בייפוי כוח של לקוח. כשהוא ניגש לטאבו כדי לרשום דירה, הוא מציג את ייפוי הכוח והפקיד בטאבו בודק: "האם ללקוח מותר לקנות את הדירה?". רמת ייפוי הכוח קובעת בדיוק מה מותר לעורך הדין לעשות בשם הלקוח – רק להסתכל, לפעול במקומו, או אפילו להאציל סמכויות הלאה לצד שלישי.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>תכולת אסימון הגישה (Access Token Object):</strong>
+                        אובייקט קרנל המיוצר ע''י תהליך ה-LSASS בעת התחברות מוצלחת. הוא כולל:
+                        - ה-SID של המשתמש.
+                        - רשימת ה-SIDs של כל הקבוצות שהמשתמש חבר בהן (כולל קבוצות מקומיות ודומייניות).
+                        - רשימת פריבילגיות המערכת (Privileges).
+                        - רמת שלמות מנדטורית (Integrity Level).
+                        2. <strong>Primary Token לעומת Impersonation Token:</strong>
+                        - <strong>Primary Token:</strong> מוצמד לתהליך שלם (Process) וקובע את זהות ברירת המחדל של כל ה-Threads הנוצרים בו.
+                        - <strong>Impersonation Token:</strong> מוצמד ל-Thread בודד, ומאפשר לאותו Thread לפעול זמנית בזהות אחרת מזו של שאר התהליך!
+                        3. <strong>ארבע רמות ההתחזות (Impersonation Levels):</strong>
+                        - <code>SecurityAnonymous</code>: השרת אינו יכול אפילו לדעת מי הלקוח.
+                        - <code>SecurityIdentification</code>: השרת יכול לבדוק את זהות הלקוח ואת ה-SIDs שלו לצורכי לוג ובדיקת הרשאות פנימית, אך **אינו יכול לגשת למשאבים בשמו**!
+                        - <code>SecurityImpersonation</code>: השרת יכול לגשת למשאבים מקומיים במחשב בשם הלקוח (הנפוץ ביותר).
+                        - <code>SecurityDelegation</code>: השרת יכול להעביר את זהות הלקוח הלאה לשרתים מרוחקים ברשת (דורש Kerberos Unconstrained/Constrained Delegation).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        מתקפות Potato (כגון RottenPotato, JuicyPotato) מנצלות שירותי מערכת בעלי הרשאת `SeImpersonatePrivilege` כדי לגנוב Impersonation Token של `SYSTEM` ולהסלים הרשאות מ-Service Account למנהל מלא!
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Access Token מייצג את הקשר האבטחה של התהליך. Impersonation Token ברמת Thread מאפשר לשרת לפעול תחת זהות הלקוח ומגבלותיו.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.3.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.3.3: מה ההבדל בין DACL ל-SACL ב-Security Descriptor, וכיצד מוגדרת רשומת ACE (Access Control Entry)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ב-Windows, לכל קובץ, מפתח Registry ותהליך מוצמד מבנה נתונים בשם Security Descriptor. הוא מכיל שתי רשימות נפרדות: DACL ו-SACL. מדוע נוצר פיצול זה, מהו ההבדל המהותי בין בקרת גישה לבין ניטור וביקורת (Auditing), וכיצד נראית רשומת ACE בודדת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על דלת כניסה לבנק. ה-DACL הוא הבריח והמנעול: הוא קובע מי רשאי לפתוח את הדלת ומי נשאר בחוץ. ה-SACL הוא מצלמת האבטחה שמכוונת לדלת: היא לא נועלת דבר, אך בכל פעם שמישהו מנסה להיכנס (בין אם הצליח ובין אם נכשל) – היא מצלמת אותו ורושמת אירוע ביומן האבטחה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>רכיבי ה-Security Descriptor:</strong>
+                        - <strong>Owner SID:</strong> הבעלים של האובייקט.
+                        - <strong>Group SID:</strong> קבוצה ראשית (שריד לתאימות POSIX).
+                        - <strong>DACL (Discretionary Access Control List):</strong> קובע מי מורשה ומי חסום מביצוע פעולות על האובייקט.
+                        - <strong>SACL (System Access Control List):</strong> קובע אילו ניסיונות גישה ייצרו אירועי ביקורת (Audit Events) ב-Windows Security Event Log.
+                        2. <strong>מבנה רשומת ACE (Access Control Entry):</strong>
+                        כל שורה ב-DACL או ב-SACL היא רשומת ACE הכוללת:
+                        - <strong>סוג ה-ACE (ACE Type):</strong>
+                          - ב-DACL: `ACCESS_ALLOWED_ACE_TYPE` או `ACCESS_DENIED_ACE_TYPE`.
+                          - ב-SACL: `SYSTEM_AUDIT_ACE_TYPE`.
+                        - <strong>דגלי ACE (ACE Flags):</strong> שולטים בירושת הרשאות (`OBJECT_INHERIT_ACE`, `CONTAINER_INHERIT_ACE`).
+                        - <strong>מסכת גישה (Access Mask - 32 bits):</strong> ביטים המציינים זכויות ספציפיות:
+                          `FILE_READ_DATA`, `FILE_WRITE_DATA`, `FILE_EXECUTE`, `DELETE`, `WRITE_DAC`, `WRITE_OWNER`.
+                        - <strong>SID:</strong> מזהה האבטחה של המשתמש או הקבוצה שעליהם חל ה-ACE.
+                        3. <strong>ההבדל הקריטי: NULL DACL מול Empty DACL:</strong>
+                        - <strong>Empty DACL:</strong> ה-DACL קיים אך מכיל 0 רשומות $\implies$ **אף אחד בעולם אינו רשאי לגשת לאובייקט** (Implicit Deny לכולם).
+                        - <strong>NULL DACL:</strong> המצביע ל-DACL הוא `NULL` (אין רשימה בכלל) $\implies$ **אין שום הגנה! גישה מלאה מותרת לכל המשתמשים בעולם (`Everyone: Full Control`)**! זהו באג אבטחה חמור של מתכנתים מתחילים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        קריאה או עריכה של ה-SACL דורשת פריבילגיה מיוחדת בטוקן: `SeSecurityPrivilege` ("Manage auditing and security log"). אפילו Administrator אינו יכול לגעת ב-SACL אם פריבילגיה זו אינה מופעלת באסימון שלו.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: DACL קובע הרשאות גישה (Allow/Deny). SACL קובע אירועי ביקורת ולוגים (Audit). NULL DACL חושף את המשאב לכולם ללא הגנה.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.3.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.3.4: מה ההבדל בין פריבילגיות (Privileges) להרשאות (Permissions) במודל האבטחה של Windows?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משתמש בעל פריבילגיית `SeBackupPrivilege` מבקש לקרוא קובץ שמוגדר ב-DACL שלו `Deny Everyone Read`. הגישה לקובץ נפתחת בפניו לרווחה! כיצד ייתכן שמשתמש עוקף שלילה מפורשת ב-DACL, ומה ההבדל המהותי בין Permissions ל-Privileges?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> "הרשאה" (Permission) היא הזכות לפתוח תיבת דואר ספציפית ברחוב הרצל 5. "פריבילגיה" (Privilege) היא סמכות כלל-ארצית של מכבי אש להיכנס לכל מבנה בעיר במקרה חירום. פריבילגיה עוקפת מנעולים מקומיים וגוברת על כללי הדלת הרגילים.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הרשאות (Permissions / Access Rights):</strong>
+                        - מוצמדות ל-**אובייקט ספציפי** (Object-centric) דרך ה-DACL שלו.
+                        - קובעות מה מותר לנושא לבצע על אותו אובייקט בודד (קריאת קובץ X, מחיקת מפתח Registry Y).
+                        2. <strong>פריבילגיות (Privileges / User Rights):</strong>
+                        - מוצמדות ל-**נושא** (Subject-centric) בתוך ה-Access Token שלו.
+                        - מעניקות זכות לבצע פעולות מערכתיות רחבות חוצות-אובייקטים, תוך <strong>עקיפה מוחלטת של בדיקות ה-DACL</strong>!
+                        - <em>דוגמאות קריטיות:</em>
+                          - <code>SeBackupPrivilege</code>: מאפשרת לקרוא כל קובץ במערכת לצורכי גיבוי, תוך התעלמות מוחלטת מכל Deny ב-DACL!
+                          - <code>SeRestorePrivilege</code>: מאפשרת לכתוב לכל קובץ במערכת לצורכי שחזור.
+                          - <code>SeDebugPrivilege</code>: מאפשרת להתחבר למרחב הזיכרון של כל תהליך במערכת (כולל LSASS) ולקרוא/לכתוב בו.
+                          - <code>SeTakeOwnershipPrivilege</code>: מאפשרת למשתמש להפוך את עצמו לבעלים של כל קובץ, ומתוך כך לשנות את ה-DACL שלו כרצונו.
+                        3. <strong>מצבי פריבילגיה בטוקן:</strong>
+                        כל פריבילגיה יכולה להיות באחד משלושה מצבים:
+                        - אינה קיימת (Disabled / Not Present).
+                        - קיימת אך כבויה (Enabled by default = False) $\implies$ התוכנה חייבת להפעיל אותה מפורשות בעזרת `AdjustTokenPrivileges()` לפני השימוש.
+                        - מופעלת (Enabled).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הענקת `SeDebugPrivilege` או `SeBackupPrivilege` למשתמש שקולה לחלוטין להפיכתו למנהל מערכת מלא: בעזרת `SeBackupPrivilege` ניתן לקרוא את קובץ `SAM` או `NTDS.dit` ולחלץ את כל גיבובי הסיסמאות של הדומיין!
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: הרשאות מוצמדות לאובייקט ב-DACL. פריבילגיות מוצמדות לטוקן של המשתמש ומאפשרות לבצע פעולות מערכתיות תוך עקיפת בדיקות ה-DACL.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 5.3.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 5.3.5: כיצד פועל מנגנון ה-Filtered Token ב-User Account Control (UAC), וכיצד מבוצע מעבר הרשאות מאובטח באמצעות שולחן העבודה המאובטח (Secure Desktop)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משתמש המשתייך לקבוצת ה-Administrators מתחבר למחשב Windows 10/11. מדוע תוכנה זדונית שמריץ המשתמש בדפדפן אינה מסוגלת להתקין דרייבר או למחוק את ספריית `C:\Windows`, ומה מתרחש מאחורי הקלעים ברגע שהמסך מחשיך וקופצת חלונית ה-UAC?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לתת למנהל להסתובב כל היום עם כתר מזהב על הראש, המערכת מנפיקה לו שתי תעודות: תעודת עובד רגילה שבה הוא משתמש ביומיום, ותעודת מנהל שנשמרת בכספת. בכל פעם שנדרשת פעולה ניהולית, המערכת מקפיאה את כל העולם, פותחת את הכספת ושואלת אותו: "האם באמת אתה רוצה להשתמש בתעודת המנהל כעת?".
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פיצול הטוקנים (Token Splitting):</strong>
+                        בעת ההתחברות, שירות ה-LSASS מייצר עבור משתמש בקבוצת Administrators שני אסימוני גישה נפרדים:
+                        - <strong>Full Elevated Token:</strong> מכיל את כל ה-SIDs הניהוליים (`BUILTIN\Administrators`), את כל הפריבילגיות במצב פעיל, ורמת שלמות High.
+                        - <strong>Filtered Token (Standard User Token):</strong>
+                          - ה-SID של `Administrators` מסומן כ-`USE_FOR_DENY_ONLY` (משמש רק לשלילת הרשאות, אך אינו מעניק גישה!).
+                          - כל הפריבילגיות הניהוליות הרגישות מוסרות מהאסימון.
+                          - רמת השלמות מונמכת ל-**Medium Integrity**.
+                        כל התוכניות וה-Shell (Explorer.exe) מופעלים כברירת מחדל עם ה-Filtered Token.
+                        2. <strong>תהליך ההסלמה (Elevation Process):</strong>
+                        - כאשר תוכנית דורשת הרשאות מוגברות (ביצוע קריאת `ShellExecuteEx` עם הפועל `runas` או דגל במניפסט `requireAdministrator`):
+                        - מופעל שירות ה-Application Information Service (`AppInfo`).
+                        - תהליך בשם `consent.exe` מופעל ומציג את חלונית האישור.
+                        3. <strong>שולחן העבודה המאובטח (Secure Desktop):</strong>
+                        - המסך מחשיך והחלונית מוצגת על שולחן עבודה מבודד לחלוטין השייך לתהליך `winlogon.exe` (ברמת System Integrity).
+                        - <em>הגנה קריטית:</em> שום תוכנה עוינת שרצה על שולחן העבודה של המשתמש (ב-Medium Integrity) אינה מסוגלת לשלוח הודעות עכבר או מקלדת מזויפות (Synthetic Click / Key Injection) כדי ללחוץ "Yes" בחלונית ה-UAC! רק קלט אנושי פיזי יכול לאשר את הבקשה.
+                        - עם האישור, נוצר התהליך המבוקש כשהוא מחובר ל-Full Elevated Token.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הורדת רמת האבטחה של UAC ל-"Never Notify" מבטלת את מנגנון ה-Secure Desktop ומאפשרת לנוזקות לבצע הרמת הרשאות שקטה (Silent UAC Bypass) בעזרת DLL Hijacking בתהליכי מערכת מהימנים של Windows.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: UAC מפצל את אסימון המנהל לאסימון מסונן (Filtered Token). הסלמה מתבצעת על שולחן עבודה מאובטח (Secure Desktop) החסין להזרקת קלט מנוזקות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם ב-SIDs, Access Tokens, DACL/SACL, פריבילגיות, ו-UAC ב-Windows.
+            </div>
+
+            <!-- MCQ 5.3.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה המשמעות של אובייקט בעל NULL DACL (מצביע DACL ריק לחלוטין) במערכת ההפעלה Windows?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מצב זה מאפיין Empty DACL (רשימה קיימת אך ריקה), ולא NULL DACL!')" class="q-option-btn">
+                        <span>אף משתמש בעולם אינו מורשה לגשת לאובייקט (Implicit Deny לכולם).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! כאשר ה-DACL הוא NULL, אין רשימת בקרת גישה שמגבילה את המשאב, ולכן מערכת ההפעלה מעניקה גישה מלאה ובלתי מוגבלת לכל משתמש בעולם (Full Control to Everyone)!')" class="q-option-btn">
+                        <span>האובייקט אינו מוגן כלל ומוענקת גישה מלאה ובלתי מוגבלת לכל משתמש בעולם (`Everyone: Full Control`).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקובץ אינו נמחק.')" class="q-option-btn">
+                        <span>האובייקט מושמד אוטומטית ע''י מערכת ההפעלה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הגישה מותרת לכולם, לא רק ל-SYSTEM.')" class="q-option-btn">
+                        <span>האובייקט נגיש אך ורק למשתמש ה-SYSTEM המקומי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה הקריטית בין NULL DACL ל-Empty DACL.</p>
+                        <p><strong>ניתוח מעמיק:</strong> DACL ריק (Empty DACL) מכיל 0 רשומות $\implies$ שום בקשה לא תמצא הרשאה $\implies$ חסימה מלאה. לעומת זאת, NULL DACL פירושו שאין בקרת גישה כלל $\implies$ הכל פתוח לכולם.</p>
+                        <p><strong>שורה תחתונה:</strong> NULL DACL = גישה פתוחה לחלוטין לכולם (Everyone Full Control).</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.3.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באיזו רמת התחזות (Impersonation Level) ב-Windows רשאי שרת לגשת למשאבים מקומיים במחשב בשם הלקוח, אך אינו מורשה להעביר את זהותו לשרתים אחרים ברשת?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Anonymous אינה מוסרת שום מידע על הלקוח.')" class="q-option-btn">
+                        <span>`SecurityAnonymous`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Identification מאפשרת רק לבדוק זהות ולוגים, אך אינה מאפשרת גישה למשאבים בשם הלקוח.')" class="q-option-btn">
+                        <span>`SecurityIdentification`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! רמת SecurityImpersonation מאפשרת לשרת לפעול ולהתחזות ללקוח מול כל משאב מקומי באותו מחשב, מבלי שיוכל להאציל סמכויות הלאה למחשבים מרוחקים!')" class="q-option-btn">
+                        <span>`SecurityImpersonation`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Delegation מאפשרת גם העברה לשרתים מרוחקים ברשת.')" class="q-option-btn">
+                        <span>`SecurityDelegation`</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מדרג רמות ההתחזות באסימוני Windows.</p>
+                        <p><strong>ניתוח מעמיק:</strong> Identification = צפייה בזהות בלבד. Impersonation = פעולה מקומית בשם הלקוח. Delegation = פעולה מקומית ומרוחקת (סכנת אבטחה גדולה יותר).</p>
+                        <p><strong>שורה תחתונה:</strong> גישה מקומית בלבד בשם הלקוח = `SecurityImpersonation`.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.3.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה מאפשרת הפריבילגיה `SeBackupPrivilege` למשתמש שמחזיק בה באסימון הגישה שלו?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פריבילגיה זו אינה מתקשרת לענן או ל-OneDrive.')" class="q-option-btn">
+                        <span>להעלות גיבוי של שולחן העבודה לשרתי הענן של מיקרוסופט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! SeBackupPrivilege מאפשרת לתוכנת הגיבוי לקרוא כל קובץ במערכת לצורכי גיבוי, תוך עקיפה מלאה והתעלמות מוחלטת מכל שלילת גישה (Deny) המוגדרת ב-DACL של הקובץ!')" class="q-option-btn">
+                        <span>לקרוא כל קובץ במערכת לצורכי גיבוי, תוך עקיפה והתעלמות מוחלטת מכל מגבלת קריאה המוגדרת ב-DACL של הקובץ.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פריבילגיית שחזור היא SeRestorePrivilege ולא SeBackupPrivilege.')" class="q-option-btn">
+                        <span>למחוק קבצי מערכת ולשחזר את מערכת ההפעלה להגדרות היצרן.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פריבילגיה אינה משנה את מפתח ההצפנה BitLocker.')" class="q-option-btn">
+                        <span>להחליף את מפתח ההצפנה הראשי של BitLocker.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> היכולת של Privileges לגבור על DACL.</p>
+                        <p><strong>ניתוח מעמיק:</strong> תוכנת גיבוי ארגונית חייבת לגבות את הדיסק מבלי שתיתקע על קובץ שמשתמש נעל בהרשאת Deny. לכן ה-Security Reference Monitor של Windows בודק אם דגל `FILE_OPEN_FOR_BACKUP_INTENT` דולק יחד עם `SeBackupPrivilege`, ועוקף את בדיקת ה-DACL.</p>
+                        <p><strong>שורה תחתונה:</strong> `SeBackupPrivilege` עוקפת כל בדיקת קריאה ב-DACL לצורכי גיבוי.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.3.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מוצגת חלונית האישור של ה-UAC על גבי "שולחן עבודה מאובטח" (Secure Desktop) המחשיך את המסך?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: החשכת המסך אינה מיועדת לחיסכון בסוללה.')" class="q-option-btn">
+                        <span>כדי לחסוך בצריכת החשמל של המסך בעת הרצת פעולה כבדה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! שולחן העבודה המאובטח רץ בסביבה מבודדת של שירות winlogon (System Integrity), מה שמונע מתוכנות זדוניות שרצות בשולחן העבודה הרגיל להזריק הודעות עכבר ומקלדת מזויפות (Synthetic Clicks) כדי ללחוץ בעצמן על כפתור ה-Yes!')" class="q-option-btn">
+                        <span>כדי לבודד את החלון משולחן העבודה הרגיל, ולמנוע מתוכנות זדוניות להזריק לחיצות עכבר ומקלדת מזויפות (Clickjacking / Input Injection) לאישור החלונית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אין צורך בחיבור אינטרנט כדי להציג חלון UAC.')" class="q-option-btn">
+                        <span>כדי לאמת את החתימה הדיגיטלית של התוכנה מול שרתי מיקרוסופט באינטרנט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוכניות אחרות מושהות זמנית אך אינן נסגרות.')" class="q-option-btn">
+                        <span>כדי לסגור אוטומטית את כל התוכניות הפתוחות במחשב לפני תחילת ההתקנה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> הגנת שלמות הקלט (Trusted Path / Secure Input).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם חלון UAC היה קופץ בחלון רגיל, נוזקה פשוטה הייתה שולחת הודעת Windows `SendMessage(hwnd, WM_LBUTTONDOWN, ...)` ומאשרת לעצמה הרשאות מנהל ללא ידיעת המשתמש. Secure Desktop מונע זאת לחלוטין.</p>
+                        <p><strong>שורה תחתונה:</strong> שולחן עבודה מאובטח מונע הזרקת לחיצות עכבר מזויפות ע''י נוזקות.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 5.3.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">אם משתמש מוחק חשבון בשם `danny` מ-Active Directory ויוצר מיד חשבון חדש באותו שם בדיוק, מדוע החשבון החדש אינו מקבל גישה לקבצים של המשתמש הקודם?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקבצים אינם נמחקים בעת מחיקת משתמש.')" class="q-option-btn">
+                        <span>משום שמערכת ההפעלה מוחקת את כל הקבצים של המשתמש ברגע שחשבונו נמחק.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! מערכת ההרשאות אינה מבוססת על שמות אלא על SIDs בינאריים. החשבון החדש מקבל RID שונה וייחודי, וה-DACL של הקבצים מכיל את ה-SID הישן שאינו תואם עוד!')" class="q-option-btn">
+                        <span>משום שההרשאות ב-DACL מוצמדות ל-SID הבינארי הייחודי, והחשבון החדש מקבל מזהה RID חדש ושונה לחלוטין.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אין צורך בשינוי סיסמה כדי לקבוע זהות.')" class="q-option-btn">
+                        <span>משום שחובה להמתין 30 יום לפני שניתן לעשות שימוש חוזר באותו שם משתמש.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בדיקת ה-DACL אינה תלויה בכתובת MAC.')" class="q-option-btn">
+                        <span>משום ש-Windows בודקת את כתובת ה-MAC של המחשב שממנו נוצר החשבון.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> אי-מחזור של SIDs (No SID Reuse).</p>
+                        <p><strong>ניתוח מעמיק:</strong> ה-RID בדומיין הוא מונה מונוטוני עולה. חשבון חדש מקבל תמיד RID חדש. ה-DACL של הקבצים הישנים יציג כעת `Account Unknown (S-1-5-21-...-1025)`. החשבון החדש עם RID 1040 ייחשב לזר גמור.</p>
+                        <p><strong>שורה תחתונה:</strong> SIDs הם חד-חד-ערכיים לעד; שימוש חוזר בשם משתמש מקבל RID חדש לחלוטין.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!-- END CENTRAL QUESTIONS REPOSITORY -->

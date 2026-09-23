@@ -1,0 +1,723 @@
+    <!-- ========================================================================= -->
+    <!-- QUESTIONS REPO FOR CHAPTER 1 (PART 2: tab-standards & tab-privacy) -->
+    <!-- ========================================================================= -->
+
+    <!-- SUB-CHAPTER 1.3: tab-standards -->
+    <div id="questions-tab-standards">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו נועדו לחבר בין ניהול סיכונים כמותי ואיכותי, סיווג בקרות אבטחה (הגנה לעומק), ותקני אבטחה בינלאומיים (NIST, ISO 27001).
+            </div>
+
+            <!-- Q 1.3.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.1: מהו ההבדל המהותי בין ניהול סיכונים כמותי (Quantitative) לאיכותי (Qualitative), וכיצד חישוב עלות-תועלת (Cost-Benefit Analysis) מונע השקעת יתר בבקרות אבטחה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מנהל אבטחת מידע (CISO) דורש לרכוש מערכת הגנה מתקדמת בעלות שנתית של $150,000 כדי להגן על שרת ששוויו הכולל לארגון הוא $200,000. מנכ"ל החברה טוען: "אנו משקיעים יותר מדי על הגנה מפני אירוע שמתרחש רק פעם בעשור". כיצד מתודולוגיית הניהול הכמותי מכריעה בדילמה זו באופן אובייקטיבי?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אבטחת מידע אינה מטרה בפני עצמה, אלא מאפשרת עסקית. מטרתה לצמצם את הנזק הכלכלי לרמה נסבלת. אם עלות המנעול יקרה משווי התכשיט שהוא נועל, או אם עלות התחזוקה השנתית עולה על הנזק השנתי הצפוי – הבקרה אינה כלכלית ומהווה כשל ניהולי.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        בניהול סיכונים כמותי (Quantitative Risk Analysis), כל פרמטר מומר לערכים כספיים מדויקים:
+                        1. <strong>ערך הנכס ($AV$ - Asset Value):</strong> השווי הכולל של החומרה, התוכנה, המידע והמוניטין.
+                        2. <strong>מקדם חשיפה ($EF$ - Exposure Factor):</strong> אחוז הנזק שייגרם לנכס בעת התממשות האיום ($0 \le EF \le 1$).
+                        3. <strong>צפי נזק לאירוע בודד ($SLE$ - Single Loss Expectancy):</strong>
+                        $$SLE = AV \times EF$$
+                        4. <strong>קצב התרחשות שנתי ($ARO$ - Annualized Rate of Occurrence):</strong> מספר הפעמים שהאיום צפוי להתממש בשנה קלנדרית אחת (למשל, אירוע המתרחש פעם ב-10 שנים הוא בעל $ARO = 0.1$).
+                        5. <strong>צפי אובדן שנתי ($ALE$ - Annualized Loss Expectancy):</strong>
+                        $$ALE = SLE \times ARO$$
+                        כדי להעריך כדאיות של בקרת אבטחה מוצעת, נחשב את ה-Cost-Benefit Analysis (CBA):
+                        $$CBA = (ALE_{\text{prior}} - ALE_{\text{post}}) - ACS$$
+                        כאשר $ACS$ הוא העלות השנתית של הבקרה (Annualized Cost of Safeguard). אם $CBA \le 0$, הבקרה אינה כדאית כלכלית.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        המלכודת העיקרית בגישה כמותית היא "אשליית הדיוק המספרי": קשה מאוד לכמת במדויק ערך של פגיעה במוניטין או הסתברות של מתקפת Zero-Day נדירה. לכן, בארגונים רבים משלבים ניהול סיכונים איכותי (Qualitative Matrix של סבירות מול השפעה ברמות Low/Medium/High) כדי לטפל באי-ודאות סובייקטיבית.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: לעולם אין להשקיע בבקרה סכום הגבוה מהחיסכון השנתי הצפוי בנזק ($ALE_{\text{saved}} > ACS$). ניהול סיכונים מאזן בין תועלת כלכלית לחשיפה תפעולית.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.2: מהן ארבע אסטרטגיות הטיפול בסיכונים (Risk Treatment Strategies), ומדוע העברת סיכון (Risk Transference) אינה פוטרת את הארגון מאחריות חוקית וניהולית?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> הנהלת חברת פינטק מחליטה לרכוש פוליסת ביטוח סייבר מקיפה בשווי 50 מיליון דולר, ובו-בזמן להעביר את כלל מסדי הנתונים לענן ציבורי (AWS). מנהל הכספים טוען: "כעת העברנו 100% מהסיכון לחברות הביטוח ולאמזון, ולכן אנו פטורים מהשקעה במנגנוני אבטחה פנימיים". מה שגוי מבחינה משפטית, תפעולית ותקנית בטענה זו?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ביטוח סייבר מחזיר פיצוי כספי על נזקים, אך הוא אינו יכול להשיב מוניטין שאבד, אינו מונע עונשי מאסר למנהלים עקב רשלנות פושעת, ואינו מבטל את חובת האמונים והזהירות החלה על דירקטוריון החברה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        תקני ISO 27005 ו-NIST SP 800-30 מגדירים ארבע דרכי טיפול בסיכון:
+                        1. <strong>הפחתת סיכון (Risk Mitigation / Reduction):</strong> יישום בקרות טכנולוגיות, מנהליות ופיזיות לצמצום ההסתברות או עוצמת הפגיעה (למשל, הטמעת MFA והצפנה).
+                        2. <strong>העברת סיכון (Risk Transference / Sharing):</strong> שיתוף ההשלכות הפיננסיות עם צד שלישי (ביטוח סייבר, SLA חוזי עם ספק ענן). חשוב להדגיש: <em>האחריות הפיננסית מועברת בחלקה, אך ה-Accountability (אחריותיות עליונה מול רגולטורים ולקוחות) נותרת 100% בידי הארגון!</em>
+                        3. <strong>הימנעות מסיכון (Risk Avoidance):</strong> ביטול מוחלט של הפעילות העסקית או הטכנולוגיה המייצרת את הסיכון (למשל, הפסקת אחסון כרטיסי אשראי והעברת הלקוח לעמוד תשלום חיצוני של PayPal).
+                        4. <strong>קבלת סיכון (Risk Acceptance):</strong> החלטה מושכלת ומנומקת של ההנהלה לחיות עם הסיכון השיורי (Residual Risk), לרוב כאשר עלות הטיפול עולה על הנזק האפשרי.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        העברת פעילות לענן כפופה ל-<em>Shared Responsibility Model</em> (מודל האחריות המשותפת): ספק הענן אחראי על אבטחת הענן (חומרה, מתקנים פיזיים, וירטואליזציה), בעוד הלקוח אחראי בלעדית על אבטחה בתוך הענן (ניהול זהויות IAM, הצפנת נתונים, תצורת שרתים ובקרת גישה).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: לא ניתן להעביר אחריותיות חוקית (Accountability). ביטוח וענן מעבירים עלויות כספיות או תפעוליות מסוימות, אך משאירים את הפיקוח והסיכון השיורי בארגון.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.3: כיצד מסווגות בקרות אבטחה לפי מנגנון היישום ולפי המטרה התפקודית, וכיצד שילובן מממש את עקרון ה-Defense-in-Depth (הגנה לעומק)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארגון התקין חומת אש מהדור הבא (NGFW) בעלות מיליון שקלים. למרות זאת, עובד ניקיון נכנס לחדר השרתים וניתק את כבל החשמל הראשי כדי לחבר שואב אבק. איזה סוג בקרה כשל כאן, ומדוע הסתמכות על בקרות מסוג אחד בלבד מהווה כשל ארכיטקטוני חמור?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> הגנה לעומק היא תפיסה צבאית עתיקה: אין מבצר שנסמך על חומה אחת. אם האויב מבקיע את השער, הוא פוגש חפיר; אם הוא חוצה את החפיר, הוא פוגש קשתים במגדלים; ואם חדר פנימה, המצודה הפנימית עדיין נעולה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        בקרות אבטחה נמדדות בשני צירים מצטלבים:
+                        <br><strong>א. ציר היישום (Implementation Category):</strong>
+                        1. <em>ניהוליות / מנהליות (Administrative / Managerial):</em> מדיניות אבטחה, נהלי עבודה, הדרכות מודעות, סינון עובדים, הסכמי סודיות (NDA).
+                        2. <em>טכניות / לוגיות (Technical / Logical):</em> חומות אש, מערכות IDS/IPS, הצפנה, רשימות בקרת גישה (ACLs), אנטי-וירוס, הזדהות רב-גורמית (MFA).
+                        3. <em>פיזיות (Physical):</em> גדרות, שומרים, מצלמות אבטחה במעגל סגור (CCTV), מנעולים ביומטריים, דלתות מלכודת (Mantrap), מערכות כיבוי אש יבש ו-UPS.
+                        <br><strong>ב. ציר הפונקציונליות (Functional Category):</strong>
+                        1. <em>מונעת (Preventive):</em> חוסמת את הפעולה הזדונית לפני התרחשותה (למשל, חומת אש חוסמת פורט, דלת נעולה).
+                        2. <em>מגלה (Detective):</em> מזהה אירוע בעת התרחשותו או לאחריו ומייצרת התרעה (מערכת IDS, לוגים של שרת, גלאי תנועה).
+                        3. <em>מתקנת / משחזרת (Corrective / Recovery):</em> משיבה את המערכת לפעילות תקינה לאחר פגיעה (שחזור מגיבוי, בידוד שרת נגוע ברשת, החלת טלאי אבטחה).
+                        4. <em>מרתיעה (Deterrent):</em> מניאה תוקף פוטנציאלי מלבצע פעולה (שלט "המקום מצולם 24/7", אזהרת עונשי מאסר בכניסה למערכת).
+                        5. <em>מפצה (Compensating):</em> בקרה חלופית המופעלת כאשר לא ניתן ליישם את הבקרה הראשית מסיבות טכניות או תקציביות.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בלבול נפוץ מתרחש בין בקרה מגלה לבקרה מונעת: IDS (Intrusion Detection System) היא בקרה <strong>מגלה (Detective)</strong>, בעוד IPS (Intrusion Prevention System) היא בקרה <strong>מונעת (Preventive)</strong> משום שהיא יושבת בנתיב התעבורה (Inline) ומפילה חבילות זדוניות בזמן אמת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Defense-in-Depth מחייב שילוב שכבות: בקרה ניהולית מגדירה את החוק, בקרה טכנית אוכפת אותו, ובקרה פיזית מגנה על החומרה המריצה את הקוד.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.4: מה ההבדל בין תקן ISO/IEC 27001 לבין מסגרת העבודה NIST Cybersecurity Framework (CSF 2.0), ומדוע עמידה ברגולציה (Compliance) אינה מבטיחה אבטחה (Security)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> חברת קמעונאות עברה בהצטיינות מבדק תאימות לתקן PCI-DSS וקיבלה הסמכת ISO 27001. שלושה שבועות לאחר מכן, נפרצה הרשת הפנימית באמצעות סיסמת ברירת מחדל של ממשק ניהול מזגנים חיצוני, ונגנבו 50 מיליון כרטיסי אשראי. כיצד ארגון "תואם תקנים ב-100%" נפרץ בקלות כה רבה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> עמידה בתקנים (Compliance) היא תמונת מצב רגעית (Snapshot) של סימון תיבות (Checkboxes) פעם בשנה עבור מבקר חיצוני. אבטחה אמיתית (Security) היא תהליך רציף, דינמי ויומיומי המתמודד עם יריב אנושי המשתנה ללא הרף.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ISO/IEC 27001:</strong> תקן בינלאומי בר-הסמכה (Certifiable) הדורש הקמת מערכת ניהול אבטחת מידע (ISMS - Information Security Management System). הוא מתמקד בתהליכים ניהוליים מבוססי מעגל דמינג (PDCA - Plan-Do-Check-Act), ומכיל נספח בקרות (Annex A) המונה מעל 90 בקרות אבטחה.
+                        2. <strong>NIST Cybersecurity Framework (CSF 2.0):</strong> מסגרת עבודה מודולרית (התנדבותית במקורה, אך מהווה תקן זהב גלובלי) המארגנת את פעילויות האבטחה בשישה תפקודים מרכזיים (Core Functions):
+                        $$\text{Govern (חדש ב-2.0)} \to \text{Identify} \to \text{Protect} \to \text{Detect} \to \text{Respond} \to \text{Recover}$$
+                        יתרונה הגדול של NIST CSF הוא יצירת שפה משותפת בין הדרג הטכנולוגי להנהלה הבכירה ולוח הדירקטוריון.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        המלכודת היא תסמונת "Check-box Security": ארגון עומד בכל דרישות החוק המינימליות, אך משאיר פערים מבצעיים עצומים (Shadow IT, חוסר הפרדת רשתות, תצורות שגויות) שאינם נלכדים בשאלון המבדק השנתי.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Compliance הוא תנאי הכרחי אך לא מספיק. תקנים מספקים שלד ניהולי, אך אבטחה נמדדת ביכולת מבצעית לגלות תקיפה ולהגיב אליה בזמן אמת.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.5: מהו תפקידן של מערכות SIEM ומרכזי בקרה (SOC) בניטור רציף, וכיצד מובטחת שלמות הלוגים מול ניסיונות מחיקה מצד תוקפים (Anti-Forensics)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> האקר השיג הרשאות Domain Admin ברשת Windows של בנק. פעולתו הראשונה הייתה להריץ פקודת ניקוי של לוג האירועים (`wevtutil cl Security`). למרות זאת, אנשי ה-SOC זיהו את הפעולה תוך שניות ושיחזרו את כל נתיב התקיפה. איזה מנגנון ארכיטקטוני אפשר זאת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם יומן האירועים נשמר רק על גבי המחשב המותקף, התוקף שהשיג שליטה מלאה יכול למחוק את עקבותיו כאילו לא היה שם מעולם. לכן, לוגים חייבים להישפך מיידית אל "כספת חיצונית מבודדת" שאינה מאפשרת שינוי או מחיקה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת SIEM (Security Information and Event Management):</strong>
+                        המערכת אוספת אירועים בזמן אמת ממאות מקורות (חומות אש, שרתים, נתבים, בסיסי נתונים, נקודות קצה EDR).
+                        המנוע מבצע שלושה שלבים עיקריים:
+                        - <em>נורמליזציה (Normalization):</em> המרת פורמטים שונים (Syslog, Windows Event Log, JSON) למבנה נתונים אחיד.
+                        - <em>קורלציה (Correlation):</em> הצלבת אירועים ממקורות נפרדים (למשל: 5 ניסיונות התחברות כושלים בחומת אש + התחברות מוצלחת בשרת VPN + הרמת הרשאות מקומית = התרעת תקיפה קריטית).
+                        - <em>התרעה ותגובה:</em> הפקת Ticket למערכת SOAR (Security Orchestration, Automation and Response) לחסימה אוטומטית.
+                        2. <strong>הגנה על שלמות הלוגים מפני Anti-Forensics:</strong>
+                        - <em>Forwarding מיידי:</em> שידור לוגים מיידי בפרוטוקול מוצפן (Syslog over TLS) לשרת מרכזי מבודד (Out-of-Band).
+                        - <em>אחסון WORM (Write Once, Read Many):</em> מדיה אופטית או תצורת ענן חתומה קריפטוגרפית (כגון AWS S3 Object Lock במצב Compliance Mode) שאינה מאפשרת מחיקה אפילו למנהל הראשי (Root).
+                        - <em>שרשרת גיבוב (Cryptographic Hash Chaining):</em> כל רשומת לוג כוללת גיבוב ($H_i$) המחשב את רשומת הלוג הנוכחית יחד עם הגיבוב הקודם ($H_{i-1}$), בדומה למבנה Blockchain, כך שכל עריכה או מחיקה בדיעבד שוברת את השרשרת ומתגלה מיד.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        עומס התרעות (Alert Fatigue): כאשר ה-SIEM אינו מכויל ומייצר אלפי התרעות שווא ביום (False Positives), אנשי ה-SOC נשחקים ומתעלמים מהתרעת האמת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: שרתי ניטור מרכזיים (SIEM) עם שידור לוגים רציף ואחסון נעול קריפטוגרפית (WORM) הם התנאי הבלעדי לחקירה פורנזית אמינה לאחר חדירה.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את שליטתכם בחישובי סיכונים, מיון בקרות אבטחה, ומסגרות אסדרה בינלאומיות.
+            </div>
+
+            <!-- MCQ 1.3.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מרכז נתונים ששוויו הכולל ($AV$) מוערך ב-$1,000,000 חשוף לפגיעת הצפה. מקדם החשיפה ($EF$) מוערך ב-30%. על פי נתונים היסטוריים, הצפה כזו מתרחשת בממוצע פעם ב-5 שנים ($ARO = 0.2$). הוצעה מערכת שאיבה ואיטום בעלות שנתית ($ACS$) של $40,000 המפחיתה את ה-ARO לפעם ב-50 שנה ($ARO = 0.02$). מהו הרווח הנקי השנתי (Cost-Benefit) מהטמעת המערכת?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: נראה כי חישבת רק את ההפרש ב-ALE מבלי לנכות את עלות הבקרה השנתית (ACS).')" class="q-option-btn">
+                        <span>$54,000</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק לחלוטין! חישוב שלב-אחר-שלב: SLE = AV x EF = 1,000,000 x 0.30 = 300,000$. ה-ALE המקורי = SLE x ARO_prior = 300,000 x 0.2 = 60,000$. ה-ALE לאחר הבקרה = SLE x ARO_post = 300,000 x 0.02 = 6,000$. החיסכון השנתי בנזק = 60,000 - 6,000 = 54,000$. ניכוי עלות הבקרה (ACS): 54,000 - 40,000 = 14,000$ רווח נקי!')" class="q-option-btn">
+                        <span>$14,000</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: חישוב זה מניח בטעות שהבקרה ביטלה לחלוטין את הנזק (EF=0) ללא התחשבות ב-ARO החדש.')" class="q-option-btn">
+                        <span>$20,000</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוצאה שלילית הייתה מצביעה על בקרה לא כדאית, אך במקרה זה החיסכון עולה על העלות.')" class="q-option-btn">
+                        <span>-$6,000 (הפסד כלכלי)</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ניתוח עלות-תועלת כמותי (Quantitative Cost-Benefit Analysis).</p>
+                        <p><strong>ניתוח מעמיק:</strong> הנוסחה היא $CBA = (ALE_{\text{prior}} - ALE_{\text{post}}) - ACS$. היות והרווח הנקי הוא $14,000 חיובי, הפרויקט מומלץ מאוד לאישור הנהלה.</p>
+                        <p><strong>שורה תחתונה:</strong> בקרה כלכלית היא כזו שבה החיסכון השנתי בנזק עולה על עלות התחזוקה השנתית שלה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.3.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד מסווגת מערכת ניטור תעבורת רשת מבוססת חתימות (NIDS - Network Intrusion Detection System) על פי שני צירי המיון המקובלים (מנגנון יישום ומטרה תפקודית)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: NIDS אינה בקרה מונעת כי היא רק מתריעה ואינה יושבת בנתיב התעבורה לחסימת פקטות.')" class="q-option-btn">
+                        <span>בקרה טכנית - מונעת (Technical - Preventive)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! NIDS מיושמת באמצעות תוכנה/חומרה ברשת (בקרה טכנית/לוגית), ומטרתה לזהות פעילות חשודה ולהפיק התרעה מבלי להתערב או לחסום את התעבורה בפועל (בקרה מגלה/Detective).')" class="q-option-btn">
+                        <span>בקרה טכנית - מגלה (Technical - Detective)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בקרה ניהולית כוללת נהלים, מדיניות והדרכות, בעוד NIDS היא כלי טכנולוגי מובהק.')" class="q-option-btn">
+                        <span>בקרה ניהולית - מגלה (Administrative - Detective)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בקרה מתקנת/משחזרת עוסקת בתיקון נזק (כגון שחזור מגיבוי או טלאי תוכנה), ולא בגילוי בזמן אמת.')" class="q-option-btn">
+                        <span>בקרה טכנית - מתקנת (Technical - Corrective)</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> הבחנה בין גילוי (Detection) לחסימה (Prevention).</p>
+                        <p><strong>ניתוח מעמיק:</strong> מערכת NIDS מחוברת לרוב לפורט שיקוף (SPAN/Mirror Port) ברשת ולכן תפקידה בלעדית פסיבי-מגלה. לעומתה, NIPS (Prevention) יושבת Inline ולכן היא בקרה טכנית-מונעת.</p>
+                        <p><strong>שורה תחתונה:</strong> NIDS היא בקרה טכנית-מגלה מובהקת.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.3.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">חברה החליטה להפסיק לחלוטין את השימוש ב-Disk-on-Key בכל תחנות הקצה בארגון על ידי חסימה פיזית של שקעי ה-USB והפצת נוהל משמעתי נוקשה. איזו אסטרטגיית טיפול בסיכון (Risk Strategy) ננקטה כאן ביחס לסיכון של דלף מידע דרך התקנים ניידים?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: העברת סיכון כוללת ביטוח או מיקור חוץ, אך כאן בוטלה הפעילות עצמה.')" class="q-option-btn">
+                        <span>העברת סיכון (Risk Transference)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קבלת סיכון משמעה המשך עבודה כרגיל תוך ספיגת הנזק במידה ויתרחש.')" class="q-option-btn">
+                        <span>קבלת סיכון (Risk Acceptance)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! כאשר ארגון מוציא מכלל שימוש טכנולוגיה או תהליך עסקי כדי לאפס את האפשרות להתרחשות האיום, הפעולה מוגדרת כהימנעות מסיכון (Risk Avoidance).')" class="q-option-btn">
+                        <span>הימנעות מסיכון (Risk Avoidance)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הפחתת סיכון הייתה מאפשרת המשך שימוש מבוקר בהתקני USB (למשל עם הצפנה מחייבת). כאן השימוש בוטל כליל!')" class="q-option-btn">
+                        <span>הפחתת סיכון (Risk Mitigation)</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבדל בין צמצום סיכון (Mitigation) להימנעות מוחלטת (Avoidance).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם הארגון היה דורש הצפנה בכונני ה-USB – זו הייתה הפחתת סיכון (Mitigation). ביטול השימוש לחלוטין הוא הימנעות (Avoidance).</p>
+                        <p><strong>שורה תחתונה:</strong> ביטול מוחלט של וקטור הפעילות מבטל את החשיפה לאיום ומהווה Risk Avoidance.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.3.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">בגרסה 2.0 של מסגרת העבודה NIST Cybersecurity Framework, איזה תפקוד ליבה (Core Function) חדש נוסף לחמשת התפקודים המסורתיים (Identify, Protect, Detect, Respond, Recover)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ביטוח אינו תפקוד ליבה ב-NIST CSF אלא מנגנון פיננסי תומך.')" class="q-option-btn">
+                        <span>Insure (ביטוח וכיסוי פיננסי)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק לחלוטין! NIST CSF 2.0 הוסיפה את פונקציית Govern (ממשל תאגידי וניהול עליון) המקיפה את כל שאר התפקודים ומדגישה מדיניות ארגונית, ניהול סיכונים שרשרת אספקה, ומעורבות דירקטוריון!')" class="q-option-btn">
+                        <span>Govern (ממשל תאגידי, מנהיגות ומדיניות)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תקיפה נגדית אינה חוקית עבור מרבית הארגונים האזרחיים ואינה קיימת ב-NIST CSF.')" class="q-option-btn">
+                        <span>Retaliate (תקיפה נגדית והרתעה אקטיבית)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אוטומציה היא אמצעי טכנולוגי הפרוס על פני כלל השלבים, ולא תפקוד עצמאי.')" class="q-option-btn">
+                        <span>Automate (אוטומציה מלאה של תהליכי תגובה)</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההתפתחות ההיסטורית של NIST CSF מגרסה 1.1 ל-2.0.</p>
+                        <p><strong>ניתוח מעמיק:</strong> פונקציית ה-Govern מתמקדת בחיבור האסטרטגיה העסקית, ההקצאה התקציבית וניהול סיכוני שרשרת אספקה (C-SCRM) ישירות לשולחן ההנהלה הבכירה.</p>
+                        <p><strong>שורה תחתונה:</strong> NIST CSF 2.0 כולל 6 תפקודים: Govern, Identify, Protect, Detect, Respond, Recover.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.3.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהי ההגדרה המדויקת ביותר של המושג "סיכון שיורי" (Residual Risk)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סיכון טבעי לפני כל בקרה נקרא סיכון מובנה (Inherent Risk).')" class="q-option-btn">
+                        <span>סך כל הסיכונים הקיימים בארגון לפני יישום כל בקרת אבטחה שהיא.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סיכון שמועבר לחברת ביטוח הוא Transferred Risk, ואינו בהכרח הסיכון שנותר בארגון.')" class="q-option-btn">
+                        <span>הסיכון שהועבר במלואו לחברת הביטוח במסגרת פוליסת סייבר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! סיכון שיורי (Residual Risk) הוא רמת הסיכון שנותרת בארגון לאחר שיושמו כל בקרות האבטחה המתוכננות (Inherent Risk פחות Controlled Risk). על ההנהלה לקבל החלטה רשמית לקבל סיכון זה (Risk Acceptance).')" class="q-option-btn">
+                        <span>רמת הסיכון הנותרת לאחר תכנון ויישום של בקרות האבטחה ואמצעי ההגנה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זהו תיאור של סיכון משני (Secondary Risk) הנוצר מיישום בקרה שגויה.')" class="q-option-btn">
+                        <span>סיכון חדש שנוצר כתוצאה ישירה מתקלה בבקרת אבטחה שהותקנה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> שרשרת הסיכונים: סיכון מובנה -> בקרות -> סיכון שיורי.</p>
+                        <p><strong>ניתוח מעמיק:</strong> לא קיים באבטחת מידע מצב של אפס סיכון. תמיד נותר סיכון שיורי, והמטרה של CISO היא להביא את הסיכון השיורי אל מתחת לסף התיאבון לסיכון (Risk Appetite) שהוגדר על ידי הדירקטוריון.</p>
+                        <p><strong>שורה תחתונה:</strong> Residual Risk הוא הסיכון שנותר לאחר הטמעת כל אמצעי המנע וההגנה.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 1.4: tab-privacy -->
+    <div id="questions-tab-privacy">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בהבדל המהותי בין פרטיות לסודיות, מתקפות הצלבה על מאגרים "אנונימיים", עקרונות רגולציית GDPR, ומשטרי קניין רוחני ואתיקה בהגנת סייבר.
+            </div>
+
+            <!-- Q 1.4.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.1: מהו ההבדל המהותי בין סודיות (Confidentiality) לפרטיות (Privacy), ומדוע מערכת בעלת סודיות מושלמת עשויה עדיין להפר פרטיות באופן בוטה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אפליקציית פנס בסמארטפון מבקשת בהתקנה הרשאה לקריאת אנשי קשר, מיקום GPS מדויק ומיקרופון. החברה משתמשת בהצפנת AES-256 מקצה לקצה, אימות רב-שלבי, ואין שום דליפת נתונים לאף גורם חיצוני – אך הנתונים נשמרים ומנותחים על ידי החברה למיקוד פרסומות ללא ידיעת המשתמש. מהנדס המערכת טוען: "המערכת מאובטחת במאה אחוז מבחינת Confidentiality, אז מדוע אתם טוענים שיש כאן עבירה חמורה?"
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> סודיות עוסקת במנעול: האם אדם לא מורשה יכול לקרוא את המידע? פרטיות עוסקת בזכות האדם על גופו ומידעו: האם לבעל המנעול מותר בכלל לאסוף את המידע, לאיזו מטרה, והאם ניתנה לכך הסכמה מדעת?
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>סודיות (Confidentiality):</strong> תכונה טכנולוגית המבטיחה גישה למידע אך ורק לגורמים מורשים מוגדרים. נמדדת בהגנה מפני צד שלישי בלתי מורשה באמצעות בקרות גישה והצפנה.
+                        2. <strong>פרטיות (Privacy):</strong> זכות יסוד משפטית ואתית של נושא המידע (Data Subject) לשלוט באיסוף, בעיבוד, בשיתוף, בשמירה ובמחיקה של המידע המזהה האישי שלו (PII - Personally Identifiable Information).
+                        לפיכך:
+                        - מערכת יכולה להיות בעלת <em>סודיות מרבית</em> (אף האקר לא חדר) אך להוות <em>הפרת פרטיות קטסטרופלית</em> אם היא אוספת מידע ללא סמכות חוקית, בניגוד לעקרון צמידות המטרה (Purpose Limitation) או ללא הסכמה (Consent).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בלבול בין PII (Personally Identifiable Information) למידע רגיש כללי: מידע עסקי מסווג של חברה הוא עניין של סודיות (Confidentiality / Trade Secret), אך אינו קשור לפרטיות (Privacy) אלא אם הוא כולל נתונים על בני אדם ספציפיים.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: סודיות מגינה על נתונים מפני גישה זרה; פרטיות מגינה על האדם מפני שימוש עודף, לא מורשה או בלתי מוסרי במידע אודותיו על ידי בעלי המערכת.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.2: מהם עקרונות הליבה של אסדרת ה-GDPR וגישת ה-Privacy by Design (PbD), וכיצד הם מגבילים את מחזור חיי המידע במערכת תוכנה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> צוות Data Science בחברת ביטוח שומר את כל נתוני הגלישה, המיקום והרכישות של כל המבוטחים ללא הגבלת זמן בטענה: "אולי בעוד 5 שנים נפתח מודל AI חדש שידרוש את הנתונים ההיסטוריים הללו". האם גישה זו חוקית תחת תקנות ה-GDPR, ואיזה עקרון מרכזי היא רומסת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> עולם הביג דאטה התרגל לגישה של "תאגור הכל לנצח, נחשוב מה לעשות עם זה אחר כך". ה-GDPR הפך את הפרדיגמה: מידע אישי הוא חומר רדיואקטיבי – אסור לאסוף גרם אחד מעבר לנדרש, ויש להשמידו ברגע שהמטרה הושגה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        סעיף 5 של ה-GDPR (תקנות הגנת המידע הכלליות של האיחוד האירופי) מגדיר שבעה עקרונות מחייבים:
+                        1. <strong>חוקיות, הוגנות ושקיפות (Lawfulness, Fairness, Transparency):</strong> עיבוד מידע דורש בסיס חוקי (כגון הסכמה מפורשת או חובה חוזית).
+                        2. <strong>הגבלת מטרה (Purpose Limitation):</strong> מותר לאסוף מידע אך ורק למטרה ספציפית ומוצהרת מראש, ואסור לעשות בו שימוש חוזר למטרות אחרות.
+                        3. <strong>צמצום נתונים (Data Minimisation):</strong> איסוף המידע המינימלי ההכרחי למימוש המטרה בלבד.
+                        4. <strong>דיוק (Accuracy):</strong> חובה להחזיק נתונים מדויקים ומעודכנים ולאפשר תיקון שגיאות.
+                        5. <strong>הגבלת אחסון (Storage Limitation):</strong> מחיקת המידע מיד עם סיום הצורך (Right to be Forgotten / Erasure לפי סעיף 17).
+                        6. <strong>שלמות וסודיות (Integrity and Confidentiality):</strong> הגנה מפני גישה, אובדן או השמדה בלתי מורשים.
+                        7. <strong>אחריותיות (Accountability):</strong> חובת הארגון להוכיח ולתעד עמידה בעקרונות אלו באופן אקטיבי.
+                        <br><strong>Privacy by Design (PbD) - 7 העקרונות של אן קאבוקיאן:</strong>
+                        - פרואקטיבי ולא ריאקטיבי (מניעה מראש).
+                        - פרטיות כברירת מחדל (Privacy as the Default Setting - אין צורך בפעולה מצד המשתמש).
+                        - פרטיות משובצת בארכיטקטורה (Embedded into Design).
+                        - פונקציונליות מלאה ללא פשרות (Zero-Sum -> Positive-Sum).
+                        - אבטחה מקצה לקצה לאורך כל מחזור החיים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        קנסות ה-GDPR חלים על כל ארגון בעולם (תחולה חוץ-טריטוריאלית) המציע מוצרים או שירותים לאזרחי האיחוד האירופי, ומגיעים עד 20 מיליון אירו או 4% מהמחזור השנתי העולמי (הגבוה מביניהם).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: אגירת נתונים ללא מטרה מיידית מוגדרת אסורה בתכלית (Storage & Purpose Limitation). פרטיות חייבת להיות ברירת המחדל האוטומטית של המערכת.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.3: כיצד הוכיחה לטניה סוויני (Latanya Sweeney) כי הסרת מזהים ישירים (De-identification) אינה מונעת זיהוי מחדש, וכיצד מודלי $k$-Anonymity ו-Differential Privacy מתמודדים עם הבעיה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משרד הבריאות פרסם מאגר רפואי "אנונימי" למחקר שבו נמחקו שמות החולים ומספרי תעודת הזהות שלהם, אך הושארו מיקוד (ZIP code), מין (Gender) ותאריך לידה מלא (Date of Birth). חוקרת הצליחה לזהות בוודאות מלאה את התיק הרפואי של מושל המדינה ולחשוף את מחלותיו. כיצד בוצעה מתקפה זו (Linkage Attack)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> מזהה אינו חייב להיות שמך המלא. אם ידוע שאתה הגבר היחיד שנולד בתאריך מסוים ומתגורר ברחוב קטן מסוים – שלושת הנתונים ה"תמימים" הללו מצביעים עליך בדיוק כמו טביעת אצבע.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מתקפת הצלבה (Linkage Attack):</strong>
+                        סוויני הוכיחה כי בארה"ב, שילוב של שלושה "מעין-מזהים" (Quasi-Identifiers):
+                        $$\{\text{5-digit ZIP}, \text{Gender}, \text{Date of Birth}\}$$
+                        מזהה באופן חד-חד-ערכי (Unique) כ-<strong>87%</strong> מכלל האוכלוסייה! החוקרת רכשה פנקס בוחרים פומבי (הכולל שמות, כתובות ותאריכי לידה) והצליבה בינו לבין המאגר הרפואי שפורסם, ובכך חשפה את זהות המושל.
+                        2. <strong>מודל $k$-Anonymity:</strong>
+                        טכניקה המבטיחה כי כל רשומה במאגר תהיה בלתי ניתנת להבחנה מלפחות $k-1$ רשומות אחרות ביחס לקבוצת ה-Quasi-Identifiers (קבוצת שקילות של לפחות $k$ אנשים). מושג באמצעות הכללה (Generalization, כגון הצגת שנת לידה בלבד במקום יום) וערפול (Suppression).
+                        - <em>חולשת $k$-Anonymity:</em> אם כל $k$ האנשים בקבוצה חולים באותה מחלה בדיוק, התוקף יודע בוודאות שהקורבן חולה בה (Homogeneity Attack). הפתרון לכך הוא $l$-Diversity הדורש שלפחות $l$ ערכים רגישים שונים יופיעו בכל קבוצה.
+                        3. <strong>פרטיות דיפרנציאלית (Differential Privacy - DP):</strong>
+                        הסטנדרט המתמטי הקפדני ביותר (סינתיה דוורק). המערכת אינה מחזירה נתונים גולמיים אלא עונה לשאילתות סטטיסטיות תוך הוספת רעש מבוקר (למשל רעש לפי התפלגות לפלס):
+                        $$\Pr[\mathcal{M}(D_1) \in S] \le e^{\epsilon} \times \Pr[\mathcal{M}(D_2) \in S]$$
+                        כאשר $D_1, D_2$ הם שני מאגרים הנבדלים ברשומה של אדם בודד. הפרמטר $\epsilon$ (תקציב הפרטיות - Privacy Budget) קובע: ככל ש-$\epsilon$ קטן יותר, הפרטיות חזקה יותר אך הדיוק הסטטיסטי נמוך יותר.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הסרת שמות בלבד (Pseudonymization / Masking) אינה הופכת מידע לאנונימי בעיני החוק! כל עוד ניתן לקשר את המידע לאדם בעזרת מידע נוסף, הוא נחשב PII לכל דבר.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Quasi-identifiers מאפשרים Re-identification קל בהצלבת מאגרים. הגנה מתמטית אמיתית מושגת רק באמצעות הכללה ($k$-anonymity) או הזרקת רעש (Differential Privacy).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.4: כיצד מגנים משטרי הקניין הרוחני (זכויות יוצרים, פטנטים, סודות מסחריים וסימני מסחר) על נכסי תוכנה וסייבר, ומהו הפרדוקס בין פטנטים לעקרון קרקהופס (Kerckhoffs)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> סטארט-אפ פיתח אלגוריתם הצפנה חדש ומהפכני. המנכ"ל שוקל שתי חלופות: לרשום פטנט כדי לקבל מונופול עסקי ל-20 שנה, או לשמור את קוד המקור כסוד מסחרי מוחלט (Trade Secret). מדוע רישום פטנט מחייב חשיפה של האלגוריתם, וכיצד הדבר מתיישב או מתנגש עם אבטחת מידע?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> פטנט הוא "עסקת חבילה" עם המדינה: הממציא חושף בפומבי את סוד ההמצאה כך שכל העולם יוכל ללמוד אותה, ובתמורה המדינה מעניקה לו זכות בלעדית למנוע מאחרים לייצר אותה במשך 20 שנה. סוד מסחרי, לעומת זאת, אינו נחשף לעולם – אך אם מתחרה פיצח אותו באמצעות הנדסה לאחור (Reverse Engineering) חוקית, ההגנה אבדה לנצח!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        ההשוואה בין ארבעת משטרי הקניין הרוחני (Intellectual Property - IP):
+                        1. <strong>זכויות יוצרים (Copyright):</strong> מגינות על <em>הביטוי הספציפי</em> של הרעיון (קוד המקור, קוד הבינארי, ממשק משתמש), אך אינן מגינות על האלגוריתם או הרעיון שמאחוריו. תקף לרוב למשך חיי היוצר + 70 שנה. אינו דורש רישום רשמי (חל אוטומטית לפי אמנת ברן).
+                        2. <strong>פטנטים (Patents):</strong> מגינים על המצאה פונקציונלית חדשנית ובלתי-מובנת-מאליה (אלגוריתם, מבנה חומרה, שיטת הצפנה). מעניקים מונופול של 20 שנה אך מחייבים <em>חשיפה ציבורית מלאה</em> (Full Public Disclosure).
+                        - <em>ההתאמה לעקרון קרקהופס:</em> עקרון קרקהופס קובע שביטחון המערכת חייב להישען על סודיות המפתח בלבד ולא על סודיות האלגוריתם ("Security through Obscurity is no security"). לכן, חשיפת האלגוריתם במסמך הפטנט אינה פוגעת באבטחתו אם הוא מתוכנן נכון!
+                        3. <strong>סודות מסחריים (Trade Secrets):</strong> הגנה על נוסחה, שיטה או נתונים המעניקים יתרון תחרותי (כגון חתימות זיהוי נוזקות פנימיות, מפתחות פרטיים). אין צורך ברישום, תקף ללא הגבלת זמן כל עוד הארגון נוקט באמצעים סבירים לשמירת הסודיות. <em>חסרון קריטי:</em> אינו מגן מפני הנדסה לאחור (Reverse Engineering) או פיתוח עצמאי.
+                        4. <strong>סימני מסחר (Trademarks):</strong> הגנה על שמות, סמלילים ומותגים למניעת הטעיית צרכנים (למשל שימוש בלוגו של בנק במתקפות Phishing מהווה הפרת סימן מסחר).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        חוקי ה-DMCA (Digital Millennium Copyright Act) אוסרים על עקיפת מנגנוני הגנה טכנולוגיים (DRM), מה שיוצר לעיתים התנגשות משפטית עם חוקרי אבטחה המבצעים הנדסה לאחור לצורך מציאת פרצות אבטחה לגיטימיות.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: זכויות יוצרים מגינות על הקוד הכתוב; פטנט מגן על השיטה תוך חשיפתה; סוד מסחרי מגן על הסודיות אך פגיע להנדסה לאחור.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.5: מהן הדילמות האתיות והמשפטיות סביב חשיפת פרצות אבטחה (Responsible vs Full Disclosure), וכיצד מגדיר חוק המחשבים הישראלי עבירות מחשב?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> חוקר אבטחה גילה פרצת Zero-Day קריטית בנתבים ביתיים המשמשים מיליוני אזרחים. החוקר דיווח ליצרן, אך היצרן מתעלם מפניותיו כבר 90 יום ואינו מוציא טלאי אבטחה. האם מוסרי וחוקי לפרסם את הפרצה בפומבי ברשת האינטרנט כדי להזהיר את הציבור, או שזה מעשה חסר אחריות המשרת פושעי סייבר?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם החוקר שותק – המשתמשים נשארים פגיעים והיצרן מתעצל לתקן; אם החוקר מפרסם את קוד הפריצה – אלפי האקרים ינצלו אותו מיידית לפגיעה באותם משתמשים תמימים. זוהי הדילמה הקלאסית של עולם הגנת הסייבר.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מודלים של חשיפת פגיעויות (Vulnerability Disclosure Models):</strong>
+                        - <em>חשיפה מלאה (Full Disclosure):</em> פרסום מיידי של הפרצה וקוד התקיפה (PoC) לציבור. הטיעון: כפיית תיקון מיידי על היצרן. הסיכון: יצירת גל פריצות לפני שקיים טלאי הגנה.
+                        - <em>חשיפה אחראית / מתואמת (Coordinated / Responsible Disclosure):</em> דיווח חשאי ליצרן והענקת חלון זמן סביר לתיקון (לרוב 60-90 יום, כפי שנוהג צוות Google Project Zero). הפרסום הפומבי נעשה רק לאחר שחרור הטלאי, או בתום המועד אם היצרן מפגין רשלנות.
+                        - <em>חוסר חשיפה (Non-Disclosure):</em> שמירת הפרצה בסוד ומכירתה לשוק ה-Zero-Day (לסוכנויות ביון או בעולם התחתון), מודל הנחשב בעייתי מבחינה אתית.
+                        2. <strong>חוק המחשבים, תשנ"ה-1995 (הדין הישראלי):</strong>
+                        החוק מגדיר עבירות פליליות חמורות הנוגעות לפעילות סייבר:
+                        - <em>סעיף 4 - חדירה שלא כדין לחומר מחשב:</em> חדירה למחשב או התקשרות עמו ללא הרשאה (עד 3 שנות מאסר). אין צורך בגרימת נזק – עצם החדירה הלא מורשית מהווה עבירה!
+                        - <em>סעיף 5 - חדירה כדי לעבור עבירה אחרת:</em> חדירה במטרה לבצע גניבה, ריגול וכו' (עד 5 שנות מאסר).
+                        - <em>סעיף 2 - שיבוש או הפרעה למחשב:</em> מחיקת מידע, השבתת שירות (DDoS) או שינוי פלט (עד 3 שנות מאסר).
+                        - <em>סעיף 6 - יצירת או הפצת תוכנה זדונית (וירוס/נוזקה):</em> עונש של עד 3 שנות מאסר.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        "האקר כובע לבן" (White Hat) הסורק שרתים ברשת של חברה ללא אישור מראש בכתב ומדווח לה על פרצה שמצא – מבצע עבירה פלילית של חדירה שלא כדין! כוונות טובות אינן מהוות הגנה משפטית כנגד חדירה ללא הרשאה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: חשיפה מתואמת (Responsible Disclosure) היא הסטנדרט האתי המקובל. בדיקות חדירות וסריקות דורשות תמיד הרשאה משפטית כתובה ומפורשת מראש.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם במתקפות הצלבה, מודלי אנונימיזציה מתקדמים, עקרונות GDPR וחוק המחשבים.
+            </div>
+
+            <!-- MCQ 1.4.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">במחקרה פורץ הדרך של לטניה סוויני (Latanya Sweeney), כיצד הצליחה החוקרת לזהות מחדש (Re-identification) את התיק הרפואי של מושל מסצ'וסטס מתוך מאגר בריאות ממשלתי שהוסרו ממנו כל המזהים הישירים (שמות ומספרי זהות)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח הקריפטוגרפי לא נפרץ, והמאגר כלל לא היה מוצפן אלא פורסם ללא שמות.')" class="q-option-btn">
+                        <span>באמצעות פיצוח מתמטי של מפתח ההצפנה שבו השתמש משרד הבריאות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! סוויני ביצעה Linkage Attack (מתקפת הצלבה): היא הצליבה בין פנקס הבוחרים הפומבי של העיר (שכלל שמות לצד כתובת ותאריך לידה) לבין המאגר הרפואי באמצעות שלושת ה-Quasi-Identifiers: מיקוד (ZIP), מין (Gender) ותאריך לידה (DOB), שהצביעו באופן חד-חד-ערכי על המושל!')" class="q-option-btn">
+                        <span>באמצעות הצלבת שלושת המעין-מזהים (Quasi-Identifiers: מיקוד, מין ותאריך לידה) בין המאגר הרפואי לפנקס הבוחרים הפומבי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: החוקרת לא פרצה למחשבי הממשל ולא התקינה נוזקה אלא השתמשה במאגרים זמינים חוקית.')" class="q-option-btn">
+                        <span>באמצעות החדרת סוס טרויאני לשרתי בית החולים ששאב את שמות החולים המקוריים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סוויני לא נעזרה במידע גנטי אלא בנתונים דמוגרפיים בסיסיים בלבד.')" class="q-option-btn">
+                        <span>על ידי השוואת דגימות DNA שנלקחו מפח האשפה של לשכת המושל עם המאגר הרפואי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> כוחם של Quasi-Identifiers במתקפות Linkage.</p>
+                        <p><strong>ניתוח מעמיק:</strong> הוכח כי 87% מאזרחי ארה"ב ניתנים לזיהוי חד-משמעי באמצעות צירוף של מיקוד, מין ותאריך לידה בלבד. הסרת שם ומספר מזהה אינה מספיקה להגנת פרטיות.</p>
+                        <p><strong>שורה תחתונה:</strong> הצלבת מעין-מזהים שוברת דה-אידנטיפיקציה בסיסית ומאפשרת זיהוי ודאי של יחידים.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.4.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזו חולשה מובנית של מודל ה-$k$-Anonymity נפתרת באמצעות מודל ה-$l$-Diversity?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: התקפות מניעת שירות (DoS) הן איום זמינות ברשת ואינן קשורות למודלים של אנונימיזציה.')" class="q-option-btn">
+                        <span>חוסר היכולת של המאגר להתמודד עם מתקפות מניעת שירות (DDoS).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ב-$k$-Anonymity ייתכן מצב שבו כל $k$ הרשומות בקבוצת השקילות חולקות בדיוק את אותו ערך רגיש (למשל כולם חולי שחפת - Homogeneity Attack). מודל $l$-Diversity מחייב שבכל קבוצת שקילות יהיו לפחות $l$ ערכים רגישים שונים, ובכך מונע הסקת מסקנה ודאית על הקורבן!')" class="q-option-btn">
+                        <span>מתקפת אחידות (Homogeneity Attack), שבה כל הרשומות בקבוצת השקילות מכילות בדיוק את אותו ערך רגיש.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מהירות שליפה היא נושא הנדסי/אלגוריתמי שאינו מוגדר ביעדי l-Diversity.')" class="q-option-btn">
+                        <span>האטה משמעותית בזמני השאילתא של מסד הנתונים בעת חיפוש רשומות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הוספת רעש סטטיסטי היא המנגנון של Differential Privacy ולא של l-Diversity.')" class="q-option-btn">
+                        <span>חוסר היכולת להוסיף רעש סטטיסטי לפלטים באמצעות מנגנון לפלס.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> גיוון ערכים רגישים בתוך קבוצות שקילות.</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם תוקף יודע שראובן נמצא בקבוצת שקילות של 4 אנשים ($k=4$), ורואה שבמאגר כל 4 האנשים אובחנו בסרטן – התוקף יודע ב-100% שראובן חולה בסרטן! $l$-Diversity דורש שלפחות $l$ מחלות שונות יופיעו בקבוצה כדי למנוע היסק ודאי זה.</p>
+                        <p><strong>שורה תחתונה:</strong> $l$-Diversity פותר את בעיית ה-Homogeneity של $k$-Anonymity על ידי גיוון המשתנה הרגיש.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.4.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">חוקר אבטחה גילה אלגוריתם מתמטי חדשני לחישוב מפתחות א-סימטריים במהירות כפולה מ-RSA. הוא מעוניין בהגנה המשפטית החזקה ביותר שתמנע מכל חברה אחרת בעולם לממש את השיטה במשך 20 שנה, ומסכים לחשוף את אופן פעולת האלגוריתם בפירוט מלא. באיזה משטר קניין רוחני עליו לבחור?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכויות יוצרים מגינות רק על קוד התוכנה הספציפי שנכתב, אך לא על השיטה/אלגוריתם עצמו (מתחרה יכול לממש את האלגוריתם בשפה אחרת).')" class="q-option-btn">
+                        <span>זכויות יוצרים (Copyright)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! פטנט (Patent) מעניק זכות מונופוליסטית של 20 שנה על המצאה/שיטה פונקציונלית חדשנית ומונע מאחרים להשתמש בה, בתמורה לחשיפה פומבית מלאה של מפרט ההמצאה!')" class="q-option-btn">
+                        <span>רישום פטנט (Patent)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סוד מסחרי מבוסס על הסתרת השיטה ואוסר על חשיפתה, ואינו מגן מפני הנדסה לאחור או פיתוח מקביל.')" class="q-option-btn">
+                        <span>סוד מסחרי (Trade Secret)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סימן מסחר מגן על מוניטין, לוגו ושם מותג, ולא על אלגוריתמים טכנולוגיים.')" class="q-option-btn">
+                        <span>סימן מסחר רשום (Registered Trademark)</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה בין פטנטים (הגנה על שיטה ופונקציונליות) לזכויות יוצרים (הגנה על טקסט הקוד).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אלגוריתם RSA המקורי נרשם כפטנט בארה"ב (והסתיים בשנת 2000). רישום פטנט מחייב חשיפה מלאה ומעניק בלעדיות ל-20 שנה.</p>
+                        <p><strong>שורה תחתונה:</strong> פטנט מעניק מונופול של 20 שנה על שיטה פונקציונלית בתמורה לחשיפתה הפומבית.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.4.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">תחת סעיף 4 לחוק המחשבים הישראלי (תשנ"ה-1995), מה נדרש להוכחת עבירה של "חדירה שלא כדין לחומר מחשב"?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: החוק אינו דורש הוכחת נזק כספי; החדירה עצמה ללא הרשאה היא העבירה.')" class="q-option-btn">
+                        <span>הוכחה כי נגרם נזק כספי של מעל 10,000 ש"ח למערכת המותקפת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מחיקה או שינוי נתונים היא עבירה נפרדת וחמורה עוד יותר (סעיף 2 - שיבוש חומר מחשב).')" class="q-option-btn">
+                        <span>הוכחה כי התוקף מחק קבצים או שינה את נתוני המחשב בפועל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק לחלוטין! סעיף 4 לחוק המחשבים קובע כי עצם החדירה למחשב או ההתקשרות עמו ללא הרשאה כדין מהווה עבירה פלילית שדינה עד 3 שנות מאסר, ללא כל צורך בהוכחת גניבת מידע, נזק פיזי או שיבוש!')" class="q-option-btn">
+                        <span>עצם החדירה או ההתקשרות עם המחשב ללא רשות או בחריגה מהרשאה, ללא צורך בהוכחת נזק או גניבת מידע.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: החוק חל על כל מחשב ומערכת, ללא קשר לשאלה האם מדובר במחשב צבאי או אזרחי.')" class="q-option-btn">
+                        <span>הוכחה כי המחשב שהותקף שייך לתשתית מדינתית קריטית (כגון חברת חשמל או צבא).</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> הגדרת עבירת החדירה בחוק המחשבים הישראלי.</p>
+                        <p><strong>ניתוח מעמיק:</strong> בדומה להסגת גבול (Trespass) בעולם הפיזי שבה כניסה לבית זר ללא רשות היא עבירה גם אם הפולש לא שבר דבר – גם בסייבר, התחברות ללא הרשאה מהווה עבירה פלילית מוגמרת.</p>
+                        <p><strong>שורה תחתונה:</strong> חדירה שלא כדין לחומר מחשב היא עבירה התנהגותית שאינה דורשת תוצאת נזק.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 1.4.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">תחת עקרון "פרטיות כברירת מחדל" (Privacy as Default) ב-Privacy by Design וב-GDPR, כיצד חייבת לפעול אפליקציה חדשה המותקנת במכשירו של משתמש?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הפעלת שיתוף מיקום מירבי כברירת מחדל היא בדיוק ההיפך מפרטיות כברירת מחדל.')" class="q-option-btn">
+                        <span>עליה להפעיל אוטומטית שיתוף מיקום ומעקב אנליטי כדי לספק חוויית משתמש מותאמת אישית מירבית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! Privacy by Default מחייב כי ברגע ההתקנה, כל ההגדרות המחמירות ביותר של שמירת פרטיות ואי-איסוף מידע יהיו פעילות אוטומטית, מבלי שהמשתמש יידרש לנווט בהגדרות ולשנות תיבות סימון (Opt-in ולא Opt-out)!')" class="q-option-btn">
+                        <span>כל הגדרות הפרטיות המחמירות ביותר (צמצום איסוף ואי-שיתוף) חייבות לפעול כברירת מחדל ללא צורך בהתערבות המשתמש.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הסכמה אוטומטית (Opt-out) פסולה על פי ה-GDPR.')" class="q-option-btn">
+                        <span>עליה לסמן מראש (Pre-ticked checkboxes) את כל תיבות ההסכמה לשיתוף מידע עם צדדים שלישיים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פרטיות כברירת מחדל אינה קשורה לפתיחת פורטים ברשת אלא לאיסוף ושימוש ב-PII.')" class="q-option-btn">
+                        <span>עליה לפתוח את כל הפורטים ברשת המקומית כדי לאפשר סנכרון מהיר עם שרתי הגיבוי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההגנה על המשתמש הפסיבי (Privacy by Default).</p>
+                        <p><strong>ניתוח מעמיק:</strong> רוב המשתמשים אינם משנים הגדרות ברירת מחדל. לכן, ה-GDPR מחייב שהברירת מחדל תגן על המשתמש בצורה המחמירה ביותר (ללא איסוף מיקום, ללא שיתוף צד שלישי, ללא מיקוד פרסומות).</p>
+                        <p><strong>שורה תחתונה:</strong> פרטיות כברירת מחדל דורשת הגנה מקסימלית ללא צורך בנקיטת פעולה מצד המשתמש.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>

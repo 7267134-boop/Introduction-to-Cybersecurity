@@ -1,0 +1,1361 @@
+    <!-- SUB-CHAPTER 7.3: tab-worms -->
+    <div id="questions-tab-worms">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות באנטומיה של תולעי רשת (Network Worms), אלגוריתמי סריקה והפצה (Random, Subnet, Hit-List), מודלים אפידמיולוגיים של התפשטות (Logistic Spread), וניתוח מקרי בוחן היסטוריים (Morris Worm, Code Red, SQL Slammer).
+            </div>
+
+            <!-- Q 7.3.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.3.1: מהו מחזור הפעולה האוטונומי של תולעת רשת, וכיצד אלגוריתם בחירת היעד (Target Finding) קובע את מהירות ההתפשטות הגלובלית שלה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> תולעת רשת אינה זקוקה לשום אינטראקציה של משתמש. כיצד מתבצע המעבר מסריקה פסיבית להשתלטות והתקנה אוטונומית, ומה ההבדל בין סריקה אקראית לחלוטין (Random Scanning) לבין סריקה ממוקדת תת-רשת (Subnet / Local Preference)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מגיפה שמתפשטת בעיר: אם נשא של הנגיף עולה על מטוס ונוסע למדינה אקראית בעולם (סריקה אקראית), ייקח זמן רב עד שייווצר מוקד הדבקה צפוף. אך אם הוא מסתובב בשכונה שלו ומדביק את שכניו הקרובים בבניין (Local Subnet Preference), כל הבניין יידבק תוך שעה!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מחזור הפעולה של תולעת רשת (Worm Lifecycle):</strong>
+                        - <em>א. איתור יעדים (Target Acquisition / Scanning):</em> הפקת כתובות IP של קורבנות פוטנציאליים.
+                        - <em>ב. בדיקת פגיעות וניצול (Probing & Exploitation):</em> שליחת מנות רשת עם Exploit (כגון גלישת חוצץ בשירות מאזין).
+                        - <em>ג. העברת המטען (Payload Delivery / Ingestion):</em> הורדת קוד התולעת המלא (דרך TFTP, SMB, או מוטמע ב-Payload).
+                        - <em>ד. אתחול והפצה חוזרת (Activation):</em> הפעלת התולעת על הקורבן החדש, שהופך מיד למוקד סריקה חדש.
+                        2. <strong>אלגוריתמי סריקה (Target Finding Strategies):</strong>
+                        - <em>סריקה אקראית אחידה (Uniform Random Scanning):</em> התולעת מגרילה 4 בתים ויוצרת כתובת IPv4 אקראית:
+                        $$\text{IP} \in_R [0.0.0.0, 255.255.255.255]$$
+                        שיטה זו פשוטה אך איטית בשלבים המוקדמים, מכיוון שמרחב ה-IPv4 עצום וחלקים גדולים ממנו אינם בשימוש.
+                        - <em>סריקה מוטה מקומית (Subnet / Local Preference Scanning):</em>
+                        התולעת מגרילה כתובת עם הסתברות גבוהה באותה תת-רשת שבה היא נמצאת:
+                        $$P(\text{Target in same /16 or /24}) = 0.5 \dots 0.8$$
+                        רשתות פנימיות מוגנות פחות ע"י חומות אש, ולכן העדפת הסביבה המקומית גורמת להדבקה פנימית מהירה פי עשרות מונים!
+                        - <em>סריקת רשימה מוגדרת (Hit-List Scanning):</em>
+                        התוקף מכין מראש רשימה של 10,000 שרתים פגיעים ברחבי העולם וטוען אותה לתולעת. התולעת הראשונה מדביקה את הרשימה במהירות הבזק, וכל קורבן מקבל חצי מהרשימה להמשך הפצה (Flash Worms).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        סריקה אקראית עלולה לייצר כתובות שמורות של רשתות פנימיות (RFC 1918) או כתובות שידור (Broadcast / Multicast), מה שיוצר תעבורה חריגה שנתפסת מיד במערכות IDS.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: תולעת רשת פועלת בלולאה אוטונומית של סריקה, ניצול והדבקה. שימוש בסריקה בעלת העדפה מקומית (Local Preference) או Hit-Lists מאיץ דרמטית את קצב ההדבקה.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.3.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.3.2: כיצד מודלים אפידמיולוגיים קלאסיים (כגון מודל הגידול הלוגיסטי) מתארים את קצב ההתפשטות של תולעת רשת, ומדוע קיימת נקודת רוויה (Saturation)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר תולעת חדשה פורצת לאינטרנט, בהתחלה נדמה שלא קורה דבר, לפתע תוך שעה כל הרשת קורסת, ולאחר מכן קצב ההדבקות החדשות צונח. מדוע עקומת ההתפשטות מקבלת צורת S (עקומה סיגמואידית)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על חיפוש חניה במגרש ענק: בהתחלה כשיש רק מכונית אחת, קשה למצוא אותה. כשיש 100 מכוניות שמתרבות, כל חניה פנויה נתפסת במהירות שיא. אך כאשר 95% מהחניות כבר תפוסות, רוב המכוניות החדשות מבזבזות את זמנן בניסיון לחנות במקומות שכבר תפוסים!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>משוואת ההתפשטות הלוגיסטית (Logistic Growth Model):</strong>
+                        - יהי $N$ המספר הכולל של מחשבים פגיעים באינטרנט.
+                        - יהי $I(t)$ מספר המחשבים המודבקים בזמן $t$.
+                        - מספר המחשבים שעדיין רגישים להדבקה הוא $S(t) = N - I(t)$.
+                        - קצב ההדבקה נתון ע"י המשוואה הדיפרנציאלית:
+                        $$\frac{dI}{dt} = \beta \cdot I(t) \cdot (N - I(t))$$
+                        כאשר $\beta$ הוא מקדם ההדבקה (התלוי בקצב הסריקה של התולעת וגודל מרחב הכתובות).
+                        2. <strong>פתרון המשוואה - עקומת S (Sigmoidal Curve):</strong>
+                        $$I(t) = \frac{N}{1 + \frac{N - I_0}{I_0} e^{-\beta N t}}$$
+                        3. <strong>שלושת שלבי ההתפשטות:</strong>
+                        - <em>שלב 1: הצטברות איטית (Slow Start / Incubation):</em> מעט מאוד מכונות נגועות ($I(t) \approx I_0$). הסיכוי שסריקה אקראית תפגע בקורבן פגיע נמוך מאוד.
+                        - <em>שלב 2: גידול אקספוננציאלי (Exponential Fast Spread):</em> כמות המדביקים גדלה, ועדיין רוב המחשבים ברשת פגיעים. קצב ההדבקה מזנק אנכית!
+                        - <em>שלב 3: רוויה והאטה (Saturation Phase):</em> רוב המחשבים הפגיעים כבר נדבקו ($I(t) \to N$). כעת, רוב הסריקות של התולעים פוגעות במחשבים שכבר נגועים ממילא. קצב הגידול שואף לאפס.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בפועל, השלב השלישי מלווה גם בקריסת תשתיות רוחב פס (Network Congestion) עקב הצפת מנות סריקה, מה שמאיט עוד יותר את פעילות התולעת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: התפשטות תולעת נשלטת ע"י מודל לוגיסטי. שלב הגידול האקספוננציאלי מתרחש כאשר יש מספיק נשאים וקורבנות פוטנציאליים, ונבלם ברוויה כאשר רוב היעדים כבר הודבקו.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.3.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.3.3: מה היו שלושת וקטורי התקיפה ששילבה תולעת מוריס (Morris Worm, 1988), ואיזה כשל לוגי בקוד שלה הפך אותה למתקפת מניעת שירות (DoS) הרסנית?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> רוברט מוריס, סטודנט ביוניברסיטת קורנל, לא התכוון לפגוע ברשת אלא רק למדוד את גודלה. כיצד שילוב של חולשות תוכנה ופגם במנגנון "בדיקת ההדבקה החוזרת" הביא לשיתוק של כ-10% מכלל שרתי האינטרנט (ARPANET) דאז?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על סוקר שמקיש על דלתות. כדי לא לסקור את אותו אדם פעמיים, הוא שואל: "האם כבר ענית לסקר?". אם בעלי הבית היו משקרים ואומרים "כן", הוא היה מדלג עליהם. לכן הסוקר החליט: "אפילו אם עונים לי כן, ב-1 מכל 7 פעמים אכנס בכל זאת ואערוך את הסקר שוב!". התוצאה: בתוך כל בית הצטופפו מאות סוקרים שחסמו את הדלתות ומוטטו את הבית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>שלושת וקטורי ההדבקה של תולעת מוריס:</strong>
+                        - <em>וקטור 1: גלישת חוצץ בשירות `fingerd`:</em>
+                        פונקציית `gets()` קראה קלט ללא בדיקת גבולות בשרתי VAX, מה שאיפשר דריסת כתובת חזרה והרצת Shellcode ראשוני בהיסטוריה.
+                        - <em>וקטור 2: מצב Debug ב-`sendmail`:</em>
+                        פונקציונליות `DEBUG` אפשרה שרשור פקודות מערכת ישירות מתוך הדואר האלקטרוני והרצת Shell.
+                        - <em>וקטור 3: התקפת מילון ואימות מהימן (`rsh` / `rexec`):</em>
+                        קריאת קובץ `/etc/hosts.equiv` ו-`.rhosts` וביצוע התקפת מילון על סיסמאות משתמשים.
+                        2. <strong>הבאג הלוגי הקטלני (The Re-infection Bug):</strong>
+                        - כדי לא להעמיס על המחשב, התולעת שאלה כל שרת האם הוא כבר מודבק.
+                        - מוריס חשש שמנהלי מערכת יגדירו תהליך מזויף שיחזיר תשובת "כן" כדי להגן על עצמם מפני התולעת.
+                        - לכן הוא תכנת אלגוריתם שבו אם המחשב עונה "אני כבר מודבק", **ב-1 מתוך 7 פעמים (הסתברות $P = \frac{1}{7} \approx 14.3\%$) התולעת תתקין את עצמה מחדש בכל זאת!**
+                        - <em>תוצאת המשוואה:</em> ככל שיותר תולעים רצו ברשת, כל שרת נשאל עשרות פעמים בדקה ע"י תולעים שונות. תוך זמן קצר, על כל שרת רצו עשרות עותקים של התולעת.
+                        - כל עותק צרך 100% זיכרון ו-CPU, והשרתים קרסו תחת עומס תהליכים (Fork Bomb / DoS).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        תולעת מוריס הובילה להקמת צוות ה-CERT הראשון בעולם (Computer Emergency Response Team) באוניברסיטת קרנגי מלון לתיאום תגובה לאירועי סייבר.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: תולעת מוריס ניצלה את `fingerd`, `sendmail` ו-`rsh`. מנגנון הדבקה חוזרת בהסתברות $\frac{1}{7}$ יצר פיצוץ תהליכים שהפך את הניסוי למתקפת DoS כלל-עולמית.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.3.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.3.4: כיצד פעלה תולעת Code Red (2001) על שרתי Microsoft IIS, וכיצד שילבה שלב השחתה (Defacement), הפצה ומתקפת DDoS?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> תולעת Code Red הדביקה מעל 359,000 שרתים תוך פחות מ-14 שעות. כיצד נוצלה פגיעות בספריית `idq.dll`, וכיצד לוח השנה הכתיב את המעבר ממתקפת השחתה למתקפת מניעת שירות מבוזרת (DDoS)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על רובוט שמופעל לפי ימי החודש: מ-1 עד 19 בחודש הוא רק משכפל את עצמו ומדביק שלטים בכל חלון ("Welcome to worm.com"). ב-20 בחודש כל מיליוני הרובוטים מפסיקים להדביק, ומתחילים להפגיז כתובת אחת ספציפית במיליוני טילים בו-זמנית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>וקטור החדירה:</strong>
+                        - פגיעות גלישת חוצץ בשירות ה-Indexing של שרת IIS (`idq.dll`) בעת טיפול בבקשות HTTP עם מחרוזת ארוכה של תווים:
+                        $$\text{GET /default.ida?NNNNNNNN...} \ (224 \times \text{'N'}) \dots =X \dots$$
+                        - ניצול ה-BOF אפשר הזרקת קוד ישירות לזיכרון תהליך `inetinfo.exe` (ללא צורך בקובץ בדיסק - Fileless Memory-Resident).
+                        2. <strong>שלושת שלבי הפעולה מבוססי התאריך (Date-Driven Logic Bomb):</strong>
+                        - <em>ימים 1 עד 19 בחודש:</em> שלב ההפצה.
+                        התולעת מייצרת רשימת כתובות IP אקראיות וסורקת את פורט 80.
+                        בנוסף, אם שפת המערכת היא אנגלית, התולעת ביצעה Defacement לדפי האתר והציגה את הכיתוב המפורסם:
+                        $$\mathbf{"HELLO! \ Welcome \ to \ http://www.worm.com! \ Hacked \ By \ Chinese!"}$$
+                        - <em>ימים 20 עד 27 בחודש:</em> מתקפת מניעת שירות מבוזרת (DDoS).
+                        כל השרתים המודבקים הפסיקו לחלוטין את פעולות הסריקה, ושיגרו הצפת חבילות (Packet Flood) מתואמת אל כתובת ה-IP הסטטית של הבית הלבן: `198.137.240.91`!
+                        - <em>יום 28 ועד סוף החודש:</em> שלב תרדמת פסיבי מוחלט.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        מנהלי הבית הלבן נטרלו את מתקפת ה-DDoS בפשטות ע"י שינוי כתובת ה-IP של השרת, מכיוון שהתולעת כללה כתובת IP קשיחה (Hardcoded IP) ולא שם דומיין (DNS).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Code Red רצה בזיכרון תהליך ה-IIS, הפיצה את עצמה בימים 1-19, ושיגרה מתקפת DDoS מתואמת על כתובת הבית הלבן בימים 20-27.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.3.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.3.5: מה הפך את תולעת SQL Slammer (2003) לנוזקה המהירה ביותר בהיסטוריה, וכיצד מנות UDP קצרות ללא Handshake הביאו לקריסת תשתיות רשת עולמיות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בתוך 10 דקות מרגע שחרורה, SQL Slammer הדביקה מעל 75,000 שרתי מסדי נתונים והכפילה את כמות המחשבים הנגועים בכל 8.5 שניות! איזה שילוב ייחודי של גודל קוד ופרוטוקול UDP אפשר ביצועים על-אנושיים אלו?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על ההבדל בין שליחת מכתב רשום הדורש חתימה ואישור מסירה (פרוטוקול TCP) לבין ירי ממקלע אוטומטי של אלפי כדורים לכל עבר ללא עצירה (פרוטוקול UDP). סלאמר ירתה בקצב מקסימלי שכרטיס הרשת אפשר לה מבלי להמתין לשום תשובה!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>גודל מזערי של קוד התולעת (Micro-Worm):</strong>
+                        - התולעת כולה הורכבה מ-**376 בתים בלבד!**
+                        - הקוד כולו נכנס בתוך **מנת UDP בודדת** שנשלחה לפורט 1434 (Microsoft SQL Server Resolution Service).
+                        2. <strong>החסינות מפקקי TCP (Connectionless UDP):</strong>
+                        - תולעים מבוססות TCP (כמו Code Red) חייבות לבצע תהליך לחיצת יד משולשת (3-Way Handshake: SYN $\to$ SYN-ACK $\to$ ACK) לפני שליחת המטען. בעת פנייה ליעדים שאינם קיימים, המערכת ממתינה ל-Timeout, מה שתוקע את פסי התקשורת.
+                        - <strong>ב-UDP אין Handshake ואין המתנה:</strong>
+                        התולעת פשוט שיגרה מנת UDP יחידה. אם השרת בצד השני קיים ופגיע – הוא נדבק מיד!
+                        3. <strong>חוסר תלות בדיסק (Memory-Only Execution):</strong>
+                        - המנה שנחתה בפורט 1434 גרמה לגלישת חוצץ במחסנית, קפצה מיד לקוד התולעת שהועמס ל-RAM, והתולעת החלה להפיץ את עצמה מיד בלולאה אינסופית ללא גישה לקובץ בדיסק.
+                        4. <strong>מגבלת רוחב הפס (Bandwidth-Limited Spreading):</strong>
+                        - קצב ההפצה של סלאמר הוגבל אך ורק ע"י **רוחב הפס של כרטיס הרשת (NIC)** של השרת הנגוע.
+                        - שרת יחיד עם חיבור רשת מהיר יצר עשרות אלפי מנות UDP בשנייה, מה שגרם לקריסת נתבי אינטרנט עולמיים עקב הצפת טבלאות ניתוב (BGP Routing Collapse).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        לסלאמר לא היה שום מטען זדוני (No Malicious Payload) מלבד ההפצה עצמה! הנזק העצום בעולם (השבתת כספומטים של Bank of America, שיבוש טיסות) נגרם כולו כתוצאת לוואי של רוחב הפס שנחנק מהסריקות.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: SQL Slammer היתה תולעת UDP זעירה (376 בתים) ללא Handshake שרצה בזיכרון בלבד. קצב הפצתה הוגבל רק ע"י רוחב הפס הפיזי, והיא שיתקה תשתיות עולמיות בתוך דקות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ Questions List -->
+        <div class="mcq-questions-list space-y-6">
+            <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl mb-4 text-xs md:text-sm text-indigo-900 leading-relaxed">
+                <strong>🎯 תרגול שאלות אמריקאיות:</strong> בחנו את הבנתכם במנגנוני פעולת תולעי רשת, אסטרטגיות סריקה, ומקרי הבוחן המובילים.
+            </div>
+
+            <!-- MCQ 7.3.1 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.3.1">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 1 (7.3.1): מדוע סריקה בעלת העדפה מקומית (Subnet / Local Preference Scanning) מאיצה את קצב ההתפשטות של תולעת רשת בהשוואה לסריקה אקראית אחידה?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.3.1</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_3_1_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. כי שרתי תת-הרשת משתמשים בפרוטוקול DNS מהיר יותר.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_3_1_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. כי צפיפות המחשבים הפגיעים באותה תת-רשת ארגונית גבוהה בהרבה, והתקשורת הפנימית אינה מוגנת בדרך כלל ע"י חומות אש חיצוניות.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_1_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. כי סריקה מקומית אינה דורשת שימוש בכרטיס רשת פיזי.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_1_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. כי מערכת ההפעלה מעניקה עדיפות לתהליכים המשתמשים בכתובות 127.0.0.1.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_3_1_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> סריקת תולעים מתבצעת על כתובות IP ישירות ללא שימוש ב-DNS.
+                </div>
+                <div id="q7_3_1_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> במרחב ה-IPv4 הגלובלי, רוב הכתובות ריקות או אינן מארחות שרתים פגיעים. לעומת זאת, בארגון פנימי מחשבים רבים חולקים את אותה תצורת מערכת הפעלה ופגיעות, ואין חומת אש המפרידה בין מחשבים באותו מתג (Switch), מה שמאפשר הדבקה מהירה ביותר.
+                </div>
+                <div id="q7_3_1_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> כל תקשורת רשת מקומית מחייבת שימוש בממשק הרשת.
+                </div>
+                <div id="q7_3_1_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> כתובת 127.0.0.1 היא Loopback פנימי ואינה מגיעה למחשבים אחרים.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.3.1</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ניצול טופולוגיית רשת והומוגניות ארגונית.</p>
+                        <p><strong>ניתוח מעמיק:</strong> תולעים מודרניות מקצות אחוז ניכר ממאמצי הסריקה (למשל 50% או 75%) לאותה רשת /16 או /24 של המחשב הנגוע. ברגע שמחשב אחד בארגון נדבק, כל הרשת המקומית קורסת בתוך שניות עקב היעדר סינון פנימי.</p>
+                        <p><strong>שורה תחתונה:</strong> סריקה מוטה מקומית מנצלת את היעדר ההגנות בתוך הרשת הארגונית.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.3.2 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.3.2">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 2 (7.3.2): במודל האפידמיולוגי הלוגיסטי של התפשטות תולעים, מדוע קצב ההדבקות החדשות צונח בשלב הרוויה (Saturation Phase)?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.3.2</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_3_2_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. כי התולעת מכבה את עצמה אוטומטית לאחר 24 שעות פעילות.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_3_2_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. כי רוב היעדים הפוטנציאליים במרחב הכתובות כבר הודבקו, ורוב הסריקות האקראיות פוגעות במחשבים שכבר נושאים את התולעת.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_2_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. כי מודל לוגיסטי מתאר רק וירוסים ביולוגיים ואינו תקף לתולעי מחשב.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_2_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. כי נגמרים מפתחות ההצפנה במאגר התולעת.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_3_2_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> תולעת ממשיכה לסרוק ללא הגבלת זמן אלא אם תוכנתה במפורש עם טיימר כיבוי.
+                </div>
+                <div id="q7_3_2_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> במשוואת הגידול $\frac{dI}{dt} = \beta I(N-I)$, כאשר $I \to N$, הגורם $(N-I)$ שואף לאפס. מאגר המחשבים שעדיין ניתן להדביק הולך ואוזל, ורוב מוחלט של הסריקות פוגע ביעדים שכבר נדבקו, מה שמביא להאטה חדה בקצב ההדבקות החדשות.
+                </div>
+                <div id="q7_3_2_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> מודלים אפידמיולוגיים משמשים חוקרי אבטחה לניתוח מדויק של תולעי רשת.
+                </div>
+                <div id="q7_3_2_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> תולעת אינה זקוקה למאגר מפתחות הצפנה לצורך סריקה.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.3.2</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> דעיכת פוטנציאל ההדבקה בעולם סגור.</p>
+                        <p><strong>ניתוח מעמיק:</strong> עקומת S האופיינית מציגה שלוש פאזות: התחלה אטית (Incubation), זינוק מעריכי (Exponential Phase), ודעיכה ברוויה (Saturation). הירידה בקצב אינה מעידה על בלימת הנוזקה, אלא על כך שכמעט כל מי שיכול היה להידבק – כבר נדבק.</p>
+                        <p><strong>שורה תחתונה:</strong> שלב הרוויה נובע מהידלדלות מאגר הקורבנות הפנויים ברשת.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.3.3 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.3.3">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 3 (7.3.3): איזה כשל לוגי בקוד של תולעת מוריס (Morris Worm) גרם לה להשבית אלפי מחשבים במקום רק לספור אותם בשקט?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.3.3</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, true, 'q7_3_3_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. החלטה להתקין עותק נוסף של התולעת ב-1 מכל 7 פעמים גם אם המחשב דיווח שהוא כבר מודבק, מה שגרם לעשרות עותקים לרוץ במקביל ולשתק את ה-CPU.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_3_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. שגיאת כתיבה שגרמה להרצת הפקודה `rm -rf /` בכל מחשב נגוע.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_3_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. התולעת נכתבה בשפת Java שהיתה כבדה מדי עבור מעבדי שנות ה-80.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_3_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. הדבקת קובץ ה-BIOS של לוח האם במחשבים.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_3_3_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> מוריס חשש שמנהלי מערכת יענו תמיד "אני כבר מודבק" כדי לעקוף את הספירה שלו. לכן קבע שב-1 מכל 7 מקרים התולעת תתקין את עצמה מחדש למרות התשובה החיובית. כשהתולעת הופצה בעוצמה, שרתים נדבקו שוב ושוב עשרות פעמים, עד שמאגרי הזיכרון והתהליכים נחנקו לחלוטין.
+                </div>
+                <div id="q7_3_3_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> תולעת מוריס לא הכילה שום פקודת מחיקת קבצים מכוונת; הנזק נבע כולו מצריכת משאבים קיצונית.
+                </div>
+                <div id="q7_3_3_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> התולעת נכתבה ב-C (שפת Java פותחה רק בשנות ה-90).
+                </div>
+                <div id="q7_3_3_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> התולעת פגעה במערכות יוניקס (BSD) ולא נגעה ב-BIOS.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.3.3</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ההשלכות הקטלניות של לוגיקת שכפול לא מבוקרת (Uncontrolled Self-Replication).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כשל לוגי בהערכת הסתברות (מנגנון 1/7) הפך את התולעת לפצצת תהליכים (Fork Bomb) ששיתקה את צמתי ה-ARPANET. אירוע זה המחיש לראשונה את הסכנה האמיתית של תוכנה המתפשטת עצמאית ברשת.</p>
+                        <p><strong>שורה תחתונה:</strong> מנגנון ההדבקה החוזרת ההסתברותי הפך את תולעת מוריס לאסון ה-DoS הראשון בהיסטוריה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.3.4 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.3.4">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 4 (7.3.4): איזו מתקפה מתוזמנת ביצעה תולעת Code Red בין הימים 20 ל-27 בכל חודש?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.3.4</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. מחיקה מלאה של בסיסי נתונים של בנקים באירופה.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_3_4_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. מתקפת מניעת שירות מבוזרת (DDoS Packet Flood) מתואמת כנגד כתובת IP סטטית של הבית הלבן.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. שליחת מיליארדי הודעות ספאם בדואר אלקטרוני.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. פריצת סיסמאות של חשבונות טוויטר.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_3_4_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> התולעת לא פגעה בבסיסי נתונים פיננסיים.
+                </div>
+                <div id="q7_3_4_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> הקוד של Code Red כלל Logic Bomb מבוסס לוח שנה: בימים 1-19 התולעת התפשטה וביצעה השחתת אתרים, אך ביום ה-20 כל השרתים הנגועים עברו בו-זמנית להפגזת מנות מתואמת כנגד שרת הבית הלבן (`198.137.240.91`).
+                </div>
+                <div id="q7_3_4_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> Code Red לא פעלה כמנוע ספאם במייל.
+                </div>
+                <div id="q7_3_4_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> בשנת 2001 טוויטר כלל לא היה קיים.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.3.4</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> שימוש ברשת שרתים מודבקת כצבא בוטים (Botnet) לתקיפה מתואמת.</p>
+                        <p><strong>ניתוח מעמיק:</strong> Code Red המחישה את היכולת להפוך מאות אלפי שרתים ברחבי העולם לכלי נשק קיברנטי בלחיצת כפתור מתוזמנת, וחשפה את פגיעותן של תשתיות ממשלתיות להתקפות מניעת שירות מבוזרות.</p>
+                        <p><strong>שורה תחתונה:</strong> מתקפת ה-DDoS על הבית הלבן היתה מטרת העל המתוזמנת של Code Red.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.3.5 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.3.5">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 5 (7.3.5): מה היה הגורם המרכזי לקצב ההפצה הפנומנלי של תולעת SQL Slammer (הדבקת 75,000 שרתים ב-10 דקות)?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.3.5</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. שימוש במחשבי-על קוונטיים של סוכנות ביון.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. שליחת קובץ וידאו זדוני בפורמט MP4.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_3_4_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. גודל קוד זעיר של 376 בתים שנשלח במנת UDP בודדת ללא צורך בלחיצת יד (3-Way Handshake), וריצה בזיכרון בלבד ללא גישה אטית לדיסק.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_3_4_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. התחזות לעדכון רשמי של מערכת Windows Update.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_3_4_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אין קשר למחשוב קוונטי.
+                </div>
+                <div id="q7_3_4_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> התולעת לא השתמשה בקובצי מדיה.
+                </div>
+                <div id="q7_3_4_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> בשל שימוש ב-UDP, התולעת לא המתינה לשום מענה מהקורבן (Connectionless). מכיוון שגודלה היה 376 בתים בלבד, היא נשלחה במנה אחת בקצב מקסימלי שכרטיס הרשת אפשר לייצר, מבלי ששום פעולת כתיבה לדיסק תאט אותה.
+                </div>
+                <div id="q7_3_4_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> זוהי שיטה של סוס טרויאני, בעוד סלאמר היתה תולעת אוטונומית טהורה.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.3.5</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> יעילות קיצונית דרך מזעור קוד והימנעות מ-Overhead של פרוטוקולי חיבור.</p>
+                        <p><strong>ניתוח מעמיק:</strong> בפרוטוקול TCP, איבוד מנה או יעד לא מגיב יוצרים השהיה של שניות. ב-UDP אין תלות ביעד. כל מכונה נגועה הפכה למשגר מנות UDP בקצב מלא, עד שרוחב הפס הפיזי של קווי התקשורת באינטרנט הגיע לרוויה מלאה.</p>
+                        <p><strong>שורה תחתונה:</strong> שילוב UDP, היעדר דיסק וגודל מזערי הפכו את Slammer לתולעת המהירה אי פעם.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 7.4: tab-defense -->
+    <div id="questions-tab-defense">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בארכיטקטורת הגנה לעומק (Defense in Depth), ניהול עדכוני אבטחה (Patch Management), עקרון צמצום ההרשאות (Least Privilege & UAC), פילוח רשתות (Segmentation & Egress Filtering), ואסטרטגיות גיבוי עמידות כופר (3-2-1 Rule & Immutable Backups).
+            </div>
+
+            <!-- Q 7.4.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.4.1: מהו עקרון ההגנה לעומק (Defense in Depth) בהתמודדות מול נוזקות, ומדוע הסתמכות בלעדית על תוכנת אנטי-וירוס נחשבת לכשל מערכתי חמור?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארגונים רבים מתקינים את תוכנת האנטי-וירוס הטובה ביותר בשוק ומניחים שהם מוגנים לחלוטין. מדוע נוזקות מתקדמות (כגון מתקפות Zero-Day או נוזקות פולימורפיות) עוקפות אנטי-וירוסים בקלות, וכיצד שילוב שכבות מגן רב-ממדיות בולם את המתקפה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על טירה מימי הביניים: הטירה אינה מסתמכת על חומה בודדת. יש סביבה חפיר מים (Firewall), חומת אבן חיצונית, שער ברזל עם מנעולים (Access Control), שומרים בתוך המסדרונות (Endpoint Monitoring), וכספת פנימית מבוצרת (Data Backups). אם האויב מצליח לטפס על החומה החיצונית – הוא עדיין לכוד בחצר הפנימית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>החולשה המובנית של אנטי-וירוס בודד:</strong>
+                        - אנטי-וירוס הוא פתרון **ריאקטיבי (Reactive)** במהותו: הוא מזהה נוזקות שכבר נותחו בעבר (חתימות) או התנהגויות מוכרות.
+                        - תוקף המפתח נוזקת Zero-Day בודק אותה מראש מול כל מנועי האנטי-וירוס הקיימים (בעזרת שירותים כמו VirusTotal או פלטפורמות פנימיות) עד להשגת 0% זיהוי (FUD - Fully Undetectable).
+                        2. <strong>ארכיטקטורת Defense in Depth מרובת השכבות:</strong>
+                        - <em>שכבה 1: היקפית (Perimeter & Network):</em> חומות אש (Firewall), סינון דואר אלקטרוני (Email Gateway), חסימת קבצים מצורפים מסוכנים (`.exe, .vbs, .js`), סינון כתובות Web זדוניות.
+                        - <em>שכבה 2: נקודת קצה (Endpoint Hardening):</em> אנטי-וירוס ו-EDR, הקשחת מערכת ההפעלה, מניעת הרצת קבצים מתיקיות זמניות (AppLocker / Software Restriction Policies).
+                        - <em>שכבה 3: בקרת גישה וזהויות (Identity & Access Control):</em> מניעת חשבונות Admin קבועים, עקרון Least Privilege, אימות רב-שלבי (MFA).
+                        - <em>שכבה 4: בידוד ופילוח (Network Segmentation):</em> הפרדת מחלקות ב-VLANs נפרדים, מניעת תנועה רוחבית (Lateral Movement).
+                        - <em>שכבה 5: גיבוי והתאוששות (Data Recovery):</em> גיבויים קרים מנותקים מרשת המחשבים (Air-gapped Backups).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        "אשליית ביטחון" (Security Theater): התקנת שכבות הגנה רבות שכולן נשענות על אותה חולשה בסיסית (למשל: כולן משתמשות באותה סיסמת ברירת מחדל של ה-Active Directory).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Defense in Depth מניח ששכבה בודדת (כגון אנטי-וירוס) תיפרץ בסבירות גבוהה, ובונה מערך חופף שבו פריצת שכבה אחת נבלמת ע"י השכבה הבאה (פילוח רשת, צמצום הרשאות, גיבויים).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.4.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.4.2: מהי החשיבות של מחזור ניהול טלאי אבטחה (Patch Management), ומהו "חלון הפגיעות" (Window of Vulnerability) שמנצלות תולעים אוטומטיות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> יצרנית תוכנה (כגון מיקרוסופט) משחררת עדכון אבטחה קריטי ביום שלישי (Patch Tuesday). מדוע מרגע שחרור העדכון, הסיכון למחשבים שטרם עודכנו דווקא *מזנק* במאות אחוזים, וכיצד תוקפים הופכים Patch לנשק (Patch Diffing)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מנעולן שמפרסם הודעה בעיתון: "לכל בעלי מנעול 'פלדלת 2000', גילינו שאם מקישים בפטיש על הפינה הימנית הדלת נפתחת מעצמה; בואו להתקין מגן חינם!". מי שמתקין את המגן מוגן. אך כל הפורצים בעיר קראו את אותה מודעה, וכעת הם רצים לכל הבתים שטרם הספיקו להתקין את המגן!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>חלון הפגיעות (Window of Vulnerability):</strong>
+                        - ציר הזמן של פגיעות:
+                        $$t_{\text{discovery}} \to t_{\text{patch release}} \to t_{\text{exploit development}} \to t_{\text{enterprise deployment}}$$
+                        - הפער בין יום שחרור העדכון ($t_{\text{patch release}}$) לבין הרגע שבו מנהלי ה-IT בארגון מתקינים אותו בפועל ($t_{\text{enterprise deployment}}$, לעתים שבועות או חודשים עקב צורך בבדיקות תאימות) הוא חלון הזהב של התוקפים!
+                        2. <strong>הנדסה לאחור של עדכונים (Patch Diffing):</strong>
+                        - התוקף משווה בין קובץ ה-DLL הבינארי הישן לבין קובץ ה-DLL החדש המעודכן באמצעות כלים ייעודיים (כגון BinDiff או Ghidra).
+                        - ה-Diff מציג בדיוק את שורות הקוד שהשתנו (למשל: הוספת בדיקת אורך לפני `memcpy`).
+                        - בתוך שעות ספורות, התוקף מבין בדיוק היכן נמצא הבאג ואיך להרכיב Exploit אוטומטי!
+                        3. <strong>שיטות עבודה מומלצות ב-Patch Management:</strong>
+                        - תעדוף מבוסס סיכון (CVSS ו-Exploit Availability).
+                        - ביצוע עדכונים אוטומטיים לשירותים חשופים לאינטרנט (External Facing Assets).
+                        - בדיקות אוטומטיות (Staging Environment) למניעת השבתת שירותי ייצור.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        תולעת WannaCry (2017) הדביקה מאות אלפי מחשבים באמצעות ניצול חולשת EternalBlue (MS17-010) – חודשיים שלמים *לאחר* שמיקרוסופט כבר שחררה עדכון אבטחה רשמי עבורה!
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: שחרור Patch מספק לתוקפים מפת דרכים מדויקת (Patch Diffing) לבניית Exploit. צמצום חלון הפגיעות באמצעות התקנה מהירה של עדכונים הוא קו ההגנה היעיל ביותר כנגד תולעים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.4.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.4.3: כיצד אכיפת עקרון צמצום ההרשאות (Least Privilege) ומנגנון User Account Control (UAC) בולמים את יכולת ההתבססות של נוזקות במערכת?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משתמשים רבים בארגונים דורשים לעבוד כ-Local Administrator מטעמי נוחות. מה קורה כאשר נוזקה מופעלת בחשבון של מנהל לעומת חשבון משתמש רגיל (Standard User), וכיצד UAC מפריד בין אסימוני גישה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מפתח שמאסטר שפותח כל דלת בבניין לעומת מפתח לחדר האישי בלבד. אם משתמש מחזיק במפתח מאסטר ונופל למלכודת, התוקף מקבל מפתח מאסטר לכל המערכת. אם המשתמש מחזיק במפתח מוגבל, גם הנוזקה לכודה באותו חדר בודד ואינה יכולה לפגוע בליבת הבניין!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הרצת נוזקה תחת חשבון Administrator:</strong>
+                        - הנוזקה יורשת את ה-Access Token המלא של המנהל (High/System Integrity Level).
+                        - הנוזקה יכולה להתקין דרייברים לקרנל (Rootkits), לכבות את תהליך האנטי-וירוס, להזריק קוד לתהליכי מערכת קריטיים, לכתוב למחיצות מערכת (`C:\Windows\System32`), ולבצע שינויים קבועים ב-Registry Run Keys לטובת שרידות (Persistence).
+                        2. <strong>הרצת נוזקה תחת חשבון משתמש רגיל (Standard User):</strong>
+                        - הנוזקה מקבלת אסימון Medium/Low Integrity Level.
+                        - נחסמת גישת כתיבה לתיקיות מערכת, לדרייברים, ולרישומי מערכת גלובליים (`HKLM`).
+                        - הנוזקה אינה יכולה לכבות את שירותי ה-EDR או האנטי-וירוס (הרצים כ-`NT AUTHORITY\SYSTEM`).
+                        3. <strong>מנגנון ה-Split Token של User Account Control (UAC):</strong>
+                        - גם כאשר משתמש נמנה על קבוצת ה-Administrators, מערכת Windows מייצרת בעת ההתחברות שני אסימונים נפרדים:
+                        $$\text{Token}_{\text{Filtered}} \ (\text{Standard User Rights}) \quad \text{and} \quad \text{Token}_{\text{Elevated}} \ (\text{Full Admin Rights})$$
+                        - כברירת מחדל, כל תוכנה שהמשתמש מפעיל (כולל הדפדפן, האימייל, וקובצי הורדה) רצה תחת ה-Filtered Token בלבד!
+                        - הרצת קוד ברמת Admin מחייבת אישור מפורש של המשתמש בחלון ה-Secure Desktop (חסין ל-Clickjacking מצד סקריפטים).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        קיימות טכניקות "UAC Bypass" המנצלות בינאריים של מיקרוסופט המוגדרים עם הרשאת Auto-Elevate (כגון `fodhelper.exe`). לכן הגנה אמיתית מחייבת עבודה שוטפת כמשתמש רגיל ולא רק הסתמכות על UAC.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: עבודה כ-Standard User מגבילה את מרחב הנזק של נוזקה לפרופיל המשתמש הבודד ומונעת השתלטות על הקרנל, כיבוי אנטי-וירוס והתבססות מערכתית.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.4.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.4.4: מהו תפקידם של פילוח רשת (Network Segmentation) וסינון תעבורה יוצאת (Egress Filtering) בבלימת התפשטות נוזקות ושיבוש ערוצי C2?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארגונים רבים משקיעים מיליונים בחסימת תעבורה נכנסת (Ingress Filtering), אך מאפשרים לכל מחשב פנימי לגלוש לכל כתובת ולכל פורט באינטרנט (Allow All Outbound). כיצד מחדל זה משרת שרתי פיקוד ובקרה (C2) ודליפת נתונים, וכיצד פילוח רשתות עוצר תנועה רוחבית (Lateral Movement)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על צוללת: הצוללת מחולקת לתאים אטומים נפרדים (Bulkheads). אם מים פורצים לתא אחד, הדלתות נאטמות מיד וההצפה מוגבלת לאותו תא בודד – הצוללת כולה אינה טובעת! רשת ארגונית ללא פילוח היא כמו צוללת בעלת חלל יחיד: חור קטן אחד מטביע את כולם.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>בלימת תנועה רוחבית (Lateral Movement Prevention):</strong>
+                        - ברשת שטוחה (Flat Network), מחשב של פקיד קבלה שנדבק בווירוס יכול לתקשר ישירות בפורט 445 (SMB) או 3389 (RDP) עם שרת ה-Domain Controller או עם שרתי ה-SQL.
+                        - <em>פתרון: פילוח רשת (Micro-Segmentation):</em>
+                        הפרדה באמצעות VLANs ו-Internal Firewalls.
+                        חסימה הרמטית של תקשורת ישירה בין תחנות קצה (Client-to-Client Isolation). מחשב פקיד קבלה אינו יכול פיזית לפנות ב-SMB למחשב של מנהל הכספים!
+                        2. <strong>סינון תעבורה יוצאת (Egress Filtering):</strong>
+                        - נוזקה מודרנית חייבת תקשורת יוצאת: הורדת שלב שני (Stage 2 Payload), קבלת פקודות משרת C2, וחילוץ נתונים סודיים (Exfiltration).
+                        - אם חומת האש חוסמת כל תעבורה יוצאת למעט פורטים מוגדרים דרך שרת Proxy ארגוני מנוטר, הנוזקה הופכת ל"עיוורת ומבודדת".
+                        - חסימת פניות DNS ישירות לשרתים חיצוניים וכפיית שימוש בשרת DNS ארגוני בלבד מונעות ערוצי C2 מבוססי DNS Tunneling.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        נוזקות מתקדמות משתמשות בערוצי C2 על גבי פרוטוקול HTTPS בפורט 445 או 443 לשרתי ענן לגיטימיים (כמו AWS, Telegram API, Discord). כדי להתמודד עם כך, נדרש שרת Proxy המבצע בדיקת SSL Inspection / Decryption.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: פילוח רשת מבודד תחנות קצה ומונע תנועה רוחבית של תולעים; Egress Filtering חוסם פניות יוצאות לשרתי C2 ומונע חילוץ נתונים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.4.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.4.5: כיצד אסטרטגיית גיבוי מודרנית (כלל 3-2-1 וגיבויים בלתי ניתנים לשינוי - Immutable Backups) מנצחת מתקפות כופר (Ransomware)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> נוזקות כופר מודרניות אינן מצפינות מיד את המחשב המקומי. הן סורקות תחילה את כל הרשת הארגונית, מאתרות את שרתי הגיבוי (Veeam, Shadow Copies, NAS), ומוחקות או מצפינות אותם לפני שהן פוגעות בייצור! כיצד מתכננים מערך גיבוי שנוזקת כופר אינה מסוגלת להשמיד?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על כספת שמחוברת לרשת החשמל: אם שודד משתלט על הבניין ומנתק את זרם החשמל, הכספת נפתחת. אך אם יש לכם כספת מברזל כבד, קבורה עמוק באדמה במיקום סודי ללא שום חוט שמחבר אותה לעולם החיצון (Air-Gap) – השודד יכול לשרוף את כל הבית, והאוצר שלכם יישאר שלם לחלוטין!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>כלל הגיבוי הקלאסי 3-2-1:</strong>
+                        - <strong>3</strong> עותקים של הנתונים (עותק ייצור מקורי + 2 גיבויים).
+                        - <strong>2</strong> סוגי מדיה שונים (למשל: כונני דיסקים מהירים + קלטות גיבוי LTO / ענן).
+                        - <strong>1</strong> עותק הנשמר מחוץ לארגון (Off-site / Remote Cloud).
+                        2. <strong>ההרחבה המודרנית: כלל 3-2-1-1-0:</strong>
+                        - <strong>1</strong> עותק בלתי מקוון לחלוטין (Offline / Air-Gapped) או בלתי ניתן לשינוי (Immutable):
+                        - <em>Immutable Storage (WORM - Write Once, Read Many):</em>
+                        שימוש במנגנון נעילת אובייקטים (כגון AWS S3 Object Lock עם Compliance Mode או Linux Hardened Repository). גם אם תוקף השיג הרשאות Domain Admin מלאות או מנהל גיבוי, פקודת המחיקה נדחית ברמת הקרנל של אחסון הגיבוי למשך תקופת הנעילה שהוגדרה מראש (Retention Period)!
+                        - <strong>0</strong> שגיאות: אימות שחזור תקופתי אוטומטי (Automated Recovery Testing). גיבוי שלא נבדק ביצוע שחזור ממנו נחשב לגיבוי שלא קיים.
+                        3. <strong>הפרדת הרשאות גיבוי (Privilege Separation):</strong>
+                        - שרתי הגיבוי אינם רשאים להיות חלק מ-Active Directory הראשי של הארגון!
+                        - יש לנהל אותם ב-Workgroup מבודד או ביער AD נפרד ומאובטח לחלוטין עם MFA קשיח.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הסתמכות על Volume Shadow Copies (`vssadmin delete shadows /all`) או על כונני רשת משותפים פתוחים (Mapped Network Drives) – אלו הם היעדים הראשונים שכל נוזקת כופר מוחקת באופן אוטומטי.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: גיבוי מבודד פיזית (Air-Gapped) או נעול לוגית (Immutable WORM) המנוהל מחוץ ל-Active Directory הוא התרופה המוחלטת והיחידה המבטיחה התאוששות מהירה ממתקפת כופר ללא תשלום כופר.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ Questions List -->
+        <div class="mcq-questions-list space-y-6">
+            <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl mb-4 text-xs md:text-sm text-indigo-900 leading-relaxed">
+                <strong>🎯 תרגול שאלות אמריקאיות:</strong> בחנו את הבנתכם במנגנוני הגנה מערכתיים: Defense in Depth, Patching, UAC, פילוח רשת, ואסטרטגיות גיבוי.
+            </div>
+
+            <!-- MCQ 7.4.1 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.4.1">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 1 (7.4.1): מה מבטא עקרון ה-Defense in Depth באבטחת מידע?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.4.1</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_4_1_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. התקנת שתי תוכנות אנטי-וירוס שונות מאותה חברה על אותו מחשב.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_4_1_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. יישום מערך מרובב של שכבות הגנה בלתי-תלויות (רשת, נקודת קצה, בקרת גישה, גיבויים), מתוך הנחה שכל שכבה בודדת עלולה להיפרץ.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_1_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. חפירת תעלת מים מסביב למרכז הנתונים (Data Center).</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_1_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. ביטול מוחלט של החיבור לאינטרנט בכל מחשבי הארגון.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_4_1_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> התקנת שני אנטי-וירוסים במקביל גורמת להתנגשויות מערכת ואינה מהווה הגנה לעומק.
+                </div>
+                <div id="q7_4_1_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> הרעיון המרכזי של הגנה לעומק הוא היעדר נקודת כשל יחידה (No Single Point of Failure). גם אם האנטי-וירוס נכשל בזיהוי נוזקת Zero-Day, פילוח הרשת ימנע את הפצתה, עקרון ה-Least Privilege ימנע ממנה הרשאות מנהל, והגיבויים יבטיחו התאוששות.
+                </div>
+                <div id="q7_4_1_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> הגנה לעומק מתייחסת לארכיטקטורה לוגית ומערכתית מקיפה.
+                </div>
+                <div id="q7_4_1_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> מטרת האבטחה היא לאפשר פעילות עסקית תקינה ולא לנתק את הארגון מהעולם.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.4.1</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> הנחת פריצה (Assume Breach Mindset).</p>
+                        <p><strong>ניתוח מעמיק:</strong> גישת האבטחה המודרנית מניחה שהאויב יצליח לחדור דרך נקודת הקצה או הדואר. השאלה היא מה קורה בשלב הבא. שכבות הגנה מרובות מציבות מחסום בכל שלב בשרשרת התקיפה (Cyber Kill Chain).</p>
+                        <p><strong>שורה תחתונה:</strong> Defense in Depth מבטיח שכישלון של מנגנון בודד לא יגרור קריסה מערכתית.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.4.2 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.4.2">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 2 (7.4.2): מהי מתקפת Patch Diffing וכיצד היא מקצרת את זמן הניצול של חולשות אבטחה?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.4.2</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_4_2_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. מתקפה המוחקת את שרתי העדכונים של מיקרוסופט.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_4_2_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. השוואה בינארית של קובץ התוכנה המעודכן מול הקובץ הפגיע הישן כדי לזהות במדויק את שורות הקוד שתוקנו, ובכך לבנות Exploit מהיר כנגד מערכות שטרם עודכנו.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_2_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. הפצת עדכון מזויף המכיל סוס טרויאני ברשתות P2P.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_2_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. שינוי תאריך המערכת לאחור כדי לעקוף תוקף של תעודות דיגיטליות.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_4_2_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> Patch Diffing היא טכניקת Reverse Engineering ולא מתקפת מניעת שירות על שרתים.
+                </div>
+                <div id="q7_4_2_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> כאשר יצרן משחרר טלאי אבטחה (Patch), חוקרים ותוקפים משווים בין הקובץ הבינארי הישן לחדש (Binary Diffing). השינויים המדויקים בקוד חושפים את מיקום החולשה המקורית, מה שמאפשר לפתח Exploit עובד בתוך שעות ולתקוף ארגונים שעדיין לא עדכנו.
+                </div>
+                <div id="q7_4_2_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> זוהי מתקפת Supply Chain ולא Patch Diffing.
+                </div>
+                <div id="q7_4_2_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אין קשר לתאריכי תעודות SSL.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.4.2</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ההפיכה של תיקון בינארי למפת דרכים לתקיפה (Weaponizing Patches).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כותבי תולעים אינם צריכים לגלות חולשות Zero-Day מאפס. הם פשוט ממתינים ל-Patch Tuesday, מבצעים BinDiff, מאתרים את הפונקציה שתוקנה, ומשגרים תולעת שפוגעת בכל אותם עשרות אלפי שרתים שמתעכבים בהתקנת הטלאי.</p>
+                        <p><strong>שורה תחתונה:</strong> Patch Diffing הופך עדכוני אבטחה לזרז מיידי לפיתוח Exploits.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.4.3 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.4.3">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 3 (7.4.3): מדוע עבודה שוטפת תחת חשבון משתמש מוגבל (Standard User) מקטינה דרמטית את נזקי הנוזקות?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.4.3</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_4_3_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. כי משתמש רגיל אינו יכול לגלוש באינטרנט כלל.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_4_3_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. כי נוזקה המופעלת על ידי משתמש מוגבל אינה יכולה לשנות קובצי מערכת (`System32`), להתקין דרייברים לקרנל (Rootkits), או לכבות את שירותי האנטי-וירוס וה-EDR של המחשב.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_3_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. כי מערכת Windows מוחקת אוטומטית כל קובץ EXE שמשתמש רגיל מוריד.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_3_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. אין שום הבדל באבטחה בין חשבון מנהל לחשבון רגיל.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_4_3_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> משתמש רגיל גולש כרגיל ומבצע את כל עבודתו השוטפת.
+                </div>
+                <div id="q7_4_3_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> כל תהליך יורש את הרשאות המשתמש שהפעיל אותו. כאשר המשתמש הוא Standard User, הנוזקה אינה יכולה לכתוב ל-`HKLM`, להתקין Rootkit בקרנל, לשנות הגדרות רשת או להרוג את שירותי האבטחה הרצים תחת הרשאות `SYSTEM`.
+                </div>
+                <div id="q7_4_3_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> קבצים אינם נמחקים אוטומטית אלא אם הוגדרה מדיניות חסימה מפורשת.
+                </div>
+                <div id="q7_4_3_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> ההבדל בהרשאות הוא אחד מעמודי התווך הקריטיים ביותר באבטחת מערכות הפעלה.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.4.3</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> הגבלת תחום הפיצוץ (Blast Radius Containment).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כשתוקף פוגע בחשבון רגיל, הוא נאלץ לבצע שלב נוסף ומסוכן של העלאת הרשאות מקומית (LPE) שמעורר התראות רבות ב-EDR. בחשבון מנהל, הנוזקה משיגה שליטה מיידית ושקטה בליבת המחשב.</p>
+                        <p><strong>שורה תחתונה:</strong> עבודה כ-Standard User מונעת השתלטות מלאה על מערכת ההפעלה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.4.4 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.4.4">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 4 (7.4.4): כיצד סינון תעבורה יוצאת (Egress Filtering) מסייע בבלימת פעילות של נוזקות מודרניות?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.4.4</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, true, 'q7_4_4_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. חסימת תקשורת ישירה מנקודות הקצה אל שרתי פיקוד ובקרה (C2) ומניעת חילוץ נתונים גנובים החוצה (Data Exfiltration).</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_4_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. האצת מהירות האינטרנט של המשתמשים.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_4_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. מחיקה אוטומטית של הודעות דואר ישנות.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_4_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. חסימת תוכנות כופר מהצפנת קבצים מקומיים.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_4_4_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> נוזקה שהוחדרה למחשב חייבת ליצור קשר עם שרת ה-C2 של התוקף כדי לקבל הוראות ולשלוח נתונים שנגנבו. אם חומת האש חוסמת תעבורה יוצאת לפורטים ושרתים לא מורשים ומחייבת מעבר דרך Proxy מפוקח, הקשר מנותק והנוזקה מנוטרלת.
+                </div>
+                <div id="q7_4_4_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> סינון תעבורה הוא מנגנון אבטחה שאינו קשור למהירות גלישה.
+                </div>
+                <div id="q7_4_4_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> מחיקת מיילים מנוהלת ע"י שרת הדואר ולא ע"י Egress Filtering.
+                </div>
+                <div id="q7_4_4_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> ההצפנה מתבצעת מקומית; Egress מונע את שליחת מפתח ההצפנה לשרת התוקף או דליפת מידע.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.4.4</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ניתוק עורקי הפיקוד והשליטה של התוקף (Command & Control Disruption).</p>
+                        <p><strong>ניתוח מעמיק:</strong> תוקפים מודרניים אינם משאירים את כל הפונקציונליות בקובץ הראשוני (Dropper). הם תלויים לחלוטין בהורדת שלבים נוספים ותקשורת שוטפת. סינון קפדני של תעבורה יוצאת מונע מהם לממש את הפוטנציאל ההרסני של הנוזקה.</p>
+                        <p><strong>שורה תחתונה:</strong> Egress Filtering חונק את ערוצי התקשורת של הנוזקה כלפי חוץ.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.4.5 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.4.5">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 5 (7.4.5): מדוע גיבוי בלתי-ניתן-לשינוי (Immutable Backup / WORM) חיוני להגנה מפני מתקפות כופר מודרניות?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.4.5</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_4_5_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. כי הוא מכפיל את נפח האחסון של הדיסק בחינם.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_5_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. כי הוא מוחק אוטומטית את מערכת ההפעלה בכל יום ראשון.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_4_5_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. כי מנגנון הנעילה מונע מחיקה, דריסה או הצפנה של קובצי הגיבוי למשך תקופה מוגדרת מראש, אפילו אם התוקף השיג הרשאות מנהל מערכת מלאות (Domain/Storage Admin).</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_4_5_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. כי הוא מאפשר רק למחשבי Mac לגשת לגיבויים.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_4_5_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> גיבוי אינו מכפיל נפח אחסון.
+                </div>
+                <div id="q7_4_5_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> גיבוי משמר נתונים ואינו מוחק מערכות.
+                </div>
+                <div id="q7_4_5_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> נוזקות כופר מודרניות מנסות למחוק או להצפין את מאגרי הגיבוי של הארגון לפני הפגיעה בייצור. בגיבוי Immutable (Write Once Read Many), שרת האחסון נועל קשיחה את הקבצים ולא מאפשר שינוי או מחיקה שלהם גם מול פקודת Admin מפורשת, מה שמבטיח שחזור מלא.
+                </div>
+                <div id="q7_4_5_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> טכנולוגיית גיבוי Immutable נתמכת בכל הפלטפורמות.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.4.5</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> שלילת יכולת חבלה בגיבויים גם תחת תרחיש פשרה מוחלטת (Compromised Admin Credentials).</p>
+                        <p><strong>ניתוח מעמיק:</strong> תוקפי כופר יודעים שארגון עם גיבויים תקינים לא ישלם מיליונים. לכן שלב חיוני במתקפה הוא השמדת הגיבוי. אכיפת Immutability ברמת האחסון שוברת את מנוף הלחץ של התוקף ומאפשרת שיקום מלא.</p>
+                        <p><strong>שורה תחתונה:</strong> Immutable Backup מונע מנוזקת כופר להשמיד את רשת הביטחון של הארגון.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 7.5: tab-antivirus -->
+    <div id="questions-tab-antivirus">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בארבעת דורות האנטי-וירוס, סריקה היוריסטית ובדיקות שלמות, מלכודות התנהגותיות (Behavioral Blockers / Activity Traps), סביבות אמולציה וארגזי חול (CPU Emulation / Sandboxing), וטכניקות התחמקות מארגזי חול (Sandbox Evasion).
+            </div>
+
+            <!-- Q 7.5.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.5.1: כיצד התפתחו ארבעת הדורות של תוכנות האנטי-וירוס, ומהו המעבר התפיסתי מסריקה סטטית מבוססת חתימות לניטור התנהגותי דינמי?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בעבר, קובץ נחשב זדוני רק אם מחרוזת הבתים המדויקת שלו הופיעה במסד נתוני החתימות. כיצד האבולוציה של הנוזקות חייבה את תעשיית האבטחה לעבור מסריקת "איך הקובץ נראה" לסריקת "מה הקובץ עושה בזמן אמת"?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מאבטח במועדון: דור 1 בודק האם הפנים של האדם מופיעות בתמונת מבוקש על הקיר (חתימה). דור 2 מחפש סימנים חשודים כמו משקפי שמש ומעיל פרווה בקיץ (היוריסטיקה). דור 3 מתעלם מהמראה ומזעיק שוטר ברגע שמישהו מוציא סכין מהכיס (ניטור התנהגותי). דור 4 מכניס את האדם לחדר מבודד עם מצלמות נסתרות ורואה מה הוא יעשה כשאף אחד לא מסתכל (ארגז חול / אמולציה)!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>דור ראשון: סורקים פשוטים מבוססי חתימה (Simple Scanners):</strong>
+                        - סריקת הקובץ וחיפוש רצף בתים סטטי קבוע (Signature / String).
+                        - <em>מגבלה:</em> חסר אונים מול וירוסים מוצפנים, פולימורפיים, ומטמורפיים. דורש עדכון ידני מתמיד.
+                        2. <strong>דור שני: סורקים היוריסטיים ובודקי שלמות (Heuristics & Integrity Checkers):</strong>
+                        - <em>היוריסטיקה:</em> חיפוש אחר תבניות והוראות אסמבלי חשודות (כגון שינוי ה-EntryPoint, פקודות גישה ישירה לדיסק, או לולאות פענוח מוזרות).
+                        - <em>בדיקות שלמות:</em> חישוב גיבוב קריפטוגרפי (Checksum / Hash) לכל קבצי המערכת והתרעה על שינוי בלתי מורשה.
+                        3. <strong>דור שלישי: מלכודות פעילות וניטור התנהגותי (Activity Traps / Behavioral Blockers):</strong>
+                        - תוכנה תושבת זיכרון המיירטת קריאות מערכת בזמן אמת (Real-Time API Hooking).
+                        - זיהוי ניסיונות כתיבה ל-Boot Sector, הזרקת קוד לתהליכים אחרים (`VirtualAllocEx`, `WriteProcessMemory`), או הוספת מפתחות הפעלה אוטומטית ל-Registry. הפעולה נחסמת עוד לפני שהקוד השלים את זממו.
+                        4. <strong>דור רביעי: הגנה כוללת משולבת (Full-Featured / Sandbox & Cloud EDR):</strong>
+                        - שילוב אמולציית CPU מלאה (סביבה וירטואלית מבודדת שבה הקובץ רץ ונבדק בבטחה).
+                        - ניתוח ענן מתקדם (Cloud Telemetry), מודלי למידת מכונה (Machine Learning), ומערכות EDR (Endpoint Detection & Response).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        סריקה התנהגותית והיוריסטית מייצרת שיעור גבוה יותר של התראות שווא (False Positives) בהשוואה לסריקת חתימות מדויקת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ארבעת הדורות התפתחו מחתימות סטטיות (דור 1), להיוריסטיקה ושלמות (דור 2), לניטור התנהגותי של פעולות בזמן אמת (דור 3), ולאמולציית Sandbox ולמידת מכונה מקיפה (דור 4).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.5.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.5.2: מהי סריקה היוריסטית (Heuristic Analysis), ומהו ההבדל בין היוריסטיקה סטטית להיוריסטיקה דינמית?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר נוזקת Zero-Day חדשה מגיעה למחשב, אין עבורה שום חתימה מוכרת באף מסד נתונים. כיצד מנוע היוריסטי מסוגל להכריז על קובץ כ"חשוד כנוזקה" על סמך מאפיינים הסתברותיים בלבד?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על שוטר שמזהה כייס: השוטר לא ראה את תעודת הזהות של החשוד ולא מכיר את שמו, אך הוא מבחין שהוא הולך בצמוד לאנשים, מסתכל לכיסים של אחרים, וידיו עטופות בעיתון. מכלול הסימנים הקטנים הללו מוביל להערכה ברמת ודאות גבוהה שמדובר בכייס!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מנגנון הניקוד ההיוריסטי (Heuristic Weight Scoring):</strong>
+                        - המנוע מחזיק רשימת כללים שכל אחד מהם מייצג תכונה חשודה ונושא משקל מספרי ($w_i$).
+                        - הציון המשוקלל הכולל מחושב ע"י:
+                        $$\text{Total Score} = \sum_{i=1}^{m} w_i \cdot \mathbb{I}(\text{Rule } i \text{ triggered})$$
+                        - אם $\text{Total Score} \ge \text{Threshold}$, הקובץ מסווג כזדוני!
+                        2. <strong>היוריסטיקה סטטית (Static Heuristics):</strong>
+                        - ניתוח הקובץ בדיסק ללא הרצתו.
+                        - <em>תכונות נבדקות:</em> יחס דחיסה/אנטרופיה גבוהה המעיד על קוד ארוז או מוצפן (High Shannon Entropy $\ge 7.2$), סקשנים בעלי הרשאות Read/Write/Execute חריגות, קריאה לפונקציות API מסוכנות ב-Import Address Table (IAT) כגון `CreateRemoteThread`, שמות סקשנים חשודים (`.upx`, `.aspack`), ושינוי נקודת הכניסה לסוף הקובץ.
+                        3. <strong>היוריסטיקה דינמית (Dynamic Heuristics):</strong>
+                        - ניתוח פעולות הקובץ בזמן הרצה באמולטור או בסביבה מבוקרת.
+                        - <em>תכונות נבדקות:</em> ניסיונות גישה למפתחות Registry של אתחול, בדיקת קיומם של כלי ניפוי שגיאות (Anti-Debugging), ניסיונות קריאה של קובצי סיסמאות בדפדפנים, ויצירת חיבורי רשת לכתובות IP ללא שמות דומיין.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        תוכנות לגיטימיות מסוימות (כגון מגני משחקים - Anti-Cheat, דרייברים, או תוכנות דחיסה) משתמשות באותן טכניקות בדיוק, מה שגורם לעתים לזיהוי שגוי של תוכנה תמימה כנוזקה (False Positive).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: סריקה היוריסטית מחשבת ציון סיכון משוקלל על סמך מאפיינים חשודים סטטיים (אנטרופיה, IAT) ודינמיים (קריאות API), ומאפשרת זיהוי נוזקות חדשות ללא חתימה מוקדמת.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.5.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.5.3: כיצד פועל מנגנון CPU Emulation (אמולציית מעבד) בתוכנות אנטי-וירוס, וכיצד הוא מכריח וירוס מוצפן או פולימורפי לפענח את עצמו?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר קובץ נגוע בווירוס פולימורפי מגיע לבדיקה, אף בית מתוכו אינו חושף את קוד הווירוס האמיתי. כיצד האנטי-וירוס יכול לאפשר לווירוס לרוץ ולפענח את עצמו מבלי לחשוף את המחשב האמיתי לסכנת הדבקה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על מעבדת מחקר ביולוגית המצוידת בתא זכוכית אטום (ארגז כפפות): המדען מכניס את הנגיף הלא מוכר לתוך תא הזכוכית, מחמם אותו וממתין שהוא יבקע מהתרמיל שלו. המדען צופה בבקיעה דרך הזכוכית בבטחה מלאה – הנגיף פעיל, אך אינו יכול לברוח למעבדה!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת האמולטור הפנימי (Software-based CPU Simulator):</strong>
+                        - מנוע האנטי-וירוס מייצר בזיכרון שלו מודל תוכנה מלא של מעבד x86/x64:
+                        - מערך של אוגרים וירטואליים ($EAX, EBX, ESP, EIP \dots$).
+                        - מרחב זיכרון וירטואלי מבודד לחלוטין (Virtual RAM / Stack / Heap).
+                        - מערכת קבצים וירטואלית מדומה וסביבת Registry מדומה.
+                        2. <strong>מעגל הביצוע האמולטיבי (Instruction Fetch-Decode-Execute):</strong>
+                        - האמולטור טוען את הקובץ לזיכרון הווירטואלי ומתחיל לבצע את הוראות המכונה בזו אחר זו:
+                        $$\text{Fetch } \to \text{Decode } \to \text{Execute Instruction}$$
+                        - כל שינוי בזיכרון, כתיבה לקובץ או מחיקה משפיעים **אך ורק על הזיכרון המדומה** של האמולטור, מבלי לגעת בחומרה או במערכת ההפעלה האמיתית.
+                        3. <strong>חשיפת גוף הווירוס (The Decryption Phase):</strong>
+                        - שגרת הפענוח הפולימורפית של הווירוס מתחילה לרוץ בלולאה בתוך האמולטור.
+                        - בכל איטרציה, עוד בתים של גוף הווירוס מפוענחים ונכתבים ל-RAM הווירטואלי.
+                        - האמולטור מריץ בדרך כלל בין כמה מאות לכמה עשרות אלפי מחזורי שעון וירטואליים (עד לזיהוי קפיצה לכתובת המפוענחת).
+                        - <strong>שלב הלכידה:</strong> ברגע שהווירוס סיים לפענח וקפץ לגוף הראשי, האמולטור עוצר ומבצע סריקת חתימות פשוטה על ה-RAM הווירטואלי. גוף הווירוס הסטטי המקורי נחשף במלואו ונלכד מיד!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אמולציה צורכת זמן עיבוד ומשאבים. מנוע AV אינו יכול להריץ אמולציה ללא הגבלת זמן לכל קובץ שנפתח בדיסק, מה שיוצר חלון הזדמנויות לתוקפים (טכניקות השהיית זמן).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: אמולציית CPU מריצה את הקובץ בסביבת חומרה מדומה מבודדת. שגרת הפענוח פועלת כחוק ופורקת את גוף הווירוס לזיכרון הווירטואלי, ושם סריקת חתימה רגילה לוכדת אותו.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.5.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.5.4: מהן טכניקות ההתחמקות מארגזי חול ומסביבות אמולציה (Sandbox / Emulator Evasion), וכיצד נוזקות מתקדמות מזהות שהן נחקרות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר נוזקה חושדת שהיא רצה בתוך ארגז חול (Sandbox) של אנטי-וירוס ולא על מחשב אמיתי של קורבן, היא מציגה התנהגות תמימה לחלוטין (למשל מציגה "ההתקנה נכשלה" ויוצאת). באילו דרכים טכנולוגיות נוזקות מבדילות בין סביבה וירטואלית לסביבת ייצור אמיתית?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על שודד שנכנס לחנות תכשיטים: לפני שהוא שולף אקדח, הוא מסתכל מסביב: האם השעון על הקיר זז מהר מדי? האם המוכר בובת ראווה שלא ממצמצת? האם התכשיטים מפלסטיק? אם הוא מבין שמדובר במלכודת מבוימת של המשטרה – הוא פשוט אומר "תודה רבה" ויוצא בשקט!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>השהיית זמן והאצת שעון (Time Evasion & Sleep Acceleration):</strong>
+                        - סורק AV מקצה לכל היותר 1-2 שניות לאמולציה של קובץ.
+                        - הנוזקה מבצעת השהיה: `Sleep(600000)` (10 דקות).
+                        - ארגזי חול מנסים לעקוף זאת ע"י האצת פונקציות זמן (Fast-Forwarding / Hooking `GetTickCount`).
+                        - הנוזקה מודדת זמן באמצעות קריאה ישירה לפקודת האסמבלי של מונה מחזורי השעון של המעבד: `RDTSC` (Read Time-Stamp Counter). אם הזמן קפץ באופן מלאכותי מבלי שהמעבד ביצע מחזורי שעון תואמים, הנוזקה מזהה זיוף ומשביתה את עצמה!
+                        2. <strong>בדיקת חומרה ומשאבי מערכת (Environment Fingerprinting):</strong>
+                        - ארגזי חול מוקצים לעתים קרובות עם משאבים דלים. הנוזקה בודקת:
+                        $$N_{\text{CPUs}} \stackrel{?}{\le} 1, \quad \text{RAM} \stackrel{?}{<} 4\text{GB}, \quad \text{DiskSize} \stackrel{?}{<} 60\text{GB}$$
+                        אם המחשב מכיל מעבד בודד ו-2GB זיכרון – זוהי כמעט בוודאות סביבת בדיקה וירטואלית.
+                        3. <strong>זיהוי נוכחות אדם (Human Interaction Detection):</strong>
+                        - האם סמן העכבר זז? האם יש לחיצות מקלדת? האם יש היסטוריית גלישה בדפדפן וקבצים אחרונים (Recent Files)?
+                        - מחשב של משתמש אמיתי עמוס בתמונות, מסמכים והיסטוריה. Sandbox חדש הוא לרוב "ריק ונקי מדי".
+                        4. <strong>חשיפת חתימות ארגז חול (Artifacts Detection):</strong>
+                        - בדיקת שמות דרייברים ותהליכים של מכונות וירטואליות:
+                        $$\text{VBoxGuestAdditions.sys}, \quad \text{vmsrvc.exe}, \quad \text{qemu}, \quad \text{Wireshark.exe}$$
+                        - בדיקת כתובות MAC של כרטיסי רשת השייכות לספקי וירטואליזציה (כמו `08:00:27` של VirtualBox).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        תעשיית ה-EDR מגיבה כיום באמצעות "Hardened Sandboxes" שמשתמשים במכונות אמיתיות Bare-Metal ומדמים תנועות עכבר והיסטוריה אנושית עשירה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: נוזקות מתקדמות מזהות סביבות ניתוח בעזרת בדיקת חומרה מינימלית, זיהוי האצת זמנים (RDTSC), חיפוש דרייברים וירטואליים, ואימות נוכחות אינטראקציה אנושית.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 7.5.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 7.5.5: מהו ההבדל המהותי בין שגיאות מסוג False Positive לשגיאות מסוג False Negative בסריקת אבטחה, ומדוע קיים ביניהן מתח מובנה (Trade-off)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מנהלי מערכות אבטחה ניצבים תמיד בפני דילמה בלתי פתירה: אם נכוון את רגישות האנטי-וירוס לרמה מקסימלית, הוא יחסום גם קבצים חיוניים של החברה. אם נכוון אותו לרגישות נמוכה, נוזקה אמיתית תחדור פנימה. כיצד מוגדרות שתי שגיאות אלו, וכיצד מודדים את שיווי המשקל באמצעות עקומת ROC?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על אזעקה נגד פריצה בבית: אם מכיילים אותה כך שתצפצף אפילו אם חתול צועד על הגג או רוח קלה מנשבת (False Positive), האזעקה תצפצף 50 פעם בלילה, בעל הבית יתעצבן ויכבה אותה! אם מכיילים אותה כך שתצפצף רק אם מפוצצים את הדלת במטען חבלה (נמנעים מ-FP), גנב שיפתח את החלון בשקט ייכנס ללא שום התראה (False Negative)!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הגדרות מטריצת הבלבול (Confusion Matrix):</strong>
+                        - <strong>False Positive (התראת שווא / Type I Error):</strong>
+                        האנטי-וירוס מסווג קובץ לגיטימי ותמים כנוזקה ומוחק/חוסם אותו.
+                        - <em>השלכות:</em> השבתת פעילות עסקית, מחיקת קובצי מערכת קריטיים (כפי שקרה כאשר אנטי-וירוסים מחקו בטעות רכיבי Windows חיוניים), ושחיקת ערנות הצוות (Alert Fatigue).
+                        - <strong>False Negative (אי-זיהוי / Type II Error):</strong>
+                        האנטי-וירוס מסווג נוזקה אמיתית כקובץ תמים ומאפשר לה לרוץ בחופשיות.
+                        - <em>השלכות:</em> הדבקת המערכת, הצפנת כופר, חילוץ מידע, והשתלטות מלאה של התוקף.
+                        2. <strong>המתח המובנה (Trade-off Curve):</strong>
+                        - כל מנוע זיהוי פועל סביב סף החלטה קריטי ($\theta$).
+                        $$\text{Classify as Malware if } \text{Score} \ge \theta$$
+                        - הורדת הסף ($\theta \downarrow$): רגישות גבוהה מאוד $\implies$ תפיסת כמעט כל הנוזקות ($FN \downarrow$), אך זינוק בהתראות שווא ($FP \uparrow$).
+                        - העלאת הסף ($\theta \uparrow$): שקט תעשייתי ללא התראות שווא ($FP \downarrow$), אך סיכון קטסטרופלי לפספוס נוזקות מתקדמות ($FN \uparrow$).
+                        3. <strong>עקומת ROC (Receiver Operating Characteristic):</strong>
+                        - הגרף מציג את שיעור הזיהוי האמיתי (True Positive Rate - Sensitivity) מול שיעור התראות השווא (False Positive Rate) עבור כל ערכי הסף האפשריים. המטרה היא מיקסום השטח מתחת לעקומה (AUC - Area Under Curve).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בתעשייה הארגונית, שיעור גבוה מדי של False Positives גורם לאנליסטים ב-SOC להתעלם מהתראות (Alert Fatigue), מה שמוביל באופן פרדוקסלי לכך שהנוזקה האמיתית חודרת מבלי שאף אחד בודק את ההתראה שלה!
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: False Positive חוסם קוד לגיטימי וגורם לשחיקה ולהשבתה; False Negative מאפשר לנוזקה לפעול ללא הפרעה. מציאת סף האיזון המיטבי ב-ROC היא האתגר המרכזי של מערכות זיהוי אבטחה.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ Questions List -->
+        <div class="mcq-questions-list space-y-6">
+            <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl mb-4 text-xs md:text-sm text-indigo-900 leading-relaxed">
+                <strong>🎯 תרגול שאלות אמריקאיות:</strong> בחנו את הבנתכם בדורות האנטי-וירוס, סריקה היוריסטית, אמולציית CPU, ומטריצת הביצועים.
+            </div>
+
+            <!-- MCQ 7.5.1 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.5.1">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 1 (7.5.1): מה מאפיין אנטי-וירוס מהדור השלישי (Activity Traps / Behavioral Blockers)?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.5.1</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_5_1_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. חיפוש מחרוזות בסיסיות בלבד בקבצים בדיסק.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_1_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. שימוש ברשתות עמוקות של Deep Learning בלבד.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_5_1_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. ניטור פעולות התוכנית בזמן אמת בזיכרון (יירוט קריאות מערכת) וחסימת פעולות חשודות (כגון כתיבה לסקטור אתחול או שינוי קובצי מערכת) בעת התרחשותן.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_1_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. בדיקת חומרה פיזית של לוח האם בלבד.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_5_1_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> זוהי הגדרה של אנטי-וירוס מהדור הראשון (Simple Signature Scanners).
+                </div>
+                <div id="q7_5_1_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> Deep Learning שייך לדור הרביעי (EDR & Cloud AI).
+                </div>
+                <div id="q7_5_1_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> דור 3 מתמקד בהתנהגות בזמן אמת (Behavioral Monitoring). במקום לבדוק את מבנה הקובץ בדיסק, הוא מפקח על הפעולות שהתהליך מנסה לבצע ב-RAM (כמו פתיחת קבצי מערכת רגישים, שינוי טבלאות פסיקות, או הזרקת קוד) וחוסם אותן באופן אקטיבי.
+                </div>
+                <div id="q7_5_1_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אנטי-וירוס היא תוכנה המנטרת תהליכים ומערכת הפעלה ולא רכיבי סיליקון.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.5.1</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה בין ניתוח סטטי פסיבי לניטור פעולות דינמי ואקטיבי.</p>
+                        <p><strong>ניתוח מעמיק:</strong> גם אם נוזקה מצליחה להסוות את גופה לחלוטין (מטמורפיזם), כאשר היא מנסה לבצע את משימתה (לדוגמה: לכתוב לסקטור ה-MBR), הפעולה עצמה היא חד-משמעית. מנועי דור 3 מציבים מלכודות בדיוק בצווארי בקבוק אלו של מערכת ההפעלה.</p>
+                        <p><strong>שורה תחתונה:</strong> דור 3 מזהה וחוסם פעולות זדוניות בזמן אמת בזיכרון.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.5.2 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.5.2">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 2 (7.5.2): איזה מהמאפיינים הבאים נחשב לממצא מחשיד בניתוח היוריסטי סטטי (Static Heuristics) של קובץ PE?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.5.2</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_5_2_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. הקובץ מכיל אייקון של תוכנה מוכרת.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_5_2_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. אנטרופיה גבוהה מאוד בסקשן הקוד (המעידה על הצפנה/אריזה), סקשן קוד בעל הרשאות כתיבה והרצה במקביל (W+X), וטבלת ייבוא (IAT) מצומצמת באופן חריג.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_2_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. תאריך יצירת הקובץ הוא יום שלישי.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_2_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. הקובץ חתום דיגיטלית בתעודה של מיקרוסופט.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_5_2_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אייקונים הם משאב גרפי רגיל שאינו מעיד על חריגות במבנה הבינארי.
+                </div>
+                <div id="q7_5_2_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> תוכנות לגיטימיות מפרידות בין קוד להרצה (RX) לבין נתונים לכתיבה (RW). שילוב של הרשאת כתיבה+הרצה (W+X), אנטרופיה גבוהה (ערכי בתים אקראיים לחלוטין האופייניים לקוד מוצפן/ארוז), וייבוא של פונקציות טעינה בלבד (`LoadLibrary`, `GetProcAddress`) מעלה מיד את הציון ההיוריסטי של הקובץ כנוזקה פוטנציאלית.
+                </div>
+                <div id="q7_5_2_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> יום היצירה אינו מהווה אינדיקציה טכנולוגית לזדוניות.
+                </div>
+                <div id="q7_5_2_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> חתימה דיגיטלית של ספק מהימן מורידה את ציון הסיכון ההיוריסטי.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.5.2</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> חריגות מבניות כאינדיקציה לנוזקה (Structural Anomalies).</p>
+                        <p><strong>ניתוח מעמיק:</strong> קומפיילרים סטנדרטיים (כמו GCC או MSVC) מייצרים קבצים בעלי מבנה מוגדר וצפוי. כאשר מנוע היוריסטי נתקל בקובץ בעל סקשנים אנומליים, הרשאות עצמיות לשינוי קוד (Self-Modifying Code), ואנטרופיית דחיסה גבוהה, הוא מתריע על חשד לנוזקה ארוזה (Packed Malware).</p>
+                        <p><strong>שורה תחתונה:</strong> אנטרופיה גבוהה והרשאות W+X הן סממנים היוריסטיים מובהקים לקוד זדוני.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.5.3 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.5.3">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 3 (7.5.3): מה תפקידו של מנגנון ה-CPU Emulation באנטי-וירוס בעת התמודדות עם וירוס פולימורפי?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.5.3</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_5_3_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. להאיץ את מהירות המעבד פי עשרה כדי לסיים את הסריקה מהר יותר.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_3_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. לפצח את מפתח ההצפנה באמצעות מחשב על מרוחק.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_5_3_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. להריץ את הקוד בתוך סביבת חומרה ומעבד מדומה (Simulated Environment) בבטחה מלאה, ולאפשר לשגרת הפענוח של הווירוס לפרוק את גופו המקורי ל-RAM הווירטואלי ושם לזהותו בחתימה רגילה.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_3_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. למחוק את קובץ המערכת `hal.dll`.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_5_3_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אמולציה היא תהליך תוכנתי אטי יותר מהרצת חומרה טבעית.
+                </div>
+                <div id="q7_5_3_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> האנטי-וירוס אינו מנסה לפצח הצפנה ב-Brute Force; הוא פשוט נותן לווירוס לבצע את הפענוח בעצמו.
+                </div>
+                <div id="q7_5_3_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> אמולציית CPU מאפשרת לווירוס לרוץ בתוך סביבה מבודדת בלי לסכן את המחשב. ברגע שמפענח הווירוס מסיים את הלולאה ופורק את גוף הווירוס לזיכרון הווירטואלי, האמולטור עוצר וסורק את הזיכרון בחתימת בייט פשוטה.
+                </div>
+                <div id="q7_5_3_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> מחיקת קובץ מערכת זה תשבית את המחשב.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.5.3</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> כפיית חשיפה עצמית (Forced Self-Decryption).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כוחו של מנוע פולימורפי הוא בהסוואת הקוד על גבי הדיסק. אך מכיוון שהמעבד אינו מבין קוד מוצפן, הווירוס חייב לשחזר את הקוד המקורי בזיכרון. האמולטור מספק לו את התנאים לעשות זאת בתוך כלוב מבודד.</p>
+                        <p><strong>שורה תחתונה:</strong> אמולטור מעבד מאפשר פריקה בטוחה של נוזקות פולימורפיות לחשיפת חתימתן.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.5.4 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.5.4">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 4 (7.5.4): באיזה אופן נוזקה משתמשת בפקודת האסמבלי `RDTSC` לצורך התחמקות מסביבות אמולציה של אנטי-וירוס (Sandbox Evasion)?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.5.4</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_5_4_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. הפקודה מוחקת את מפתח הרישיון של תוכנת האנטי-וירוס.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_4_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. הפקודה מצפינה את כרטיס המסך.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_5_4_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. הפקודה קוראת את מונה מחזורי השעון הממשי של המעבד; אם האנטי-וירוס האיץ באופן מלאכותי את פונקציות הזמן של המערכת (כדי לקצר פקודת `Sleep`), הפער בין מונה המעבד לשעון המערכת חושף את הזיוף והנוזקה משביתה את עצמה.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_4_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. הפקודה משמשת להורדת קבצים משרת ה-C2.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_5_4_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> `RDTSC` היא פקודת מעבד למדידת זמנים ואינה עוסקת ברישיונות.
+                </div>
+                <div id="q7_5_4_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אין קשר לכרטיס המסך.
+                </div>
+                <div id="q7_5_4_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> מנועי אמולציה נוהגים להאיץ קריאות `Sleep` כדי לא להמתין דקות לבדיקת קובץ. נוזקות קוראות את ה-Time-Stamp Counter של המעבד באמצעות `RDTSC` לפני ואחרי ההשהיה. אם מחזורי השעון בפועל אינם תואמים את הזמן שדיווחה מערכת ההפעלה, הנוזקה מבינה שהיא נחקרת באמולטור ונמנעת מביצוע פעילות זדונית.
+                </div>
+                <div id="q7_5_4_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> `RDTSC` אינה מבצעת פעולות רשת כלל.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.5.4</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> שימוש בחומרה לחשיפת זיופים ברמת התוכנה (Hardware-level Truth Verification).</p>
+                        <p><strong>ניתוח מעמיק:</strong> קל לאנטי-וירוס ליירט פונקציות API כמו `GetTickCount` ולשקר לגבי השעה. אך קשה ביותר לדמות במדויק את מונה מחזורי השעון החומרתי `RDTSC` מבלי להאט את כל המערכת. נוזקות מנצלות פער זה לחשיפת ארגזי חול.</p>
+                        <p><strong>שורה תחתונה:</strong> `RDTSC` הוא כלי מרכזי של נוזקות לזיהוי האצת זמנים מלאכותית באמולטורים.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 7.5.5 -->
+            <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-sm transition-all" data-qid="7.5.5">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <span class="font-bold text-slate-800 text-sm md:text-base">שאלה 5 (7.5.5): מהי ההגדרה המדויקת של שגיאת מסוג False Positive במערכת זיהוי נוזקות, ומהי הסכנה המבצעית העיקרית שלה?</span>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono shrink-0">מזהה: 7.5.5</span>
+                </div>
+                <div class="space-y-2.5 mb-4">
+                    <button onclick="handleOptionClick(this, false, 'q7_5_5_opt0')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>א. המערכת סיווגה נוזקה אמיתית כקובץ תקין ואיפשרה לה להצפין את הדיסק.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_5_opt1')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ב. המערכת קרסה עקב מחסור בזיכרון RAM.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'q7_5_5_opt2')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ג. המערכת סיווגה קובץ לגיטימי ותקין כנוזקה וחסמה/מחקה אותו; הסכנה היא השבתת פעילות עסקית ויצירת שחיקת התראות (Alert Fatigue) שגורמת להתעלמות מהתראות אמת.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'q7_5_5_opt3')" class="q-option-btn w-full text-right p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs md:text-sm flex items-center justify-between">
+                        <span>ד. המערכת הדביקה את עצמה בווירוס.</span>
+                        <span class="opt-icon opacity-0"></span>
+                    </button>
+                </div>
+                <div id="q7_5_5_opt0" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> זוהי הגדרה של False Negative (אי-זיהוי של נוזקה אמיתית).
+                </div>
+                <div id="q7_5_5_opt1" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> זוהי קריסת תוכנה (Crash / OOM) ולא שגיאת סיווג סטטיסטית.
+                </div>
+                <div id="q7_5_5_opt2" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ✅ <strong>תשובה נכונה!</strong> False Positive מתרחש כאשר תוכנה חוקית מסווגת בטעות כווירוס. מעבר לנזק של מחיקת תוכנות ארגוניות חיוניות, הצפת עשרות התראות שווא ביום גורמת לצוותי ה-SOC לאבד אמון במערכת ולהתעלם מהתראות, ובכך נוזקה אמיתית תחמוק מבלי שאף אחד יבדוק אותה.
+                </div>
+                <div id="q7_5_5_opt3" class="hidden p-4 rounded-xl text-xs md:text-sm mb-3 bg-rose-50 border border-rose-200 text-rose-800">
+                    ❌ <strong>תשובה שגויה:</strong> אין קשר להדבקה עצמית.
+                </div>
+                <details class="group mt-4 border-t border-slate-100 pt-3">
+                    <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center justify-between list-none">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 7.5.5</span>
+                        <span class="group-open:rotate-180 transition-transform font-mono">▼</span>
+                    </summary>
+                    <div class="mt-2 text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                        <p><strong>הרעיון המנחה:</strong> ההשפעה המבצעית והפסיכולוגית של התראות שווא (Alert Fatigue).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כיוונון מנועי אבטחה הוא משחק עדין: עודף התראות שווא מביא להשבתת המערכת ע"י המשתמשים עצמם מתוך תסכול ("הזאב, הזאב"). לכן שמירה על רמת False Positive נמוכה היא תנאי קריטי לאפקטיביות המערכת.</p>
+                        <p><strong>שורה תחתונה:</strong> False Positive גורר נזק תפעולי ישיר ושחיקת ערנות מסוכנת בצוותי האבטחה.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>

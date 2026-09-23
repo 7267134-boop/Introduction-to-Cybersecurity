@@ -1,0 +1,1146 @@
+    <!-- ========================================================================= -->
+    <!-- QUESTIONS REPO FOR CHAPTER 3 (PART 2: tab-otp, tab-needham, tab-kerberos) -->
+    <!-- ========================================================================= -->
+
+    <!-- SUB-CHAPTER 3.4: tab-otp -->
+    <div id="questions-tab-otp">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בשרשרת הגיבוב של למפורט, מנגנון HOTP וחיתוך דינמי (Dynamic Truncation), אלגוריתם TOTP מבוסס זמן, חלונות סנכרון שעונים, ומתקפות Reverse Proxy (Evilginx) כנגד OTP.
+            </div>
+
+            <!-- Q 3.4.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.4.1: מהו עקרון הפעולה של שרשרת הגיבוב של למפורט (Lamport's Hash Chain), מדוע האימות מתבצע בסדר הפוך, וכיצד השרת מאמת סיסמה חד-פעמית?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> לזלי למפורט הציע בשנת 1981 פרוטוקול לייצור רצף של $n$ סיסמאות חד-פעמיות מתוך סוד ראשוני $w$, תוך שימוש בפונקציית גיבוב קריפטוגרפית $h$ בלבד. מדוע השרת מאחסן בתחילה דווקא את הערך $h^n(w)$, והמשתמש שולח בכל שלב ערך הפוך בסדרה ($h^{n-1}(w), h^{n-2}(w), \dots$)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על נפילה במדרגות בכיוון אחד: קל מאוד לזרוק כדור ממדרגה 100 למדרגה 99 ולמטה, אך בלתי אפשרי לזרוק אותו למעלה. אם המשתמש חושף את המדרגה שמתחת ($h^{n-1}$), השרת יכול לגלגל אותה מדרגה אחת קדימה בעזרת פונקציית הגיבוב ולראות אם הוא מגיע למדרגה ששמורה אצלו ($h^n$). תוקף שרואה את $h^{n-1}$ אינו מסוגל לעולם לחשב אחורה את $h^{n-2}$ בגלל החד-כיווניות של פונקציית הגיבוב (Preimage Resistance).
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הקמת השרשרת (Setup):</strong> המשתמש בוחר סוד $w$ ומחשב שרשרת גיבובים באורך $n$:
+                        $$x_0 = w, \quad x_1 = h(w), \quad x_2 = h(h(w)), \dots, \quad x_n = h^n(w)$$
+                        המשתמש מוסר לשרת בערוץ מאובטח את העוגן: $S_0 = x_n = h^n(w)$.
+                        2. <strong>אימות ראשון (First Login):</strong> המשתמש שולח את $x_{n-1} = h^{n-1}(w)$. השרת מחשב $h(x_{n-1})$. אם התוצאה שווה ל-$S_0$ השמור, המשתמש מאומת! השרת מעדכן את הרשומה שלו: $S_1 = x_{n-1}$.
+                        3. <strong>אימות שני:</strong> המשתמש שולח $x_{n-2}$. השרת בודק ש-$h(x_{n-2}) = S_1$. אם כן, מאושר, והשרת שומר $S_2 = x_{n-2}$.
+                        4. <strong>אבטחה:</strong> גם אם תוקף מאזין לרשת ותופס את $x_{n-1}$, הוא אינו יכול לגזור ממנו את $x_{n-2}$ כי נדרש היפוך פונקציית גיבוב $h^{-1}$, דבר שהוא חישובית בלתי אפשרי.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        - <em>מיצוי השרשרת (Exhaustion):</em> לאחר $n$ כניסות, השרשרת מסתיימת וחובה לבצע אתחול (Re-initialization) בערוץ מאובטח.
+                        - <em>התקפת מניעת שירות (DoS) בסנכרון:</em> אם תוקף שולח ערך מזויף או מיירט הודעה בתווך, השרת והלקוח עלולים לאבד סנכרון.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: שרשרת למפורט מסתמכת על Preimage Resistance של פונקציות גיבוב. השרת מתקדם קדימה בגיבוב אחד בכל בדיקה, בעוד המשתמש חושף איברים בסדר יורד.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.4.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.4.2: כיצד מוגדר אלגוריתם HOTP (RFC 4226), כיצד פועל מנגנון ה-Dynamic Truncation, וכיצד נפתרת בעיית חוסר סנכרון מונים?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משתמש מחזיק טוקן פיזי מבוסס לחיצת כפתור (HOTP). הילד של המשתמש שיחק במכשיר ולחץ על הכפתור 15 פעמים ברציפות מבלי להתחבר למחשב. כעת המשתמש מנסה להתחבר ומקליד את הקוד המופיע על המסך. האם השרת יקבל את הקוד, וכיצד מנגנון ה-Lookahead Window מונע נעילת חשבון?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ב-HOTP, כל לחיצה מקדמת מונה פנימי בטוקן ($C$). אם לחצת על הכפתור סתם, המונה בטוקן רץ קדימה ($C=16$) בעוד המונה בשרת נשאר מאחור ($C=1$). השרת לא מכיר את הקוד החדש, אלא אם כן הוא "מציץ קדימה" בטווח חיפוש מוגדר מראש.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הנוסחה הבסיסית:</strong>
+                        $$\text{HOTP}(K, C) = \text{Truncate}(\text{HMAC-SHA-1}(K, C)) \pmod{10^d}$$
+                        כאשר $K$ הוא מפתח סודי משותף סימטרי (למשל 160 ביט), $C$ הוא מונה אירועים בן 8 בתים (64 ביט), ו-$d$ הוא מספר הספרות בקוד (לרוב 6).
+                        2. <strong>אלגוריתם חיתוך דינמי (Dynamic Truncation - DT):</strong>
+                        - פלט ה-HMAC-SHA-1 הוא באורך 20 בתים ($Byte_0 \dots Byte_{19}$).
+                        - לוקחים את 4 הביטים הנמוכים של הבית האחרון ($Byte_{19} \ \& \ \text{0x0F}$) כ-Offset מספרי $O \in [0, 15]$.
+                        - מחלצים 4 בתים עוקבים החל מ-$Byte_O$: $Byte_O, Byte_{O+1}, Byte_{O+2}, Byte_{O+3}$.
+                        - מאפסים את הביט הגבוה ביותר (MSB) כדי למנוע פרשנות כמספר שלילי (Signed Integer): $P = (\text{Bytes} \ \& \ \text{0x7FFFFFFF})$.
+                        - מבצעים מודולו: $\text{Code} = P \pmod{10^6}$ לקבלת 6 ספרות.
+                        3. <strong>סנכרון מונים ו-Lookahead Window ($s$):</strong>
+                        השרת מקבל קוד. אם הוא אינו תואם למונה הנוכחי $C_{\text{server}}$, השרת מחשב קודים עבור $C \in [C_{\text{server}} + 1, C_{\text{server}} + s]$ (חלון טיפוסי: $s = 20$ עד $50$). אם נמצאה התאמה בתוך החלון, השרת מאמת את המשתמש ומקפיץ את המונה שלו קדימה לערך שנמצא.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם הילד לחץ 100 פעמים (מעבר ל-$s$), המערכת לא תאמת את המשתמש ותדרוש אימות מחדש (Resynchronization Protocol) בעזרת הזנת שני קודים רצופים או פנייה למנהל המערכת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: HOTP מייצר קוד בעזרת HMAC ו-Dynamic Truncation מעל מונה לחיצות. פערים במונים נפתרים באמצעות חלון חיפוש קדימה (Lookahead Window).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.4.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.4.3: כיצד מוגדר אלגוריתם TOTP (RFC 6238), כיצד מחושב צעד הזמן, ומהו מנגנון הטיפול בסטיות שעון (Clock Drift)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אפליקציות אימות מודרניות (Google Authenticator, Microsoft Authenticator) מייצרות קוד חדש מדי 30 שניות ללא צורך בלחיצה על כפתור פיזי וללא חיבור אינטרנט באפליקציה! כיצד השרת יודע איזה קוד מוצג במכשיר ברגע זה ממש, ומה קורה אם שעון הטלפון מפגר ב-12 שניות אחרי שעון השרת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> TOTP הוא פשוט HOTP שבו המונה $C$ אינו מספר לחיצות, אלא "מספר מרווחי הזמן של 30 שניות שחלפו מאז תחילת עידן יוניקס (1 בינואר 1970)". מכיוון ששני הצדדים יודעים מה השעה בעולם, שניהם מגיעים בדיוק לאותו מספר מונה ללא צורך בתקשורת ביניהם.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>חישוב המונה $T$:</strong>
+                        $$T = \left\lfloor \frac{\text{Current Unix Time} - T_0}{X} \right\rfloor$$
+                        ברירת המחדל לפי RFC 6238: $T_0 = 0$ (עידן יוניקס), וצעד הזמן $X = 30$ שניות.
+                        2. <strong>ייצור הקוד:</strong>
+                        $$\text{TOTP}(K, \text{Time}) = \text{HOTP}(K, T)$$
+                        ניתן להשתמש ב-HMAC-SHA-256 או HMAC-SHA-512 במקום SHA-1, אם כי רוב האפליקציות תומכות עד היום ב-SHA-1 לתאימות מרבית.
+                        3. <strong>התמודדות עם סטיית שעונים (Clock Drift / Network Delay):</strong>
+                        - עקב עיכובי תקשורת או שעוני קוורץ שאינם מדויקים לחלוטין, השרת אינו בודק רק את $T$.
+                        - תקן RFC ממליץ לבדוק חלון סבילות (Tolerance Window) של $\pm 1$ צעד זמן:
+                        $$\{T-1, T, T+1\}$$
+                        משמעות הדבר היא שקוד תקף למעשה למשך חלון של עד 90 שניות (מרווח קודם, נוכחי ומרווח הבא).
+                        4. <strong>מניעת מתקפת שידור חוזר (Replay Protection):</strong>
+                        ברגע שהשרת אימת בהצלחה קוד מסוים תחת $T_i$, עליו לרשום את $(User, T_i)$ במסד נתונים מהיר (כמו Redis) ולפסול כל ניסיון שימוש נוסף באותו קוד בתוך אותו מרווח זמן.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם שעון הסמארטפון סוטה ביותר מ-60 שניות (למשל סוללת שעון פגומה או כיבוי סנכרון רשת אוטומטי), האימות ייכשל לחלוטין עד שהמשתמש יפעיל סנכרון שעון NTP במכשיר.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: TOTP ממיר זמן גלובלי למונה בדיד לפי פעימות של 30 שניות. השרת מאפשר חלון סבילות של צעד אחד קדימה/אחורה ומחייב רישום שימוש למניעת Replay.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.4.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.4.4: מדוע קודי OTP (הן ב-SMS והן באפליקציות TOTP) פגיעים למתקפות דיוג בזמן אמת (Reverse Proxy / Evilginx), וכיצד FIDO2 פותר זאת באופן מוחלט?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארגון השקיע מיליוני שקלים בחיוב כל העובדים להשתמש באפליקציית TOTP. חודש לאחר מכן, עובד בכיר נפל קורבן להודעת פישינג שנראתה כמו מסך ההתחברות של Microsoft 365, והתוקף חדר לחשבונו למרות שהעובד הזין קוד TOTP שהיה בתוקף. כיצד התוקף הצליח לעקוף את ה-TOTP, ומדוע תקן FIDO2 מכונה "Phishing-Resistant MFA"?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> קוד OTP הוא סוד שמשתמש מקליד ידנית. אם המשתמש לא שם לב שהוא מקליד את הקוד באתר מתחזה (למשל `login-micros0ft.com`), התוקף יושב בתווך, מעביר את הקוד מיד לאתר האמיתי, גונב את עוגיית ההתחברות (Session Cookie) ונכנס פנימה. ב-FIDO2, המכשיר שלך מדבר ישירות עם הדפדפן וכובל את החתימה לדומיין המקורי בקריפטוגרפיה, כך שאי-אפשר "לרמות" את המפתח.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת מתקפת Adversary-in-the-Middle (AiTM / Evilginx):</strong>
+                        - התוקף מקים שרת פרוקסי הפוך (Reverse Proxy) בדומיין מתחזה ומציג עותק מושלם של דף ההתחברות האמיתי.
+                        - הקורבן מזין שם משתמש, סיסמה וקוד TOTP עדכני.
+                        - שרת הפרוקסי מעביר את הנתונים תוך שבריר שנייה לשרת האמיתי.
+                        - השרת האמיתי מאמת את ה-TOTP ומחזיר עוגיית שיחה חתומה (`session_id`).
+                        - הפרוקסי שומר עותק של ה-Cookie אצל התוקף ומעביר את הקורבן לדף הבית. כעת התוקף מחובר כמשתמש ללא צורך בסיסמה או ב-OTP נוסף!
+                        2. <strong>מדוע קודי OTP אינם Phishing-Resistant:</strong>
+                        הקוד אינו מכיל קישור קריפטוגרפי לזהות הדומיין (No Domain Binding / Origin Binding). הוא ערך מספרי בלתי-תלוי בהקשר התעבורה.
+                        3. <strong>הפתרון המוחלט ב-FIDO2 / WebAuthn:</strong>
+                        - בעת האימות, הדפדפן לוקח את הדומיין האמיתי משורת הכתובת (`window.location.origin`) ומעביר אותו כ-`rpId` (Relying Party ID) לטוקן החומרה.
+                        - מפתח החומרה חותם בחתימה דיגיטלית אסימטרית על אתגר שהוצפן יחד עם הדומיין:
+                        $$\sigma = \text{Sign}_{SK}(\text{ClientDataHash} \parallel \text{AuthData})$$
+                        - אם האתר האמיתי מקבל חתימה עבור הדומיין המתחזה, האימות נדחה מידית ברמה המתמטית!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ארגונים רבים סבורים בטעות שכל MFA מגן מפישינג. תקן CISA ו-NIST SP 800-63B מגדירים במפורש שרק שיטות מבוססות FIDO2/WebAuthn וכרטיסים חכמים (PKI) מוגדרות כ-Phishing Resistant.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: קודי OTP פגיעים לחלוטין ל-AiTM Reverse Proxies כי חסר בהם Domain Binding. רק פרוטוקולים מבוססי FIDO2/WebAuthn כובלים את החתימה לשם הדומיין המאומת בדפדפן.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.4.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.4.5: כיצד מיושמים קודי גיבוי חד-פעמיים (Backup Scratch Codes), מדוע חובה לאחסן אותם מגובבים, וכיצד מנגנון שריפת קוד מונע Replay?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר משתמש מגדיר אימות דו-שלבי, המערכת מנפיקה לו רשימה של 10 קודי גיבוי (למשל `A8X9-2K7L`). מתכנת מתחיל שומר את הקודים בטבלת מסד הנתונים כטקסט קריא (Plaintext) לצד דגל בוליאני `is_used`. מדוע תכנון זה מהווה מחדל אבטחה קריטי, וכיצד יש ליישם שריפת קודים מאובטחת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> קוד גיבוי הוא למעשה סיסמה חזקה לכל דבר ועניין, שמאפשרת עקיפה מוחלטת של ה-MFA אם הטלפון אבד. אם תוקף מדליף את בסיס הנתונים ורואה את קודי הגיבוי בטקסט גלוי, הוא מקבל 10 כרטיסי כניסה חינמיים לחשבון של כל משתמש!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>אחסון קודי גיבוי מגובבים:</strong>
+                        - בדיוק כמו סיסמה ראשית, כל קוד גיבוי חייב לעבור גיבוב עם Salt ייעודי באמצעות אלגוריתם עמיד כמו bcrypt או Argon2id.
+                        - במסד הנתונים נשמר רק מערך הגיבובים: $[H(code_1), H(code_2), \dots, H(code_{10})]$.
+                        2. <strong>אלגוריתם האימות ושריפת הקוד (Code Burn):</strong>
+                        - המשתמש מזין קוד גיבוי $C$.
+                        - השרת רץ בלולאה על רשימת הגיבובים הפעילים של המשתמש ובודק האם $\text{Verify}(C, H_i) == \text{True}$.
+                        - ברגע שנמצאה התאמה:
+                          א. האימות מאושר.
+                          ב. השרת <strong>מוחק לאלתר</strong> את הגיבוב $H_i$ ממסד הנתונים (או מסמן אותו כחסום לצמיתות).
+                          ג. פעולה זו חייבת להתבצע בתוך טרנזקציה אטומית (Database Transaction עם הנעילה המתאימה) למניעת מצבי מרוץ (Race Condition) שבהם שני שרתים יאמתו את אותו קוד במקביל.
+                        3. <strong>התרעות אבטחה:</strong>
+                        שימוש בקוד גיבוי מהווה אירוע חריג (Anomalous Event). המערכת מחויבת לשלוח התרעה מיידית למייל המשתמש ("נעשה שימוש בקוד גיבוי, נותרו לך 9 קודים").
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        - <em>מתקפות תזמון (Timing Attacks):</em> אם השרת בודק את הקודים בלולאה סדרתית ועוצר ברגע הראשון שנמצא קוד, זמן התגובה עלול להסגיר את מיקום הקוד.
+                        - <em>היעדר הגבלת ניסיונות (Rate Limiting):</em> מכיוון שקודי גיבוי הם לרוב קצרים (8-10 תווים), חובה להגביל ניסיונות כושלים כדי למנוע Brute-Force.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: קודי גיבוי הם תחליפי סיסמה שיש לגבב ב-bcrypt/Argon2. שימוש בקוד מחייב שריפה אטומית מיידית של הרשומה והתרעה למשתמש.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בשרשראות למפורט, אלגוריתמי HOTP ו-TOTP, סטיות שעון, ומתקפות Reverse Proxy.
+            </div>
+
+            <!-- MCQ 3.4.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">בסכמת שרשרת הגיבוב של למפורט (Lamport's Hash Chain), אם המשתמש התחבר בהצלחה באמצעות הסיסמה $x = h^{k}(w)$, מהי הסיסמה שעליו לשלוח בכניסה הבאה וכיצד יאמת אותה השרת?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אם ישלח את h^{k+1}(w), תוקף שהאזין ל-h^k(w) יכול לחשב זאת בעצמו כי גיבוב מחושב קדימה בקלות!')" class="q-option-btn">
+                        <span>המשתמש ישלח $h^{k+1}(w)$, והשרת יפעיל פונקציה הפוכה $h^{-1}$ כדי לוודא שמתקבל $h^k(w)$.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! בשרשרת למפורט הסדר הפוך: המשתמש שולח את האיבר הקודם h^{k-1}(w). השרת מפעיל גיבוב יחיד ובודק: h(h^{k-1}(w)) == h^k(w). תוקף שראה את h^k(w) אינו יכול לגזור אחורה את h^{k-1}(w)!')" class="q-option-btn">
+                        <span>המשתמש ישלח את $h^{k-1}(w)$, והשרת יפעיל גיבוב יחיד $h(h^{k-1}(w))$ ויבדוק האם התוצאה שווה ל-$h^k(w)$ שנשמר אצלו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הסיסמה הראשונית w נשמרת בסוד אצל המשתמש בלבד ואינה נשלחת ברשת.')" class="q-option-btn">
+                        <span>המשתמש ישלח את הסוד הראשוני $w$, והשרת יבצע גיבוב חוזר $k$ פעמים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: השרת אינו שומר את כל הסיסמאות מראש, אלא מעדכן ערך יחיד בכל התחברות.')" class="q-option-btn">
+                        <span>המשתמש שולח ערך אקראי חדש לחלוטין, והשרת משווה אותו לרשימה סטטית של סיסמאות המאוחסנת בבסיס הנתונים.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> כיווניות שרשרת למפורט והסתמכות על תכונת החד-כיווניות (One-Wayness / Preimage Resistance).</p>
+                        <p><strong>ניתוח מעמיק:</strong> התקדמות השרת קדימה נעשית באמצעות פעולת גיבוב פשוטה וזולה חישובית: $h(x_{k-1}) = x_k$. לעומת זאת, תוקף המצותת לקו התקשורת ורואה את $x_k$ נדרש להפוך את פונקציית הגיבוב כדי לנחש את $x_{k-1}$, משימה שהיא בלתי אפשרית חישובית.</p>
+                        <p><strong>שורה תחתונה:</strong> המשתמש נע בסדר יורד ($h^{k-1}$), והשרת מאמת על ידי גיבוב קדימה יחיד.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.4.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באלגוריתם TOTP (RFC 6238), כיצד מחושב מונה הצעדים $T$ עבור זמן נוכחי של 1,700,000,045 שניות בעידן יוניקס, כאשר מוגדר צעד זמן של $X = 30$ שניות ו-$T_0 = 0$?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הנוסחה היא floor((Time - T0) / X). החלוקה: 1,700,000,045 / 30 = 56,666,668.166... עיגול כלפי מטה נותן בדיוק 56,666,668!')" class="q-option-btn">
+                        <span>$T = \lfloor 1,700,000,045 / 30 \rfloor = 56,666,668$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: עיגול כלפי מעלה אינו חלק מהתקן; התקן דורש פעולת Floor (חלק שלם).')" class="q-option-btn">
+                        <span>$T = \lceil 1,700,000,045 / 30 \rceil = 56,666,669$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 15 אינו ערך המונה אלא השארית מודולו 30 (זמן שנשאר בתוך החלון).')" class="q-option-btn">
+                        <span>$T = 1,700,000,045 \pmod{30} = 15$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המונה אינו מחושב במודולו 1,000,000 בשלב זה אלא רק בסוף ה-Truncate.')" class="q-option-btn">
+                        <span>$T = 1,700,000,045 \pmod{10^6} = 45$</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> המרת זמן יוניקס רציף למונה בדיד לפי RFC 6238.</p>
+                        <p><strong>ניתוח מעמיק:</strong> הנוסחה הרשמית היא $T = \lfloor (T - T_0) / X \rfloor$. חלוקת הזמן ב-30 ועיגול למספר השלם הנמוך גורמת לכך שכל שניה בין שניה 30 לשניה 59.999 של אותה פעימה תפיק בדיוק את אותו מונה $T$.</p>
+                        <p><strong>שורה תחתונה:</strong> המונה הוא התוצאה השלמה של חלוקת השניות ב-30 ($56,666,668$).</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.4.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באלגוריתם Dynamic Truncation של HOTP/TOTP, כיצד נקבע ההיסט (Offset) שממנו מחלצים את 4 הבתים עבור הקוד הסופי?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההיסט אינו קבוע מראש לבית הראשון כדי להגביר את הפיזור והאקראיות.')" class="q-option-btn">
+                        <span>ההיסט תמיד קבוע מראש ומתחיל מהבית הראשון ($Byte_0$).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! האלגוריתם בוחן את הבית האחרון (Byte 19) של תוצאת ה-HMAC ולוקח את 4 הביטים הנמוכים שלו (מספר בין 0 ל-15) כאינדקס הפותח לחילוץ 4 בתים עוקבים!')" class="q-option-btn">
+                        <span>לוקחים את 4 הביטים הנמוכים (Low-order 4 bits) של הבית האחרון בתוצאת ה-HMAC ($Byte_{19} \ \& \ \text{0x0F}$), המייצגים ערך בין 0 ל-15.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: השרת אינו שולח היסט אקראי ללקוח כי מדובר בפרוטוקול חד-כיווני.')" class="q-option-btn">
+                        <span>ההיסט נבחר באקראי על ידי השרת ונשלח ללקוח בהודעת Challenge מקדימה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההיסט אינו תלוי במספר הניסיונות של המשתמש.')" class="q-option-btn">
+                        <span>ההיסט מחושב לפי מספר הניסיונות הכושלים שבוצעו בחשבון.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> חיתוך דינמי (Dynamic Truncation) לפי תקן RFC 4226.</p>
+                        <p><strong>ניתוח מעמיק:</strong> תוצאת HMAC-SHA-1 היא בת 20 בתים ($0 \dots 19$). כדי לחלץ 4 בתים בצורה דינמית שאינה ניתנת לחיזוי סטטי, בודקים את 4 הביטים הנמוכים של הבית ה-19. מכיוון ש-4 ביטים מקבלים ערך מקסימלי של 15, חילוץ 4 בתים החל מ-15 יגיע בדיוק עד בית 18/19 מבלי לחרוג מגבולות המערך!</p>
+                        <p><strong>שורה תחתונה:</strong> ה-Offset נקבע דינמית על ידי 4 הביטים הנמוכים של הבית האחרון.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.4.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מתקפת Reverse Proxy (כדוגמת כלי Evilginx) מצליחה לעקוף הגנת TOTP ואילו הגנת FIDO2/WebAuthn חסינה מפניה לחלוטין?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: TOTP אינו מוצפן בצורה חלשה יותר מ-FIDO2, אלא הבעיה היא היעדר כבילה לדומיין.')" class="q-option-btn">
+                        <span>משום ש-TOTP משתמש בהצפנה סימטרית קצרה, ואילו FIDO2 משתמש באורכי מפתח של 4096 ביט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Evilginx עוקף את ה-TOTP בתוך שניות ספורות עוד לפני שהקוד פג תוקף.')" class="q-option-btn">
+                        <span>משום שקוד TOTP נשאר בתוקף במשך ימים רבים, מה שמאפשר לתוקף להשתמש בו במועד מאוחר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! קוד TOTP אינו קשור לשם הדומיין, ולכן שרת פרוקסי זדוני יכול להעבירו לאתר האמיתי ולגנוב את ה-Session Cookie. לעומת זאת, ב-FIDO2 הדפדפן מעביר את ה-Origin האמיתי לרכיב החומרה, והחתימה כבולה לדומיין (Domain Binding), כך שהשרת האמיתי יזהה מיד שהחתימה נעשתה עבור דומיין מתחזה וידחה אותה!')" class="q-option-btn">
+                        <span>קוד TOTP חסר צימוד לדומיין (No Origin Binding), בעוד שב-FIDO2 החתימה הקריפטוגרפית כובלת את ה-Origin האמיתי של האתר ישירות מהדפדפן.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: FIDO2 אינו מנטר כתובות IP ואינו חוסם שרתי פרוקסי לפי רשימה שחורה.')" class="q-option-btn">
+                        <span>משום ש-FIDO2 בודק את כתובת ה-IP של שרת הפרוקסי מול רשימה שחורה עולמית.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> הסיבה המבנית שרק FIDO2/WebAuthn מוגדר כ-Phishing Resistant MFA.</p>
+                        <p><strong>ניתוח מעמיק:</strong> כלי Reverse Proxy מעבירים את הקלט מהקורבן לאתר המטרה בזמן אמת. מאחר שקוד ה-TOTP הוא 6 ספרות פסיביות, שרת המטרה אינו יודע שהמשתמש הקליד אותו באתר מתחזה. לעומת זאת, WebAuthn מוטמע בדפדפן: הדפדפן שולף את ה-Origin האמיתי (`attacker.com`), החומרה חותמת עליו, וכאשר שרת המטרה (`bank.com`) מקבל חתימה על דומיין התוקף, הוא דוחה את ההתחברות מיד.</p>
+                        <p><strong>שורה תחתונה:</strong> חוסר ב-Domain Binding הופך את TOTP לפגיע לפרוקסי הפוך; FIDO2 פותר זאת מתמטית.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.4.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהו ההבדל התפעולי והטכנולוגי המרכזי בין מכשיר טוקן חומרה מבוסס HOTP לבין מכשיר טוקן חומרה מבוסס TOTP?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שני המכשירים יכולים להשתמש ב-HMAC-SHA-1.')" class="q-option-btn">
+                        <span>טוקן HOTP משתמש בהצפנה א-סימטרית, בעוד שטוקן TOTP משתמש בפונקציית גיבוב בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! טוקן TOTP דורש רכיב שעון זמן אמת פנימי (Real-Time Clock - RTC) וסוללה רציפה כדי לדעת מה השעה, בעוד שטוקן HOTP דורש רק מונה לחיצות פשוט (Counter) שמתעדכן בלחיצה פיזית!')" class="q-option-btn">
+                        <span>טוקן TOTP מחייב רכיב שעון זמן אמת פנימי מדויק (RTC) וסוללה פעילה, בעוד שטוקן HOTP זקוק רק למונה לחיצות שאינו תלוי זמן.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: טוקן חומרה עצמאי אינו מתחבר לאינטרנט.')" class="q-option-btn">
+                        <span>טוקן TOTP דורש חיבור Wi-Fi כדי לסנכרן שעון, בעוד שטוקן HOTP פועל במצב לא מקוון.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שניהם מפיקים קודים בני 6-8 ספרות.')" class="q-option-btn">
+                        <span>טוקן HOTP מייצר מחרוזת אותיות אלפא-נומרית, בעוד שטוקן TOTP מוגבל ל-4 ספרות בלבד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההשלכות החומרתיות של תלות בזמן (RTC) לעומת מונה אירועים.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ב-HOTP אין צורך בשעון: הטוקן שומר בזיכרון בלתי-נדיף (NVRAM) מונה שנצרב או גדל ב-1 בכל לחיצה. ב-TOTP הטוקן חייב לדעת את זמן ה-UTC הנוכחי, מה שמחייב גביש קוורץ (RTC) מדויק וסוללה שאינה יכולה לכבות לעולם. סטיית שעון בטוקן חומרה של TOTP לאורך שנים עשויה להוציאו מכלל שימוש.</p>
+                        <p><strong>שורה תחתונה:</strong> TOTP דורש שעון זמן אמת (RTC); HOTP מסתפק במונה לחיצות בלבד.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 3.5: tab-needham -->
+    <div id="questions-tab-needham">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בפרוטוקול Needham-Schroeder הסימטרי והאסימטרי, מנגנון חלוקת המפתחות בעזרת KDC, פרצת Denning-Sacco ומתקפות שידור חוזר, תיקון Otway-Rees, ומתקפת Lowe על גרסת המפתח הציבורי.
+            </div>
+
+            <!-- Q 3.5.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.5.1: כיצד מובנה פרוטוקול Needham-Schroeder הסימטרי, מה תפקידו של כל אחד מחמשת השלבים, וכיצד מובטחת טריות המפתח עבור אליס?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אליס ובוב רוצים לתקשר ביניהם בצורה מאובטחת בעזרת מפתח שיחה סודי משותף ($K_{AB}$), אך הם מעולם לא נפגשו ואינם חולקים סוד משותף. שניהם בוטחים אך ורק בשרת מרכזי (KDC / Trent), שאיתו חולק כל אחד מפתח מאסטר סימטרי אישי ($K_A$ ו-$K_B$ בהתאמה). כיצד מנוהלת הפצת המפתח בחמש הודעות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על בנק מרכזי שמנפיק שובר סודי עבור שני סוחרים. אליס שולחת פתק לבנק עם מספר אקראי (Nonce) שהמציאה זה עתה. הבנק מחזיר לה חבילה חתומה בחותמת שלה שמכילה את מפתח השיחה החדש ואת ה-Nonce שלה (הוכחה שהחבילה טרייה!), וכן חבילה סגורה בחותמת של בוב. אליס מעבירה לבוב את החבילה הסגורה, ובוב פותח אותה כדי לגלות את אותו מפתח בדיוק.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הודעה 1 ($A \to \text{KDC}$):</strong>
+                        $$A \to S: A, B, N_A$$
+                        אליס מצהירה על כוונתה לשוחח עם בוב ושולחת Nonce אקראי וחד-פעמי $N_A$.
+                        2. <strong>הודעה 2 ($\text{KDC} \to A$):</strong>
+                        $$S \to A: \{N_A, B, K_{AB}, \{K_{AB}, A\}_{K_B}\}_{K_A}$$
+                        ה-KDC מייצר מפתח שיחה טרי $K_{AB}$. הוא מצפין במפתח של אליס ($K_A$) את ה-Nonce $N_A$, את זהות $B$, את $K_{AB}$, וכרטיס מוצפן עבור בוב המוצפן ב-$K_B$.
+                        - <em>אימות הטריות עבור אליס:</em> אליס מפענחת את ההודעה ובודקת ש-$N_A$ תואם לערך שיצרה. אם כן, היא יודעת בוודאות שההודעה אינה שידור חוזר ישן!
+                        3. <strong>הודעה 3 ($A \to B$):</strong>
+                        $$A \to B: \{K_{AB}, A\}_{K_B}$$
+                        אליס מעבירה לבוב את הכרטיס המוצפן במפתח שלו. בוב מפענח ומקבל את $K_{AB}$ ואת זהות $A$.
+                        4. <strong>הודעה 4 ($B \to A$):</strong>
+                        $$B \to A: \{N_B\}_{K_{AB}}$$
+                        בוב מאתגר את אליס: הוא מייצר Nonce אקראי $N_B$, מצפין במפתח השיחה $K_{AB}$ ושולח לה.
+                        5. <strong>הודעה 5 ($A \to B$):</strong>
+                        $$A \to B: \{N_B - 1\}_{K_{AB}}$$
+                        אליס מפענחת, מחשבת $N_B - 1$, מצפינה ושולחת חזרה. הוכחה לבוב שאליס מחזיקה במפתח ופעילה כרגע ברשת.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        שימו לב היטב: בהודעה 3, לבוב אין שום דרך לדעת האם ההודעה $\{K_{AB}, A\}_{K_B}$ נשלחה על ידי ה-KDC לפני דקה, או נלכדה על ידי תוקף לפני שנתיים ושודרה מחדש כעת! זוהי נקודת התורפה הקריטית של הפרוטוקול.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: הפרוטוקול מעביר מפתח שיחה $K_{AB}$ בעזרת הצפנה הדדית. אליס מוודאת טריות דרך $N_A$, ובוב מוודא בעלות על המפתח דרך אתגר $N_B - 1$, אך בוב חסר הוכחת טריות עבור הכרטיס.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.5.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.5.2: מהי פרצת Denning-Sacco בפרוטוקול Needham-Schroeder, כיצד מבוצעת מתקפת Replay באמצעות מפתח שיחה ישן, ומהו הנזק האפשרי?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בשנת 1981, דורותי דנינג וג'רארד סאקו פרסמו מאמר שהציג ליקוי אבטחה חמור בפרוטוקול Needham-Schroeder. נניח שתוקף הצליח לפרוץ מפתח שיחה ישן $K_{AB}$ ששימש את אליס ובוב לפני חצי שנה (למשל מתוך Dump של זיכרון ישן). המפתח המאסטר של בוב ($K_B$) מעולם לא נפרץ! כיצד התוקף יכול להתחזות לאליס בפני בוב לנצח?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> נניח שבנק מעניק לאליס שובר כניסה לכספת של בוב. השובר חתום בחותמת של בוב, אך אין עליו תאריך תפוגה ואין עליו מספר סידורי שבוב מכיר. אם שודד גונב את השובר הישן מפח האשפה של אליס שנה לאחר מכן, הוא ניגש לבוב ומציג לו את השובר. בוב רואה את החותמת שלו, ואין לו שום דרך לדעת שהשובר פג תוקף!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>התרחיש המקדים:</strong>
+                        התוקף מאזין לתעבורת הרשת ומקליט את הודעה 3 שנשלחה בעבר מאליס לבוב:
+                        $$M_3 = \{K_{AB}^{\text{old}}, A\}_{K_B}$$
+                        בחלוף זמן, מפתח השיחה $K_{AB}^{\text{old}}$ נחשף לתוקף (פגיעות מקומית, Brute-force על מפתח קצר, זליגת זיכרון).
+                        2. <strong>מהלך המתקפה:</strong>
+                        - התוקף שולח לבוב את הודעה 3 המוקלטת:
+                        $$\text{Attacker} \to B: \{K_{AB}^{\text{old}}, A\}_{K_B}$$
+                        - בוב מפענח באמצעות מפתח המאסטר שלו $K_B$. הוא רואה את זהות $A$ ואת המפתח $K_{AB}^{\text{old}}$. מכיוון שאין בהודעה חותמת זמן (Timestamp) ובוב לא שלח Nonce מקדים, בוב מניח בתום לב שאליס יזמה זה עתה שיחה חדשה!
+                        - בוב שולח את אתגר הודעה 4 לתוקף (בחושבו שזו אליס):
+                        $$B \to \text{Attacker}: \{N_B\}_{K_{AB}^{\text{old}}}$$
+                        - מכיוון שהתוקף מחזיק ב-$K_{AB}^{\text{old}}$, הוא מפענח את $N_B$, מחשב $N_B - 1$, ומחזיר לבוב את הודעה 5:
+                        $$\text{Attacker} \to B: \{N_B - 1\}_{K_{AB}^{\text{old}}}$$
+                        - בוב מפענח, רואה את $N_B - 1$ התקין, ומשוכנע לחלוטין שהוא מנהל שיחה מאובטחת ומאומתת עם אליס!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        המתקפה אינה דורשת פריצה של מפתחות המאסטר $K_A$ או $K_B$. מספיקה חשיפה של מפתח שיחה יחיד מן העבר כדי לפתוח דלת להתחזות מתמשכת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: היעדר הוכחת טריות (Nonce או Timestamp) בכרטיס המיועד לבוב מאפשר מתקפת Replay קטלנית על בסיס מפתחות שיחה ישנים שנחשפו.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.5.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.5.3: כיצד תיקנו דנינג וסאקו, נידהם ושרודר (1987), ופרוטוקול Kerberos את פגיעות השידור החוזר?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> לאחר חשיפת פרצת Denning-Sacco, הוצעו שני כיווני פתרון מרכזיים: האחד מבוסס חותמות זמן (Timestamps), והשני מבוסס הוספת Nonce מקדים מצד בוב (Handshake מקדים). מהם היתרונות והחסרונות של כל גישה, ואיזו מהן נבחרה ב-Kerberos?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם רוצים לוודא ששובר אינו פג תוקף, יש שתי אפשרויות: או להדפיס עליו תאריך ושעת תפוגה ברורים (פתרון חותמת זמן), או לבקש מבוב לתת קוד אישי לפני שהשובר מונפק (פתרון Nonce). חותמת זמן חוסכת הודעות ברשת, אך מחייבת שכל המחשבים בעולם יסכימו בדיוק מה השעה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פתרון Denning-Sacco (1981) - שימוש ב-Timestamps:</strong>
+                        - החלפת ה-Nonce $N_A$ בחותמת זמן $T$ המונפקת על ידי ה-KDC:
+                        $$\{K_{AB}, A, T\}_{K_B}$$
+                        - בוב בודק שחותמת הזמן טרייה: $|T_{\text{current}} - T| < \Delta t$, כאשר $\Delta t$ הוא חלון סבילות.
+                        - <em>יתרון:</em> שומר על מבנה חמש ההודעות ללא תקשורת מוקדמת בין אליס לבוב.
+                        - <em>חיסרון:</em> מחייב סנכרון שעונים קפדני ומאובטח ברחבי הרשת (סכנת מתקפות NTP Manipulation).
+                        2. <strong>תיקון Needham-Schroeder (1987) - פרוטוקול 7 שלבים עם Nonce:</strong>
+                        - לפני שאליס פונה ל-KDC, היא פונה תחילה לבוב ($A \to B$).
+                        - בוב מחזיר לאליס את ה-Nonce שלו $N_B$.
+                        - אליס מעבירה ל-KDC את שני ה-Nonces ($N_A, N_B$).
+                        - ה-KDC מייצר את הכרטיס עבור בוב כאשר הוא כולל את $N_B$:
+                        $$\{K_{AB}, A, N_B\}_{K_B}$$
+                        - כעת, כאשר בוב מקבל את הכרטיס, הוא בודק ש-$N_B$ שהוצפן בתוכו תואם ל-Nonce שהוא עצמו יצר זה עתה!
+                        - <em>יתרון:</em> אינו תלוי בשעונים כלל!
+                        - <em>חיסרון:</em> מוסיף 2 הודעות נוספות בתקשורת הרשת.
+                        3. <strong>הבחירה של Kerberos:</strong>
+                        פרויקט Kerberos בחר בגישת חותמות הזמן של Denning-Sacco (הודות לחסכון בהודעות), והוסיף מנגנון Replay Cache מתוחכם לטיפול במתקפות בתוך חלון ה-Clock Skew.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם משתמשים בחותמות זמן ללא Replay Cache, תוקף יכול לשדר מחדש את הודעה 3 מספר פעמים בתוך חלון ה-$\Delta t$ (למשל 5 דקות) ולבצע מתקפות Replay קצרות טווח.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: תיקון Denning-Sacco הוסיף חותמות זמן (בסיס ל-Kerberos), ואילו תיקון 1987 הוסיף Nonce מקדים מצד בוב לביטול התלות בסנכרון שעונים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.5.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.5.4: מהי מתקפת Lowe (1995) כנגד Needham-Schroeder Public Key, וכיצד גילוי באמצעות אימות פורמלי שינה את עולם הקריפטוגרפיה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> גרסת המפתח הציבורי של Needham-Schroeder פורסמה בשנת 1978 ונחשבה במשך 17 שנה לפרוטוקול מאובטח וחסין. בשנת 1995 השתמש החוקר גאווין לואו (Gavin Lowe) בכלי אימות פורמלי ממוחשב בשם FDR/CSP וגילה בתוך שניות מתקפת Man-in-the-Middle אלגנטית ומדהימה! כיצד מתבצעת מתקפת לואו, וכיצד שינוי של תו בודד פתר אותה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אליס רוצה לדבר עם צד שלישי (איב). איב אינה שוברת את ההצפנה, אלא משתמשת בהודעות שאליס שלחה אליה כדי להונות את בוב ולגרום לבוב לחשוב שהוא מדבר ישירות עם אליס. איב מתפקדת כמתורגמנית שמעבירה את החבילות של אליס אל בוב, מכיוון שבהודעת המענה של בוב לא היה כתוב במפורש "אני עונה לאליס".
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פרוטוקול NSPK המקורי (3 הודעות):</strong>
+                        - הודעה 1: $A \to B: \{N_A, A\}_{PK_B}$
+                        - הודעה 2: $B \to A: \{N_A, N_B\}_{PK_A}$
+                        - הודעה 3: $A \to B: \{N_B\}_{PK_B}$
+                        2. <strong>מתקפת לואו (Lowe's MITM Attack):</strong>
+                        - נניח שאליס יוזמת תקשורת לגיטימית עם איב ($I$):
+                          1. $A \to I: \{N_A, A\}_{PK_I}$
+                        - איב מפענחת בעזרת המפתח הפרטי שלה $SK_I$ ומשיגה את $N_A$ של אליס!
+                        - כעת איב פונה לבוב ומתחזה לאליס:
+                          1'. $I(A) \to B: \{N_A, A\}_{PK_B}$
+                        - בוב מניח שאליס פנתה אליו, מפענח עם $SK_B$, מייצר $N_B$, ומחזיר לאליס:
+                          2'. $B \to A: \{N_A, N_B\}_{PK_A}$
+                        - איב מיירטת את ההודעה (אינה יכולה לפענחה כי היא מוצפנת ב-$PK_A$) ומעבירה אותה לאליס כמענה להודעה 1 המקורית של אליס מול איב!
+                        - אליס מפענחת, רואה את $N_A$ שלה, ומאמינה שאיב השיבה לה. אליס מחזירה לאיב את שלב 3:
+                          3. $A \to I: \{N_B\}_{PK_I}$
+                        - איב מפענחת עם $SK_I$ ומשיגה את $N_B$ של בוב!
+                        - איב שולחת לבוב את שלב 3:
+                          3'. $I(A) \to B: \{N_B\}_{PK_B}$
+                        - <strong>התוצאה:</strong> בוב משוכנע לחלוטין שהוא סיים אימות הדדי מוצלח מול אליס, בעוד שאליס שוחחה עם איב, ואיב יודעת את שני ה-Nonces!
+                        3. <strong>התיקון של לואו (Needham-Schroeder-Lowe - NSL):</strong>
+                        הוספת זהות המשיב בהודעה 2:
+                        $$B \to A: \{N_A, N_B, B\}_{PK_A}$$
+                        כעת, כאשר אליס מקבלת את הודעה 2', היא רואה את הזהות של $B$ במקום הזהות של $I$, מבינה שמתבצעת הונאה וקוטעת את השיחה מיד!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        העובדה שפרוטוקול עמד ללא פריצה במשך 17 שנה הוכיחה לקהילת האבטחה ש"ביטחון בעיני מומחים" אינו תחליף לאימות פורמלי מתמטי (Formal Protocol Verification).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: מתקפת לואו מנצלת חוסר זיהוי של המשיב בהודעה 2. הוספת זהות $B$ (פרוטוקול NSL) חוסמת את ה-MITM לחלוטין.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.5.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.5.5: מדוע KDC מהווה נקודת כשל יחידה (SPOF), ומהו החיסרון המבני של Needham-Schroeder בהיבט של Perfect Forward Secrecy (PFS)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארגון משתמש בפרוטוקול מבוסס KDC להפצת מפתחות סימטריים. תוקף מקליט את כל תעבורת הרשת של הארגון במשך 5 שנים מבלי להפריע לתקשורת. לאחר 5 שנים, התוקף מצליח לפרוץ פיזית לשרת ה-KDC ולחלץ את מפתח המאסטר של השרת. מה קורה לכל התקשורת ההיסטורית של 5 השנים האחרונות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> בפרוטוקולים ללא Perfect Forward Secrecy (סודיות קדימה מושלמת), כל מפתחות השיחה נגזרים או מועברים כשהם מוצפנים תחת מפתח מאסטר ראשי. אם מפתח המאסטר נפרץ מתישהו בעתיד, המנעול הראשי נפתח ואיתו כל תיבות הדואר ההיסטוריות שהוקלטו אי-פעם.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>היעדר Perfect Forward Secrecy (PFS):</strong>
+                        - ב-Needham-Schroeder, מפתח השיחה $K_{AB}$ נשלח ברשת כשהוא מוצפן במפתח המאסטר של אליס ($K_A$) ובמפתח המאסטר של בוב ($K_B$):
+                        $$\{K_{AB}, \dots\}_{K_A}, \quad \{K_{AB}, \dots\}_{K_B}$$
+                        - אם התוקף אגר תעבורה מוצפנת, וביום מן הימים השיג את $K_A$ או $K_B$, הוא יכול לפענח בדיעבד את כל הודעות הפרוטוקול ההיסטוריות, לחלץ את $K_{AB}$ של כל שיחה ושיחה, ולפענח את כל המידע הסודי שנשלח במשך שנים!
+                        - לעומת זאת, בפרוטוקולים בעלי PFS (כמו Diffie-Hellman Ephemeral - DHE / ECDHE), מפתח השיחה מיוצר מחומרים זמניים (Ephemeral) שנמחקים מהזיכרון מיד בסיום השיחה, כך שגם פריצה של מפתחות ארוכי טווח אינה מאפשרת שחזור שיחות עבר.
+                        2. <strong>KDC כ-Single Point of Failure ו-Single Point of Compromise:</strong>
+                        - <em>זמינות (Availability):</em> אם שרת ה-KDC קורס או נופל קורבן למתקפת DoS, אף צמד ישויות ברשת אינו מסוגל לייצר שיחה מאובטחת חדשה.
+                        - <em>סודיות ושלמות (Trust Bottleneck):</em> ה-KDC מכיר את כל מפתחות המאסטר ויודע כל מפתח שיחה $K_{AB}$ שנוצר אי פעם. הוא יכול לבצע ציתות מלא או זיוף זהויות ללא כל התרעה (God Mode).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        כדי להקטין את הסיכון של KDC, ארגונים מפזרים שרתי אימות (Domain Controllers מרובים ברפליקציה) ומגנים עליהם ברמת האבטחה הפיזית והלוגית המחמירה ביותר (Tier 0).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: פרוטוקול Needham-Schroeder אינו מספק PFS; פריצת מפתח מאסטר חושפת רטרואקטיבית את כל שיחות העבר. בנוסף, ה-KDC מהווה צוואר בקבוק של אמון וזמינות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בשלבי Needham-Schroeder, מתקפת דנינג-סאקו, מתקפת לואו, וסוגיות PFS.
+            </div>
+
+            <!-- MCQ 3.5.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">בפרוטוקול Needham-Schroeder הסימטרי, מהי מטרתו של ה-Nonce $N_A$ הנשלח בהודעה הראשונה מאליס ל-KDC?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: N_A אינו משמש לגזירת מפתח השיחה, אלא K_AB מיוצר באקראי ע''י ה-KDC.')" class="q-option-btn">
+                        <span>לשמש כערך מזרק (Salt) לגזירת מפתח השיחה $K_{AB}$.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-Nonce N_A מבטיח לאליס טריות (Freshness): כאשר היא מקבלת בהודעה 2 את N_A חתום/מוצפן במפתח שלה K_A, היא יודעת בוודאות שה-KDC הגיב לבקשתה הנוכחית ולא מדובר בשידור חוזר של הודעה ישנה!')" class="q-option-btn">
+                        <span>להבטיח לאליס טריות (Freshness) שהודעת המענה של ה-KDC נוצרה כעת ולא שודרה מחדש מהעבר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: N_A אינו מועבר לבוב בהודעה 3, אלא כרטיס המכיל את K_AB ו-A.')" class="q-option-btn">
+                        <span>לאפשר לבוב לבדוק את זהותה של אליס בהודעה 3.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: N_A אינו מצפין דבר, הוא ערך אקראי גלוי בהודעה 1.')" class="q-option-btn">
+                        <span>להצפין את זהות ה-KDC כדי למנוע האזנה בתווך.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> שימוש ב-Nonce כהוכחת טריות (Freshness Proof) מול צד שלישי מהימן.</p>
+                        <p><strong>ניתוח מעמיק:</strong> בהודעה 1 אליס שולחת $N_A$ אקראי וחדש. ה-KDC מצפין את $N_A$ בתוך ההודעה המיועדת לאליס $\{N_A, B, K_{AB}, \dots\}_{K_A}$. מאחר שרק ה-KDC ואליס יודעים את $K_A$, אליס מקבלת הוכחה מתמטית שההודעה יוצרה לאחר שליחת $N_A$, מה שמסכל מתקפת Replay מול אליס.</p>
+                        <p><strong>שורה תחתונה:</strong> $N_A$ מוודא טריות ומגן על אליס משידור חוזר של הודעות KDC ישנות.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.5.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מתאפשרת פרצת Denning-Sacco כנגד בוב בהודעה 3 של פרוטוקול Needham-Schroeder הסימטרי?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההודעה מוצפנת במפתח המאסטר של בוב K_B, ולכן תוקף אינו יכול לערוך אותה ישירות.')" class="q-option-btn">
+                        <span>משום שהודעה 3 נשלחת בטקסט גלוי ללא הצפנה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-KDC אינו משתמש באלגוריתם הצפנה חלש, אלא הבעיה היא היעדר מידע טריות.')" class="q-option-btn">
+                        <span>משום שפונקציית ההצפנה של ה-KDC פגיעה להתנגשויות קוליזיה (Collisions).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הכרטיס המוצפן המיועד לבוב ({K_AB, A}_{K_B}) אינו מכיל Nonce שמקורו בבוב ואינו מכיל חותמת זמן. לכן בוב אינו יכול לדעת האם מדובר בכרטיס שהונפק זה עתה או בכרטיס שנלכד לפני חודשים ומפתח השיחה שבו נפרץ!')" class="q-option-btn">
+                        <span>הכרטיס המוצפן המיועד לבוב אינו כולל חותמת זמן או Nonce מצד בוב, ולכן בוב אינו מסוגל לוודא את טריות הכרטיס.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בוב דורש אימות בהודעות 4 ו-5, אך התוקף עונה עליהן בקלות באמצעות המפתח הישן שנפרץ.')" class="q-option-btn">
+                        <span>משום שבוב לעולם אינו מבקש מאליס להוכיח בעלות על המפתח.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> חוסר סימטריה בהוכחת טריות בין יוזם השיחה (אליס) למקבל השיחה (בוב).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אליס מוגנת על ידי $N_A$. לעומת זאת, הכרטיס עבור בוב $\{K_{AB}, A\}_{K_B}$ הוא אובייקט סטאטי שמיוצר על ידי ה-KDC מבלי שבוב היה מעורב כלל בשיחה עד כה! אם מפתח השיחה $K_{AB}$ נחשף בעבר, תוקף יכול לשלוח את הכרטיס הישן שוב ושוב, ובוב יקבל אותו כחדש.</p>
+                        <p><strong>שורה תחתונה:</strong> היעדר חותמת זמן או Nonce בכרטיס של בוב מאפשר Replay Attack קטלני.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.5.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">במהלך מתקפת Lowe (1995) על פרוטוקול Needham-Schroeder Public Key, מהו הכשל שאיפשר לתוקף (איב) להונות את בוב?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח הפרטי של אליס לא נפרץ; איב השתמשה בהודעות לגיטימיות שאליס שלחה אליה.')" class="q-option-btn">
+                        <span>איב הצליחה לחלץ את המפתח הפרטי של אליס באמצעות ניתוח ערוץ צדדי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! בהודעה 2 המקורית בוב מחזיר {N_A, N_B}_{PK_A} מבלי לציין את זהותו (B). הדבר איפשר לאיב להעביר את ההודעה לאליס במסווה של מענה לשיחה שאיב מנהלת מולה, ואליס פענחה והחזירה לאיב את N_B!')" class="q-option-btn">
+                        <span>הודעה 2 של בוב כללה את ה-Nonces בלבד ללא ציון זהות המשיב ($B$), מה שאיפשר לאיב "למחזר" את ההודעה מול אליס.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההצפנה האסימטרית לא פוענחה ע''י התוקף ללא מפתח.')" class="q-option-btn">
+                        <span>פונקציית ההצפנה RSA של בוב השתמשה במעריך פומבי קטן מדי ($e=3$).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הפרוטוקול המקורי לא משתמש ב-KDC בגרסה האסימטרית הזו.')" class="q-option-btn">
+                        <span>שרת המפתחות הציבוריים חילק תעודות דיגיטליות מזויפות לאיב.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> חשיבות הצימוד בין תוכן ההודעה לזהות השולח והמקבל (Identity Binding).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כשאליס מקבלת את $\{N_A, N_B\}_{PK_A}$, היא יודעת שההודעה מיועדת אליה (כי רק היא יכולה לפענח עם $SK_A$), אך היא לא יודעת <strong>מי ייצר</strong> את ההודעה! היא מניחה שאיב ייצרה אותה, בעוד שבפועל בוב ייצר אותה. לכן אליס משמשת כ"אורקל פענוח" עבור איב ומסגירה את $N_B$.</p>
+                        <p><strong>שורה תחתונה:</strong> היעדר זהות $B$ בהודעה 2 איפשר מתקפת MITM; הוספת $B$ (תיקון לואו) פותרת זאת לחלוטין.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.5.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהי המשמעות המעשית של היעדר Perfect Forward Secrecy (PFS) בפרוטוקול Needham-Schroeder הסימטרי?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוקף לא יכול לנחש מפתחות ב-O(1); חילוץ מחייב השגת מפתח המאסטר.')" class="q-option-btn">
+                        <span>שתוקף יכול לנחש את מפתח השיחה בזמן אמת בסיבוכיות חישובית של $O(1)$.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! מאחר שכל מפתחות השיחה מועברים מוצפנים תחת מפתחות המאסטר K_A ו-K_B, תוקף המקליט תעבורה היסטורית שיפרוץ את מפתח המאסטר בעתיד יוכל לפענח את כל שיחות העבר רטרואקטיבית!')" class="q-option-btn">
+                        <span>אם מפתח המאסטר של משתמש או של ה-KDC נחשף בעתיד, תוקף שהקליט תעבורת רשת היסטורית יכול לפענח את כל שיחות העבר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: PFS אינו קשור למחיקת לוגים אלא לתכונה קריפטוגרפית של אי-תלות בין מפתחות.')" class="q-option-btn">
+                        <span>שהשרת אינו שומר קובצי לוג (Audit Logs) של המשתמשים שהתחברו בעבר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההצפנה עמידה כל עוד מפתח המאסטר סודי, אך אינה עמידה בדיעבד אם הוא נחשף.')" class="q-option-btn">
+                        <span>שלא ניתן להשתמש בפרוטוקול ברשתות מקומיות אלא רק באינטרנט הציבורי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההגדרה של Perfect Forward Secrecy (PFS) והסיכון באגירת תעבורה (Harvest Now, Decrypt Later).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם מפתחות שיחה נגזרים ישירות ממפתחות קבועים ללא שימוש בהחלפת מפתחות אפמראלית (כמו Ephemeral Diffie-Hellman), שמירת התעבורה המוצפנת מאפשרת לפענח אותה בכל רגע בעתיד שבו ייחשף מפתח המאסטר.</p>
+                        <p><strong>שורה תחתונה:</strong> חשיפת מפתח מאסטר ב-Needham-Schroeder גוזרת פריצה טוטאלית של כל תעבורת העבר שהוקלטה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.5.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהי מטרת הודעות 4 ו-5 בפרוטוקול Needham-Schroeder הסימטרי ($B \to A: \{N_B\}_{K_{AB}}$ ו-$A \to B: \{N_B - 1\}_{K_{AB}}$)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההודעות אינן פונות ל-KDC, השיחה מתנהלת ישירות בין אליס לבוב.')" class="q-option-btn">
+                        <span>לדווח ל-KDC שהחיבור הוקם בהצלחה לצורך גביית תשלום וחיוב.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סנכרון שעונים מתבצע ב-NTP ולא באמצעות Nonces אקראיים.')" class="q-option-btn">
+                        <span>לסנכרן את שעוני המערכת של שני המחשבים בדיוק של מילי-שניות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! בוב מאתגר את אליס באמצעות Nonce חד-פעמי מוצפן. העובדה שאליס מסוגלת לחלץ את N_B, לחשב פונקציה מוגדרת (N_B - 1) ולהצפין חזרה מוכיחה לבוב שאליס מחזיקה במפתח השיחה K_AB ופעילה ברשת ברגע זה (Liveness Proof) ללא סכנת Reflection!')" class="q-option-btn">
+                        <span>להוכיח לבוב שאליס אכן מחזיקה במפתח השיחה $K_{AB}$ ופעילה ברשת בזמן אמת (הוכחת חיות - Liveness), תוך מניעת מתקפת שיקוף (Reflection Attack).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אורך המפתח קבוע ואינו משתנה בחיסור 1.')" class="q-option-btn">
+                        <span>להקטין את גודל המפתח ב-1 ביט כדי להתאים לדרישות ייצוא קריפטוגרפיות.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> אתגר-מענה (Challenge-Response) לאימות החזקת מפתח והוכחת חיות (Liveness).</p>
+                        <p><strong>ניתוח מעמיק:</strong> לאחר שבוב קיבל את הכרטיס, הוא עדיין לא בטוח שאליס אכן פעילה מולו כרגע (מישהו אחר אולי שלח את הכרטיס). שליחת $N_B$ מחייבת פענוח עם $K_{AB}$. החזרת $N_B - 1$ ולא $N_B$ כפי שהוא מונעת מתקפת שיקוף (Reflection Attack), שבה תוקף היה מחזיר את אותה הודעה שבוב הרגע שלח.</p>
+                        <p><strong>שורה תחתונה:</strong> שלבים 4 ו-5 מוכיחים לבוב שאליס חיה, פעילה ומחזיקה במפתח השיחה המשותף.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 3.6: tab-kerberos -->
+    <div id="questions-tab-kerberos">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בארכיטקטורת Kerberos (AS, TGS, KDC), כרטיסי TGT ו-Service Tickets, מאמת ה-Authenticator, מתקפות Golden Ticket ו-Silver Ticket, ומתקפת Kerberoasting בסביבות Active Directory.
+            </div>
+
+            <!-- Q 3.6.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.6.1: מהו המבנה הארכיטקטוני של פרוטוקול Kerberos, מדוע פוצל שרת האימות ל-AS ו-TGS, וכיצד מושג מנגנון Single Sign-On (SSO)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> עובד בארגון מדליק את המחשב בבוקר, מקליד את סיסמתו פעם אחת בלבד, ובמשך כל יום העבודה ניגש לעשרות שרתים שונים (קבצים, דואר, מסדי נתונים, מדפסות) מבלי להקליד סיסמה פעם נוספת! כיצד הפיצול בין Authentication Server (AS) ל-Ticket Granting Server (TGS) מאפשר SSO ומבטיח שהסיסמה של העובד לעולם אינה נשמרת בזיכרון המחשב לאורך היום?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על פארק שעשועים ענק (דיסנילנד). בכניסה הראשית מציגים תעודת זהות ורוכשים צמיד כניסה מרכזי (TGT). בכל פעם שרוצים לעלות על מתקן מסוים (רכבת הרים, סירות), לא מציגים שוב תעודת זהות ולא משלמים מחדש, אלא מראים את הצמיד בבוטקה המקומי ומקבלים כרטיס ספציפי למתקן (Service Ticket). הצמיד תקף לכל היום!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>רכיבי ה-KDC ב-Kerberos:</strong>
+                        - <strong>AS (Authentication Server):</strong> השער הראשוני. מאמת את זהות המשתמש מול סיסמתו (או Hash הסיסמה) ומנפיק כרטיס Ticket Granting Ticket (TGT).
+                        - <strong>TGS (Ticket Granting Server):</strong> שרת חלוקת הכרטיסים. מקבל את ה-TGT ומנפיק כרטיסי שירות ספציפיים (Service Tickets) עבור שרתי יעד שונים.
+                        - <strong>KDC Database:</strong> בסיס נתונים מרכזי המכיל את כל המשתמשים, השרתים ומפתחות המאסטר הסודיים שלהם (ב-Windows AD: מסד הנתונים `ntds.dit`).
+                        2. <strong>מדוע הפיצול קריטי לאבטחה ול-SSO?</strong>
+                        - אם היה רק שרת אחד שמנפיק כרטיסים על בסיס הסיסמה הראשית, המחשב של המשתמש היה חייב להחזיק את סיסמת המשתמש (או את ה-Hash שלה) בזיכרון RAM לאורך כל יום העבודה כדי לבקש כרטיסים עבור כל שרת חדש. הדבר חושף את הסיסמה לתוכנות זדוניות ו-Mimikatz.
+                        - הודות לפיצול: המשתמש מזין סיסמה פעם אחת בלבד בבוקר מול ה-AS. המחשב גוזר ממנה מפתח, מפענח את מענה ה-AS לקבלת מפתח סשן זמני ($K_{C,\text{TGS}}$) וכרטיס TGT, <strong>ומוחק מיד את הסיסמה מהזיכרון</strong>!
+                        - מעתה והלאה, כל הפניות לשירותים נעשות מול ה-TGS בעזרת ה-TGT ומפתח הסשן הזמני, שפגים אוטומטית לאחר מספר שעות (ברירת מחדל: 10 שעות).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ה-TGT אינו מאפשר כניסה ישירה לשרתי קבצים או דואר. שרתי היעד אינם יודעים לפענח TGT (הוא מוצפן במפתח של ה-KRBTGT). המשתמש חייב תמיד להמיר TGT ל-Service Ticket מול ה-TGS.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: פיצול ל-AS ו-TGS מאפשר למחוק את סיסמת המשתמש מהזיכרון מיד לאחר ההתחברות הראשונית, תוך מימוש SSO מאובטח מבוסס כרטיסים זמניים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.6.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.6.2: מהו המבנה המדויק של שש ההודעות ב-Kerberos v5, מה מוצפן בכל כרטיס, ובאיזה מפתח הצפנה משתמשים בכל שלב?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס אבטחה בוחן לכידת Wireshark של תעבורת Kerberos ברשת הארגונית. הוא רואה חבילות מסוג `KRB_AS_REQ`, `KRB_AS_REP`, `KRB_TGS_REQ`, `KRB_TGS_REP`, `KRB_AP_REQ` ו-`KRB_AP_REP`. מהו תוכן כל הודעה, ואיזה מפתח מצפין כל שכבה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> Kerberos פועל במבנה של מעטפות מקוננות (Matryoshka): מעטפה חיצונית שהקליינט יכול לפתוח, ובתוכה מעטפה אטומה שהקליינט רק מעביר הלאה מבלי לדעת מה כתוב בה, משום שהיא חתומה במפתח של השרת הבא בתור.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>שלב 1: אימות מול AS (קבלת TGT):</strong>
+                        - <code>KRB_AS_REQ</code> ($C \to \text{AS}$): הקליינט שולח שם משתמש (Principal), שם שירות ה-TGS, וחותמת זמן מוצפנת ב-Pre-Authentication (להוכחת ידיעת הסיסמה).
+                        - <code>KRB_AS_REP</code> ($\text{AS} \to C$): ה-AS מחזיר הודעה המכילה שני חלקים:
+                          א. מפתח סשן $K_{C,\text{TGS}}$ מוצפן במפתח המשתמש $K_C$ (שנגזר מסיסמתו).
+                          ב. כרטיס $\text{TGT} = \{C, \text{addr}, \text{validity}, K_{C,\text{TGS}}\}_{K_{\text{krbtgt}}}$ המוצפן במפתח הסודי של שירות ה-KRBTGT!
+                        2. <strong>שלב 2: בקשת כרטיס שירות מול TGS:</strong>
+                        - <code>KRB_TGS_REQ</code> ($C \to \text{TGS}$): הקליינט שולח את ה-TGT (שאותו אינו יכול לפענח), שם שרת היעד ($V$), ו-Authenticator מוצפן: $\{C, \text{Timestamp}\}_{K_{C,\text{TGS}}}$.
+                        - <code>KRB_TGS_REP</code> ($\text{TGS} \to C$): ה-TGS מפענח את ה-TGT בעזרת $K_{\text{krbtgt}}$, מוודא את ה-Authenticator בעזרת $K_{C,\text{TGS}}$, ומחזיר:
+                          א. מפתח שירות משותף $K_{C,V}$ מוצפן ב-$K_{C,\text{TGS}}$.
+                          ב. כרטיס שירות $\text{Ticket}_V = \{C, \text{addr}, \text{validity}, K_{C,V}\}_{K_V}$ המוצפן במפתח הסודי של שרת היעד ($K_V$)!
+                        3. <strong>שלב 3: התחברות ואימות הדדי מול שרת היעד ($V$):</strong>
+                        - <code>KRB_AP_REQ</code> ($C \to V$): הקליינט שולח לשרת את $\text{Ticket}_V$ ואת ה-Authenticator המוצפן: $\{C, \text{Timestamp}\}_{K_{C,V}}$.
+                        - <code>KRB_AP_REP</code> ($V \to C$): שרת היעד מפענח את הטיקט באמצעות $K_V$, מוודא את ה-Authenticator עם $K_{C,V}$, ומחזיר לקליינט אימות הדדי: $\{\text{Timestamp} + 1\}_{K_{C,V}}$. כעת שני הצדדים בטוחים זה בזה במאה אחוז!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הקליינט לעולם אינו מקבל את מפתחות השרתים ($K_{\text{krbtgt}}$ או $K_V$). הוא מתפקד כצינור בלבד להעברת הטיקטים המוצפנים.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: שש ההודעות בונות שרשרת אמון: TGT מוצפן ב-$K_{\text{krbtgt}}$, כרטיס שירות מוצפן ב-$K_V$, וסשן העבודה מוצפן במפתחות זמניים ייעודיים ($K_{C,V}$).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.6.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.6.3: מהו תפקידו של מאמת ה-Authenticator ב-Kerberos, מדוע מוגדר חלון סטיית שעון (Clock Skew) של 5 דקות, וכיצד ה-Replay Cache מונע שידור חוזר?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> נניח שתוקף יושב ברשת מקומית ומצותת לקו. הוא מיירט כרטיס TGT תקף של מנהל רשת שנשלח הרגע אל ה-TGS. האם התוקף יכול פשוט לקחת את ה-TGT ולהשתמש בו ממחשב אחר כדי לבקש כרטיסי שירות כרצונו? מה מונע זאת ברמת הפרוטוקול?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם מצאת צמיד כניסה לפארק זרוק על הרצפה, האם תוכל להיכנס איתו? לא, כי השומר דורש שתראה גם חתימה חיה שנוצרה עם עט מיוחד שרק בעל הצמיד קיבל. ה-TGT הוא רק חצי מהמשוואה; ה-Authenticator הוא ההוכחה שאתה ולא אף אחד אחר מחזיק במפתח הסודי של אותו TGT.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מבנה ה-Authenticator:</strong>
+                        $$\text{Authenticator} = \{C, \text{Timestamp}, \text{Subkey}\}_{K_{\text{Session}}}$$
+                        המאמת מיוצר מחדש על ידי הקליינט עבור <strong>כל בקשה בודדת</strong>. הוא מוצפן במפתח השיחה המשותף הזמני ($K_{C,\text{TGS}}$ או $K_{C,V}$), שאותו רק הקליינט והשרת יודעים!
+                        - גם אם תוקף גונב את ה-TGT מהרשת, אין לו את מפתח השיחה $K_{C,\text{TGS}}$ (שנמסר מוצפן במפתח של המשתמש), ולכן הוא אינו יכול לייצר Authenticator תואם!
+                        2. <strong>חלון סטיית השעון (Clock Skew):</strong>
+                        - Kerberos תלוי בחותמות זמן כדי לוודא טריות. מאחר ששעוני מחשבים בעולם אינם מסונכרנים בדיוק של ננו-שנייה, ברירת המחדל בארגונים (Active Directory) היא חלון סטייה מותר של $\Delta t = \pm 5$ דקות.
+                        - אם חותמת הזמן ב-Authenticator סוטה ביותר מ-5 דקות מזמן שרת היעד, הבקשה נזרקת עם שגיאת `KRB_AP_ERR_SKEW`.
+                        3. <strong>מניעת Replay בתוך חלון ה-5 דקות (Replay Cache):</strong>
+                        - מה מונע מתוקף ליירט גם את ה-TGT וגם את ה-Authenticator ולשדר את שניהם שוב בתוך אותן 5 דקות?
+                        - כאן נכנס ה-<strong>Replay Cache</strong>: כל שרת Kerberos מנהל זיכרון מטמון שבו הוא שומר את כל צמדי `(Client_Principal, Timestamp, Microseconds)` שהתקבלו ב-5 הדקות האחרונות.
+                        - אם מתקבל Authenticator עם חותמת זמן שכבר רשומה במטמון – הבקשה נדחית מידית כשידור חוזר!
+                        - רשומות במטמון מנוקות אוטומטית לאחר 5 דקות, שכן לאחר מכן הן יידחו ממילא עקב כלל ה-Clock Skew.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם שרת NTP נפרץ והתוקף משנה את שעון השרת, ניתן לעקוף את מנגנוני ה-Replay Cache או לגרום ל-DoS המוני בכל הדומיין.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ה-Authenticator מוכיח החזקת מפתח סשן ואינו ניתן לזיוף בלי המפתח. Replay Cache סוגר לחלוטין את חלון ה-Replay של 5 הדקות.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.6.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.6.4: מהי מתקפת Golden Ticket מול Silver Ticket, כיצד מושגת שליטה מלאה ב-Active Directory, וכיצד מתגוננים?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> צוות תגובה לאירועי סייבר (IR) זיהה שתוקף השיג את גיבוב ה-NTLM של חשבון המערכת המובנה `KRBTGT` בדומיין של Active Directory. מנהל הרשת אומר: "בסדר, נשנה את הסיסמאות של כל המשתמשים בארגון והתוקף ייזרק החוצה". מומחה הסייבר משיב: "שינוי סיסמאות המשתמשים לא ישפיע על התוקף בכלל – יש לו כרטיס זהב (Golden Ticket)". מדוע?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם מישהו השיג את גלופת החותמת הרשמית של שר הפנים, הוא יכול להדפיס לעצמו דרכונים דיגיטליים מזויפים עם כל שם ותואר שירצה, לתת לעצמו תוקף ל-10 שנים, ולעבור בכל ביקורת גבולות. ה-KDC אינו בודק את מסד הנתונים כשהוא רואה TGT חתום בחותמת שלו; הוא מניח שהוא עצמו חתם עליו בעבר!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מתקפת כרטיס זהב (Golden Ticket):</strong>
+                        - <em>הוקטור:</em> התוקף משיג הרשאת Domain Admin רגעית ומחלץ מקובץ `ntds.dit` את ה-NTLM Hash (או מפתח AES-256) של חשבון <strong>`krbtgt`</strong>.
+                        - <em>הזיוף:</em> באמצעות כלים כמו Mimikatz, התוקף מייצר בעצמו כרטיס TGT תקף לחלוטין ללא כל פנייה ל-KDC!
+                        - <em>ההרשאות:</em> בתוך הכרטיס, התוקף כותב איזה שם משתמש שבא לו (אפילו משתמש פיקטיבי), מוסיף ב-PAC חברות בקבוצת Enterprise Admins (RID 519), וקובע תוקף ל-10 שנים קדימה!
+                        - <em>עמידות:</em> שרת ה-TGS מקבל את ה-TGT, מפענח אותו בעזרת מפתח ה-`krbtgt` שנמצא אצלו, רואה שהחתימה תקינה ומנפיק כרטיסי שירות לכל מחשב בדומיין. שינוי סיסמת משתמש רגיל אינו משנה דבר כי ה-TGT לא נחתם במפתח המשתמש אלא במפתח ה-`krbtgt`!
+                        2. <strong>מתקפת כרטיס כסף (Silver Ticket):</strong>
+                        - התוקף משיג את ה-Hash של חשבון שירות ספציפי (למשל שרת MSSQL או שרת קבצים CIFS).
+                        - התוקף מזייף <strong>Service Ticket (TGS Ticket)</strong> ישירות מול אותו שרת, מבלי לפנות כלל ל-KDC ומבלי לגעת ב-`krbtgt`.
+                        - היתרון לתוקף: חמקנות מרבית – אין שום רישום בלוגים של ה-Domain Controller. החיסרון: שליטה בשרת הבודד בלבד ולא בכל הדומיין.
+                        3. <strong>שיקום והתגוננות מ-Golden Ticket:</strong>
+                        - שינוי סיסמת ה-`krbtgt` <strong>פעמיים ברצף</strong> (עם מרווח זמן ביניהן לרפליקציה). מדוע פעמיים? משום ש-Active Directory שומר היסטוריה של הסיסמה הקודמת עבור כרטיסים בתוקף, ולכן שינוי בודד משאיר את ה-Hash הישן בתוקף כסיסמה קודמת!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        Golden Ticket פועל גם אם החשבון המזויף אינו קיים כלל ב-Active Directory, משום שברירת המחדל של Kerberos אינה בודקת את קיום המשתמש בעת המרת TGT לכרטיס שירות.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Golden Ticket מזייף TGT באמצעות מפתח `krbtgt` ומעניק אלוהות בדומיין לעשר שנים. הטיפול מחייב איפוס כפול של סיסמת `krbtgt`.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 3.6.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 3.6.5: כיצד מבוצעת מתקפת Kerberoasting, מדוע כל משתמש דומיין פשוט יכול לבצעה, וכיצד מבנה ה-PAC משפיע על בקרת גישה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> משתמש חדש וזוטר הצטרף לארגון וקיבל הרשאות קריאה בסיסיות (Domain Users). ללא כל שימוש בפרצות אבטחה בתוכנה או הרשאות מיוחדות, המשתמש מריץ פקודת PowerShell קצרה, מקבל לחיקו חבילה מוצפנת, ושובר במחשבו האישי במצב לא-מקוון (Offline) את סיסמת ה-SQL Server הארגוני. מהי מתקפת Kerberoasting וכיצד היא עובדת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ב-Kerberos, כל שירות שרץ ברשת מחזיק "שם שירות" רשמי (SPN). כל עובד בארגון רשאי לבקש כרטיס שירות לכל שירות קיים. כשה-KDC מנפיק את הכרטיס, הוא מצפין אותו בסיסמה של אותו שירות. אם השירות מוגדר תחת חשבון משתמש עם סיסמה אנושית חלשה, התוקף לוקח את הכרטיס המוצפן הביתה ומנחש סיסמאות במהירות של מיליארדי ניסיונות בשנייה על גבי כרטיס מסך!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת SPN (Service Principal Name):</strong>
+                        - שירותים ב-Windows (כמו SQL, Web, Exchange) שרצים תחת חשבון משתמש רגיל (Service Account) רושמים SPN בדומיין: למשל `MSSQLSvc/db01.corp.local:1433`.
+                        - מפתח ההצפנה של שרת היעד ($K_V$) נגזר ישירות מסיסמת חשבון המשתמש שמריץ את השירות.
+                        2. <strong>שלבי מתקפת Kerberoasting:</strong>
+                        - <em>סריקה ואיתור:</em> התוקף שואל את ה-Active Directory (דרך LDAP פשוט): "אילו חשבונות משתמשים מחזיקים ערך בשדה `servicePrincipalName`?". פעולה זו מותרת לכל משתמש דומיין ללא הרשאות מיוחדות.
+                        - <em>בקשת כרטיס (KRB_TGS_REQ):</em> התוקף מבקש מה-TGS כרטיס שירות (TGS Ticket) עבור אותו SPN.
+                        - <em>מענה ה-TGS:</em> ה-TGS מייצר כרטיס שירות ומוסר אותו לתוקף. הכרטיס מוצפן ב-NTLM Hash של חשבון השירות.
+                        - <em>חילוץ ופיצוח Offline:</em> התוקף שולף את הכרטיס מזיכרון ה-RAM (דרך Rubeus או פקודות .NET), שומר את ה-Hash בקובץ, ומריץ Hashcat במחשב הבית:
+                        $$\text{Hashcat} \ -m \ 13100 \ \text{tickets.txt} \ \text{rockyou.txt}$$
+                        - מכיוון שהפיצוח נעשה Offline במחשב התוקף: אין נעילת חשבון (Account Lockout), אין התרעות רשת, ואין מגבלת ניסיונות!
+                        3. <strong>מבנה ה-PAC (Privilege Attribute Certificate):</strong>
+                        - Kerberos במקור הגדיר אימות זהות בלבד (מי אתה). מייקרוסופט הוסיפה לתוך הטיקט הרחבה קריטית בשם PAC.
+                        - ה-PAC מכיל את ה-Security Identifiers (SIDs) של המשתמש, קבוצותיו (Domain Admins וכו') והרשאותיו.
+                        - ה-PAC חתום פעמיים: פעם אחת בחתימת שרת היעד (Server Signature) ופעם שנייה בחתימת ה-KDC (KDC Signature), כדי למנוע משרת היעד לזייף הרשאות עבור עצמו.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הגנה מפני Kerberoasting מושגת על ידי שימוש ב-Group Managed Service Accounts (gMSA) – חשבונות מנוהלים אוטומטית בעלי סיסמאות אקראיות בנות 128 תווים שמתחלפות כל 30 יום ואינן ניתנות לפיצוח, או מעבר להצפנת AES במקום RC4/NTLM.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Kerberoasting מנצל את העובדה שכל משתמש רשאי לבקש כרטיס שירות המוצפן בסיסמת השירות, כדי לפצחה Offline. הפתרון: gMSA וסיסמאות חזקות מעל 25 תווים.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם במפתחות Kerberos, כרטיסי TGT ו-Service Tickets, מאמת ה-Authenticator, ומתקפות Golden Ticket ו-Kerberoasting.
+            </div>
+
+            <!-- MCQ 3.6.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באמצעות איזה מפתח הצפנה מוצפן כרטיס ה-TGT (Ticket Granting Ticket) הנשלח מה-AS אל הלקוח?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אם ה-TGT היה מוצפן במפתח המשתמש, המשתמש היה יכול לערוך את הרשאותיו בתוך הכרטיס!')" class="q-option-btn">
+                        <span>במפתח הסודי של המשתמש ($K_C$) הנגזר מסיסמתו האישית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-TGT מוצפן אך ורק במפתח הסודי של שירות ה-KRBTGT של ה-KDC. הלקוח אינו מסוגל לפענח או לשנות את ה-TGT, אלא רק להעבירו כקופסה שחורה לשרת ה-TGS!')" class="q-option-btn">
+                        <span>במפתח הסודי של שירות ה-KDC המרכזי ($K_{\text{krbtgt}}$), כך שהלקוח אינו מסוגל לקרוא או לערוך אותו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שרת היעד הסופי כלל אינו מכיר את ה-TGT אלא רק כרטיסי שירות ספציפיים (Service Tickets).')" class="q-option-btn">
+                        <span>במפתח הסודי של שרת היעד ($K_V$) שאליו המשתמש מנסה לגשת בסופו של דבר.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-TGT הוא אובייקט קריפטוגרפי סימטרי המוצפן במפתח מאסטר ולא במפתח ציבורי אקראי.')" class="q-option-btn">
+                        <span>במפתח ציבורי ארעי (Ephemeral RSA Key) המיוצר מחדש עבור כל חיבור.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> עקרון ה"קופסה השחורה" של כרטיסים ב-Kerberos.</p>
+                        <p><strong>ניתוח מעמיק:</strong> כרטיס TGT מיועד לעיני שרת ה-TGS בלבד. לכן ה-AS מצפין אותו במפתח הסודי של ה-`krbtgt`. הלקוח מקבל את ה-TGT ומחזיק בו, אך אין לו את המפתח לפענחו. הלקוח מקבל לצד ה-TGT עותק של מפתח הסשן $K_{C,\text{TGS}}$ המוצפן בסיסמת הלקוח.</p>
+                        <p><strong>שורה תחתונה:</strong> ה-TGT מוצפן במפתח הבלעדי של ה-`krbtgt`.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.6.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה תפקידו של מאמת ה-Authenticator הנשלח יחד עם כרטיס ה-TGT בעת פנייה לשרת ה-TGS?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תפקיד ה-Authenticator אינו קשור לדחיסת נתונים.')" class="q-option-btn">
+                        <span>לדחוס את נתוני ה-TGT כדי לחסוך ברוחב פס ברשת התקשורת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-Authenticator מוכיח שהשולח מחזיק במפתח הסשן K_{C,TGS} שנמסר לקליינט החוקי. ללא ה-Authenticator, כל תוקף שמיירט TGT ברשת היה יכול להשתמש בו בחופשיות!')" class="q-option-btn">
+                        <span>להוכיח שהשולח מחזיק במפתח השיחה הזמני ($K_{C,\text{TGS}}$) התואם ל-TGT, ובכך למנוע שימוש ב-TGT גנוב על ידי תוקף.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Authenticator מיוצר ע''י הקליינט ולא ע''י ה-KDC.')" class="q-option-btn">
+                        <span>להודיע ל-TGS כמה זמן נותר עד לסיום יום העבודה של העובד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: סיסמת המשתמש נמחקה כבר מהזיכרון ואינה נכללת במאמת.')" class="q-option-btn">
+                        <span>להעביר את סיסמת המשתמש המקורית לבדיקה כפולה מול ה-Active Directory.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מניעת שימוש ב-Ticket על ידי גורם עוין שיירט את התעבורה.</p>
+                        <p><strong>ניתוח מעמיק:</strong> כרטיס TGT הוא אובייקט בר-העברה. אם הוא נשלח לבדו ברשת, כל מי שיירט אותו יוכל להציגו ל-TGS. ה-Authenticator מכיל חותמת זמן עדכנית ומוצפן ב-$K_{C,\text{TGS}}$. מאחר שרק הלקוח החוקי מחזיק במפתח זה, רק הוא מסוגל ליצור מאמת תקף.</p>
+                        <p><strong>שורה תחתונה:</strong> ה-Authenticator קושר את הטיקט למחזיק המפתח החוקי ומונע גניבת כרטיסים.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.6.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד מונע שרת Kerberos מתקפת שידור חוזר (Replay Attack) כאשר תוקף מיירט Authenticator ו-Ticket ומשדר אותם שוב בתוך חלון ה-Clock Skew המותר (5 דקות)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: השרת אינו מנתק את הלקוח החוקי.')" class="q-option-btn">
+                        <span>השרת מנתק את חיבור הרשת של המשתמש החוקי עד לקבלת אישור טלפוני.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! שרת Kerberos מנהל Replay Cache בזיכרון המקומי, שבו נשמרות חותמות הזמן ומזהי ה-Authenticators שנראו ב-5 הדקות האחרונות. כל בקשה חוזרת עם חותמת זהה נדחית מיד!')" class="q-option-btn">
+                        <span>השרת מתחזק מטמון שידור חוזר (Replay Cache) שבו נרשמות חותמות הזמן והמזהים של בקשות עדכניות, ודוחה בקשות כפולות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוקף יכול לשדר מאותה כתובת IP באמצעות IP Spoofing או מאותו מחשב.')" class="q-option-btn">
+                        <span>השרת בודק את כתובת ה-MAC של כרטיס הרשת בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Kerberos אינו משנה את מפתח השרת בכל בקשה.')" class="q-option-btn">
+                        <span>השרת מחליף את מפתח ההצפנה הראשי שלו $K_V$ לאחר כל פנייה של לקוח.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההגנה המשלימה לחותמות זמן ב-Kerberos.</p>
+                        <p><strong>ניתוח מעמיק:</strong> חותמת זמן מונעת שידור חוזר לאחר 5 דקות. אך בתוך חלון ה-5 דקות, תוקף יכול תיאורטית לשדר שוב את החבילה תוך שניות. ה-Replay Cache שומר את שילוב שם המשתמש, זמן הפנייה ומיקרו-שניות. אם מופיע Authenticator זהה פעם נוספת, הוא נפסל מיידית.</p>
+                        <p><strong>שורה תחתונה:</strong> ה-Replay Cache מונע שידור חוזר של בקשות זהות בתוך חלון ה-5 דקות.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.6.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מתקפת Kerberoasting מאפשרת לתוקף לבצע פיצוח סיסמה לא-מקוון (Offline Brute-Force) ללא כל חשש מנעילת חשבון (Account Lockout)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Active Directory מפעיל מנגנון נעילת חשבון בניסיונות התחברות שגויים, אך כאן התוקף כלל לא מנסה להתחבר!')" class="q-option-btn">
+                        <span>משום ש-Active Directory מבטל אוטומטית את מנגנון נעילת החשבון עבור חשבונות שירות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הכרטיס מוצפן ולא נשלח בטקסט גלוי.')" class="q-option-btn">
+                        <span>משום שכרטיס השירות מכיל את הסיסמה בטקסט גלוי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-TGS מנפיק כרטיס שירות חוקי המוצפן ב-NTLM Hash של חשבון השירות. התוקף מחלץ את הכרטיס המוצפן ומנחש סיסמאות במחשבו הפרטי Offline ללא שליחת אף חבילה נוספת לרשת הארגונית!')" class="q-option-btn">
+                        <span>משום שה-TGS מספק לתוקף כרטיס שירות מוצפן במפתח חשבון השירות, ותהליך ניחוש הסיסמה מבוצע מקומית במחשב התוקף ללא תקשורת מול השרת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Kerberoasting אינו דורש הרשאות מנהל ברשת כדי לבקש כרטיס שירות.')" class="q-option-btn">
+                        <span>משום שהתוקף כבר מחזיק בהרשאות Domain Admin ומבטל את בדיקות האבטחה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבדל בין מתקפת Online Password Guessing לבין Offline Hash Cracking.</p>
+                        <p><strong>ניתוח מעמיק:</strong> בקשת כרטיס TGS היא פעולה לגיטימית שאינה נחסמת. ברגע שהכרטיס המוצפן אצל התוקף, הוא יכול לנסות מיליארדי סיסמאות בשנייה בעזרת GPU במחשבו המבודד. שרתי הארגון אינם רואים שום פעילות חריגה ואין שום מונה כישלונות שיופעל.</p>
+                        <p><strong>שורה תחתונה:</strong> הפיצוח מתבצע מקומית על הכרטיס המוצפן ללא אינטראקציה עם ה-KDC, ולכן חסין מנעילת חשבון.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 3.6.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהו ההבדל המהותי בין מתקפת Golden Ticket לבין מתקפת Silver Ticket בסביבת Kerberos?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Golden Ticket אינו משתמש במפתחות ציבוריים אלא ב-Hash של KRBTGT.')" class="q-option-btn">
+                        <span>Golden Ticket משתמש בהצפנה אסימטרית, בעוד ש-Silver Ticket משתמש בהצפנה סימטרית בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! Golden Ticket מזייף TGT באמצעות מפתח חשבון KRBTGT ומאפשר גישה בלתי מוגבלת לכל שירות בכל הדומיין, בעוד ש-Silver Ticket מזייף Service Ticket ישירות מול שירות ספציפי באמצעות מפתח חשבון השירות ללא מעבר ב-KDC!')" class="q-option-btn">
+                        <span>Golden Ticket מזייף כרטיס TGT באמצעות מפתח ה-`KRBTGT` ומקנה שליטה מלאה בכל הדומיין, בעוד ש-Silver Ticket מזייף כרטיס שירות ספציפי באמצעות מפתח השירות ללא מעבר ב-KDC כלל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Silver Ticket תקף רק לשירות היעד הספציפי שאת מפתחו השיג התוקף.')" class="q-option-btn">
+                        <span>Silver Ticket מעניק הרשאות גבוהות יותר מ-Golden Ticket משום שהוא עוקף את חומת האש הארגונית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שתי המתקפות אינן דורשות הרשאות פיזיות בשרת.')" class="q-option-btn">
+                        <span>Golden Ticket מבוצע רק דרך האינטרנט, בעוד ש-Silver Ticket מחייב חיבור כבל פיזי לשרת.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה בין זיוף TGT לבין זיוף Service Ticket.</p>
+                        <p><strong>ניתוח מעמיק:</strong> כרטיס זהב מזויף באמצעות מפתח ה-`krbtgt`, ומאפשר לגשת ל-TGS ולבקש כרטיסים לכל משאב בדומיין כ-Domain Admin. כרטיס כסף מזויף באמצעות מפתח שירות מקומי ($K_V$), ומאפשר לתוקף לפנות ישירות לשרת היעד ללא יצירת שום תעבורה מול ה-KDC (חמקני ביותר אך מוגבל לאותו שירות).</p>
+                        <p><strong>שורה תחתונה:</strong> Golden Ticket = זיוף TGT (כל הדומיין); Silver Ticket = זיוף Service Ticket (שרת בודד ללא KDC).</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>

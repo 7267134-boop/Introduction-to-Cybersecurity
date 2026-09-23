@@ -1,0 +1,789 @@
+    <!-- ========================================================================= -->
+    <!-- QUESTIONS REPO FOR CHAPTER 6 (PART 1: tab-bof, tab-rop) -->
+    <!-- ========================================================================= -->
+
+    <!-- SUB-CHAPTER 6.1: tab-bof -->
+    <div id="questions-tab-bof">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות באנטומיה של מחסנית הקריאות (Call Stack), גלישת חוצץ במחסנית (Stack Buffer Overflow), פונקציות C פגיעות, מנגנוני הגנה (Stack Canaries, ASLR, DEP), ומבנה של Shellcode ו-NOP Sled.
+            </div>
+
+            <!-- Q 6.1.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.1.1: כיצד מובנה Stack Frame במעבד x86/x64, מדוע כיוון גדילת המחסנית מנוגד לכיוון כתיבת מערכים, וכיצד גלישה דורסת את כתובת החזרה (Saved RIP)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> במאמר הקלאסי "Smashing the Stack for Fun and Profit" (Aleph One, 1996), הוצג המנגנון הבסיסי ביותר של פריצת תוכנה. מדוע העובדה שהמחסנית גדלה "למטה" (מכתובות גבוהות לנמוכות) בעוד מערכי זיכרון נכתבים "למעלה" (מכתובות נמוכות לגבוהות) יוצרת מלכודת מוות ארכיטקטונית המאפשרת להשתלט על זרימת התוכנית?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על ערימת צלחות (המחסנית): בכל פעם שאתה קורא לפונקציה חדשה, אתה מניח צלחת מעל הקודמת. בתחתית הצלחת רשום פתק סודי: "לאן לחזור כשתסיים לאכול" (כתובת החזרה). אולם כשאתה שופך מרק לתוך הצלחת (כתיבה לחוצץ), המרק גולש כלפי מעלה ומטפטף היישר על הפתק של הצלחת שמתחת, מוחק את הכתובת המקורית וכותב במקומה כתובת זדונית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מבנה ה-Stack Frame (מכתובת גבוהה לנמוכה):</strong>
+                        - פרמטרים לפונקציה (ב-x86-32).
+                        - <strong>Saved EIP / RIP (כתובת החזרה):</strong> הכתובת של ההוראה הבאה בתוכנית הראשית שאליה יש לחזור בסיום הפונקציה בעת ביצוע פקודת `ret`.
+                        - <strong>Saved EBP / RBP (Frame Pointer קודם):</strong> מצביע לבסיס מסגרת המחסנית הקודמת.
+                        - <strong>משתנים מקומיים וחוצצים (Local Variables & Buffers):</strong> למשל `char buffer[64]`.
+                        2. <strong>הניגוד הכיווני הקטלני:</strong>
+                        - <em>גדילת המחסנית:</em> המחסנית גדלה מכתובות גבוהות לנמוכות (פעולת `push` מקטינה את מצביע המחסנית $RSP \gets RSP - 8$). לכן החוצץ המקומי נמצא בכתובת נמוכה יותר מאשר ה-Saved RIP!
+                        - <em>כתיבה למערך:</em> כתיבה למערך ב-C (`buffer[0], buffer[1], \dots`) מתקדמת מכתובת **נמוכה לגבוהה**!
+                        3. <strong>מנגנון הגלישה:</strong>
+                        אם התוכנית קוראת 100 בתים לתוך חוצץ של 64 בתים:
+                        - 64 הבתים הראשונים ממלאים את החוצץ.
+                        - הבתים הבאים דורסים את ה-Saved RBP.
+                        - הבתים שלאחר מכן **דורסים במדויק את ה-Saved RIP**!
+                        - כאשר הפונקציה מגיעה להוראת `ret`, המעבד שולף את הערך הדרוס מהמחסנית וטוען אותו לאוגר $RIP$:
+                        $$RIP \gets \text{Attacker Controlled Value}$$
+                        - המעבד קופץ להריץ קוד בכתובת שבחר התוקף!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        במערכות x86-64 מודרניות, כתובות זיכרון הן קנוניות (Canonical Addresses: 48 ביט עם Sign Extension). אם התוקף מזין כתובת לא קנונית (כגון `0x4141414141414141`), המעבד זורק General Protection Fault (#GP) והתוכנית קורסת במקום לקפוץ לקוד.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: כתיבה בחוצץ מקומי מתקדמת כלפי כתובות גבוהות ודורסת את ה-Saved RIP. פקודת `ret` טוענת את הערך הזר לאוגר $RIP$ ומעבירה שליטה מלאה לתוקף.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.1.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.1.2: אילו פונקציות בספריית הסטנדרט של C נחשבות לפגיעות מטבען (Insecure by Design), ומדוע תחליפים כמו `strncpy` אינם חסינים לחלוטין?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שפת C תוכננה בשנות ה-70 עבור ביצועים מקסימליים, ולכן אינה כוללת בדיקת גבולות מערכים (Bounds Checking) בחומרה או בקומפיילר. פונקציות מסוימות בספריית `libc` אינן מקבלות כלל פרמטר של גודל החוצץ. מהן פונקציות אלו, ואיזה מוקש אבטחה חבוי ב-`strncpy`?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> תחשבו על צינור מים שממלא דלי: פונקציה מסוכנת מזרימה מים ללא הפסקה ומניחה שהדלי יידע לעצור את המים בעצמו כשייגמר לו המקום. אם הדלי מלא, המים מציפים את כל החדר.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הפונקציות המסוכנות ביותר (איסור שימוש מוחלט):</strong>
+                        - <code>gets(buf)</code>: קוראת שורה מ-`stdin` עד לירידת שורה (`\n`) או סוף קובץ, ללא שום מגבלת אורך. הוסרה רשמית מתקן C11 עקב סכנת חיים תכנותית!
+                        - <code>strcpy(dst, src)</code>: מעתיקה בתים עד לתו ה-Null (`\0`) ב-`src`. אם `src` ארוך מ-`dst`, מתרחשת גלישת חוצץ מיידית.
+                        - <code>strcat(dst, src)</code>: שרשור מחרוזות ללא בדיקת מקום פנוי ב-`dst`.
+                        - <code>sprintf(buf, fmt, ...)</code>: הדפסה מפורמטת ללא הגבלת אורך החוצץ (יש להשתמש ב-`snprintf`).
+                        - <code>scanf("%s", buf)</code>: קריאת מחרוזת ללא ציון רוחב שדה (יש להשתמש ב-`scanf("%63s", buf)`).
+                        2. <strong>המלכודת של `strncpy(dst, src, n)`:</strong>
+                        - מתכנתים רבים מחליפים את `strcpy` ב-`strncpy` וסבורים שהם מוגנים.
+                        - <em>המוקש:</em> אם אורך `src` גדול או שווה ל-$n$, הפונקציה מעתיקה $n$ בתים **אך אינה שמה תו סיום Null (`\0`) בסוף המחרוזת**!
+                        - כתוצאה מכך, `dst` הופך למחרוזת שאינה מסתיימת ב-Null (Unterminated String). קריאה עוקבת ל-`strlen(dst)` או `printf(dst)` תמשיך לקרוא מעבר לגבולות המערך ותוביל ל-Information Disclosure (דליפת כתובות זיכרון / ערוצי ASLR).
+                        3. <strong>הפתרונות התקניים והמודרניים:</strong>
+                        - <code>snprintf(buf, sizeof(buf), "%s", src)</code>: תמיד מבטיח תו `\0` בסיום ומחזיר את האורך שהיה נדרש.
+                        - פונקציות BSD המאובטחות: <code>strlcpy()</code> ו-<code>strlcat()</code> (שנכנסו לאחרונה רשמית לקרנל לינוקס ולספריית POSIX).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        פגיעות Off-by-One: שימוש ב-`strncpy(buf, src, sizeof(buf))` שבו מתכנת שוכח לשמור מקום לתו ה-Null, ומאפשר דריסה של בית בודד ($1$ byte) לתוך ה-Saved RBP הנמוך, מה שמאפשר הסטת מחסנית (Stack Pivoting)!
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: `gets` ו-`strcpy` חסרות בדיקת אורך ומסוכנות לשימוש. `strncpy` עלולה להשאיר מחרוזת ללא Null Terminator. הפתרון הבטוח הוא `snprintf` ו-`strlcpy`.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.1.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.1.3: כיצד פועל מנגנון ה-Stack Canary (StackGuard), היכן הוא ממוקם במחסנית, וכיצד תוקפים עוקפים אותו בעזרת הדלפת זיכרון?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שמו של מנגנון ה-Canary לקוח ממנהגם של כורי פחם לרדת למכרה עם ציפור כנרית בכלוב: אם יש גז רעיל, הכנרית מתה ראשונה והכורים בורחים לפני שהם נפגעים. כיצד הקומפיילר (GCC `-fstack-protector`) שותל "כנרית" במחסנית, וכיצד תוקף מנחש או עוקף אותה?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> הקומפיילר מטמין חוט תיל ממוקש בין החוצץ המקומי לבין כתובת החזרה. לפני שהפונקציה מסתיימת, היא בודקת האם המוקש התפוצץ (האם הערך השתנה). אם החוט נקרע – הפונקציה מפוצצת את התוכנית מיד ולא חוזרת לכתובת החזרה!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מיקום ה-Canary במחסנית:</strong>
+                        - הקומפיילר מייצר קוד באפילוג ובפרולוג של הפונקציה.
+                        - בעת כניסה לפונקציה: נשלף ערך סודי רנדומלי (הנשמר ב-Thread Control Block או באוגר מקטע $FS:0x28$ בלינוקס / $GS:0x14$ ב-Windows) ונדחף למחסנית **ממש לפני ה-Saved RBP וה-Saved RIP**:
+                          ```nasm
+                          mov rax, QWORD PTR fs:0x28   ; Load canary from Thread Local Storage
+                          mov QWORD PTR [rbp-0x8], rax ; Store canary on stack
+                          ```
+                        - בעת יציאה מהפונקציה:
+                          ```nasm
+                          mov rax, QWORD PTR [rbp-0x8] ; Read canary from stack
+                          xor rax, QWORD PTR fs:0x28   ; Compare with original
+                          jne __stack_chk_fail         ; If mismatch -> ABORT PROGRAM!
+                          ret
+                          ```
+                        2. <strong>סוגי Canaries:</strong>
+                        - <strong>Terminator Canary:</strong> מכיל תווים המסיימים פונקציות מחרוזת: `NULL (0x00)`, `CR (0x0d)`, `LF (0x0a)`, `EOF (0xff)`. פונקציית `strcpy` תיעצר ברגע שתנסה לכתוב את ה-Canary!
+                        - <strong>Random Canary:</strong> 64 ביט אקראיים לחלוטין (מתוכם הבית הראשון הוא תמיד `0x00` כדי לחסום העתקות מחרוזת).
+                        3. <strong>וקטורי עקיפת Canary:</strong>
+                        - <em>הדלפת זיכרון (Memory Leak):</em> שימוש בפגיעות Format String (`printf(input)`) או קריאה מחוץ לגבולות כדי לקרוא את ערך ה-Canary מתוך המחסנית, ואז שזירתו במדויק בתוך ה-Payload כך שהבדיקה תעבור חלק!
+                        - <em>Brute-Force בשרתים מבוססי `fork()`:</em> כאשר שרת מבצע `fork()` לכל חיבור חדש (כמו שרתי Web או SSH עתיקים), תהליך הבן מקבל <strong>בדיוק את אותו ערך Canary</strong> של תהליך האב. התוקף מנחש את ה-Canary בית אחר בית (Byte-by-Byte Brute Force): רק 256 ניסיונות לכל בית, סה"כ $8 \times 256 = 2048$ ניסיונות לפריצה מלאה!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        Canary אינו מגן מפני שינוי משתנים מקומיים הנמצאים **לפני** ה-Canary (כגון משתנה בוליאני `is_authenticated` שמוגדר באותה מסגרת מחסנית).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Stack Canary נבדק לפני `ret` ומכשיל גלישות עיוורות. עקיפתו מתאפשרת באמצעות הדלפת זיכרון (Info Leak) או ניחוש הדרגתי בשרתי `fork()`.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.1.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.1.4: כיצד פועל מנגנון ה-ASLR (Address Space Layout Randomization), מה ההבדל בין ASLR ל-PIE, וכיצד פגיעות Info Leak שוברת אותו?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> גם אם תוקף הצליח לדרוס את ה-Saved RIP, הוא צריך לדעת לאיזו כתובת לקפוץ! אם כתובת המחסנית או פונקציית `system()` קבועה מראש, התקיפה פשוטה. כיצד ASLR משבש הנחה זו ע''י ערבול כתובות הזיכרון בכל הפעלה מחדש, ומהו המפתח לחישוב כתובת הבסיס?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על עיר שבה בכל לילה העירייה מחליפה את כל שמות הרחובות ומספרי הבתים באופן אקראי. שודד שרוצה לפרוץ לבנק אינו יודע איפה הבנק נמצא היום! אך אם השודד מוצא פתק שנפל מפקיד הבנק ובו רשום: "הבנק נמצא במרחק 3 רחובות בדיוק מהספרייה" – ברגע שהוא מזהה את הספרייה, הוא יודע מיד איפה הבנק.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מרכיבי ה-ASLR במערכת ההפעלה:</strong>
+                        בכל הפעלה של תהליך, הקרנל בוחר היסט אקראי (Random Offset / Base Address) עבור:
+                        - מחסנית הקריאות (Stack Base).
+                        - ערימת הנתונים (Heap Base).
+                        - ספריות דינמיות משותפות (Shared Libraries / `libc.so` / `ntdll.dll`).
+                        2. <strong>החוליה החסרה: PIE (Position Independent Executable):</strong>
+                        - ללא PIE, הקובץ הבינארי הראשי עצמו נטען לכתובת קבועה מראש (בלינוקס 32-ביט: `0x08048000`, ב-64-ביט: `0x00400000`).
+                        - תוקף יכול להשתמש בקוד מתוך התוכנית הראשית (שכתובתה ידועה) כדי לבנות מתקפה!
+                        - הפעלת דגל הקומפיילר `-fPIE -pie` מאלצת גם את הקובץ הראשי להיטען לכתובת אקראית בכל הפעלה (Full ASLR).
+                        3. <strong>שבירת ASLR באמצעות דליפת מידע (Information Disclosure / Pointer Leak):</strong>
+                        - למרות שכתובת הבסיס של ספרייה (למשל `libc`) אקראית, <strong>המרחקים הפנימיים (Offsets) בין הפונקציות בספרייה קבועים לחלוטין</strong>!
+                        - אם התוקף מנצל פגיעות קריאה ומדליף מצביע יחיד לפונקציה מתוך `libc` (למשל כתובת `puts` ברשת):
+                        $$\text{Libc Base} = \text{Leaked Address of } \text{puts} - \text{Known Static Offset of } \text{puts}$$
+                        - ברגע שחושב ה-Base, התוקף מחשב במדויק את כל שאר כתובות הפונקציות בעולם:
+                        $$\text{Address of } \text{system} = \text{Libc Base} + \text{Static Offset of } \text{system}$$
+                        - כל ה-ASLR קרס לחלוטין!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        במערכות 32-ביט, האנטרופיה של ASLR נמוכה ביותר (לרוב 8 עד 16 ביט בלבד), מה שמאפשר Brute-Force בתוך מספר דקות. במערכות 64-ביט האנטרופיה היא מעל 28-36 ביט, מה שהופך Brute-Force לבלתי אפשרי ומחייב Info Leak.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ASLR מערבל כתובות בסיס. PIE מערבל את הקובץ הראשי. הדלפת מצביע בודד (Info Leak) חושפת את כתובת הבסיס ומבטלת את כל הגנת ה-ASLR.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.1.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.1.5: כיצד מתוכנן Shellcode קלאסי, מדוע קריטי להימנע מתווי Null (`\x00`), ומה תפקידו של ה-NOP Sled?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> תוקף כותב קוד אסמבלי שמטרתו לפתוח שורת פקודה (`/bin/sh`). הוא מקמפל את הקוד ושותל אותו בתוך ה-Payload שנשלח לפונקציית `strcpy`. התוכנית קורסת מיד והמתקפה נכשלת! מומחה ה-Exploitation מסביר לו: "ה-Shellcode שלך מלא בבתי Null". מדוע בתי Null הורגים את ה-Shellcode, וכיצד מתגברים על כך?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> בשפת C, התו אפס (`\0`) הוא תמרור עצור מוחלט לפונקציות מחרוזת. ברגע ש-`strcpy` רואה אפס, היא מפסיקה להעתיק ומניחה שהמחרוזת הסתיימה. אם ה-Shellcode שלך מכיל אפס באמצע, רק רסיס קטוע ממנו יועתק למחסנית, ושאר הקוד ייזרק לפח.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>סילוק בתי Null מ-Shellcode (Null-Free Shellcode):</strong>
+                        - פקודות אסמבלי ישירות מייצרות בתים מאופסים:
+                          - למשל: `mov eax, 0` מתקמפל ל-`b8 00 00 00 00` (ארבעה בתי Null!).
+                          - תיקון חכם: `xor eax, eax` מתקמפל ל-`31 c0` (אפס בתים מאופסים!).
+                          - במקום `mov ebx, 11` (עבור `sys_execve`), משתמשים ב-`mov al, 11` או פעולות `inc`/`add` על אוגרים נמוכים.
+                        2. <strong>טכניקת ה-NOP Sled (מזחלת ה-NOPs):</strong>
+                        - לפני הופעת ASLR, תוקפים לא ידעו את כתובת המחסנית המדויקת אלא רק טווח משוער.
+                        - כדי לאפשר מרווח טעות: מרפדים את תחילת ה-Payload במאות או אלפי הוראות `NOP` (No Operation - אופקוד `0x90` ב-x86).
+                        - <em>עקרון המזחלת:</em> התוקף מכוון את ה-Saved RIP לקפוץ לאנשהו באמצע שדה ה-NOPs. המעבד נוחת על אחד מפקודות ה-NOP, "מחליק" במורד המזחלת פקודה אחר פקודה מבלי לעשות דבר, עד שהוא מגיע בדיוק לשורת הפקודה הראשונה של ה-Shellcode!
+                        3. <strong>מדוע Shellcode ישיר אינו פועל במערכות מודרניות?</strong>
+                        בשל מנגנון **DEP / W^X**: המחסנית מסומנת בביט $NX=1$. גם אם ה-Shellcode הוזרק בשלמותו והמעבד קפץ ל-NOP Sled, ה-MMU חוסם מיד את ההרצה עם Page Fault! הדבר חייב מעבר לתקיפות מבוססות קוד קיים (Code Reuse / ROP).
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        במערכות הפעלה מודרניות, מנגנוני EDR ו-Antivirus סורקים את הזיכרון ומחפשים רצפים ארוכים של `0x90` (NOP Sled Detection) או חתימות קריאות מערכת של `execve`. תוקפים משתמשים במפענחים פולימורפיים (Polymorphic Shellcode) להסוואה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Shellcode מחייב שימוש בטריקים כמו `xor` לסילוק `\x00`. NOP Sled סופג אי-דיוקים בכתובת הנחיתה. DEP/NX חוסם כיום הרצת Shellcode במחסנית כליל.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם במבנה ה-Stack Frame, פונקציות מסוכנות, Stack Canaries, ASLR ו-Shellcode.
+            </div>
+
+            <!-- MCQ 6.1.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">במהלך מתקפת Stack Buffer Overflow קלאסית, איזה ערך קריטי במחסנית נדרש התוקף לדרוס כדי להסיט את זרימת התוכנית לכתובת כרצונו?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: דריסת משתנה מקומי עלולה לשנות נתונים, אך אינה קובעת את הכתובת הבאה לביצוע.')" class="q-option-btn">
+                        <span>משתנה מקומי מטיפוס מספר שלם (Local Integer Variable).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! כתובת החזרה (Saved RIP / Saved EIP) נשלפת ע''י פקודת ret בסיום הפונקציה ונטענת ישירות לאוגר הפקודות של המעבד. דריסתה מעבירה שליטה מלאה לתוקף!')" class="q-option-btn">
+                        <span>כתובת החזרה השמורה של הפונקציה (Saved EIP / Saved RIP).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: טבלת הדפים נמצאת בזיכרון הקרנל ולא במחסנית המשתמש.')" class="q-option-btn">
+                        <span>טבלת הדפים של ה-MMU המאוחסנת במחסנית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: כתובת ה-Stack Base אינה קובעת את זרימת הפקודות.')" class="q-option-btn">
+                        <span>מצביע ה-Stack Base התחתון של מערכת ההפעלה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מטרת העל של גלישת מחסנית היא חטיפת אוגר ה-$RIP$.</p>
+                        <p><strong>ניתוח מעמיק:</strong> כשהפונקציה מסתיימת, פקודת ה-`ret` מבצעת למעשה `pop rip`. אם התוקף כתב כתובת משלו במיקום של ה-Saved RIP, המעבד יקפוץ לשם בצורה עיוורת.</p>
+                        <p><strong>שורה תחתונה:</strong> דריסת ה-Saved RIP היא המפתח לחטיפת זרימת הבקרה (Control Flow Hijacking).</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.1.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע שימוש בפונקציה `strncpy(dst, src, n)` עלול להוביל לפגיעות אבטחה של דליפת מידע (Information Disclosure)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: strncpy אינה גולשת מעבר ל-n בתים.')" class="q-option-btn">
+                        <span>משום ש-`strncpy` מעתיקה תמיד כמות כפולה של בתים ממה שביקש המתכנת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! לפי תקן C, אם אורך מחרוזת המקור גדול או שווה ל-n, פונקציית strncpy אינה שמה תו סיום Null (\\0) בסוף המחרוזת. פונקציות קריאה עוקבות ימשיכו לקרוא מעבר לגבולות החוצץ עד שימצאו אפס, ובכך ידליפו נתוני זיכרון סודיים!')" class="q-option-btn">
+                        <span>אם מחרוזת המקור ארוכה מ-$n$, הפונקציה אינה מוסיפה תו סיום Null (`\0`), מה שמותיר מחרוזת פרוצה שפונקציות עוקבות יקראו מעבר לגבולותיה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הפונקציה אינה מוחקת קבצים.')" class="q-option-btn">
+                        <span>משום ש-`strncpy` מוחקת את קובץ המקור מהדיסק באופן אוטומטי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: strncpy היא פונקציה ותיקה מובנית ב-C עוד משנות ה-80.')" class="q-option-btn">
+                        <span>משום שהיא נתמכת במערכות Windows בלבד ואינה פועלת בלינוקס.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> התנהגות שפת C בהיעדר Null Termination.</p>
+                        <p><strong>ניתוח מעמיק:</strong> מחרוזת ללא `\0` אינה מחרוזת חוקית ב-C. הדפסתה בעזרת `printf("%s", dst)` תדפיס את הזיכרון הצמוד אליה עד שיימצא בית אפס מקרי, ובכך עשויה להדליף Canaries וכתובות חזרה.</p>
+                        <p><strong>שורה תחתונה:</strong> `strncpy` עלולה שלא לסיים את המחרוזת ב-Null ולגרום לזליגת זיכרון.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.1.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע הבית הראשון ב-Random Stack Canary במערכות 64-ביט מוגדר תמיד להיות `0x00` (Null Byte)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אפס אינו מקל על זיהוי בביצוע חישובי.')" class="q-option-btn">
+                        <span>כדי שהמעבד יוכל לאפס את אוגר ה-RAX בפעולה אחת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! בית ה-Null הראשון (0x00) מבטיח שפונקציות העתקת מחרוזות מבוססות Null (כגון strcpy, strcat, gets) ייעצרו מידית ברגע שהן מנסות לדרוס את ה-Canary, ובכך נמנעת דריסה של שאר הערך ושל כתובת החזרה!')" class="q-option-btn">
+                        <span>כדי שפונקציות העתקת מחרוזת פגיעות (כגון `strcpy`) ייעצרו מיד ברגע שהן מגיעות ל-Canary ולא יוכלו לדרוס אותו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אין קשר לסדר בתי הרשת.')" class="q-option-btn">
+                        <span>כדי להתאים לתקן הרשת של Big-Endian.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Canary אקראי בשאר 7 הבתים שלו.')" class="q-option-btn">
+                        <span>כדי שה-Canary יהיה מספר ראשוני.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> שילוב Terminator Canary עם Random Canary.</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם ה-Canary היה כולו ערכים בלתי-מאופסים, תוקף עם `strcpy` היה דורס אותו בקלות. הבית הראשון המאופס הופך את ה-Canary עצמו למחסום טבעי עבור פונקציות מחרוזת.</p>
+                        <p><strong>שורה תחתונה:</strong> בית ה-Null עוצר פונקציות מחרוזת מלדרוס מעבר לחוצץ.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.1.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע תוכנה המקומפלת ללא דגל PIE (Position Independent Executable) פגיעה יותר לעקיפת ASLR?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: PIE אינו קשור ל-Stack Canaries.')" class="q-option-btn">
+                        <span>משום שללא PIE הקומפיילר מוחק את ה-Stack Canary.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! כאשר PIE כבוי, הקוד הבינארי הראשי של התוכנית נטען תמיד לכתובת בסיס קבועה וידועה מראש (כגון 0x400000). התוקף יכול להשתמש בקטעי קוד (Gadgets) מתוך התוכנית עצמה ללא צורך בהדלפת זיכרון או שבירת ASLR!')" class="q-option-btn">
+                        <span>משום שקטע הקוד של התוכנית הראשית נטען לכתובת זיכרון קבועה וידועה מראש, מה שמאפשר לתוקף להשתמש ב-Gadgets מתוכו מבלי לחשב היסט אקראי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ביט NX אינו מושפע מ-PIE.')" class="q-option-btn">
+                        <span>משום שללא PIE ביט ה-NX במחסנית מתבטל אוטומטית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: PIE אינו משנה את שפת התכנות.')" class="q-option-btn">
+                        <span>משום שתוכניות ללא PIE אינן יכולות להתחבר לרשת האינטרנט.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבדל בין ASLR חלקי (ספריות בלבד) ל-Full ASLR (כולל הקוד הראשי).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אם הקובץ אינו PIE, כל הפונקציות והמחרוזות שנכתבו בקוד התוכנית ממוקמות בכתובות סטטיות. התוקף אינו צריך לדעת איפה `libc` נמצאת; הוא פשוט קופץ לקוד קיים בקובץ הראשי.</p>
+                        <p><strong>שורה תחתונה:</strong> ללא PIE, הקוד הראשי אינו מעורבל ומשמש עוגן מושלם לתקיפה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.1.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע החלפת הפקודה `mov eax, 0` בפקודה `xor eax, eax` היא פרקטיקה קריטית בכתיבת Shellcode?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ההבדל במהירות הביצוע זניח ב-Shellcode.')" class="q-option-btn">
+                        <span>משום ש-`xor` מהיר פי 100 בפעולת המעבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הפקודה mov eax, 0 מקודדת לבתים המכילים 0x00 (Null Bytes) שיקטעו העתקות מחרוזת (strcpy). לעומת זאת, xor eax, eax מקודדת לשני בתים (0x31 0xc0) שאינם מכילים שום בית מאופס!')" class="q-option-btn">
+                        <span>משום ש-`mov eax, 0` מייצרת בתי `0x00` (Null Bytes) במכונה שיגרמו לקטיעת ה-Shellcode בפונקציות מחרוזת, בעוד `xor eax, eax` נקייה מתווי Null.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שתי הפקודות מייצרות בדיוק את אותה תוצאה באוגר.')" class="q-option-btn">
+                        <span>משום ש-`xor` מצפין את האוגר בעזרת אלגוריתם AES.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שתי הפקודות פועלות גם ב-Ring 3.')" class="q-option-btn">
+                        <span>משום ש-`mov` אסורה לביצוע ב-User Mode.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> יצירת אופקודים נטולי אפסים (Null-Free Opcodes).</p>
+                        <p><strong>ניתוח מעמיק:</strong> אפסים ב-Payload גורמים ל-`strcpy` לסיים את ההעתקה טרם זמנה. איפוס אוגרים בעזרת XOR עם עצמו מאפס את האוגר באופקודים `\x31\xc0` ללא שום אפס.</p>
+                        <p><strong>שורה תחתונה:</strong> `xor eax, eax` מאפס את האוגר ללא יצירת תווי `\x00`.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-CHAPTER 6.2: tab-rop -->
+    <div id="questions-tab-rop">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בתכנות מונחה-חזרה (Return-Oriented Programming - ROP), מהות הגאדג'טים (Gadgets), שרשראות ROP ב-32 מול 64 ביט, מתקפות ret2libc, ומנגנוני הגנה מתקדמים (CET Shadow Stack ו-CFI).
+            </div>
+
+            <!-- Q 6.2.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.2.1: מהו עקרון היסוד של Return-Oriented Programming (ROP), מדוע הוא עוקף את הגנת ה-DEP/W^X לחלוטין, וכיצד מוגדר Gadget?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> תעשיית האבטחה חגגה כאשר מנגנון ה-DEP (איסור הרצת נתונים) הוטמע במעבדים: המחסנית וה-Heap סומנו כבלתי ניתנים להרצה ($NX=1$), ואי אפשר היה עוד להריץ Shellcode. אולם בשנת 2007 הציג חובב שחם (Hovav Shacham) את פרדיגמת ה-ROP, והוכיח שניתן לבצע כל חישוב שבעולם (Turing Complete) מבלי להזריק אף בית בודד של קוד חדש! כיצד זה אפשרי?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לכתוב מכתב סחיטה בכתב ידך (שאותו המשטרה תזהה מיד ותפסול), אתה לוקח עיתון מודפס קיים (קוד התוכנית הלגיטימי), גוזר ממנו מילים בודדות ("תן", "לי", "מיליון", "דולר"), ומדביק אותן ברצף על הדף. מכיוון שכל מילה נלקחה מתוך עיתון חוקי ומאושר, השוטרים לא יכולים לטעון שהמילים אינן חוקיות!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>מדוע DEP חסר אונים מול ROP?</strong>
+                        - DEP בודק: "האם הדף שממנו נשלפות הוראות המעבד מסומן כ-Executable?".
+                        - ב-ROP, התוקף **אינו מריץ קוד מהמחסנית**! כל ההוראות שמבוצעות נמצאות בדפי הקוד הלגיטימיים של התוכנית או של ספריות המערכת (`libc`, `ntdll`), שחייבים להיות מסומנים כ-Executable ($NX=0$) כדי שהמחשב יפעל!
+                        2. <strong>הגדרת Gadget (גאדג'ט):</strong>
+                        - גאדג'ט הוא רצף קצר של הוראות אסמבלי קיימות (לרוב 1 עד 4 הוראות) המסתיימות תמיד בהוראת החזרה:
+                        $$\text{Gadget} = \text{Instruction}_1; \ [\text{Instruction}_2;] \ \dots \ \mathbf{ret}$$
+                        - <em>דוגמאות לגאדג'טים נפוצים:</em>
+                          - `pop rdi; ret` (טעינת פרמטר ראשון ב-64-ביט).
+                          - `xor eax, eax; ret` (איפוס אוגר התוצאה).
+                          - `mov [rdi], rsi; ret` (כתיבה שרירותית לזיכרון).
+                        3. <strong>שלמות טיורינג (Turing Completeness):</strong>
+                        שחם ועמיתיו הוכיחו שבספריית C סטנדרטית (`libc`) יש מספיק גאדג'טים כדי לממש חיבור, חיסור, כפל, פניות לזיכרון, קפיצות מותנות (לולאות `if`/`while`), וקריאות מערכת.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        גאדג'טים אינם חייבים להיות פקודות שהמתכנת תכנן במקור: בשל הארכיטקטורה של x86 שבה אורך ההוראות הוא משתנה (Variable-length Instructions), קפיצה לאמצע של פקודה קיימת (Jump into the middle of an instruction) מפענחת בתים שונים לחלוטין שמייצרים גאדג'טים מקריים ושימושיים להפליא (Unholy Gadgets).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ROP משרשר רסיסי קוד קיימים המסתיימים ב-`ret`. מאחר שכל ההוראות נשלפות ממקטעי קוד לגיטימיים ומורשים, הגנת ה-DEP אינה עוצרת אותו.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.2.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.2.2: כיצד מחסנית הקריאות (Stack) מתפקדת כסרט פקודות (Instruction Stream) ב-ROP, וכיצד הוראת ה-`ret` מניעה את השרשרת?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בתוכנית מחשב רגילה, אוגר ה-$RIP$ מתקדם קדימה באופן אוטומטי ומבצע פקודה אחר פקודה. ב-ROP, אוגר ה-$RIP$ מקפץ לכתובות מרוחקות ברחבי כל הזיכרון. מי מזין את ה-$RIP$ בכתובת הבאה, וכיצד מצביע המחסנית ($RSP$) משמש כ"ראש הקריאה" של תוכנית ה-ROP?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו תיבת נגינה מכנית עתיקה (מחסנית) שמלאה בבליטות. בכל פעם שהתוף מסתובב שלב אחד, שן אחת פוגעת במיתר ומפיקה צליל. ב-ROP, המחסנית עמוסה בכתובות של גאדג'טים. פקודת ה-`ret` היא הקפיץ שמסובב את התוף צעד אחד קדימה: היא שולפת כתובת, קופצת אליה, והגאדג'ט מסתיים שוב ב-`ret` שמסובב את התוף לצעד הבא!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הפעולה הכפולה של הוראת `ret`:</strong>
+                        הוראת המעבד `ret` שקולה במדויק לפעולות הבאות:
+                        $$RIP \gets [RSP]; \quad RSP \gets RSP + 8$$
+                        - היא טוענת את הערך שבראש המחסנית אל תוך אוגר הפקודות ($RIP$).
+                        - היא מקדמת את מצביע המחסנית ($RSP$) ב-8 בתים קדימה (ה-Pop).
+                        2. <strong>המחסנית כזרם פקודות (Stack as Instruction Stream):</strong>
+                        - התוקף מכין במחסנית שרשרת של כתובות וערכים לסירוגין:
+                          - כתובת גאדג'ט 1: `pop rax; ret`
+                          - ערך נתונים: `0x0000003b` (מספר הקריאה של `execve`)
+                          - כתובת גאדג'ט 2: `pop rdi; ret`
+                          - ערך נתונים: כתובת המחרוזת `"/bin/sh"`
+                          - כתובת גאדג'ט 3: `syscall; ret`
+                        3. <strong>מחזור הריצה של שרשרת ROP:</strong>
+                        - `ret` הראשון שולף את כתובת גאדג'ט 1 ל-$RIP$.
+                        - גאדג'ט 1 מבצע `pop rax` $\implies$ שולף את הערך `0x3b` מהמחסנית ומכניס ל-$RAX$! $RSP$ מתקדם לכתובת הבאה.
+                        - גאדג'ט 1 מסתיים ב-`ret` $\implies$ שולף את כתובת גאדג'ט 2 ל-$RIP$!
+                        - גאדג'ט 2 מבצע `pop rdi` $\implies$ שולף את כתובת המחרוזת ל-$RDI$!
+                        - גאדג'ט 2 מסתיים ב-`ret` $\implies$ שולף את כתובת גאדג'ט 3 ל-$RIP$!
+                        - גאדג'ט 3 מבצע `syscall` $\implies$ המערכת מריצה שורת פקודה!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        אם המחסנית המקורית קטנה מדי מכדי להכיל את כל שרשרת ה-ROP, התוקף מבצע <strong>Stack Pivoting</strong>: הוא משתמש בגאדג'ט כגון `xchg rsp, rax; ret` או `mov rsp, rbp; ret` כדי להסיט את אוגר ה-$RSP$ אל חוצץ ענק ב-Heap שעליו הוכנה שרשרת ROP ארוכה מראש.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: המחסנית ב-ROP מכילה כתובות וערכים. כל הוראת `ret` שולפת את הכתובת הבאה ומקדמת את $RSP$, המהווה את Instruction Pointer החלופי.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.2.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.2.3: מה ההבדל בין שרשרת ROP בארכיטקטורת 32-ביט לארכיטקטורת 64-ביט בהיבט של הסכם קריאת פונקציות (Calling Conventions)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ב-x86-32 (הסכם `cdecl`), קריאה לפונקציה מבוצעת על ידי דחיפת הארגומנטים ישירות למחסנית. ב-x86-64 (הסכם System V AMD64 ABI), ארגומנטים מועברים באוגרים. מדוע הבדל זה הופך בניית שרשרת ROP ב-64-ביט למורכבת יותר, ואיזה סוג גאדג'ט הפך למבוקש ביותר בעולם ה-Exploitation?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ב-32-ביט, כדי לשלוח מכתב, מספיק להניח את כל החבילות בערימה על השולחן (המחסנית) ולקרוא לפקיד. ב-64-ביט, החוק דורש שתשים חבילה אחת בכיס ימין ($RDI$), חבילה שנייה בכיס שמאל ($RSI$) וחבילה שלישית בכובע ($RDX$). כדי לשים דברים בכיסים, אתה חייב למצוא גאדג'טים ייעודיים של `pop` שמעבירים חפצים מהשולחן היישר לתוך הכיסים המתאימים!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הסכם הקריאה ב-x86-32 (`cdecl`):</strong>
+                        - ארגומנטים נדחפים למחסנית בסדר הפוך (Right-to-Left).
+                        - כדי לקרוא ל-`system("/bin/sh")` ב-32-ביט, התוקף רק צריך להכין במחסנית:
+                          $$[\text{Address of system()}] \ \to \ [\text{Fake Return Address}] \ \to \ [\text{Address of "/bin/sh"}]$$
+                        - אין צורך באף גאדג'ט מורכב! זוהי מתקפת **Return-to-libc (ret2libc)** קלאסית.
+                        2. <strong>הסכם הקריאה ב-x86-64 (System V ABI):</strong>
+                        - 6 הפרמטרים הראשונים מועברים באוגרים ייעודיים:
+                          $$\text{Arg 1: } RDI, \quad \text{Arg 2: } RSI, \quad \text{Arg 3: } RDX, \quad \text{Arg 4: } RCX, \quad \text{Arg 5: } R8, \quad \text{Arg 6: } R9$$
+                        - כדי לקרוא ל-`system("/bin/sh")` ב-64-ביט:
+                          - חובה לטעון את כתובת המחרוזת `"/bin/sh"` אל תוך אוגר $RDI$!
+                          - לכן, התוקף **חייב** לאתר גאדג'ט מסוג:
+                            ```nasm
+                            pop rdi
+                            ret
+                            ```
+                        - <em>מבנה שרשרת ה-64-ביט:</em>
+                          1. כתובת הגאדג'ט `pop rdi; ret`.
+                          2. כתובת המחרוזת `"/bin/sh"` (תישלף ל-$RDI$).
+                          3. כתובת הפונקציה `system()` (תישלף ל-$RIP$ ב-`ret`).
+                        3. <strong>דרישת יישור מחסנית (Stack Alignment של 16 בתים ב-64-ביט):</strong>
+                        הוראות SSE מודרניות ב-`libc` (כגון `movaps`) דורשות שבעת ביצוע פקודת `call`, המחסנית תהיה מיושרת ל-16 בתים ($RSP \pmod{16} == 0$). אם השרשרת אינה מיושרת, התוכנית תקרוס בתוך `system()`! הפתרון של תוקפים: הוספת גאדג'ט `ret` בודד נוסף בשרשרת לצורך יישור של 8 בתים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ב-Windows x64 הסכם הקריאה שונה: 4 הפרמטרים מועברים ב-$RCX, RDX, R8, R9$, וחובה להקצות 32 בתי Shadow Space במחסנית לפני הקריאה לפונקציה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ב-32-ביט פרמטרים מועברים במחסנית (ret2libc פשוט). ב-64-ביט פרמטרים מועברים באוגרים, מה שמחייב גאדג'טים של `pop rdi; ret` ויישור מחסנית ל-16 בתים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.2.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.2.4: מהי מתקפת Return-to-libc (ret2libc), ומדוע היא נחשבת לאב הקדמון של ה-ROP?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בשנת 1997, חוקר בשם Solar Designer פרסם טכניקה חדשה לעקיפת פאץ' ה-Non-Executable Stack (האב הקדמון של DEP). במקום לקפוץ לקוד שהוזרק למחסנית, הוא קפץ ישירות לפונקציה מובנית בספריית המערכת `libc`. כיצד פועלת מתקפת ret2libc, ומדוע היא מוגבלת ביחס ל-ROP כללי?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום להביא רובה מהבית (Shellcode מוזרק), אתה ניגש לכספת הנשק של הבסיס (ספריית libc המובנית) ומשתמש ברובה שכבר קיים שם ברישיון (`system()`). מערכת ההפעלה אינה מבינה שזו פריצה, משום שפונקציית `system` היא חלק חוקי וטבעי לחלוטין מכל תוכנית C.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורת מתקפת ret2libc:</strong>
+                        - התוקף מאתר את הכתובת של פונקציית <code>system()</code> ב-`libc`.
+                        - התוקף מאתר בזיכרון את הכתובת של המחרוזת <code>"/bin/sh"</code> (מחרוזת זו קיימת באופן קבוע בתוך ספריית `libc` עצמה!).
+                        - התוקף גורם לגלישת חוצץ ומציב במחסנית:
+                          1. הכתובת של `system()`.
+                          2. כתובת חזרה מזויפת (למשל הכתובת של `exit()` כדי לצאת בשקט בסיום).
+                          3. הכתובת של המחרוזת `"/bin/sh"`.
+                        2. <strong>מהלך הביצוע:</strong>
+                        - כאשר הפונקציה המקורית מסתיימת ב-`ret`, היא קופצת לתחילת `system()`.
+                        - פונקציית `system()` מסתכלת על המחסנית, מוצאת את הארגומנט `"/bin/sh"`, ומפעילה תהליך מעטפת פקודה (Shell) בעל הרשאות התוכנית המקורית!
+                        3. <strong>המגבלות שהובילו להמצאת ה-ROP:</strong>
+                        - מתקפת ret2libc מאפשרת רק לקרוא לפונקציה שלמה קיימת (`system`, `mprotect`, `execve`).
+                        - אם אין פונקציה מתאימה בספריות המערכת, או אם לא ניתן להעביר פרמטרים מורכבים (כמו ב-64-ביט), ret2libc פשוט נכשל.
+                        - ה-ROP הרחיב רעיון זה: במקום לקרוא לפונקציה שלמה, שוזרים מיקרו-הוראות (Gadgets) מכל רחבי הזיכרון לבניית תוכנית חדשה לגמרי.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        במערכות רבות, אם פונקציית `system()` מופעלת מתהליך בעל הרשאות SUID, תוכנת ה-Shell (`/bin/sh` שהיא לרוב קישור ל-`bash`) מזהה ש-$rUID \neq eUID$ ומפילה אוטומטית את הרשאות ה-root (Privilege Drop), אלא אם התוקף מריץ תחילה `setuid(0)`.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ret2libc קורא ישירות לפונקציות קיימות ב-`libc` (כגון `system`). ROP הוא שכלול מודרני המפרק את הפונקציות לגאדג'טים בדידים.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 6.2.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 6.2.5: כיצד מנגנוני הגנה מודרניים כגון Intel CET (Shadow Stack) ו-Control-Flow Integrity (CFI) מחסלים מתקפות ROP בחומרה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> במשך למעלה מעשור, ROP שלט בעולם ה-Exploitation כפתרון האולטימטיבי לעקיפת DEP. בשנת 2020 שילבה אינטל במעבדי Tiger Lake/Zen3 טכנולוגיה חומרתית בשם Control-Flow Enforcement Technology (CET). כיצד מנגנון ה-Shadow Stack מחסל את שרשראות ה-ROP ברמת המעבד, ומה ההבדל בין Backward-Edge ל-Forward-Edge Protection?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לסמוך על פנקס הכתובות של המשתמש (המחסנית הרגילה, שניתנת לדריסה), המעבד מחזיק כספת סודית מוגנת בחומרה (Shadow Stack) שאף תוכנה אינה מורשית לכתוב לתוכה. בכל פעם שפונקציה נקראת, המעבד רושם את כתובת החזרה גם בפנקס וגם בכספת. ביציאה – המעבד משווה: אם הכתובת בפנקס שונה מזו שבכספת – המעבד מפוצץ את התהליך מיידית!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>הגנת קצה אחורי (Backward-Edge Protection) - Intel CET Shadow Stack:</strong>
+                        - המעבד מקצה דפי זיכרון מיוחדים ב-MMU המסומנים כ-`Shadow Stack` (מוגנים מפני כל פקודת `mov` או כתיבה רגילה, אפילו ב-Ring 0!).
+                        - בעת פקודת <code>call</code>: המעבד דוחף את כתובת החזרה הן למחסנית הרגילה ($RSP$) והן למחסנית הצללים ($SSP$ - Shadow Stack Pointer).
+                        - בעת פקודת <code>ret</code>: המעבד שולף את כתובת החזרה משתי המחסניות במקביל ומשווה:
+                          $$\text{if } [RSP] \neq [SSP] \implies \text{Control Protection Exception (\#CP)}$$
+                        - בשרשרת ROP, התוקף דורס את המחסנית הרגילה אך אינו יכול לגעת ב-Shadow Stack! בפקודת ה-`ret` הראשונה המעבד יזהה חוסר התאמה ויחסל את התהליך!
+                        2. <strong>הגנת קצה קדמי (Forward-Edge Protection) - IBT ו-CFI:</strong>
+                        - תוקפים ניסו לעקוף זאת ע''י קפיצות עקיפות (`call rax` / `jmp rbx` - מנגנון Call-Oriented Programming / JOP).
+                        - <strong>Intel CET Indirect Branch Tracking (IBT):</strong> המעבד דורש שכל יעד של קפיצה עקיפה יתחיל בהוראת מעבד מיוחדת חדשה: <code>ENDBR64</code> (End Branch 64). אם היעד מתחיל בהוראה אחרת – המעבד זורק פסיקת `#CP`.
+                        - <strong>Control-Flow Integrity (CFI - תוכנתי בקומפיילר, כגון Clang CFI):</strong> הקומפיילר ממפה גרף זרימת בקרה (CFG) חוקי ומוודא בזמן ריצה שקריאות עקיפות מתבצעות רק לפונקציות בעלות חתימת טיפוסים (Function Signature) זהה לחלוטין.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הגנת Shadow Stack פועלת רק על תוכנות שקומפלו ותומכות בה במפורש, ובמערכות הפעלה מודרניות (Windows 10/11 "Hardware-enforced Stack Protection", Linux 6.6+). קוד מדור ישן ממשיך לרוץ ללא Shadow Stack לתאימות לאחור.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: Intel CET Shadow Stack שומר עותק חומרתי בלתי ניתן לשינוי של כתובת החזרה ומשווה אותה ב-`ret`. הוא מחסל מתקפות ROP באופן מוחלט.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם ב-ROP, מבנה גאדג'טים, הסכמי קריאה ב-64-ביט, ret2libc, ומנגנון Intel CET.
+            </div>
+
+            <!-- MCQ 6.2.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מתקפת Return-Oriented Programming (ROP) מצליחה לעקוף לחלוטין את מנגנון ה-Data Execution Prevention (DEP / NX)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ROP אינו משנה את ביט ה-NX בטבלאות הדפים בחומרה בעת ההתקפה.')" class="q-option-btn">
+                        <span>משום ש-ROP מכבה את ביט ה-NX במעבד בעזרת הוראה מיוחסת של Ring 0.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ב-ROP התוקף אינו מריץ שום קוד חדש מתוך המחסנית או ה-Heap, אלא משרשר רסיסי קוד קיימים (Gadgets) הנמצאים כולם במקטעי קוד לגיטימיים ומורשים להרצה (Executable Pages)!')" class="q-option-btn">
+                        <span>משום ש-ROP אינו מזריק קוד חדש לדפי הנתונים, אלא מריץ רצפי הוראות קיימים (Gadgets) הנמצאים במקטעי קוד מורשים להרצה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ROP אינו מסתמך על תוכנת אמולציה או Java.')" class="q-option-btn">
+                        <span>משום ש-ROP פועל בתוך מכונה וירטואלית של Java שאינה כפופה ל-DEP.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DEP פועל מצוין ב-64-ביט, אך ROP עוקף אותו עקרונית.')" class="q-option-btn">
+                        <span>משום שמנגנון ה-DEP מוגבל למעבדי 32-ביט בלבד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה בין Code Injection (הזרקת קוד) ל-Code Reuse (שימוש חוזר בקוד קיים).</p>
+                        <p><strong>ניתוח מעמיק:</strong> DEP אוסר על הרצת פקודות מדפי נתונים. ב-ROP כל פקודה שנשלפת לביצוע נמצאת בקובץ ההרצה או ב-libc (דפים שבהם $NX=0$). המחסנית מכילה רק כתובות ומידע.</p>
+                        <p><strong>שורה תחתונה:</strong> ROP עושה שימוש בקוד קיים מורשה ולכן עוקף את DEP.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.2.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזו הוראת אסמבלי חייבת לסיים כל Gadget תקין בשרשרת ROP מסורתית?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פקודת jmp מעבירה לכתובת קבועה ואינה שולפת את הצעד הבא מהמחסנית.')" class="q-option-btn">
+                        <span>`jmp`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פקודת call דוחפת ערך חדש למחסנית במקום להתקדם בשרשרת.')" class="q-option-btn">
+                        <span>`call`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הוראת ret שולפת את הכתובת הבאה מראש המחסנית אל אוגר ה-RIP ומקדמת את ה-RSP, ובכך היא מהווה את מנוע הבעירה שמניע את השרשרת מגאדג''ט אחד למשנהו!')" class="q-option-btn">
+                        <span>`ret` (קוד אופקוד `0xc3`)</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פקודת nop אינה שולפת כתובת ואינה מעבירה שליטה.')" class="q-option-btn">
+                        <span>`nop`</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> תפקידו של `ret` במנגנון ה-ROP.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ללא `ret`, המעבד ימשיך לבצע את ההוראות הבאות בקוד המקורי במקום לקפוץ לגאדג'ט הבא של התוקף. ה-`ret` הוא ה"מנוע" ששואב את הכתובת הבאה מהמחסנית.</p>
+                        <p><strong>שורה תחתונה:</strong> כל גאדג'ט מסתיים ב-`ret`.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.2.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">בבניית שרשרת ROP במערכת לינוקס 64-ביט (x86-64), לאיזה אוגר נדרש לטעון את הפרמטר הראשון לפני קריאה לפונקציה `system()`?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: RAX משמש לקבלת ערך מוחזר או למספר קריאת מערכת ב-syscall, אך אינו הפרמטר הראשון בפונקציה C.')" class="q-option-btn">
+                        <span>אוגר `$RAX$`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! לפי הסכם הקריאה System V AMD64 ABI, הפרמטר הראשון מועבר באוגר RDI (והשני ב-RSI, השלישי ב-RDX). לכן תוקף חייב להשתמש בגאדג''ט pop rdi; ret כדי להעביר את כתובת המחרוזת!')" class="q-option-btn">
+                        <span>אוגר `$RDI$`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: RSI משמש לפרמטר השני בפונקציה.')" class="q-option-btn">
+                        <span>אוגר `$RSI$`</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: RBX הוא אוגר שמור שאינו משמש להעברת ארגומנטים ראשונים.')" class="q-option-btn">
+                        <span>אוגר `$RBX$`</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> הסכם קריאה בלינוקס 64-ביט (System V ABI).</p>
+                        <p><strong>ניתוח מעמיק:</strong> פונקציית `system(const char *command)` מקבלת ארגומנט יחיד. בלינוקס 64-ביט הארגומנט הראשון תמיד מושם ב-$RDI$.</p>
+                        <p><strong>שורה תחתונה:</strong> ארגומנט ראשון ב-x86-64 מועבר באוגר $RDI$.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.2.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהי פעולת "Stack Pivoting" בטכניקות ניצול ROP מתקדמות?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! Stack Pivoting הוא שינוי מלאכותי של מצביע המחסנית (RSP / ESP) כך שיצביע לאזור זיכרון מרווח יותר בשליטת התוקף (כגון ה-Heap או BSS), שבו הוכנה מראש שרשרת ROP ארוכה!')" class="q-option-btn">
+                        <span>הסטת מצביע המחסנית ($RSP$) באמצעות גאדג'ט ייעודי אל אזור זיכרון אחר (כגון ה-Heap) שבו הוטמנה שרשרת ROP ארוכה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המחסנית אינה הופכת לקוד אלא נשארת נתונים.')" class="q-option-btn">
+                        <span>הפיכת זיכרון המחסנית למערך בר-הרצה ע''י שינוי תכונות בחומרה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: היפוך סדר בתים נקרא Endianness Swapping ולא Stack Pivoting.')" class="q-option-btn">
+                        <span>היפוך סדר הבתים במחסנית מ-Little Endian ל-Big Endian.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Stack Pivoting אינו מוחק קבצי לוג.')" class="q-option-btn">
+                        <span>מחיקת כל ה-Stack Frame הקודם כדי להסתיר עקבות בפורנזיקה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> פתרון לבעיית חוסר מקום במחסנית בעת גלישה קצרה.</p>
+                        <p><strong>ניתוח מעמיק:</strong> לעיתים החוצץ מאפשר גלישה של 16 בתים בלבד מעבר ל-Saved RIP. לא ניתן להכניס שרשרת של 50 גאדג'טים לשם. התוקף מכניס גאדג'ט יחיד: `mov rsp, rax; ret` (כאשר $RAX$ מצביע ל-Heap), והמחסנית מועברת לשם.</p>
+                        <p><strong>שורה תחתונה:</strong> Stack Pivoting מחליף את כתובת ה-$RSP$ כדי להריץ ROP מאזור זיכרון מרווח.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 6.2.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד טכנולוגיית Intel CET Shadow Stack מזהה וחוסמת מתקפת ROP בזמן אמת?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Shadow Stack אינו עוסק בחיפוש חתימות של נוזקות, אלא בבדיקת כתובות חומרה.')" class="q-option-btn">
+                        <span>על ידי השוואת קוד התוכנית מול מסד נתונים של חתימות אנטי-וירוס עולמי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-Shadow Stack הוא מחסנית נפרדת המוגנת בחומרה שבה נשמרת כתובת החזרה המקורית בעת call. בפקודת ret, המעבד משווה בין הכתובת במחסנית הרגילה (שנשלטת ע''י התוקף) לכתובת ב-Shadow Stack. אם הן אינן תואמות - נזרקת שגיאת Control Protection (#CP)!')" class="q-option-btn">
+                        <span>המעבד שומר עותק מוגן חומרתית של כתובת החזרה ב-Shadow Stack בעת `call`, ובכל פקודת `ret` משווה בינה לבין הכתובת במחסנית הרגילה וזורק שגיאת `#CP` בחוסר התאמה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פקודת ret אינה מבוטלת מהמעבד.')" class="q-option-btn">
+                        <span>על ידי ביטול מוחלט של פקודת ה-`ret` בכל קובצי ה-ELF וה-PE.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הצפנה קוונטית אינה קשורה ל-Intel CET.')" class="q-option-btn">
+                        <span>על ידי הצפנה קוונטית של כל תאי ה-RAM במעבד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> אימות חומרתי של כתובות חזרה (Backward-Edge Protection).</p>
+                        <p><strong>ניתוח מעמיק:</strong> ROP מבוסס על שזירת כתובות חזרה מזויפות במחסנית. מאחר שהתוקף אינו יכול לערוך את ה-Shadow Stack (דפים ייעודיים שנחסמים לכתיבה), ההשוואה בפקודת `ret` הראשונה תכשיל את ההתקפה מידית.</p>
+                        <p><strong>שורה תחתונה:</strong> השוואה מול מחסנית הצללים המוגנת בחומרה מסכלת ROP.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
