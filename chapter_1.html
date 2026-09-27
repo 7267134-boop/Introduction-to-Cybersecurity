@@ -1,4 +1,4 @@
-﻿﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 
 <head>
@@ -15,11 +15,17 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1d4ed8',
+                        primary: '#10b981',
+                        'primary-dark': '#059669',
+                        accent: '#14b8a6',
+                        brandemerald: '#10b981',
+                        brandteal: '#14b8a6',
+                        brandmint: '#34d399',
+                        forest: '#064e3b',
                         dark: '#0f172a',
-                        darker: '#020617',
-                        codebg: '#1e293b',
-                        highlight: '#38bdf8'
+                        darker: '#06281e',
+                        codebg: '#0f172a',
+                        highlight: '#34d399'
                     },
                     fontFamily: {
                         sans: ['Heebo', 'sans-serif'],
@@ -29,35 +35,148 @@
             }
         }
     </script>
-        <!-- KaTeX Math Rendering -->
+    <!-- Theme Manager -->
+    <script src="theme-manager.js"></script>
+    <!-- KaTeX Math Rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
     <script defer src="assets/js/math_render.js"></script>
     <style>
-        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.05) 1px, transparent 0);
+            background-size: 28px 28px;
+            font-family: 'Heebo', sans-serif;
+        }
+
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
         .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
-        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
-        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
-        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
-        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
-        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
-        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
-        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Animations for Sidebar Mesh & Shimmer */
+        @keyframes silver-waves {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        .silver-waves-bg {
+            background: linear-gradient(105deg,
+                transparent 20%, rgba(255, 255, 255, 0.35) 25%, transparent 30%,
+                rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.35) 50%,
+                transparent 55%, rgba(255, 255, 255, 0.25) 70%, transparent 75%);
+            background-size: 200% 100%;
+            animation: silver-waves 3.5s linear infinite;
+        }
+
+        @keyframes green-ambient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sidebar-animated-mesh {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 25%, #f7fee7 50%, #f0fdfa 75%, #ffffff 100%);
+            background-size: 250% 250%;
+            animation: green-ambient-shift 12s ease infinite;
+        }
+
+        /* Sidebar Toggle Flap */
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 45;
+            width: 1.6rem;
+            height: 4.2rem;
+            background: linear-gradient(135deg, #f0fdf4, #d1fae5);
+            color: #047857;
+            border-radius: 0.6rem 0 0 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -3px 0 10px rgba(5, 150, 105, 0.18);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, color 0.2s;
+            border: 1px solid #6ee7b7;
+            border-right: none;
+        }
+        #sidebar-toggle-btn:hover {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #064e3b;
+        }
         body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
-        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #6ee7b7; border-radius: 0.6rem 0 0 0.6rem; }
         body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
         #sidebar-toggle-icon { transition: transform 0.3s ease; }
-            /* Interactive American Questions in Modal */
+
+        /* Green Theme Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .green-scroll::-webkit-scrollbar { width: 5px; }
+        .green-scroll::-webkit-scrollbar-track { background: transparent; }
+        .green-scroll::-webkit-scrollbar-thumb { background: #a7f3d0; border-radius: 9999px; }
+        .green-scroll::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        /* Sidebar Transitions & Navigation Buttons */
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #065f46;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .nav-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            padding-left: 2.2rem;
+            border-radius: 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1e293b;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: right;
+            line-height: 1.35;
+        }
+
+        .nav-btn:hover {
+            background: rgba(209, 250, 229, 0.6);
+            color: #065f46;
+            border-color: rgba(110, 231, 183, 0.5);
+            transform: translateX(-2px);
+        }
+
+        .nav-btn.active-nav {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+            color: #064e3b !important;
+            font-weight: 800 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+            transform: translateX(-3px);
+        }
+
+        .q-btn-hint {
+            transition: all 0.2s ease;
+        }
+        .q-btn-hint:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Interactive American Questions in Modal */
         .q-option-btn {
             display: flex;
             align-items: flex-start;
@@ -75,8 +194,8 @@
             cursor: pointer;
         }
         .q-option-btn:hover:not(:disabled) {
-            border-color: #93c5fd;
-            background-color: #f8faff;
+            border-color: #6ee7b7;
+            background-color: #f0fdf4;
             transform: translateX(-2px);
         }
         .q-option-btn.correct {
@@ -92,67 +211,66 @@
             opacity: 0.8;
             cursor: not-allowed;
         }
-        .q-btn-hint {
-            transition: all 0.2s ease;
-        }
-        .q-btn-hint:hover {
-            transform: translateY(-50%) scale(1.1);
-        }
-
     </style>
 </head>
 
 <body class="text-slate-800 h-screen flex overflow-hidden">
     <!-- Sidebar Toggle Button -->
-    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="פתיחה/סגירה של תפריט הניווט">
         <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
         </svg>
     </button>
-    <!-- Sidebar -->
-    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
-        <div class="p-6 border-b border-slate-800 bg-darker">
-            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
-            <p class="text-xs text-slate-400 mt-2">פרק 1: מבוא לאבטחת מחשבים</p>
-            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
-                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
-                </svg>
-                <span>חזרה לתפריט ראשי</span>
-                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
-                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
-                    </svg>
-                </div>
-            </a>
+
+    <!-- Sidebar with Ambient Mesh Animation -->
+    <aside class="sidebar-animated-mesh w-80 text-stone-700 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-emerald-200/80 relative overflow-hidden">
+        <!-- Ambient Mesh Overlay -->
+        <div class="absolute inset-0 silver-waves-bg opacity-30 pointer-events-none"></div>
+
+        <!-- Sidebar Header with Golden/Emerald Branding -->
+        <div class="relative z-10 p-5 border-b border-emerald-200/80 bg-white/40 backdrop-blur-md">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/90 border border-emerald-300/80 text-[11px] font-bold text-emerald-900 mb-2 shadow-xs">
+                <span>🛡️</span>
+                <span>20904 · האוניברסיטה הפתוחה</span>
+            </div>
+            <h1 class="text-2xl font-black text-stone-900 tracking-tight leading-tight">
+                אבטחת<br><span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">המרחב המקוון</span>
+            </h1>
+            <p class="text-xs text-stone-600 mt-2 font-medium leading-relaxed">פרק 1: מבוא לאבטחת מחשבים</p>
         </div>
-        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
-            <div class="nav-group">
-                <div class="nav-group-title">תוכן העניינים</div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-cia')" id="btn-tab-cia" class="nav-btn active-nav"><span>🔺 1. עקרונות אבטחת מידע</span></button>
-                    <button onclick="showQuestions('tab-cia', '🔺 1. עקרונות אבטחת מידע', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-threats')" id="btn-tab-threats" class="nav-btn"><span>⚔️ 2. איומים ותקיפות</span></button>
-                    <button onclick="showQuestions('tab-threats', '⚔️ 2. איומים ותקיפות', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-standards')" id="btn-tab-standards" class="nav-btn"><span>📜 3. תקנים וניהול</span></button>
-                    <button onclick="showQuestions('tab-standards', '📜 3. תקנים וניהול', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-privacy')" id="btn-tab-privacy" class="nav-btn"><span>🕵️ 4. פרטיות ומערכות אינטרנט</span></button>
-                    <button onclick="showQuestions('tab-privacy', '🕵️ 4. פרטיות ומערכות אינטרנט', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
+
+        <!-- Navigation Links List -->
+        <div class="relative z-10 flex-1 overflow-y-auto green-scroll p-3 space-y-1">
+            <div class="nav-group-title">תוכן העניינים</div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-cia')" id="btn-tab-cia" class="nav-btn active-nav"><span>🔺 1. עקרונות אבטחת מידע</span></button>
+                <button onclick="showQuestions('tab-cia', '🔺 1. עקרונות אבטחת מידע', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+            </div>
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-threats')" id="btn-tab-threats" class="nav-btn"><span>⚔️ 2. איומים ותקיפות</span></button>
+                <button onclick="showQuestions('tab-threats', '⚔️ 2. איומים ותקיפות', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+            </div>
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-standards')" id="btn-tab-standards" class="nav-btn"><span>📜 3. תקנים וניהול</span></button>
+                <button onclick="showQuestions('tab-standards', '📜 3. תקנים וניהול', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+            </div>
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-privacy')" id="btn-tab-privacy" class="nav-btn"><span>🕵️ 4. פרטיות ומערכות אינטרנט</span></button>
+                <button onclick="showQuestions('tab-privacy', '🕵️ 4. פרטיות ומערכות אינטרנט', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
             </div>
         </div>
-        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
-            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_2.html">
-                <span>הבא</span>
-                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
-                </svg>
+
+        <!-- Sidebar Footer: Compact Chapter Navigation & Main Menu Buttons -->
+        <div class="relative z-10 p-2.5 border-t border-emerald-200/70 bg-white/50 backdrop-blur-md space-y-1.5 mt-auto">
+            <a href="chapter_2.html" class="relative overflow-hidden w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-emerald-100 via-emerald-50 to-teal-100 hover:from-emerald-200 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center gap-1 group border border-emerald-300/80 text-center">
+                <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                <span class="relative z-10">לפרק הבא</span>
+                <span class="relative z-10 transform group-hover:-translate-x-0.5 transition-transform font-mono text-xs">←</span>
+            </a>
+            <a href="index.html" class="relative overflow-hidden w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-emerald-50 via-white to-teal-50 hover:from-emerald-100 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center border border-emerald-300/80 text-center">
+                <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                <span class="relative z-10">בחזרה לתפריט הראשי</span>
             </a>
         </div>
     </aside>
@@ -164,49 +282,49 @@
             <!-- TAB: CIA -->
             <section id="tab-cia" class="tab-content active">
                 <!-- THE BIG PICTURE / COURSE JOURNEY MAP -->
-                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/40 rounded-3xl p-8 mb-10 shadow-2xl text-white relative overflow-hidden">
-                    <div class="flex items-center gap-3 mb-4 border-b border-indigo-800/60 pb-4">
+                <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-8 mb-10 shadow-2xl text-white relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-4 border-b border-emerald-800/60 pb-4">
                         <span class="text-3xl">🗺️</span>
                         <div>
-                            <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-indigo-200 to-amber-300">
+                            <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-lime-200">
                                 התמונה הגדולה: מפת המסע של הקורס
                             </h3>
-                            <p class="text-xs text-indigo-300 mt-1">איך שמונת פרקי הקורס מתחברים לסיפור הגנה שלם אחד</p>
+                            <p class="text-xs text-emerald-300 mt-1">איך שמונת פרקי הקורס מתחברים לסיפור הגנה שלם אחד</p>
                         </div>
                     </div>
                     <p class="text-slate-300 leading-relaxed text-sm mb-6">
                         אבטחת המרחב המקוון אינה אוסף של נושאים מנותקים – אלא <strong>סיפור מתח מתמשך</strong> של מאבק בין תוקף ומגן. כל פרק בקורס נולד כמענה מדויק לסדק או לאתגר שהפרק הקודם הציף:
                     </p>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-blue-500/40 shadow-sm">
-                            <span class="text-blue-400 font-bold block mb-1">📍 פרק 1: שדה הקרב</span>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
+                            <span class="text-emerald-400 font-bold block mb-1">📍 פרק 1: שדה הקרב</span>
                             <span class="text-slate-300">הגדרת היעדים: מה מגינים? (משולש ה-CIA), מי תוקף, ואיך מנהלים סיכונים.</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-purple-500/40 shadow-sm">
-                            <span class="text-purple-400 font-bold block mb-1">🔐 פרק 2: המגן המתמטי</span>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-teal-500/40 shadow-sm">
+                            <span class="text-teal-400 font-bold block mb-1">🔐 פרק 2: המגן המתמטי</span>
                             <span class="text-slate-300">קריפטוגרפיה: איך מעבירים מידע סודי מבלי שאיש יוכל להאזין לו או לשנותו?</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
                             <span class="text-emerald-400 font-bold block mb-1">🪪 פרק 3: שער הכניסה</span>
                             <span class="text-slate-300">אימות זהות (Authentication): מפתח הוא רק ביטים – מי עומד פיזית מאחורי המקלדת?</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-amber-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-amber-500/40 shadow-sm">
                             <span class="text-amber-400 font-bold block mb-1">🚪 פרק 4: השומר הפנימי</span>
                             <span class="text-slate-300">בקרת גישה (Authorization): אימתנו מי אתה – מה בכלל מותר לך לראות ולבצע?</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-cyan-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-cyan-500/40 shadow-sm">
                             <span class="text-cyan-400 font-bold block mb-1">💻 פרק 5: הבסיס הפיזי</span>
                             <span class="text-slate-300">הגנה במערכות הפעלה: מי אוכף את ההרשאות הללו בחומרה, בלינוקס וב-Windows?</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-rose-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-rose-500/40 shadow-sm">
                             <span class="text-rose-400 font-bold block mb-1">💥 פרק 6: הסדק בחומה</span>
                             <span class="text-slate-300">פגיעות תוכנה (Vulnerabilities): מה קורה כשהתוכניות שרצות בקרנל מכילות באגי זיכרון?</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-red-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-red-500/40 shadow-sm">
                             <span class="text-red-400 font-bold block mb-1">🦠 פרק 7: הנשק האוטונומי</span>
                             <span class="text-slate-300">תוכנות זדוניות (Malware): וירוסים, תולעים וכופרות שחיים ומשתכפלים במערכת.</span>
                         </div>
-                        <div class="bg-slate-800/80 p-4 rounded-xl border border-teal-500/40 shadow-sm">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-teal-500/40 shadow-sm">
                             <span class="text-teal-400 font-bold block mb-1">🌐 פרק 8: שדה הקרב הגלובלי</span>
                             <span class="text-slate-300">רשתות ואינטרנט: חומות אש, IDS, הצפות DoS, מנהרות IPsec ו-TLS עולמי.</span>
                         </div>
@@ -1082,7 +1200,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </a>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-threats')">
+                    <button class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" onclick="showTab('tab-threats')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -2124,7 +2242,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-standards')">
+                    <button class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" onclick="showTab('tab-standards')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -3395,7 +3513,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-privacy')">
+                    <button class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" onclick="showTab('tab-privacy')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -3800,7 +3918,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <a class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" href="chapter_2.html">
+                    <a class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" href="chapter_2.html">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </a>
@@ -5260,7 +5378,7 @@
             <!-- Modal Header -->
             <div class="px-6 py-4.5 border-b border-slate-200 bg-white flex items-center justify-between shadow-sm shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 font-black text-lg shadow-sm">❓</div>
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 font-black text-lg shadow-sm">❓</div>
                     <div>
                         <h3 id="modal-title" class="text-base md:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
                             <span id="modal-section-name">שאלות מנחות ותרגול</span>
@@ -5276,7 +5394,7 @@
             <div class="px-6 pt-3 pb-3 bg-slate-50/80 border-b border-slate-200 flex justify-center shrink-0">
                 <div class="flex p-1 bg-slate-200/80 rounded-2xl w-full max-w-md shadow-inner">
                     <button id="modal-tab-btn-open" onclick="switchModalTab('open')"
-                        class="flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-blue-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer">
+                        class="flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-700 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer">
                         <span>📝</span>
                         <span>שאלות פתוחות להעמקה</span>
                     </button>
@@ -5334,12 +5452,12 @@
             if (!btnOpen || !btnMcq || !secOpen || !secMcq) return;
 
             if (tabType === 'open') {
-                btnOpen.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-blue-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
+                btnOpen.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-700 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
                 btnMcq.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer';
                 secOpen.classList.remove('hidden');
                 secMcq.classList.add('hidden');
             } else {
-                btnMcq.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-blue-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
+                btnMcq.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-700 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
                 btnOpen.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer';
                 secMcq.classList.remove('hidden');
                 secOpen.classList.add('hidden');

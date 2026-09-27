@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -13,11 +13,17 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1d4ed8',
+                        primary: '#10b981',
+                        'primary-dark': '#059669',
+                        accent: '#14b8a6',
+                        brandemerald: '#10b981',
+                        brandteal: '#14b8a6',
+                        brandmint: '#34d399',
+                        forest: '#064e3b',
                         dark: '#0f172a',
-                        darker: '#020617',
-                        codebg: '#1e293b',
-                        highlight: '#38bdf8'
+                        darker: '#06281e',
+                        codebg: '#0f172a',
+                        highlight: '#34d399'
                     },
                     fontFamily: {
                         sans: ['Heebo', 'sans-serif'],
@@ -27,35 +33,148 @@
             }
         }
     </script>
+    <!-- Theme Manager -->
+    <script src="theme-manager.js"></script>
     <!-- KaTeX for Math Rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
     <script defer src="assets/js/math_render.js"></script>
     <style>
-        body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.05) 1px, transparent 0);
+            background-size: 28px 28px;
+            font-family: 'Heebo', sans-serif;
+        }
+
         .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
         .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
-        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.75rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
-        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
-        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
-        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
-        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
-        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
-        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Animations for Sidebar Mesh & Shimmer */
+        @keyframes silver-waves {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        .silver-waves-bg {
+            background: linear-gradient(105deg,
+                transparent 20%, rgba(255, 255, 255, 0.35) 25%, transparent 30%,
+                rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.35) 50%,
+                transparent 55%, rgba(255, 255, 255, 0.25) 70%, transparent 75%);
+            background-size: 200% 100%;
+            animation: silver-waves 3.5s linear infinite;
+        }
+
+        @keyframes green-ambient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sidebar-animated-mesh {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 25%, #f7fee7 50%, #f0fdfa 75%, #ffffff 100%);
+            background-size: 250% 250%;
+            animation: green-ambient-shift 12s ease infinite;
+        }
+
+        /* Sidebar Toggle Flap */
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 45;
+            width: 1.6rem;
+            height: 4.2rem;
+            background: linear-gradient(135deg, #f0fdf4, #d1fae5);
+            color: #047857;
+            border-radius: 0.6rem 0 0 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -3px 0 10px rgba(5, 150, 105, 0.18);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, color 0.2s;
+            border: 1px solid #6ee7b7;
+            border-right: none;
+        }
+        #sidebar-toggle-btn:hover {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #064e3b;
+        }
         body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
-        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #6ee7b7; border-radius: 0.6rem 0 0 0.6rem; }
         body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
         #sidebar-toggle-icon { transition: transform 0.3s ease; }
-            /* Interactive American Questions in Modal */
+
+        /* Green Theme Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .green-scroll::-webkit-scrollbar { width: 5px; }
+        .green-scroll::-webkit-scrollbar-track { background: transparent; }
+        .green-scroll::-webkit-scrollbar-thumb { background: #a7f3d0; border-radius: 9999px; }
+        .green-scroll::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        /* Sidebar Transitions & Navigation Buttons */
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #065f46;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .nav-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            padding-left: 2.2rem;
+            border-radius: 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1e293b;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: right;
+            line-height: 1.35;
+        }
+
+        .nav-btn:hover {
+            background: rgba(209, 250, 229, 0.6);
+            color: #065f46;
+            border-color: rgba(110, 231, 183, 0.5);
+            transform: translateX(-2px);
+        }
+
+        .nav-btn.active-nav {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+            color: #064e3b !important;
+            font-weight: 800 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+            transform: translateX(-3px);
+        }
+
+        .q-btn-hint {
+            transition: all 0.2s ease;
+        }
+        .q-btn-hint:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Interactive American Questions in Modal */
         .q-option-btn {
             display: flex;
             align-items: flex-start;
@@ -73,8 +192,8 @@
             cursor: pointer;
         }
         .q-option-btn:hover:not(:disabled) {
-            border-color: #93c5fd;
-            background-color: #f8faff;
+            border-color: #6ee7b7;
+            background-color: #f0fdf4;
             transform: translateX(-2px);
         }
         .q-option-btn.correct {
@@ -90,13 +209,6 @@
             opacity: 0.8;
             cursor: not-allowed;
         }
-        .q-btn-hint {
-            transition: all 0.2s ease;
-        }
-        .q-btn-hint:hover {
-            transform: translateY(-50%) scale(1.1);
-        }
-
     </style>
 </head>
 <body class="text-slate-800 h-screen flex overflow-hidden">
@@ -107,56 +219,85 @@
         </svg>
     </button>
     
-    <!-- Sidebar -->
-    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
-        <div class="p-6 border-b border-slate-800 bg-darker">
-            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
-            <p class="text-xs text-slate-400 mt-2">פרק 8: הגנה ברשתות תקשורת ובאינטרנט</p>
-            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
-                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
-                </svg>
+    <!-- Sidebar with Ambient Mesh Animation -->
+    <aside class="sidebar-animated-mesh w-80 text-stone-700 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-emerald-200/80 relative overflow-hidden">
+        <!-- Ambient Mesh Overlay -->
+        <div class="absolute inset-0 silver-waves-bg opacity-30 pointer-events-none"></div>
+
+        <!-- Sidebar Header with Golden/Emerald Branding -->
+        <div class="relative z-10 p-5 border-b border-emerald-200/80 bg-white/40 backdrop-blur-md">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/90 border border-emerald-300/80 text-[11px] font-bold text-emerald-900 mb-2 shadow-xs">
+                <span>🛡️</span>
+                <span>20904 · האוניברסיטה הפתוחה</span>
+            </div>
+            <h1 class="text-2xl font-black text-stone-900 tracking-tight leading-tight">
+                אבטחת<br><span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">המרחב המקוון</span>
+            </h1>
+            <p class="text-xs text-stone-600 mt-2 font-medium leading-relaxed">פרק 8: הגנה ברשתות תקשורת ובאינטרנט</p>
+            <a href="index.html" class="mt-3.5 group relative overflow-hidden flex items-center justify-between px-3 py-2 bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 rounded-xl transition-all text-emerald-950 font-bold text-[11px] shadow-xs">
+                <span class="text-emerald-700 font-mono text-xs group-hover:-translate-x-1 transition-transform">←</span>
                 <span>חזרה לתפריט ראשי</span>
-                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
-                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
-                    </svg>
-                </div>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             </a>
         </div>
-        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
-            <div class="nav-group">
-                <div class="nav-group-title">תוכן העניינים</div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-dos')" id="btn-tab-dos" class="nav-btn active-nav"><span>💥 8.1 מתקפות מניעת שירות (DoS/DDoS)</span></button>
-                    <button onclick="showQuestions('tab-dos', '💥 8.1 מתקפות מניעת שירות (DoS/DDoS)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-ids')" id="btn-tab-ids" class="nav-btn"><span>👁️ 8.2 מערכות גילוי חדירות (IDS)</span></button>
-                    <button onclick="showQuestions('tab-ids', '👁️ 8.2 מערכות גילוי חדירות (IDS)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-firewall')" id="btn-tab-firewall" class="nav-btn"><span>🧱 8.3 חומות אש (Firewalls & WAF)</span></button>
-                    <button onclick="showQuestions('tab-firewall', '🧱 8.3 חומות אש (Firewalls & WAF)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-ipsec')" id="btn-tab-ipsec" class="nav-btn"><span>🔒 8.4 שכבות 2-3: רשתות אלחוטיות ו-IPsec</span></button>
-                    <button onclick="showQuestions('tab-ipsec', '🔒 8.4 שכבות 2-3: רשתות אלחוטיות ו-IPsec', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
-                                <div class="relative group/nav mb-1">
-                    <button onclick="showTab('tab-transport-app')" id="btn-tab-transport-app" class="nav-btn"><span>🌐 8.5 תשתיות ואפליקציה: DNS, TLS ו-PGP</span></button>
-                    <button onclick="showQuestions('tab-transport-app', '🌐 8.5 תשתיות ואפליקציה: DNS, TLS ו-PGP', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-blue-500/20 hover:bg-blue-500 text-blue-300 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-blue-400/30 shadow-sm cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
-                </div>
+
+        <!-- Navigation items -->
+        <div class="flex-1 overflow-y-auto green-scroll p-3.5 space-y-1 relative z-10">
+            <div class="nav-group-title">תוכן העניינים</div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-dos')" id="btn-tab-dos" class="nav-btn active-nav">
+                    <span>💥 8.1 מתקפות מניעת שירות (DoS/DDoS)</span>
+                </button>
+                <button onclick="showQuestions('tab-dos', '💥 8.1 מתקפות מניעת שירות (DoS/DDoS)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-ids')" id="btn-tab-ids" class="nav-btn">
+                    <span>👁️ 8.2 מערכות גילוי חדירות (IDS)</span>
+                </button>
+                <button onclick="showQuestions('tab-ids', '👁️ 8.2 מערכות גילוי חדירות (IDS)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-firewall')" id="btn-tab-firewall" class="nav-btn">
+                    <span>🧱 8.3 חומות אש (Firewalls & WAF)</span>
+                </button>
+                <button onclick="showQuestions('tab-firewall', '🧱 8.3 חומות אש (Firewalls & WAF)', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-ipsec')" id="btn-tab-ipsec" class="nav-btn">
+                    <span>🔒 8.4 שכבות 2-3: רשתות אלחוטיות ו-IPsec</span>
+                </button>
+                <button onclick="showQuestions('tab-ipsec', '🔒 8.4 שכבות 2-3: רשתות אלחוטיות ו-IPsec', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-transport-app')" id="btn-tab-transport-app" class="nav-btn">
+                    <span>🌐 8.5 תשתיות ואפליקציה: DNS, TLS ו-PGP</span>
+                </button>
+                <button onclick="showQuestions('tab-transport-app', '🌐 8.5 תשתיות ואפליקציה: DNS, TLS ו-PGP', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">❓</button>
             </div>
         </div>
-        <!-- Bottom Strips -->
-        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
-            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_7.html">
-                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                <span>הקודם</span>
-            </a>
-            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-400 font-bold text-[11px] shadow-sm cursor-default">
-                <span>הבא</span>
+
+        <!-- Sidebar Navigation Buttons Bottom Bar (Last Chapter) -->
+        <div class="relative z-10 p-2.5 border-t border-emerald-200/70 bg-white/50 backdrop-blur-md space-y-1.5 mt-auto">
+            <div class="flex gap-1.5">
+                <a href="chapter_7.html" class="relative overflow-hidden flex-1 py-1.5 px-2 rounded-lg bg-gradient-to-r from-emerald-100 via-emerald-50 to-teal-100 hover:from-emerald-200 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center gap-1 group border border-emerald-300/80 text-center">
+                    <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                    <span class="relative z-10 font-mono text-xs transform group-hover:translate-x-0.5 transition-transform">→</span>
+                    <span class="relative z-10">לפרק הקודם</span>
+                </a>
+                <a href="index.html" class="relative overflow-hidden flex-1 py-1.5 px-2 rounded-lg bg-gradient-to-r from-emerald-100 via-emerald-50 to-teal-100 hover:from-emerald-200 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center gap-1 group border border-emerald-300/80 text-center">
+                    <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                    <span class="relative z-10">לתפריט הראשי</span>
+                    <span class="relative z-10 font-mono text-xs">🏠</span>
+                </a>
+            </div>
+            <a href="index.html" class="relative overflow-hidden w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-emerald-50 via-white to-teal-50 hover:from-emerald-100 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center border border-emerald-300/80 text-center">
+                <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                <span class="relative z-10">🎉 סיום הקורס - חזרה לתפריט הראשי</span>
             </a>
         </div>
     </aside>
@@ -169,8 +310,8 @@
             <section id="tab-dos" class="tab-content active animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
                     <header class="mb-8 border-b pb-6">
-                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
-                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.1</span>
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.1</span>
                             <span>המתקפה על הזמינות</span>
                         </div>
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מתקפות מניעת שירות (Denial of Service - DoS/DDoS)</h2>
@@ -178,10 +319,10 @@
                     </header>
 
                     <!-- Big Picture Narrative Connection: From Chapters 5-7 to Chapter 8 -->
-                    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                    <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
                         <div class="flex items-center gap-3 mb-3">
                             <span class="text-2xl">🗺️</span>
-                            <h3 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-200 to-cyan-300">
+                            <h3 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-100">
                                 התמונה הגדולה: איך הגענו לכאן מפרקים 5–7?
                             </h3>
                         </div>
@@ -196,8 +337,8 @@
                     </div>
 
                     <!-- Motivation Section -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
-                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                    <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border-r-4 border-emerald-500 p-6 rounded-l-2xl mb-8 shadow-xs">
+                        <h3 class="font-extrabold text-emerald-950 text-xl mb-2 flex items-center gap-2">
                             <span>🎯</span> מוטיבציה: כשהתוקף אינו רוצה לגנוב דבר – אלא רק להרוס
                         </h3>
                         <p class="text-slate-700 leading-relaxed text-base">
@@ -378,7 +519,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </a>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-ids')">
+                    <button class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-700 hover:to-teal-700 flex items-center gap-2 transition-all shadow-md hover:shadow-emerald-500/20" onclick="showTab('tab-ids')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -389,8 +530,8 @@
             <section id="tab-ids" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
                     <header class="mb-8 border-b pb-6">
-                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
-                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.2</span>
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.2</span>
                             <span>עיני הנץ של הרשת</span>
                         </div>
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">מערכות גילוי חדירות (Intrusion Detection Systems - IDS)</h2>
@@ -398,8 +539,8 @@
                     </header>
 
                     <!-- Motivation Section -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
-                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                    <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border-r-4 border-emerald-500 p-6 rounded-l-2xl mb-8 shadow-xs">
+                        <h3 class="font-extrabold text-emerald-950 text-xl mb-2 flex items-center gap-2">
                             <span>🎯</span> מוטיבציה: חומת האש אישרה את החבילה – מי בודק מה יש בתוכה?
                         </h3>
                         <p class="text-slate-700 leading-relaxed text-base">
@@ -580,7 +721,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-firewall')">
+                    <button class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-700 hover:to-teal-700 flex items-center gap-2 transition-all shadow-md hover:shadow-emerald-500/20" onclick="showTab('tab-firewall')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -591,8 +732,8 @@
             <section id="tab-firewall" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
                     <header class="mb-8 border-b pb-6">
-                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
-                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.3</span>
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.3</span>
                             <span>שומרי הסף של הרשת</span>
                         </div>
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">חומות אש (Firewalls): סינון סטטי, מבוסס מצב ו-WAF</h2>
@@ -600,8 +741,8 @@
                     </header>
 
                     <!-- Motivation Section -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
-                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                    <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border-r-4 border-emerald-500 p-6 rounded-l-2xl mb-8 shadow-xs">
+                        <h3 class="font-extrabold text-emerald-950 text-xl mb-2 flex items-center gap-2">
                             <span>🎯</span> מוטיבציה: כיצד לבודד את הרשת הפנימית מהאינטרנט העוין?
                         </h3>
                         <p class="text-slate-700 leading-relaxed text-base">
@@ -760,7 +901,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-ipsec')">
+                    <button class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-700 hover:to-teal-700 flex items-center gap-2 transition-all shadow-md hover:shadow-emerald-500/20" onclick="showTab('tab-ipsec')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -771,8 +912,8 @@
             <section id="tab-ipsec" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
                     <header class="mb-8 border-b pb-6">
-                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
-                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.4</span>
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.4</span>
                             <span>שכבות 2 ו-3 (קישור ורשת)</span>
                         </div>
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">אבטחה בשכבות הקישור והרשת: רשתות אלחוטיות (L2) ו-IPsec (L3)</h2>
@@ -780,8 +921,8 @@
                     </header>
 
                     <!-- Motivation Section -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
-                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                    <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border-r-4 border-emerald-500 p-6 rounded-l-2xl mb-8 shadow-xs">
+                        <h3 class="font-extrabold text-emerald-950 text-xl mb-2 flex items-center gap-2">
                             <span>🎯</span> מוטיבציה: להצפין הכל באופן שקוף לחלוטין למשתמש
                         </h3>
                         <p class="text-slate-700 leading-relaxed text-base">
@@ -1159,7 +1300,7 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-transport-app')">
+                    <button class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-700 hover:to-teal-700 flex items-center gap-2 transition-all shadow-md hover:shadow-emerald-500/20" onclick="showTab('tab-transport-app')">
                         <span>הבא</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                     </button>
@@ -1170,8 +1311,8 @@
             <section id="tab-transport-app" class="tab-content animate-fade-in">
                 <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
                     <header class="mb-8 border-b pb-6">
-                        <div class="flex items-center gap-3 text-sm font-bold text-blue-600 mb-2">
-                            <span class="bg-blue-100 text-blue-700 py-1 px-3 rounded-full">פרק 8 • סעיף 8.5</span>
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.5</span>
                             <span>תשתיות ואפליקציה</span>
                         </div>
                         <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">תשתיות אינטרנט ושכבות עליונות: DNS, TLS ו-PGP</h2>
@@ -1179,8 +1320,8 @@
                     </header>
 
                     <!-- Motivation Section -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-r-4 border-blue-600 p-6 rounded-l-2xl mb-8 shadow-sm">
-                        <h3 class="font-extrabold text-blue-950 text-xl mb-2 flex items-center gap-2">
+                    <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border-r-4 border-emerald-500 p-6 rounded-l-2xl mb-8 shadow-xs">
+                        <h3 class="font-extrabold text-emerald-950 text-xl mb-2 flex items-center gap-2">
                             <span>🎯</span> מוטיבציה: איך להבטיח שגם אם המפתח ייגנב בעוד שנה – התקשורת של היום תישאר סודית?
                         </h3>
                         <p class="text-slate-700 leading-relaxed text-base">
@@ -1606,13 +1747,13 @@
                     </div>
 
                     <!-- Course Completion Banner -->
-                    <div class="mt-12 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-3xl p-8 shadow-xl text-center">
+                    <div class="mt-12 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-3xl p-8 shadow-xl text-center">
                         <span class="text-5xl block mb-3">🎓</span>
                         <h3 class="text-3xl font-black mb-2">ברכות! השלמתם את כל 8 פרקי הקורס!</h3>
-                        <p class="text-blue-100 max-w-2xl mx-auto text-base leading-relaxed mb-6">
-                            עברתם בהצלחה על כלל מושגי היסוד, הכלים הקריפטוגרפיים, בקרת הגישה, הגנת מערכות ההפעלה, פגיעויות התוכנה, הנוזקות, וההגנה ברשתות תקשורת ובאינטרנט של קורס מבוא לאבטחת המרחב המקוון (20940).
+                        <p class="text-emerald-100 max-w-2xl mx-auto text-base leading-relaxed mb-6">
+                            עברתם בהצלחה על כלל מושגי היסוד, הכלים הקריפטוגרפיים, בקרת הגישה, הגנת מערכות ההפעלה, פגיעויות התוכנה, הנוזקות, וההגנה ברשתות תקשורת ובאינטרנט של קורס מבוא לאבטחת המרחב המקוון (20904).
                         </p>
-                        <a href="index.html" class="inline-block px-8 py-3 bg-white text-blue-700 font-extrabold rounded-2xl hover:bg-blue-50 transition-all shadow-md">
+                        <a href="index.html" class="inline-block px-8 py-3 bg-white text-emerald-800 font-extrabold rounded-2xl hover:bg-emerald-50 transition-all shadow-md">
                             חזרה למרכז הלמידה הראשי
                         </a>
                     </div>
@@ -1625,8 +1766,8 @@
                         <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
                         <span>הקודם</span>
                     </button>
-                    <a class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center gap-2 transition-all shadow-md" href="index.html">
-                        <span>הבא</span>
+                    <a class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-700 hover:to-teal-700 flex items-center gap-2 transition-all shadow-md hover:shadow-emerald-500/20" href="index.html">
+                        <span>סיום הקורס וחזרה לתפריט 🎓</span>
                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
                     </a>
                 </div>

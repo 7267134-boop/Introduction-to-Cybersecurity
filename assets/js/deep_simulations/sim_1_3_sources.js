@@ -155,10 +155,10 @@
                         <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-amber-400 border border-amber-500/30">
                             <i class="fas fa-dollar-sign mr-2"></i> תקציב: <span id="src-money">15,000</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-blue-400 border border-blue-500/30">
+                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-teal-400 border border-teal-500/30">
                             <i class="fas fa-star mr-2"></i> מוניטין: <span id="src-rep">100</span>%
                         </div>
-                        <button id="src-btn-toggle" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg">
+                        <button id="src-btn-toggle" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg shadow-emerald-950/50">
                             התחל משמרת <i class="fas fa-play ml-2"></i>
                         </button>
                     </div>
@@ -195,7 +195,7 @@
 
                     <!-- Middle: Defenses & Upgrades -->
                     <div class="lg:col-span-4 glass-panel rounded-xl p-5 flex flex-col">
-                        <h4 class="font-bold text-white mb-4 border-b border-slate-700 pb-2"><i class="fas fa-shield-alt text-blue-400 ml-2"></i> מערכי הגנה</h4>
+                        <h4 class="font-bold text-white mb-4 border-b border-slate-700 pb-2"><i class="fas fa-shield-alt text-emerald-400 ml-2"></i> מערכי הגנה</h4>
                         <div class="text-[10px] text-slate-400 mb-4">בחר את השכבות המתאימות כדי לחסום את 4 סוגי התקיפות: פנימי/חיצוני, אקטיבי/פאסיבי.</div>
                         
                         <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-3" id="src-upgrades">
@@ -236,7 +236,7 @@
                         <div class="font-bold text-emerald-400" id="src-modal-defense"><i class="fas fa-shield-alt ml-2"></i>שם ההגנה</div>
                     </div>
                     
-                    <button class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold" onclick="document.getElementById('src-modal').classList.add('hidden')">סגור חלונית</button>
+                    <button class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition-colors" onclick="document.getElementById('src-modal').classList.add('hidden')">סגור חלונית</button>
                 </div>
             </div>
         `;
@@ -274,7 +274,7 @@
             const isMaxed = level >= 3;
             
             const btnClass = isMaxed ? 'bg-slate-800 border-emerald-500/50 opacity-80' :
-                             canAfford ? 'bg-slate-800 border-slate-600 hover:border-blue-400 cursor-pointer' :
+                             canAfford ? 'bg-slate-800 border-slate-600 hover:border-emerald-400 cursor-pointer' :
                              'bg-slate-800 border-rose-900/50 opacity-60';
 
             const el = document.createElement('div');
@@ -286,13 +286,13 @@
                             <i class="fas ${upg.icon}"></i>
                         </div>
                         <div>
-                            <div class="font-bold text-sm text-white">${upg.name} <span class="text-xs text-blue-400 ml-1">רמה ${level}</span></div>
+                            <div class="font-bold text-sm text-white">${upg.name} <span class="text-xs text-emerald-400 ml-1">רמה ${level}</span></div>
                             <div class="text-[10px] text-slate-400 leading-tight mt-1 max-w-[200px]">${upg.desc}</div>
                         </div>
                     </div>
                     <div class="text-left flex flex-col justify-center h-full">
                         ${isMaxed ? '<span class="text-xs font-bold text-emerald-500">מקסימום</span>' :
-                          `<button class="px-3 py-1 rounded bg-blue-600/20 text-blue-400 text-xs font-bold border border-blue-500/30 hover:bg-blue-600 hover:text-white transition-colors" ${!canAfford ? 'disabled' : ''}>
+                          `<button class="px-3 py-1 rounded bg-emerald-600/20 text-emerald-400 text-xs font-bold border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition-colors" ${!canAfford ? 'disabled' : ''}>
                                 $${cost.toLocaleString()} <i class="fas fa-arrow-up"></i>
                            </button>`
                         }
@@ -559,7 +559,7 @@
         if (type === 'error') color = 'text-rose-500 font-bold';
         if (type === 'success') color = 'text-emerald-400';
         if (type === 'warn') color = 'text-amber-400';
-        if (type === 'sys') color = 'text-blue-400';
+        if (type === 'sys') color = 'text-teal-400';
 
         const el = document.createElement('div');
         el.className = `${color} mb-1`;

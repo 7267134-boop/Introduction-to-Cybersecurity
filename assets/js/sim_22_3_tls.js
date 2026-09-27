@@ -107,9 +107,9 @@ class TLSSimulator {
         btn.style.fontWeight = 'bold';
         btn.style.transition = 'all 0.3s';
         if (isActive) {
-            btn.style.background = '#2563eb';
+            btn.style.background = '#059669';
             btn.style.color = '#fff';
-            btn.style.boxShadow = '0 0 15px rgba(37, 99, 235, 0.5)';
+            btn.style.boxShadow = '0 0 15px rgba(16, 185, 129, 0.5)';
         } else {
             btn.style.background = 'rgba(255,255,255,0.05)';
             btn.style.color = '#94a3b8';
@@ -152,7 +152,7 @@ class TLSSimulator {
         this.clientBox.style.transition = 'all 0.3s ease';
 
         this.clientBox.innerHTML = `
-            <h4 style="color: #60a5fa; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin: 0 0 15px 0;">
+            <h4 style="color: #34d399; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin: 0 0 15px 0;">
                 <i class="fas fa-desktop"></i> לקוח (דפדפן)
             </h4>
             <div id="tls-client-log" style="height: 180px; overflow-y: auto; font-size: 0.8rem; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;"></div>
@@ -231,13 +231,13 @@ class TLSSimulator {
         this.packet.style.left = '10%';
         this.packet.style.transform = 'translate(-50%, -50%)';
         this.packet.style.opacity = '0';
-        this.packet.style.background = '#2563eb';
+        this.packet.style.background = '#059669';
         this.packet.style.color = '#fff';
         this.packet.style.padding = '5px 10px';
         this.packet.style.borderRadius = '20px';
         this.packet.style.fontSize = '0.75rem';
         this.packet.style.fontWeight = 'bold';
-        this.packet.style.boxShadow = '0 0 10px rgba(37,99,235,0.5)';
+        this.packet.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.5)';
         this.packet.style.zIndex = '10';
         this.packet.style.transition = 'left 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease';
         this.channelBox.appendChild(this.packet);
@@ -407,9 +407,9 @@ class TLSSimulator {
 
         try {
             this.setStatus('שלב 1: Client Hello');
-            this.logMsg('tls-client-log', 'שולח Client Hello', '#60a5fa');
+            this.logMsg('tls-client-log', 'שולח Client Hello', '#34d399');
             this.logMsg('tls-client-log', 'הצעת אלגוריתמים (Cipher Suites)', '#cbd5e1');
-            await this.animatePacket('Client Hello', 'c2s', '#3b82f6');
+            await this.animatePacket('Client Hello', 'c2s', '#10b981');
             this.logMsg('tls-server-log', 'התקבל Client Hello', '#34d399');
             
             this.setStatus('שלב 2: Server Hello + Certificate');

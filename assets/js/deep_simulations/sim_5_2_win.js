@@ -49,10 +49,10 @@
                 <style>
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     .win-btn { padding: 8px 16px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: all 0.2s; border: 1px solid; }
-                    .win-btn.btn-login { background: #0284c7; border-color: #0369a1; color: white; }
-                    .win-btn.btn-login:hover { background: #0369a1; }
+                    .win-btn.btn-login { background: #059669; border-color: #047857; color: white; }
+                    .win-btn.btn-login:hover { background: #047857; }
                     
-                    .access-token { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #3b82f6; border-radius: 12px; padding: 15px; box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); transform: scale(0.9); opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+                    .access-token { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #10b981; border-radius: 12px; padding: 15px; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); transform: scale(0.9); opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
                     .access-token.visible { transform: scale(1); opacity: 1; }
                     
                     .ace-row { display: grid; grid-template-columns: 80px 1fr 100px; gap: 10px; padding: 8px; border-bottom: 1px solid #334155; align-items: center; font-size: 12px; }
@@ -62,7 +62,7 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fab fa-windows text-blue-400"></i> אבטחה ב-Windows: מזהי SID ו-Access Token
+                        <i class="fab fa-windows text-teal-400"></i> אבטחה ב-Windows: מזהי SID ו-Access Token
                     </h3>
                 </div>
 
@@ -71,7 +71,7 @@
                     <!-- Left: Logon -->
                     <div class="lg:w-1/3 flex flex-col gap-4">
                         <div class="glass-panel p-4 rounded-xl flex-1">
-                            <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-sign-in-alt text-blue-400 mr-2"></i> מסך התחברות</h4>
+                            <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-sign-in-alt text-teal-400 mr-2"></i> מסך התחברות</h4>
                             
                             <div class="flex gap-2 mb-4">
                                 <button class="win-btn btn-login flex-1" id="win-btn-alice">Login as Alice</button>
@@ -80,11 +80,11 @@
                             
                             <!-- Access Token Display -->
                             <div id="win-access-token" class="access-token mt-6">
-                                <div class="flex items-center gap-3 border-b border-blue-900 pb-2 mb-3">
-                                    <i class="fas fa-id-card text-3xl text-blue-400"></i>
+                                <div class="flex items-center gap-3 border-b border-emerald-900/60 pb-2 mb-3">
+                                    <i class="fas fa-id-card text-3xl text-teal-400"></i>
                                     <div>
                                         <div class="font-bold text-white text-lg">Access Token</div>
-                                        <div class="text-[10px] text-blue-300">נוצר ע"י תהליך LSASS</div>
+                                        <div class="text-[10px] text-teal-300">נוצר ע"י תהליך LSASS</div>
                                     </div>
                                 </div>
                                 
@@ -126,7 +126,7 @@
                                 </div>
                             </div>
                             
-                            <div class="mt-4 bg-blue-900/20 p-3 rounded text-xs text-blue-200 border border-blue-900/50">
+                            <div class="mt-4 bg-emerald-900/20 p-3 rounded text-xs text-emerald-200 border border-emerald-900/50">
                                 <i class="fas fa-info-circle mr-1"></i> <strong>חוקי פענוח DACL:</strong> 
                                 Windows קורא את הרשימה מלמעלה למטה. אם יש <strong>Deny</strong>, הוא דורס מיד כל Allow בהמשך. אם הגענו לסוף ולא נמצא Allow, הגישה נדחית (Implicit Deny).
                             </div>
@@ -183,7 +183,7 @@
         state.showToken = true;
         
         if (idx === 0) {
-            dom.btnAlice.className = "win-btn btn-login flex-1 bg-blue-600 border-blue-500";
+            dom.btnAlice.className = "win-btn btn-login flex-1 bg-teal-600 border-teal-500";
             dom.btnBob.className = "win-btn btn-login flex-1 bg-slate-700 border-slate-600";
         } else {
             dom.btnAlice.className = "win-btn btn-login flex-1 bg-slate-700 border-slate-600";

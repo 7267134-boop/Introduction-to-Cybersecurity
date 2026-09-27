@@ -42,8 +42,8 @@
                     .fw-zone { display: flex; flex-direction: column; align-items: center; z-index: 10; width: 100px; }
                     .fw-zone i { font-size: 32px; margin-bottom: 5px; }
                     
-                    .fw-device { width: 60px; height: 100%; position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: #1e293b; border-left: 2px solid #3b82f6; border-right: 2px solid #3b82f6; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(59,130,246,0.3); }
-                    .fw-device i { font-size: 24px; color: #60a5fa; }
+                    .fw-device { width: 60px; height: 100%; position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: #1e293b; border-left: 2px solid #10b981; border-right: 2px solid #10b981; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+                    .fw-device i { font-size: 24px; color: #34d399; }
                     .fw-device span { font-size: 10px; font-weight: bold; margin-top: 5px; color: #94a3b8; }
                     
                     /* Packets */
@@ -58,7 +58,7 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-wall text-blue-500"></i> חומת אש (Firewall ACL)
+                        <i class="fas fa-shield-alt text-emerald-400"></i> חומת אש (Firewall ACL)
                     </h3>
                 </div>
 
@@ -88,8 +88,8 @@
                         <!-- Left: Rules Config -->
                         <div class="lg:w-1/2 glass-panel p-4 rounded-xl border border-slate-600 flex flex-col">
                             <div class="flex justify-between items-center mb-4">
-                                <h4 class="font-bold text-white text-sm"><i class="fas fa-list-ol text-blue-400 mr-1"></i> חוקי גישה (Access Control List)</h4>
-                                <button id="fw-btn-toggle" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1 rounded text-xs font-bold transition-colors shadow-lg">
+                                <h4 class="font-bold text-white text-sm"><i class="fas fa-list-ol text-emerald-400 mr-1"></i> חוקי גישה (Access Control List)</h4>
+                                <button id="fw-btn-toggle" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1 rounded text-xs font-bold transition-colors shadow-lg">
                                     <i class="fas fa-play mr-1"></i> הפעל תעבורה
                                 </button>
                             </div>
@@ -186,7 +186,7 @@
                 <tr>
                     <td>${idx + 1}</td>
                     <td>${actionTag}</td>
-                    <td class="font-mono text-blue-300">${rule.src}</td>
+                    <td class="font-mono text-emerald-300">${rule.src}</td>
                     <td class="font-mono text-yellow-300">${rule.port}</td>
                     <td>
                         <button class="fw-del-rule text-rose-500 hover:text-rose-400 ml-2" data-id="${rule.id}"><i class="fas fa-times"></i></button>
@@ -221,7 +221,7 @@
             state.isRunning = false;
             clearInterval(state.intervalId);
             dom.btnToggle.innerHTML = '<i class="fas fa-play mr-1"></i> הפעל תעבורה';
-            dom.btnToggle.className = "bg-blue-600 hover:bg-blue-500 text-white px-4 py-1 rounded text-xs font-bold transition-colors shadow-lg";
+            dom.btnToggle.className = "bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1 rounded text-xs font-bold transition-colors shadow-lg";
         } else {
             state.isRunning = true;
             dom.btnToggle.innerHTML = '<i class="fas fa-stop mr-1"></i> עצור';
@@ -265,7 +265,7 @@
     function animatePacket(packetInfo, decision, ruleMatched) {
         let packetEl = document.createElement('div');
         packetEl.className = 'fw-packet';
-        packetEl.innerHTML = `<div>${packetInfo.src}</div><div class="text-blue-500">:${packetInfo.port}</div>`;
+        packetEl.innerHTML = `<div>${packetInfo.src}</div><div class="text-emerald-400">:${packetInfo.port}</div>`;
         packetEl.style.left = '40px'; // Start at internet
         
         dom.animArea.appendChild(packetEl);

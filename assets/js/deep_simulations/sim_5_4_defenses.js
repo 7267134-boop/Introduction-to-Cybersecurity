@@ -37,7 +37,7 @@
                     .sys-model { position: relative; flex: 1; border: 2px solid #334155; border-radius: 12px; background: #0f172a; display: flex; flex-direction: column; padding: 20px; overflow: hidden; }
                     
                     .mem-block { padding: 10px; border: 1px dashed #475569; border-radius: 6px; text-align: center; margin-bottom: 10px; position: relative; transition: all 0.5s; }
-                    .mem-stack { background: rgba(59, 130, 246, 0.1); border-color: #3b82f6; }
+                    .mem-stack { background: rgba(16, 185, 129, 0.1); border-color: #10b981; }
                     .mem-code { background: rgba(245, 158, 11, 0.1); border-color: #f59e0b; }
                     
                     .canary-guard { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #f59e0b; font-size: 20px; opacity: 0; transition: opacity 0.3s; }
@@ -82,7 +82,7 @@
                         
                         <div class="def-toggle" id="def-aslr" data-def="aslr">
                             <div>
-                                <div class="font-bold text-white flex items-center gap-2"><i class="fas fa-random text-blue-400"></i> ASLR</div>
+                                <div class="font-bold text-white flex items-center gap-2"><i class="fas fa-random text-emerald-400"></i> ASLR</div>
                                 <div class="text-[10px] text-slate-400">אקראיות בכתובות הזיכרון</div>
                             </div>
                             <div class="switch"></div>
@@ -120,7 +120,7 @@
                             </div>
                             
                             <div class="mem-block mem-stack mt-4">
-                                <div class="font-bold text-blue-400 mb-1">The Stack (מחסנית)</div>
+                                <div class="font-bold text-emerald-400 mb-1">The Stack (מחסנית)</div>
                                 <div class="text-xs text-slate-300">משתנים מקומיים, קלט משתמש</div>
                                 <i class="fas fa-kiwi-bird canary-guard" id="def-canary-icon" title="Canary is watching"></i>
                                 <div class="nx-shield" id="def-nx-shield"></div>
@@ -186,10 +186,10 @@
         // ASLR updates addresses randomly
         if (state.aslr) {
             state.stackAddress = generateRandomHexAddress();
-            dom.addrDisplay.classList.add('text-blue-400');
+            dom.addrDisplay.classList.add('text-emerald-400');
         } else {
             state.stackAddress = "0x080484A0";
-            dom.addrDisplay.classList.remove('text-blue-400');
+            dom.addrDisplay.classList.remove('text-emerald-400');
         }
         dom.addrDisplay.innerText = `Stack Base: ${state.stackAddress}`;
         

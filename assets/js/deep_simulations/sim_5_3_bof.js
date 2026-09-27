@@ -34,8 +34,8 @@
                     .stack-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 4px; border: 1px solid #334155; font-family: monospace; font-size: 14px; position: relative; overflow: hidden; }
                     .stack-row::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 5px; }
                     
-                    .row-buffer::before { background: #3b82f6; }
-                    .row-buffer { background: rgba(59, 130, 246, 0.1); }
+                    .row-buffer::before { background: #10b981; }
+                    .row-buffer { background: rgba(16, 185, 129, 0.1); }
                     
                     .row-ebp::before { background: #f59e0b; }
                     .row-ebp { background: rgba(245, 158, 11, 0.1); margin-top: 15px; }
@@ -49,7 +49,7 @@
                     /* Vulnerable Code block */
                     .c-code { font-family: monospace; font-size: 12px; background: #000; padding: 15px; border-radius: 8px; border: 1px solid #334155; color: #a3e635; }
                     .kw { color: #f472b6; } /* keyword */
-                    .fn { color: #60a5fa; } /* function */
+                    .fn { color: #34d399; } /* function */
                     .str { color: #fcd34d; } /* string */
                     
                     .glitch { animation: glitch 0.2s linear infinite; color: #ef4444; text-shadow: 2px 2px 0 #000; font-weight: bold; }
@@ -206,7 +206,7 @@
         dom.stackVisual.innerHTML += `
             <div class="stack-row row-buffer flex-col items-start gap-2">
                 <div class="w-full flex justify-between">
-                    <div class="text-xs font-bold text-blue-400">buffer[8] (Local Variable)</div>
+                    <div class="text-xs font-bold text-emerald-400">buffer[8] (Local Variable)</div>
                     <div class="text-[10px] text-slate-400">קלט המשתמש מועתק לכאן</div>
                 </div>
                 <div class="flex flex-wrap gap-1">

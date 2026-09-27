@@ -53,7 +53,7 @@
                         <i class="fas fa-balance-scale text-emerald-500"></i> מנהל סיכונים (CISO)
                     </h3>
                     <div class="flex gap-4 items-center">
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-blue-400 border border-blue-500/30">
+                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-teal-400 border border-teal-500/30">
                             <i class="fas fa-calendar-alt mr-2"></i> שנת כספים <span id="risk-year">1</span>
                         </div>
                         <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-emerald-400 border border-emerald-500/30">
@@ -208,7 +208,7 @@
             if (isPurchased) {
                 actionHtml = `<span class="px-3 py-1 bg-emerald-600/20 text-emerald-400 rounded border border-emerald-500/30 text-xs font-bold"><i class="fas fa-check"></i> נרכש</span>`;
             } else if (canAfford) {
-                actionHtml = `<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition-colors" onclick="buyProtection('${risk.id}')">רכוש הגנה</button>`;
+                actionHtml = `<button class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-bold transition-colors" onclick="buyProtection('${risk.id}')">רכוש הגנה</button>`;
             } else {
                 actionHtml = `<span class="text-xs text-rose-400">אין תקציב</span>`;
             }
@@ -378,7 +378,7 @@
         state.phase = 'review';
         dom.btnAction.classList.remove('hidden');
         dom.btnAction.innerHTML = 'התחל שנת כספים חדשה <i class="fas fa-arrow-left"></i>';
-        dom.btnAction.className = 'bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-lg font-bold transition-all';
+        dom.btnAction.className = 'bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-lg shadow-emerald-950/40';
         
         dom.viewExecution.classList.add('hidden');
         dom.viewReview.classList.remove('hidden');

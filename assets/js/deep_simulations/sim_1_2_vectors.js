@@ -152,12 +152,12 @@
                     </div>
 
                     <!-- Assets -->
-                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20 bg-blue-900/10 border-blue-900/30">
-                        <h4 class="font-bold text-blue-300 mb-4 border-b border-blue-900/50 pb-2 flex items-center gap-2">
-                            <span class="bg-blue-900/50 text-blue-300 w-6 h-6 rounded-full flex items-center justify-center text-xs">4</span>
+                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20 bg-emerald-950/20 border-emerald-500/30">
+                        <h4 class="font-bold text-emerald-300 mb-4 border-b border-emerald-900/50 pb-2 flex items-center gap-2">
+                            <span class="bg-emerald-900/50 text-emerald-300 w-6 h-6 rounded-full flex items-center justify-center text-xs">4</span>
                             נכסים (Assets)
                         </h4>
-                        <p class="text-[10px] text-blue-200/50 mb-4">הדבר שעליו אנו מגינים. התחל מכאן.</p>
+                        <p class="text-[10px] text-emerald-200/60 mb-4">הדבר שעליו אנו מגינים. התחל מכאן.</p>
                         <div class="space-y-3 flex-1 overflow-y-auto" id="vec-assets-container"></div>
                     </div>
 
@@ -472,7 +472,7 @@
         if (type === 'error') color = 'text-rose-500 font-bold';
         if (type === 'success') color = 'text-emerald-400';
         if (type === 'warn') color = 'text-amber-400';
-        if (type === 'sys') color = 'text-blue-400';
+        if (type === 'sys') color = 'text-teal-400';
 
         const el = document.createElement('div');
         el.className = `${color} mb-1`;

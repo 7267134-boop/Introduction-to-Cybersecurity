@@ -70,7 +70,7 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-network-wired text-blue-500"></i> פרוטוקול נידהאם-שרודר (Symmetric)
+                        <i class="fas fa-network-wired text-emerald-400"></i> פרוטוקול נידהאם-שרודר (Symmetric)
                     </h3>
                     <button id="ns-btn-reset" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-sm">
                         <i class="fas fa-undo mr-1"></i> התחל מחדש
@@ -83,7 +83,7 @@
                 </div>
                 
                 <div class="flex justify-center mt-2 mb-6 z-30 relative">
-                    <button id="ns-btn-next" class="px-8 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full shadow-lg transition-colors">
+                    <button id="ns-btn-next" class="px-8 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full shadow-lg transition-colors">
                         בצע שלב זה <i class="fas fa-arrow-left ml-2"></i>
                     </button>
                 </div>

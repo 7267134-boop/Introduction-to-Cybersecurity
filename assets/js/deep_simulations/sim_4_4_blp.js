@@ -48,7 +48,7 @@
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <div>
                         <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                            <i class="fas fa-layer-group text-blue-500"></i> מודל Bell-LaPadula (MAC הסודיות)
+                            <i class="fas fa-layer-group text-emerald-400"></i> מודל Bell-LaPadula (MAC הסודיות)
                         </h3>
                         <p class="text-sm text-slate-400 mt-1">המטרה: למנוע דליפת מידע מסווג לרמות נמוכות יותר.</p>
                     </div>
@@ -64,8 +64,8 @@
                             <!-- Injected -->
                         </div>
                         
-                        <div class="bg-blue-900/30 border border-blue-900/50 p-3 rounded text-sm text-blue-200 mt-auto">
-                            <div class="font-bold mb-2 border-b border-blue-800/50 pb-1">חוקי המודל:</div>
+                        <div class="bg-emerald-900/30 border border-emerald-900/50 p-3 rounded text-sm text-emerald-200 mt-auto">
+                            <div class="font-bold mb-2 border-b border-emerald-800/50 pb-1">חוקי המודל:</div>
                             <ul class="list-disc pl-5 space-y-1 text-xs">
                                 <li><strong>No Read Up (Simple Security):</strong> אסור למשתמש לקרוא מידע ברמת סיווג גבוהה משלו.</li>
                                 <li><strong>No Write Down (*-Property):</strong> אסור למשתמש לכתוב מידע לרמת סיווג נמוכה משלו (כדי למנוע דליפה).</li>
@@ -80,7 +80,7 @@
                     <!-- Right: The Levels System -->
                     <div class="w-2/3 glass-panel rounded-xl p-6 relative flex flex-col justify-between" id="blp-levels-container">
                         <!-- User Avatar -->
-                        <div id="blp-avatar" class="user-avatar bg-blue-600 text-white rounded-full w-12 h-12 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(37,99,235,0.8)] border-2 border-white">
+                        <div id="blp-avatar" class="user-avatar bg-emerald-600 text-white rounded-full w-12 h-12 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.8)] border-2 border-white">
                             <i class="fas fa-user-secret text-lg"></i>
                             <span class="text-[8px] font-bold mt-[-2px]">You</span>
                         </div>
@@ -160,7 +160,7 @@
             const data = state.levels.find(l => l.id === lvl);
             const isActive = state.userLevel === lvl;
             dom.userLevels.innerHTML += `
-                <button data-level="${lvl}" class="text-right p-3 rounded border ${isActive ? data.border + ' bg-blue-900/40 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'border-slate-700 bg-slate-800 hover:bg-slate-700'} transition-all">
+                <button data-level="${lvl}" class="text-right p-3 rounded border ${isActive ? data.border + ' bg-emerald-900/40 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'border-slate-700 bg-slate-800 hover:bg-slate-700'} transition-all">
                     <div class="font-bold ${data.text}">${data.name}</div>
                     <div class="text-[10px] text-slate-400">Lvl ${lvl}</div>
                 </button>
@@ -170,7 +170,7 @@
         // Levels & Files
         // Keep avatar by selecting it first, or just re-inject it
         let html = `
-            <div id="blp-avatar" class="user-avatar bg-blue-600 text-white rounded-full w-12 h-12 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(37,99,235,0.8)] border-2 border-white" style="top: calc(${ (4 - state.userLevel) * 25 + 12.5 }% - 24px); left: -24px;">
+            <div id="blp-avatar" class="user-avatar bg-emerald-600 text-white rounded-full w-12 h-12 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.8)] border-2 border-white" style="top: calc(${ (4 - state.userLevel) * 25 + 12.5 }% - 24px); left: -24px;">
                 <i class="fas fa-user-secret text-lg"></i>
                 <span class="text-[8px] font-bold mt-[-2px]">You</span>
             </div>

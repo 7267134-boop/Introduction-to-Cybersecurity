@@ -14,7 +14,7 @@
             { id: 'r_viewer', name: 'Viewer', perms: ['read'] }
         ],
         permissions: [
-            { id: 'read', name: 'קריאת נתונים (Read)', icon: 'fa-book-open', color: 'text-blue-400' },
+            { id: 'read', name: 'קריאת נתונים (Read)', icon: 'fa-book-open', color: 'text-teal-400' },
             { id: 'write', name: 'עריכת נתונים (Write)', icon: 'fa-edit', color: 'text-amber-400' },
             { id: 'delete', name: 'מחיקת נתונים (Delete)', icon: 'fa-trash-alt', color: 'text-rose-400' }
         ],
@@ -37,7 +37,7 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     .sel-btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; cursor: pointer; transition: all 0.2s; text-align: center; }
                     .sel-btn:hover { background: #334155; transform: translateY(-2px); }
-                    .sel-btn.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+                    .sel-btn.active { border-color: #10b981; background: rgba(16, 185, 129, 0.2); box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
                     
                     .role-card { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 10px; margin-bottom: 10px; transition: all 0.3s; position: relative; overflow: hidden; }
                     .role-card.highlight { border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
@@ -67,7 +67,7 @@
                         
                         <!-- Column 1: Users -->
                         <div class="w-full md:w-1/3 flex flex-col gap-4 p-4 border-l border-dashed border-slate-700/50">
-                            <h4 class="font-bold text-slate-300 text-center mb-2"><i class="fas fa-users text-blue-400 mr-2"></i> משתמשים (Users)</h4>
+                            <h4 class="font-bold text-slate-300 text-center mb-2"><i class="fas fa-users text-teal-400 mr-2"></i> משתמשים (Users)</h4>
                             <div id="rbac-users" class="flex flex-col gap-3">
                                 <!-- Injected -->
                             </div>
@@ -177,8 +177,8 @@
             dom.users.innerHTML += `
                 <div class="sel-btn flex flex-col ${isActive ? 'active' : ''}" data-idx="${idx}" id="u-node-${idx}">
                     <div class="font-bold flex justify-between items-center w-full">
-                        <span><i class="fas fa-user text-blue-400 mr-2"></i>${user.name}</span>
-                        ${isActive ? '<i class="fas fa-caret-left text-blue-500"></i>' : ''}
+                        <span><i class="fas fa-user text-teal-400 mr-2"></i>${user.name}</span>
+                        ${isActive ? '<i class="fas fa-caret-left text-emerald-400"></i>' : ''}
                     </div>
                     <div class="mt-2 text-xs text-right" onclick="event.stopPropagation()">
                         <span class="text-slate-400">שיוך לתפקיד:</span>

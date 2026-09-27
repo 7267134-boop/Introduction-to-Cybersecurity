@@ -13,8 +13,8 @@ const CIASimMatrixConfig = {
     containerId: 'deep-sim-matrix-container',
     version: '1.0.0',
     colors: {
-        primary: '#4f46e5',
-        acl: '#8b5cf6',
+        primary: '#059669',
+        acl: '#0d9488',
         capability: '#10b981',
         bgDark: '#0f172a',
         bgPanel: '#1e293b'
@@ -25,7 +25,7 @@ const INLINE_STYLES_MATRIX = `
     .matrix-sim-root { font-family: 'Heebo', sans-serif; direction: rtl; color: #e2e8f0; background-color: #0f172a; padding: 2rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
     .matrix-panel { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 1rem; overflow: hidden; }
     .matrix-cell { transition: all 0.3s ease; }
-    .matrix-cell:hover { background-color: rgba(79, 70, 229, 0.2); transform: scale(1.05); }
+    .matrix-cell:hover { background-color: rgba(16, 185, 129, 0.2); transform: scale(1.05); }
     .matrix-btn { transition: all 0.2s; }
     .matrix-btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
     .matrix-btn:active { transform: translateY(0); }
@@ -71,13 +71,13 @@ class MatrixSimulation {
             <div class="matrix-sim-root" dir="rtl">
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-table text-indigo-400"></i>
+                        <i class="fas fa-table text-emerald-400"></i>
                         סימולטור מבני נתונים - בקרת גישה
                     </h3>
                     <div class="flex gap-3">
-                        <button class="matrix-btn px-4 py-2 bg-indigo-600 rounded-lg text-white font-bold shadow-lg" id="btn-matrix">Access Matrix</button>
-                        <button class="matrix-btn px-4 py-2 bg-purple-600 rounded-lg text-white font-bold shadow-lg" id="btn-acl">ACL (By Object)</button>
-                        <button class="matrix-btn px-4 py-2 bg-emerald-600 rounded-lg text-white font-bold shadow-lg" id="btn-cap">Capability (By Subject)</button>
+                        <button class="matrix-btn px-4 py-2 bg-emerald-600 rounded-lg text-white font-bold shadow-lg" id="btn-matrix">Access Matrix</button>
+                        <button class="matrix-btn px-4 py-2 bg-teal-600 rounded-lg text-white font-bold shadow-lg" id="btn-acl">ACL (By Object)</button>
+                        <button class="matrix-btn px-4 py-2 bg-emerald-700 rounded-lg text-white font-bold shadow-lg" id="btn-cap">Capability (By Subject)</button>
                     </div>
                 </div>
                 
@@ -113,7 +113,7 @@ class MatrixSimulation {
         
         if (this.state.view === 'matrix') {
             exp.innerHTML = `
-                <h4 class="text-xl font-bold text-indigo-400 mb-4">מטריצת גישה (Access Matrix)</h4>
+                <h4 class="text-xl font-bold text-emerald-400 mb-4">מטריצת גישה (Access Matrix)</h4>
                 <p class="mb-4">כל שורה מייצגת משתמש (Subject) וכל עמודה מייצגת משאב (Object).</p>
                 <p class="text-rose-400 font-bold bg-rose-900/30 p-3 rounded-lg border border-rose-800/50">
                     <i class="fas fa-exclamation-triangle"></i> שים לב לכמות התאים הריקים (-). במערכת אמיתית עם מיליוני קבצים, המטריצה דלילה (Sparse) ומבזבזת זיכרון רב!
@@ -124,7 +124,7 @@ class MatrixSimulation {
                 <table class="w-full text-center border-collapse">
                     <thead>
                         <tr>
-                            <th class="p-3 border border-slate-600 bg-slate-800 text-indigo-300">Subjects \\ Objects</th>
+                            <th class="p-3 border border-slate-600 bg-slate-800 text-emerald-300">Subjects \\ Objects</th>
                             <th class="p-3 border border-slate-600 bg-slate-800 text-amber-300">File_1</th>
                             <th class="p-3 border border-slate-600 bg-slate-800 text-amber-300">File_2</th>
                             <th class="p-3 border border-slate-600 bg-slate-800 text-amber-300">File_3</th>
@@ -137,7 +137,7 @@ class MatrixSimulation {
             this.state.matrixData.forEach(row => {
                 html += `
                     <tr>
-                        <td class="p-3 border border-slate-600 bg-slate-800 font-bold text-blue-300">${row.subject}</td>
+                        <td class="p-3 border border-slate-600 bg-slate-800 font-bold text-emerald-300">${row.subject}</td>
                         <td class="p-3 border border-slate-700 matrix-cell ${row.file1 === '-' ? 'text-slate-600' : 'text-emerald-400 font-bold'}">${row.file1}</td>
                         <td class="p-3 border border-slate-700 matrix-cell ${row.file2 === '-' ? 'text-slate-600' : 'text-emerald-400 font-bold'}">${row.file2}</td>
                         <td class="p-3 border border-slate-700 matrix-cell ${row.file3 === '-' ? 'text-slate-600' : 'text-emerald-400 font-bold'}">${row.file3}</td>
@@ -151,7 +151,7 @@ class MatrixSimulation {
         } 
         else if (this.state.view === 'acl') {
             exp.innerHTML = `
-                <h4 class="text-xl font-bold text-purple-400 mb-4">רשימת בקרת גישה (ACL)</h4>
+                <h4 class="text-xl font-bold text-teal-400 mb-4">רשימת בקרת גישה (ACL)</h4>
                 <p class="mb-4">כעת חילקנו את המטריצה לפי <strong>עמודות</strong> (Objects). לכל קובץ מוצמדת רשימה של המשתמשים המורשים בלבד.</p>
                 <p class="text-emerald-400 font-bold bg-emerald-900/30 p-3 rounded-lg border border-emerald-800/50">
                     <i class="fas fa-check-circle"></i> חסכנו זיכרון! לא שומרים משתמשים שאין להם גישה לקובץ (כמו Eve).
@@ -161,8 +161,8 @@ class MatrixSimulation {
             let html = `<div class="flex gap-4 w-full h-full p-4 overflow-x-auto">`;
             this.state.objects.forEach((obj, idx) => {
                 html += `
-                    <div class="flex-1 bg-slate-800 border-2 border-purple-500/50 rounded-xl p-4 flex flex-col items-center list-item" style="animation-delay: ${idx * 0.1}s">
-                        <div class="w-12 h-12 bg-purple-900/50 rounded-full flex items-center justify-center text-purple-400 text-xl mb-3">
+                    <div class="flex-1 bg-slate-800 border-2 border-teal-500/50 rounded-xl p-4 flex flex-col items-center list-item" style="animation-delay: ${idx * 0.1}s">
+                        <div class="w-12 h-12 bg-teal-900/50 rounded-full flex items-center justify-center text-teal-400 text-xl mb-3">
                             <i class="fas ${obj.startsWith('file') ? 'fa-file-alt' : 'fa-terminal'}"></i>
                         </div>
                         <h5 class="text-amber-300 font-bold text-lg mb-4 capitalize border-b border-slate-600 w-full text-center pb-2">${obj}</h5>
@@ -173,7 +173,7 @@ class MatrixSimulation {
                     if (row[obj] !== '-') {
                         html += `
                             <li class="bg-slate-700/50 p-2 rounded text-emerald-300 font-mono">
-                                <span class="text-blue-300 font-sans">${row.subject}:</span> ${row[obj]}
+                                <span class="text-teal-300 font-sans">${row.subject}:</span> ${row[obj]}
                             </li>
                         `;
                     }

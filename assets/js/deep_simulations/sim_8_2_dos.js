@@ -221,7 +221,7 @@
         
         for(let i=0; i<numBots; i++) {
             let icon = 'fa-user';
-            let colorClass = 'text-blue-400 border-blue-400';
+            let colorClass = 'text-emerald-400 border-emerald-400';
             
             if (state.mode === 'dos') { icon = 'fa-user-ninja'; colorClass = 'text-amber-500 border-amber-500'; }
             if (state.mode === 'ddos') { icon = 'fa-robot'; colorClass = 'text-rose-500 border-rose-500 bg-rose-900/30'; }
@@ -332,7 +332,7 @@
         let y = rect.top - simRect.top + rect.height;
         
         let particle = document.createElement('div');
-        particle.className = `req-particle ${isAttack ? 'bg-rose-500' : 'bg-blue-400'}`;
+        particle.className = `req-particle ${isAttack ? 'bg-rose-500' : 'bg-emerald-400'}`;
         particle.style.left = x + 'px';
         particle.style.top = y + 'px';
         

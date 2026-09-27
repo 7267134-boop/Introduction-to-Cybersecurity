@@ -40,7 +40,7 @@
                     /* Code Block */
                     .payload-code { font-family: monospace; font-size: 13px; background: #000; padding: 15px; border-radius: 8px; border: 1px solid #334155; min-height: 120px; word-wrap: break-word; }
                     
-                    .scanner-beam { height: 4px; background: #3b82f6; box-shadow: 0 0 10px #3b82f6; width: 100%; position: absolute; left: 0; top: -10px; opacity: 0; pointer-events: none; }
+                    .scanner-beam { height: 4px; background: #10b981; box-shadow: 0 0 10px #10b981; width: 100%; position: absolute; left: 0; top: -10px; opacity: 0; pointer-events: none; }
                     
                     @keyframes scanMotion {
                         0% { top: 0; opacity: 1; }
@@ -96,8 +96,8 @@
 
                     <!-- Right: Antivirus Scanner -->
                     <div class="lg:w-1/2 flex flex-col gap-4">
-                        <div class="glass-panel p-5 rounded-xl border border-blue-900/50 flex-1 flex flex-col">
-                            <h4 class="font-bold text-blue-400 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-search mr-2"></i> מנוע האנטי-וירוס</h4>
+                        <div class="glass-panel p-5 rounded-xl border border-emerald-900/50 flex-1 flex flex-col">
+                            <h4 class="font-bold text-emerald-400 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-search mr-2"></i> מנוע האנטי-וירוס</h4>
                             
                             <div class="text-sm text-slate-400 mb-4">הפעל או כבה את מנועי הסריקה:</div>
                             
@@ -117,7 +117,7 @@
                                 <div class="switch"></div>
                             </div>
                             
-                            <button id="av-btn-scan" class="mt-auto w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-all shadow-[0_0_15px_rgba(37,99,235,0.4)] flex items-center justify-center gap-2">
+                            <button id="av-btn-scan" class="mt-auto w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-all shadow-[0_0_15px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2">
                                 <i class="fas fa-radar"></i> בצע סריקה (Scan)
                             </button>
                             
@@ -229,7 +229,7 @@
         dom.btnScan.classList.add('opacity-50');
         
         resetResult();
-        dom.scanResult.innerHTML = "<div class='flex flex-col items-center'><i class='fas fa-sync fa-spin text-blue-400 text-2xl mb-2'></i> סורק...</div>";
+        dom.scanResult.innerHTML = "<div class='flex flex-col items-center'><i class='fas fa-sync fa-spin text-emerald-400 text-2xl mb-2'></i> סורק...</div>";
         
         // Animation
         dom.scannerBeam.classList.remove('anim-scan');

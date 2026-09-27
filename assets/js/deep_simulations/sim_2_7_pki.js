@@ -84,7 +84,7 @@
                         
                         <div class="w-full bg-slate-900 rounded p-2 border border-slate-700 text-[10px]">
                             <div class="text-slate-500">מפתח ציבורי אב (Root):</div>
-                            <div class="text-blue-400 font-mono">PUB_ROOT_CA_001</div>
+                            <div class="text-teal-400 font-mono">PUB_ROOT_CA_001</div>
                             <div class="text-slate-500 mt-1">מפתח פרטי (Root):</div>
                             <div class="text-rose-500 font-mono"><i class="fas fa-lock"></i> שמור בכספת!</div>
                         </div>
@@ -93,14 +93,14 @@
                     </div>
 
                     <!-- ALICE (Bottom Left) -->
-                    <div class="entity-box" style="top: 280px; left: 5%; border-color: #60a5fa;">
-                        <div class="text-3xl text-blue-400 mb-2"><i class="fas fa-server"></i></div>
-                        <div class="font-bold text-blue-400">שרת Alice.com</div>
+                    <div class="entity-box" style="top: 280px; left: 5%; border-color: #14b8a6;">
+                        <div class="text-3xl text-teal-400 mb-2"><i class="fas fa-server"></i></div>
+                        <div class="font-bold text-teal-400">שרת Alice.com</div>
                         <div class="text-[10px] text-slate-400 mb-2">מבקשת תעודה (CSR)</div>
                         
                         <div class="w-full bg-slate-900 rounded p-2 border border-slate-700 text-[10px]">
                             <div class="text-slate-500">מפתח ציבורי שלי:</div>
-                            <div class="text-blue-400 font-mono">${state.alice.pubKey}</div>
+                            <div class="text-teal-400 font-mono">${state.alice.pubKey}</div>
                         </div>
                         
                         <div id="pki-alice-actions" class="mt-3 w-full"></div>
@@ -114,7 +114,7 @@
                         
                         <div class="w-full bg-slate-900 rounded p-2 border border-slate-700 text-[10px]">
                             <div class="text-slate-500">רשימת CAs מוכרים (Trust Store):</div>
-                            <div class="text-blue-400 font-mono"><i class="fas fa-check text-emerald-500"></i> PUB_ROOT_CA_001</div>
+                            <div class="text-teal-400 font-mono"><i class="fas fa-check text-emerald-500"></i> PUB_ROOT_CA_001</div>
                         </div>
                         
                         <div id="pki-bob-actions" class="mt-3 w-full"></div>
@@ -125,7 +125,7 @@
                         <div id="pki-cert-visual" class="cert-box opacity-0 scale-50 transition-all duration-700">
                             <div class="text-center font-bold text-sm border-b-2 border-amber-500 pb-1 mb-2">Digital Certificate</div>
                             <div class="text-[10px] mb-1"><span class="font-bold">Subject:</span> <span id="pki-c-sub"></span></div>
-                            <div class="text-[10px] mb-1"><span class="font-bold">Public Key:</span> <span id="pki-c-pub" class="font-mono text-blue-600"></span></div>
+                            <div class="text-[10px] mb-1"><span class="font-bold">Public Key:</span> <span id="pki-c-pub" class="font-mono text-teal-700"></span></div>
                             <div class="text-[10px] mb-1"><span class="font-bold">Issuer (CA):</span> <span id="pki-c-iss"></span></div>
                             <div class="text-[8px] mt-2 text-slate-500 break-all"><span class="font-bold">Signature:</span> <span id="pki-c-sig"></span></div>
                             
@@ -291,7 +291,7 @@
             
             dom.statusTitle.innerText = "שלב 1: בקשת חתימה (CSR)";
             dom.statusDesc.innerText = "אליס מייצרת קובץ בקשה (Certificate Signing Request) שכולל את זהותה ואת המפתח הציבורי שלה, ושולחת ל-CA.";
-            dom.aliceActions.innerHTML = `<button onclick="pkiAction('alice_csr')" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition-colors"><i class="fas fa-file-export mr-1"></i> צור CSR ושלח ל-CA</button>`;
+            dom.aliceActions.innerHTML = `<button onclick="pkiAction('alice_csr')" class="w-full py-2 bg-teal-600 hover:bg-teal-500 text-white rounded text-xs font-bold transition-colors"><i class="fas fa-file-export mr-1"></i> צור CSR ושלח ל-CA</button>`;
         }
         else if (state.step === 1) {
             dom.statusTitle.innerText = "שלב 2: אימות וחתימה של ה-CA";
@@ -301,7 +301,7 @@
         else if (state.step === 2) {
             dom.statusTitle.innerText = "שלב 3: התקנת התעודה בשרת";
             dom.statusDesc.innerText = "אליס קיבלה את התעודה החתומה. עכשיו, כשבוב יגלוש לאתר שלה, היא תשלח לו את התעודה כהוכחה לזהותה.";
-            dom.aliceActions.innerHTML = `<button onclick="pkiAction('alice_send')" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-bold transition-colors"><i class="fas fa-wifi mr-1"></i> שלח תעודה לבוב (בהתחברות)</button>`;
+            dom.aliceActions.innerHTML = `<button onclick="pkiAction('alice_send')" class="w-full py-2 bg-teal-600 hover:bg-teal-500 text-white rounded text-xs font-bold transition-colors"><i class="fas fa-wifi mr-1"></i> שלח תעודה לבוב (בהתחברות)</button>`;
         }
         else if (state.step === 3) {
             dom.statusTitle.innerText = "שלב 4: בדיקת התעודה ע\"י הדפדפן";

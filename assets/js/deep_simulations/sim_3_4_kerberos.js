@@ -76,7 +76,7 @@
                 </div>
                 
                 <div class="flex justify-center mt-2 mb-6 z-30 relative">
-                    <button id="kb-btn-next" class="px-8 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full shadow-lg transition-colors">
+                    <button id="kb-btn-next" class="px-8 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full shadow-lg transition-colors">
                         הקלד סיסמא ובקש TGT <i class="fas fa-arrow-left ml-2"></i>
                     </button>
                 </div>

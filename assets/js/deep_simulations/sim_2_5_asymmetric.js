@@ -68,7 +68,7 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-key text-blue-500"></i> הצפנה א-סימטרית (מפתח ציבורי ופרטי)
+                        <i class="fas fa-key text-emerald-400"></i> הצפנה א-סימטרית (מפתח ציבורי ופרטי)
                     </h3>
                     <button id="asym-btn-reset" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-sm">
                         <i class="fas fa-undo mr-1"></i> התחל מחדש
@@ -99,13 +99,13 @@
                     </div>
 
                     <!-- ALICE (Left) -->
-                    <div class="absolute left-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-blue-900/50 p-4 flex flex-col">
-                        <div class="flex items-center gap-3 border-b border-blue-900/50 pb-2 mb-4">
-                            <div class="w-12 h-12 rounded-full bg-blue-900/50 text-blue-400 flex items-center justify-center text-2xl border border-blue-500/30">
+                    <div class="absolute left-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-teal-500/30 p-4 flex flex-col">
+                        <div class="flex items-center gap-3 border-b border-teal-900/50 pb-2 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-teal-900/50 text-teal-400 flex items-center justify-center text-2xl border border-teal-500/30">
                                 <i class="fas fa-user-astronaut"></i>
                             </div>
                             <div>
-                                <div class="font-bold text-blue-400">אליס</div>
+                                <div class="font-bold text-teal-400">אליס</div>
                                 <div class="text-[10px] text-slate-400">רוצה לשלוח הודעה לבוב</div>
                             </div>
                         </div>
@@ -113,7 +113,7 @@
                         <div class="flex-1 space-y-3">
                             <div class="bg-slate-800 rounded p-2 border border-slate-700">
                                 <div class="text-[10px] text-slate-400 mb-1">המפתח הציבורי של בוב:</div>
-                                <div id="asym-alice-pub" class="font-mono text-xs text-blue-300 h-5">- לא התקבל -</div>
+                                <div id="asym-alice-pub" class="font-mono text-xs text-teal-300 h-5">- לא התקבל -</div>
                             </div>
                             
                             <div class="bg-slate-800 rounded p-2 border border-slate-700">
@@ -150,7 +150,7 @@
                                     <span>מפתח ציבורי:</span>
                                     <span class="text-emerald-500"><i class="fas fa-globe"></i> פומבי</span>
                                 </div>
-                                <div id="asym-bob-pub" class="font-mono text-xs text-blue-300 h-5"></div>
+                                <div id="asym-bob-pub" class="font-mono text-xs text-emerald-300 h-5"></div>
                             </div>
                             
                             <div class="bg-slate-800 rounded p-2 border border-rose-700/50 relative overflow-hidden">
@@ -245,7 +245,7 @@
                 dom.animPacketEve.style.display = 'block';
                 dom.animPacketEve.style.animation = 'dropDown 1s forwards ease-in';
                 
-                dom.eveIntel.innerHTML = `<span class="text-blue-400">מפתח ציבורי:</span> ${state.eve.interceptedPubKey}`;
+                dom.eveIntel.innerHTML = `<span class="text-teal-400">מפתח ציבורי:</span> ${state.eve.interceptedPubKey}`;
             }, 1000);
             
             setTimeout(() => {

@@ -87,20 +87,20 @@ document.addEventListener('DOMContentLoaded', function() {
         const currentAnswerState = answered[scenario.id];
 
         let html = `
-        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-2xl border border-indigo-500/30 relative overflow-hidden">
+        <div class="bg-gradient-to-br from-slate-950 via-emerald-950/70 to-slate-950 text-white rounded-3xl p-6 md:p-8 shadow-2xl border border-emerald-500/30 relative overflow-hidden">
             <!-- Background Glows -->
-            <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header & Stats -->
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/60 pb-5 mb-6">
                 <div>
-                    <div class="flex items-center gap-2 text-indigo-400 text-xs md:text-sm font-bold tracking-wider mb-1">
+                    <div class="flex items-center gap-2 text-emerald-400 text-xs md:text-sm font-bold tracking-wider mb-1">
                         <span>🛡️ סימולטור מנהל אבטחת מידע</span>
                         <span>•</span>
                         <span>FIPS 199 & CIA TRIAD</span>
                     </div>
-                    <h4 class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-indigo-200 to-amber-200">
+                    <h4 class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-teal-200 to-lime-200">
                         אתגר סיווג הנכסים המעשי
                     </h4>
                 </div>
@@ -120,9 +120,9 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="bg-slate-800/80 rounded-2xl p-5 md:p-6 border border-slate-700 shadow-inner mb-6 relative">
                 <div class="flex items-start justify-between gap-3 mb-3">
                     <div class="flex items-center gap-3">
-                        <span class="text-3xl md:text-4xl p-2 bg-indigo-900/60 rounded-xl border border-indigo-500/30">${scenario.icon}</span>
+                        <span class="text-3xl md:text-4xl p-2 bg-emerald-900/50 rounded-xl border border-emerald-500/30">${scenario.icon}</span>
                         <div>
-                            <span class="text-xs font-bold text-indigo-300 bg-indigo-950/70 px-2.5 py-0.5 rounded-full border border-indigo-500/30 inline-block mb-1">${scenario.badge}</span>
+                            <span class="text-xs font-bold text-emerald-300 bg-emerald-950/70 px-2.5 py-0.5 rounded-full border border-emerald-500/30 inline-block mb-1">${scenario.badge}</span>
                             <h5 class="text-lg md:text-xl font-bold text-white">${scenario.title}</h5>
                         </div>
                     </div>
@@ -137,12 +137,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 <!-- Question 1: CIA Pillar -->
                 <div class="bg-slate-800/50 p-5 rounded-2xl border border-slate-700/80">
                     <label class="block text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center text-xs">1</span>
+                        <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs">1</span>
                         איזה קודקוד CIA נמצא כאן במוקד האיום?
                     </label>
                     <div class="grid grid-cols-3 gap-2.5">
                         <button type="button" data-pillar="C" class="pillar-btn p-3 rounded-xl border font-bold text-xs md:text-sm text-center transition-all flex flex-col items-center gap-1
-                            ${selectedPillar === 'C' ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg' : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'}
+                            ${selectedPillar === 'C' ? 'bg-teal-600 border-teal-400 text-white shadow-lg' : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'}
                             ${isCurrentAnswered ? 'opacity-80 cursor-not-allowed' : ''}">
                             <span class="text-lg">🔒</span>
                             <span>סודיות</span>
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ${!isCurrentAnswered ? `
                 <div class="flex items-center justify-between gap-4">
                     <p class="text-xs text-slate-400">יש לבחור גם ציר CIA וגם רמת השפעה לפני אישור הסיווג.</p>
-                    <button id="ciso-submit-btn" class="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-500 hover:to-indigo-500 transition-all shadow-md flex items-center gap-2 ${!(selectedPillar && selectedImpact) ? 'opacity-50 cursor-not-allowed' : ''}" ${!(selectedPillar && selectedImpact) ? 'disabled' : ''}>
+                    <button id="ciso-submit-btn" class="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-500 hover:to-teal-500 transition-all shadow-md flex items-center gap-2 ${!(selectedPillar && selectedImpact) ? 'opacity-50 cursor-not-allowed' : ''}" ${!(selectedPillar && selectedImpact) ? 'disabled' : ''}>
                         <span>בדוק סיווג במערכת</span>
                         <span>◄</span>
                     </button>
@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ► למקרה הקודם
                     </button>
                     ${currentIndex < SCENARIOS.length - 1 ? `
-                        <button id="ciso-next-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs md:text-sm bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-md flex items-center gap-2">
+                        <button id="ciso-next-btn" class="px-6 py-2.5 rounded-xl font-bold text-xs md:text-sm bg-emerald-600 text-white hover:bg-emerald-500 transition-colors shadow-md flex items-center gap-2">
                             <span>למקרה הבא</span>
                             <span>◄</span>
                         </button>

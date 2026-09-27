@@ -43,7 +43,7 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     
                     .cpu-graph { display: flex; align-items: flex-end; height: 100px; gap: 2px; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid #475569; border-radius: 8px; overflow: hidden; position: relative; }
-                    .cpu-bar { width: 12px; background: #3b82f6; border-radius: 2px 2px 0 0; transition: height 0.2s, background 0.2s; }
+                    .cpu-bar { width: 12px; background: #059669; border-radius: 2px 2px 0 0; transition: height 0.2s, background 0.2s; }
                     .cpu-bar.high { background: #ef4444; height: 90% !important; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
                     .cpu-bar.low { background: #10b981; height: 10% !important; }
                     

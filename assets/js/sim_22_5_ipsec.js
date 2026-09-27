@@ -52,7 +52,7 @@ class IPsecSimulator {
         tabsDiv.style.gap = '10px';
         tabsDiv.style.marginBottom = '20px';
         
-        this.btnTransport = this.createTabBtn('<i class="fas fa-desktop text-blue-400"></i> Transport Mode (Host-to-Host)', true);
+        this.btnTransport = this.createTabBtn('<i class="fas fa-desktop text-emerald-400"></i> Transport Mode (Host-to-Host)', true);
         this.btnTransport.onclick = () => this.switchMode('transport');
         
         this.btnTunnel = this.createTabBtn('<i class="fas fa-network-wired text-purple-400"></i> Tunnel Mode (Gateway-to-Gateway)', false);
@@ -112,7 +112,7 @@ class IPsecSimulator {
         this.stage.appendChild(this.networkArea);
 
         // Nodes
-        this.nodeClient = this.createNode('לקוח קצה', '192.168.1.10', 'fa-laptop', '#3b82f6');
+        this.nodeClient = this.createNode('לקוח קצה', '192.168.1.10', 'fa-laptop', '#10b981');
         this.nodeGW1 = this.createNode('שער (VPN A)', '203.0.113.1', 'fa-server', '#8b5cf6', true);
         
         // Attacker / Internet
@@ -260,15 +260,15 @@ class IPsecSimulator {
         let html = '';
         if (type === 'plain') {
             html = `
-                <div style="display:flex; border: 1px solid #3b82f6; border-radius: 4px; overflow: hidden; font-size: 0.7rem; background:#fff; color:#000;">
-                    <div style="background:#bfdbfe; padding:2px 5px;">IP Header<br>(${this.packetOriginal.srcIP} &rarr; ${this.packetOriginal.dstIP})</div>
+                <div style="display:flex; border: 1px solid #10b981; border-radius: 4px; overflow: hidden; font-size: 0.7rem; background:#fff; color:#000;">
+                    <div style="background:#a7f3d0; padding:2px 5px;">IP Header<br>(${this.packetOriginal.srcIP} &rarr; ${this.packetOriginal.dstIP})</div>
                     <div style="padding:2px 5px;">Payload<br>(GET /secret...)</div>
                 </div>
             `;
         } else if (type === 'transport') {
             html = `
                 <div style="display:flex; border: 1px solid #10b981; border-radius: 4px; overflow: hidden; font-size: 0.7rem; background:#fff; color:#000;">
-                    <div style="background:#bfdbfe; padding:2px 5px;">IP Header<br>(${this.packetOriginal.srcIP} &rarr; ${this.packetOriginal.dstIP})</div>
+                    <div style="background:#a7f3d0; padding:2px 5px;">IP Header<br>(${this.packetOriginal.srcIP} &rarr; ${this.packetOriginal.dstIP})</div>
                     <div style="background:#10b981; color:#fff; padding:2px 5px;">ESP Header</div>
                     <div style="background:#4ade80; color:#000; padding:2px 5px;"><i class="fas fa-lock"></i> Encrypted Payload</div>
                 </div>
@@ -309,8 +309,8 @@ class IPsecSimulator {
                 this.setStatus('האקר מיירט את החבילה!');
                 document.getElementById('attacker-vision').innerHTML = `
                     <div style="color:#ef4444; font-weight:bold;">החבילה נותחה:</div>
-                    <div style="color:#60a5fa;">Src IP: ${this.packetOriginal.srcIP}</div>
-                    <div style="color:#60a5fa;">Dst IP: ${this.packetOriginal.dstIP}</div>
+                    <div style="color:#34d399;">Src IP: ${this.packetOriginal.srcIP}</div>
+                    <div style="color:#34d399;">Dst IP: ${this.packetOriginal.dstIP}</div>
                     <div style="color:#10b981;">Payload: [מוצפן - לא קריא]</div>
                     <div style="color:#fca5a5; margin-top:5px; font-weight:bold;">מסקנה: אני יודע מי מדבר עם מי!</div>
                 `;

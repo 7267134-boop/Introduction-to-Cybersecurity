@@ -25,7 +25,7 @@
                     
                     /* Toggles */
                     .tg-btn { padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; cursor: pointer; transition: all 0.3s; font-size: 13px; font-weight: bold; }
-                    .tg-btn.active { background: #3b82f6; border-color: #60a5fa; color: white; }
+                    .tg-btn.active { background: #059669; border-color: #10b981; color: white; }
                     
                     /* Network Canvas */
                     .ids-net-area { display: flex; align-items: center; justify-content: space-between; position: relative; height: 250px; background: #0f172a; border-radius: 8px; border: 1px solid #334155; padding: 0 40px; }
@@ -36,7 +36,7 @@
                     .icon-att { border-color: #ef4444; color: #ef4444; }
                     .icon-srv { border-color: #10b981; color: #10b981; transition: all 0.3s; }
                     .icon-srv.hacked { border-color: #ef4444; color: #ef4444; background: #450a0a; animation: pulseRed 1s infinite; }
-                    .icon-app { border-color: #3b82f6; color: #3b82f6; }
+                    .icon-app { border-color: #10b981; color: #10b981; }
                     .icon-sw { border-color: #94a3b8; color: #94a3b8; border-radius: 50%; }
                     
                     /* Topology Lines */
@@ -52,7 +52,7 @@
                     /* Alerts Log */
                     .alerts-log { background: #000; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 12px; height: 120px; overflow-y: auto; border: 1px solid #334155; }
                     .al-row { padding: 4px 8px; margin-bottom: 4px; border-radius: 4px; border-left: 3px solid; }
-                    .al-row.info { background: rgba(59,130,246,0.1); border-color: #3b82f6; color: #93c5fd; }
+                    .al-row.info { background: rgba(16,185,129,0.1); border-color: #10b981; color: #6ee7b7; }
                     .al-row.alert { background: rgba(239,68,68,0.1); border-color: #ef4444; color: #fca5a5; }
                     
                     @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
@@ -74,7 +74,7 @@
                                 <h4 class="font-bold text-white mb-2 text-sm border-b border-slate-700 pb-1">1. בחר תצורת התקנה (Architecture):</h4>
                                 <div class="flex flex-col gap-2">
                                     <button class="tg-btn mode-btn active text-left" data-mode="ids">
-                                        <div class="flex items-center gap-2 mb-1"><i class="fas fa-search text-blue-400"></i> מודל IDS (זיהוי בלבד)</div>
+                                        <div class="flex items-center gap-2 mb-1"><i class="fas fa-search text-emerald-400"></i> מודל IDS (זיהוי בלבד)</div>
                                         <div class="text-[10px] text-slate-400 font-normal">מחובר מחוץ לנתיב התעבורה (Out-of-band / Port Mirror). רק רואה עותק של המידע ומייצר התראות.</div>
                                     </button>
                                     <button class="tg-btn mode-btn text-left" data-mode="ips">

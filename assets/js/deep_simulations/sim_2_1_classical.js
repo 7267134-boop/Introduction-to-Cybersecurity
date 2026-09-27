@@ -34,10 +34,10 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-scroll text-blue-500"></i> צופן קיסר (Caesar Cipher)
+                        <i class="fas fa-scroll text-emerald-400"></i> צופן קיסר (Caesar Cipher)
                     </h3>
                     <div class="flex gap-2">
-                        <button id="cl-btn-enc" class="px-4 py-2 bg-blue-600 text-white rounded font-bold shadow transition-colors">הצפנה</button>
+                        <button id="cl-btn-enc" class="px-4 py-2 bg-emerald-600 text-white rounded font-bold shadow transition-colors">הצפנה</button>
                         <button id="cl-btn-dec" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors">פענוח</button>
                         <button id="cl-btn-brute" class="px-4 py-2 bg-rose-700 hover:bg-rose-600 text-white rounded transition-colors flex items-center gap-2"><i class="fas fa-hammer"></i> Brute Force</button>
                     </div>
@@ -49,11 +49,11 @@
                     <div class="lg:w-1/3 flex flex-col gap-4">
                         <div class="glass-panel rounded-xl p-4">
                             <label class="block text-xs text-slate-400 mb-1">הודעה (אנגלית בלבד):</label>
-                            <textarea id="cl-input" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-emerald-400 font-mono text-lg uppercase resize-none focus:border-blue-500 outline-none" placeholder="Enter text here..."></textarea>
+                            <textarea id="cl-input" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-emerald-400 font-mono text-lg uppercase resize-none focus:border-emerald-500 outline-none" placeholder="Enter text here..."></textarea>
                             
                             <div class="mt-4">
-                                <label class="block text-xs text-slate-400 mb-1">מפתח ההצפנה (הסטה): <span id="cl-shift-val" class="text-blue-400 font-bold ml-1">3</span></label>
-                                <input type="range" id="cl-shift-slider" min="1" max="25" value="3" class="w-full cursor-pointer accent-blue-500">
+                                <label class="block text-xs text-slate-400 mb-1">מפתח ההצפנה (הסטה): <span id="cl-shift-val" class="text-emerald-400 font-bold ml-1">3</span></label>
+                                <input type="range" id="cl-shift-slider" min="1" max="25" value="3" class="w-full cursor-pointer accent-emerald-500">
                                 <div class="flex justify-between text-[10px] text-slate-500 mt-1">
                                     <span>1 (A &rarr; B)</span>
                                     <span>25 (A &rarr; Z)</span>
@@ -145,11 +145,11 @@
     function setMode(mode) {
         state.mode = mode;
         if (mode === 'encrypt') {
-            dom.btnEnc.className = 'px-4 py-2 bg-blue-600 text-white rounded font-bold shadow transition-colors';
+            dom.btnEnc.className = 'px-4 py-2 bg-emerald-600 text-white rounded font-bold shadow transition-colors';
             dom.btnDec.className = 'px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors';
             dom.visualTitle.innerText = `תהליך הצפנה - Shift ${state.shift}`;
         } else {
-            dom.btnDec.className = 'px-4 py-2 bg-blue-600 text-white rounded font-bold shadow transition-colors';
+            dom.btnDec.className = 'px-4 py-2 bg-emerald-600 text-white rounded font-bold shadow transition-colors';
             dom.btnEnc.className = 'px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors';
             dom.visualTitle.innerText = `תהליך פענוח - Shift -${state.shift}`;
         }

@@ -29,7 +29,7 @@
                     
                     /* Form Elements */
                     .form-input { width: 100%; background: #0f172a; border: 1px solid #475569; border-radius: 6px; padding: 10px; color: white; font-family: monospace; outline: none; transition: border-color 0.3s; }
-                    .form-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+                    .form-input:focus { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.3); }
                     
                     /* SQL Syntax Highlighting */
                     .sql-query { font-family: monospace; font-size: 16px; background: #000; padding: 20px; border-radius: 8px; border: 1px solid #334155; line-height: 1.5; word-wrap: break-word; }
@@ -79,7 +79,7 @@
                                 <input type="password" id="sqli-pass" class="form-input" placeholder="Enter password..." autocomplete="off">
                             </div>
                             
-                            <button id="sqli-btn-login" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded font-bold transition-colors shadow-lg">Login</button>
+                            <button id="sqli-btn-login" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded font-bold transition-colors shadow-lg">Login</button>
                             
                             <div class="mt-8">
                                 <div class="text-xs text-slate-500 mb-2 border-b border-slate-700 pb-1">הזרקות לדוגמה (נסה אותן):</div>

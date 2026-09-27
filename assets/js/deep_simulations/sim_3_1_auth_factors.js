@@ -29,7 +29,7 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     .factor-btn { padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
                     .factor-btn:hover { background: #334155; transform: translateY(-2px); }
-                    .factor-btn.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+                    .factor-btn.active { border-color: #10b981; background: rgba(16, 185, 129, 0.2); box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
                     
                     .slot { width: 100px; height: 100px; border-radius: 50%; border: 2px dashed #475569; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.3s; background: rgba(0,0,0,0.2); }
                     .slot.filled { border-style: solid; border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; }
@@ -38,10 +38,10 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-id-card text-blue-500"></i> מנגנוני הזדהות (Authentication Factors)
+                        <i class="fas fa-id-card text-emerald-400"></i> מנגנוני הזדהות (Authentication Factors)
                     </h3>
                     <div class="flex gap-2">
-                        <button class="level-btn px-3 py-1 bg-blue-600 text-white rounded text-sm font-bold" data-level="1">1FA</button>
+                        <button class="level-btn px-3 py-1 bg-emerald-600 text-white rounded text-sm font-bold" data-level="1">1FA</button>
                         <button class="level-btn px-3 py-1 bg-slate-700 text-white rounded text-sm" data-level="2">2FA</button>
                         <button class="level-btn px-3 py-1 bg-slate-700 text-white rounded text-sm" data-level="3">3FA / MFA</button>
                     </div>
@@ -85,7 +85,7 @@
                     <!-- Right: Authentication Gateway -->
                     <div class="lg:w-2/3 glass-panel rounded-xl p-6 flex flex-col items-center justify-center relative">
                         
-                        <h4 class="text-xl font-bold text-blue-400 mb-2" id="auth-title">כניסה למערכת</h4>
+                        <h4 class="text-xl font-bold text-emerald-400 mb-2" id="auth-title">כניסה למערכת</h4>
                         <p class="text-sm text-slate-400 mb-8 text-center" id="auth-desc">
                             בחר אמצעי זיהוי כדי לאמת את זהותך (Single-Factor Authentication)
                         </p>
@@ -123,11 +123,11 @@
                 state.slots = { know: null, have: null, are: null };
                 
                 dom.levelBtns.forEach(b => {
-                    b.classList.remove('bg-blue-600', 'font-bold');
+                    b.classList.remove('bg-emerald-600', 'font-bold');
                     b.classList.add('bg-slate-700');
                 });
                 e.target.classList.remove('bg-slate-700');
-                e.target.classList.add('bg-blue-600', 'font-bold');
+                e.target.classList.add('bg-emerald-600', 'font-bold');
                 
                 updateUI();
             });

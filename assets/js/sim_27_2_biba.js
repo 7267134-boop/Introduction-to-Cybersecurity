@@ -32,7 +32,7 @@ window.initBibaSim = function() {
                     <div class="pt-4 border-t border-slate-700">
                         <h4 class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Action Menu</h4>
                         <div class="space-y-2">
-                            <button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded text-xs transition-colors" onclick="window.sim2Action('read')">
+                            <button class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 rounded text-xs transition-colors" onclick="window.sim2Action('read')">
                                 <i class="fas fa-book-reader mr-1"></i> READ Data From Source
                             </button>
                             <button class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded text-xs transition-colors" onclick="window.sim2Action('write')">
@@ -45,7 +45,7 @@ window.initBibaSim = function() {
 
             <!-- Data Sources (Objects) -->
             <div class="w-2/3 bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col relative z-10 shadow-lg">
-                <h3 class="text-white font-bold mb-4 border-b border-slate-800 pb-2"><i class="fas fa-database text-blue-400 mr-2"></i> Data Sources / Targets</h3>
+                <h3 class="text-white font-bold mb-4 border-b border-slate-800 pb-2"><i class="fas fa-database text-teal-400 mr-2"></i> Data Sources / Targets</h3>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="sim2-objects">
                     <!-- Objects rendered here -->
@@ -63,13 +63,13 @@ window.initBibaSim = function() {
 
     var processes = [
         { level: 0, name: 'Untrusted Web Script', label: 'Low Integrity', color: 'bg-slate-500', icon: 'fa-spider' },
-        { level: 1, name: 'Standard App', label: 'Medium Integrity', color: 'bg-blue-500', icon: 'fa-window-maximize' },
+        { level: 1, name: 'Standard App', label: 'Medium Integrity', color: 'bg-teal-600', icon: 'fa-window-maximize' },
         { level: 2, name: 'Kernel / Critical', label: 'High Integrity', color: 'bg-emerald-500', icon: 'fa-cogs' }
     ];
 
     var objects = [
         { id: 'obj2', level: 2, name: 'System Config (boot.ini)', label: 'High Int', color: 'border-emerald-600', text: 'text-emerald-500', icon: 'fa-file-code' },
-        { id: 'obj1', level: 1, name: 'User Document.docx', label: 'Medium Int', color: 'border-blue-600', text: 'text-blue-500', icon: 'fa-file-word' },
+        { id: 'obj1', level: 1, name: 'User Document.docx', label: 'Medium Int', color: 'border-teal-500', text: 'text-teal-400', icon: 'fa-file-word' },
         { id: 'obj0', level: 0, name: 'Public Internet Data', label: 'Low Int', color: 'border-slate-500', text: 'text-slate-500', icon: 'fa-globe' }
     ];
 
@@ -125,7 +125,7 @@ window.initBibaSim = function() {
         var p = processes[activeProcIdx];
         var obj = objects.find(o => o.id === selectedObjId);
         
-        log(`\n[${new Date().toLocaleTimeString()}] ${p.name} (${p.label}) requests ${actionType.toUpperCase()} on '${obj.name}' (${obj.label})...`, 'text-blue-300 font-bold');
+        log(`\n[${new Date().toLocaleTimeString()}] ${p.name} (${p.label}) requests ${actionType.toUpperCase()} on '${obj.name}' (${obj.label})...`, 'text-teal-300 font-bold');
         
         setTimeout(() => {
             if (actionType === 'read') {

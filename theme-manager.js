@@ -19,8 +19,8 @@
                     html {
                         filter: invert(0.9) hue-rotate(180deg);
                     }
-                    /* Re-invert media and already-dark elements so they look normal */
-                    img, video, iframe, aside, pre, .bg-slate-900, .bg-slate-800, .bg-darker, .bg-dark, .no-invert {
+                    /* Re-invert media and elements that already have balanced dark tones */
+                    img, video, iframe, pre, .bg-slate-900, .bg-slate-800, .bg-darker, .bg-dark, .no-invert {
                         filter: invert(1) hue-rotate(180deg);
                     }
                 `;

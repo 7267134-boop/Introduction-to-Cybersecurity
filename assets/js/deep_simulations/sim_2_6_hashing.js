@@ -67,10 +67,10 @@
                     <div class="flex flex-col lg:flex-row gap-6">
                         
                         <!-- Box 1 -->
-                        <div class="flex-1 glass-panel rounded-xl p-6 border-blue-900/50 flex flex-col">
-                            <h4 class="font-bold text-blue-400 mb-4 border-b border-blue-900/50 pb-2"><i class="fas fa-file-alt mr-2"></i> קובץ / הודעה 1</h4>
+                        <div class="flex-1 glass-panel rounded-xl p-6 border-teal-500/30 flex flex-col">
+                            <h4 class="font-bold text-teal-400 mb-4 border-b border-teal-900/50 pb-2"><i class="fas fa-file-alt mr-2"></i> קובץ / הודעה 1</h4>
                             
-                            <textarea id="hash-input-1" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-white font-mono text-sm resize-none focus:border-blue-500 outline-none mb-4">Hello World</textarea>
+                            <textarea id="hash-input-1" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-white font-mono text-sm resize-none focus:border-teal-500 outline-none mb-4">Hello World</textarea>
                             
                             <div class="mt-auto">
                                 <div class="text-xs text-slate-400 mb-1">פלט הגיבוב (SHA-256 Simulation):</div>
@@ -100,7 +100,7 @@
                         <h4 class="font-bold text-amber-400 mb-2 border-b border-slate-700 pb-1 text-sm">תכונות חובה של פונקציית גיבוב קריפטוגרפית (One-Way Hash):</h4>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300 mt-3">
                             <div class="bg-black/30 p-3 rounded">
-                                <span class="text-blue-400 font-bold block mb-1">1. חד-כיווניות (One-Way)</span>
+                                <span class="text-teal-400 font-bold block mb-1">1. חד-כיווניות (One-Way)</span>
                                 בלתי אפשרי מעשית לשחזר את הטקסט המקורי מתוך ה-Hash.
                             </div>
                             <div class="bg-black/30 p-3 rounded">

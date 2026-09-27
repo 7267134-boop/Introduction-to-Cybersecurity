@@ -29,18 +29,18 @@
                 <style>
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     .user-card { border: 2px solid #475569; transition: all 0.2s; cursor: pointer; }
-                    .user-card.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); transform: translateY(-2px); }
+                    .user-card.active { border-color: #10b981; background: rgba(16, 185, 129, 0.1); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); transform: translateY(-2px); }
                     .user-card:hover:not(.active) { border-color: #64748b; background: rgba(100, 116, 139, 0.1); }
                     
                     .perm-chk { appearance: none; width: 16px; height: 16px; border: 1px solid #475569; border-radius: 3px; outline: none; cursor: pointer; position: relative; background: #1e293b; transition: all 0.2s; }
-                    .perm-chk:checked { background: #3b82f6; border-color: #3b82f6; }
+                    .perm-chk:checked { background: #10b981; border-color: #10b981; }
                     .perm-chk:checked::after { content: '✔'; position: absolute; color: white; font-size: 10px; top: -1px; left: 3px; }
                     .perm-chk:disabled { opacity: 0.5; cursor: not-allowed; }
                 </style>
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-users-cog text-blue-500"></i> מודל DAC (Discretionary Access Control)
+                        <i class="fas fa-users-cog text-emerald-400"></i> מודל DAC (Discretionary Access Control)
                     </h3>
                 </div>
 
@@ -53,8 +53,8 @@
                             <!-- Injected -->
                         </div>
                         
-                        <div class="mt-auto bg-blue-900/30 p-4 rounded-xl border border-blue-900/50">
-                            <div class="text-blue-400 font-bold mb-1"><i class="fas fa-info-circle"></i> חוק ה-DAC:</div>
+                        <div class="mt-auto bg-emerald-900/30 p-4 rounded-xl border border-emerald-900/50">
+                            <div class="text-emerald-400 font-bold mb-1"><i class="fas fa-info-circle"></i> חוק ה-DAC:</div>
                             <div class="text-xs text-slate-400">הבעלים של קובץ מחליט (לפי שיקול דעתו) למי מותר לקרוא או לכתוב אליו.</div>
                         </div>
                     </div>
@@ -102,7 +102,7 @@
             if (card) {
                 state.activeUser = card.dataset.user;
                 updateUI();
-                showFeedback(`התחברת בתור ${state.activeUser}`, "text-blue-400");
+                showFeedback(`התחברת בתור ${state.activeUser}`, "text-emerald-400");
             }
         });
         
@@ -155,7 +155,7 @@
     }
 
     function getUserIcon(user) {
-        if(user === 'Alice') return 'fa-user text-blue-400';
+        if(user === 'Alice') return 'fa-user text-teal-400';
         if(user === 'Bob') return 'fa-user-tie text-emerald-400';
         return 'fa-user-ninja text-rose-400';
     }
@@ -169,7 +169,7 @@
                 <div class="user-card p-3 rounded-xl flex items-center gap-3 bg-slate-800 ${isActive ? 'active' : ''}" data-user="${user}">
                     <div class="text-2xl w-8 text-center"><i class="fas ${getUserIcon(user)}"></i></div>
                     <div class="font-bold text-slate-200">${user}</div>
-                    ${isActive ? '<div class="ml-auto text-blue-400"><i class="fas fa-check-circle"></i></div>' : ''}
+                    ${isActive ? '<div class="ml-auto text-emerald-400"><i class="fas fa-check-circle"></i></div>' : ''}
                 </div>
             `;
         });

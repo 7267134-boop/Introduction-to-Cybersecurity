@@ -65,10 +65,10 @@
                             
                             <div class="p-3 bg-slate-800 rounded border border-slate-700 mb-4">
                                 <div class="text-xs text-slate-400 mb-2">מפתח אקראי (Pad):</div>
-                                <div id="otp-pad-display" class="font-mono text-xl text-blue-400 font-bold text-center tracking-widest min-h-[30px]"></div>
+                                <div id="otp-pad-display" class="font-mono text-xl text-teal-400 font-bold text-center tracking-widest min-h-[30px]"></div>
                             </div>
 
-                            <button id="otp-btn-gen" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-colors mb-2">
+                            <button id="otp-btn-gen" class="w-full py-2 bg-teal-600 hover:bg-teal-500 text-white rounded font-bold transition-colors mb-2">
                                 <i class="fas fa-dice mr-2"></i> צור מפתח אקראי (Pad)
                             </button>
                             <button id="otp-btn-calc" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors disabled:opacity-50" disabled>
@@ -194,7 +194,7 @@
             if (state.step >= 1) {
                 const kChar = state.pad[i];
                 const kBin = charToBin(kChar);
-                kRow.innerHTML = `<div class="pad-char">${kChar}</div><div class="text-xs text-blue-400 font-mono">${kBin}</div>`;
+                kRow.innerHTML = `<div class="pad-char">${kChar}</div><div class="text-xs text-teal-400 font-mono">${kBin}</div>`;
             } else {
                 kRow.innerHTML = `<div class="text-slate-600 mt-4">?</div>`;
             }

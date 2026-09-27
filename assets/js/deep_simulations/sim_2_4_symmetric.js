@@ -40,7 +40,7 @@
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-th text-blue-500"></i> הצפנה סימטרית - מודל צופן בלוקים (כדוגמת AES)
+                        <i class="fas fa-th text-emerald-400"></i> הצפנה סימטרית - מודל צופן בלוקים (כדוגמת AES)
                     </h3>
                 </div>
 
@@ -50,12 +50,12 @@
                     <div class="lg:w-1/3 flex flex-col gap-4 overflow-y-auto">
                         <div class="glass-panel rounded-xl p-4">
                             <label class="block text-xs text-slate-400 mb-1">הודעה (בלוק של 16 תווים בדיוק):</label>
-                            <input type="text" id="sym-input" value="TOP SECRET DATA!" class="w-full bg-black border border-slate-600 rounded p-2 text-white font-mono mb-4 focus:border-blue-500 outline-none uppercase" maxlength="16">
+                            <input type="text" id="sym-input" value="TOP SECRET DATA!" class="w-full bg-black border border-slate-600 rounded p-2 text-white font-mono mb-4 focus:border-emerald-500 outline-none uppercase" maxlength="16">
                             
                             <label class="block text-xs text-slate-400 mb-1">מפתח סימטרי:</label>
-                            <input type="text" value="MY_SECRET_KEY123" class="w-full bg-black border border-slate-600 rounded p-2 text-emerald-400 font-mono mb-4 focus:border-blue-500 outline-none uppercase" disabled>
+                            <input type="text" value="MY_SECRET_KEY123" class="w-full bg-black border border-slate-600 rounded p-2 text-emerald-400 font-mono mb-4 focus:border-emerald-500 outline-none uppercase" disabled>
                             
-                            <button id="sym-btn-start" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-colors">
+                            <button id="sym-btn-start" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors">
                                 הדגם סבב הצפנה (Round) <i class="fas fa-play ml-2"></i>
                             </button>
                         </div>
@@ -70,7 +70,7 @@
                             </div>
                             
                             <div class="stage-card p-3 rounded-lg bg-slate-800" id="sym-stage-2">
-                                <div class="font-bold text-blue-400 text-sm"><i class="fas fa-arrows-alt-h mr-2"></i> 2. ShiftRows</div>
+                                <div class="font-bold text-teal-400 text-sm"><i class="fas fa-arrows-alt-h mr-2"></i> 2. ShiftRows</div>
                                 <div class="text-[10px] text-slate-400 mt-1">הזזת השורות במטריצה שמאלה. מספק פיזור (Diffusion).</div>
                             </div>
                             
@@ -89,7 +89,7 @@
                     <!-- Right: Visual Grid -->
                     <div class="lg:w-2/3 glass-panel rounded-xl p-6 flex flex-col items-center relative">
                         <div class="absolute top-4 right-4 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 text-xs font-bold text-slate-300">
-                            סבב (Round): <span id="sym-round-val" class="text-blue-400">0</span>/10
+                            סבב (Round): <span id="sym-round-val" class="text-teal-400">0</span>/10
                         </div>
 
                         <h4 class="font-bold text-center text-slate-400 mb-8 mt-4" id="sym-action-title">מצב התחלתי (Plaintext Matrix 4x4)</h4>
@@ -148,7 +148,7 @@
         state.round = 0;
         dom.roundVal.innerText = state.round;
         dom.btnStart.innerHTML = 'הדגם סבב הצפנה (Round) <i class="fas fa-play ml-2"></i>';
-        dom.btnStart.className = 'w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-colors';
+        dom.btnStart.className = 'w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors';
         
         let text = dom.input.value.padEnd(16, ' ');
         state.gridData = [];

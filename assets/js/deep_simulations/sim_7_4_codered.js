@@ -93,18 +93,18 @@
                             
                             <!-- Normal Website -->
                             <div id="cr-web-normal" class="web-content bg-slate-50">
-                                <h1 class="text-3xl font-bold text-slate-800 mb-4 border-b-2 border-blue-500 pb-2">Welcome to Target Company</h1>
+                                <h1 class="text-3xl font-bold text-slate-800 mb-4 border-b-2 border-emerald-500 pb-2">Welcome to Target Company</h1>
                                 <p class="text-slate-600 mb-4">We provide enterprise solutions for the modern web.</p>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div class="bg-white p-4 rounded shadow border border-slate-200">
-                                        <h3 class="font-bold text-blue-600">Our Services</h3>
+                                        <h3 class="font-bold text-emerald-600">Our Services</h3>
                                         <ul class="list-disc pl-4 mt-2 text-sm text-slate-600">
                                             <li>Web Hosting (IIS 5.0)</li>
                                             <li>Database Management</li>
                                         </ul>
                                     </div>
                                     <div class="bg-white p-4 rounded shadow border border-slate-200">
-                                        <h3 class="font-bold text-blue-600">Latest News</h3>
+                                        <h3 class="font-bold text-emerald-600">Latest News</h3>
                                         <p class="text-sm text-slate-600 mt-2">Our servers are highly secure and up to date.</p>
                                     </div>
                                 </div>
@@ -194,7 +194,7 @@
                 
                 // 3. Start Spreading Phase
                 setTimeout(() => {
-                    addLog(`<span class="text-blue-400 font-bold">[*] Phase 2: Generating random IPs for propagation...</span>`);
+                    addLog(`<span class="text-teal-400 font-bold">[*] Phase 2: Generating random IPs for propagation...</span>`);
                     startSpreading();
                 }, 1500);
             }, 1000);

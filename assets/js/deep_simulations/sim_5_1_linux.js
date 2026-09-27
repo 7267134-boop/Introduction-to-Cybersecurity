@@ -29,7 +29,7 @@
                     
                     .chk-wrapper { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; }
                     .chk { appearance: none; width: 20px; height: 20px; border: 2px solid #64748b; border-radius: 4px; background: #1e293b; cursor: pointer; position: relative; transition: all 0.2s; }
-                    .chk:checked { background: #3b82f6; border-color: #3b82f6; }
+                    .chk:checked { background: #10b981; border-color: #10b981; }
                     .chk:checked::after { content: '✔'; position: absolute; color: white; font-size: 14px; top: -1px; left: 3px; font-weight: bold; }
                     
                     .term-window { background: #000; border-radius: 8px; border: 1px solid #334155; padding: 10px; font-family: monospace; overflow: hidden; }
@@ -58,7 +58,7 @@
                                 </div>
                                 <div class="text-green-400">user@ubuntu:~$ ls -l</div>
                                 <div class="text-slate-300 mt-2">
-                                    <span id="lx-perms-str" class="text-blue-400 font-bold">-rw-r--r--</span> 
+                                    <span id="lx-perms-str" class="text-emerald-400 font-bold">-rw-r--r--</span> 
                                     1 alice staff 1024 Aug 23 10:00 <span class="text-white">${state.filename}</span>
                                 </div>
                                 <div class="text-green-400 mt-2">user@ubuntu:~$ <span id="lx-chmod-cmd" class="text-yellow-300"></span><span class="animate-pulse">_</span></div>
@@ -71,7 +71,7 @@
                             <div class="flex gap-4 mt-4 w-full justify-center">
                                 <div class="text-center">
                                     <div class="text-xs text-slate-400">Owner (u)</div>
-                                    <div class="text-2xl font-bold text-blue-400" id="lx-octal-u">6</div>
+                                    <div class="text-2xl font-bold text-teal-400" id="lx-octal-u">6</div>
                                 </div>
                                 <div class="text-center">
                                     <div class="text-xs text-slate-400">Group (g)</div>
@@ -92,8 +92,8 @@
                         <div class="flex justify-between gap-2 h-full">
                             
                             <!-- User -->
-                            <div class="perm-box border-t-4 border-t-blue-500">
-                                <div class="font-bold text-blue-400 mb-4">User (u)</div>
+                            <div class="perm-box border-t-4 border-t-teal-500">
+                                <div class="font-bold text-teal-400 mb-4">User (u)</div>
                                 <label class="chk-wrapper w-full text-slate-300"><input type="checkbox" class="chk lx-chk" data-target="u" data-perm="r"> <span>Read (4)</span></label>
                                 <label class="chk-wrapper w-full text-slate-300"><input type="checkbox" class="chk lx-chk" data-target="u" data-perm="w"> <span>Write (2)</span></label>
                                 <label class="chk-wrapper w-full text-slate-300"><input type="checkbox" class="chk lx-chk" data-target="u" data-perm="x"> <span>Execute (1)</span></label>

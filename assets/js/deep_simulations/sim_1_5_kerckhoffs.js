@@ -147,7 +147,7 @@
 
                 <!-- Tabs -->
                 <div class="flex flex-col sm:flex-row gap-3 mb-6">
-                    <button id="kerck-tab-obs" class="tab-btn tab-active flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-blue-500">
+                    <button id="kerck-tab-obs" class="tab-btn tab-active flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-teal-500">
                         <i class="fas fa-user-ninja text-rose-400"></i> מודל 1: אלגוריתם סודי (Obscurity)
                     </button>
                     <button id="kerck-tab-ker" class="tab-btn tab-inactive flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-slate-700">
@@ -162,9 +162,9 @@
                     <div id="kerck-view-obs" class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                         
                         <!-- Company Side -->
-                        <div class="glass-panel rounded-xl p-5 border-blue-900/50 flex flex-col justify-between">
+                        <div class="glass-panel rounded-xl p-5 border-teal-500/30 flex flex-col justify-between">
                             <div>
-                                <h4 class="font-bold text-blue-400 mb-4 border-b border-blue-900/50 pb-2 flex items-center justify-between">
+                                <h4 class="font-bold text-teal-400 mb-4 border-b border-teal-900/50 pb-2 flex items-center justify-between">
                                     <span><i class="fas fa-building ml-2"></i> משרדי החברה (אלגוריתם בסוד)</span>
                                     <span class="text-xs text-slate-400">הגנה נאיבית</span>
                                 </h4>
@@ -238,9 +238,9 @@ function secretEncrypt(text) {
                     <div id="kerck-view-ker" class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch hidden">
                         
                         <!-- Company Side -->
-                        <div class="glass-panel rounded-xl p-5 border-blue-900/50 flex flex-col justify-between">
+                        <div class="glass-panel rounded-xl p-5 border-emerald-500/30 flex flex-col justify-between">
                             <div>
-                                <h4 class="font-bold text-blue-400 mb-4 border-b border-blue-900/50 pb-2 flex items-center justify-between">
+                                <h4 class="font-bold text-emerald-400 mb-4 border-b border-emerald-900/50 pb-2 flex items-center justify-between">
                                     <span><i class="fas fa-building ml-2"></i> משרדי החברה (קרקהופס מלא)</span>
                                     <span class="text-xs text-emerald-400 font-semibold">הגישה המודרנית</span>
                                 </h4>
@@ -402,7 +402,7 @@ function secretEncrypt(text) {
         state.activeTab = tab;
         
         if (tab === 'obscurity') {
-            dom.tabObs.className = 'tab-btn tab-active flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-blue-500';
+            dom.tabObs.className = 'tab-btn tab-active flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-teal-500';
             dom.tabKer.className = 'tab-btn tab-inactive flex-1 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm md:text-base border border-slate-700';
             dom.viewObs.classList.remove('hidden');
             dom.viewKer.classList.add('hidden');

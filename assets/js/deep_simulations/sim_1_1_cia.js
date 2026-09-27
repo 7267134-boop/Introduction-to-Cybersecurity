@@ -85,14 +85,14 @@
                             <div class="text-3xl font-bold text-emerald-400" id="cia-go-score">0</div>
                         </div>
                     </div>
-                    <button id="cia-btn-restart" class="mt-8 px-8 py-3 bg-blue-600 hover:bg-blue-500 rounded-full font-bold text-white transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                    <button id="cia-btn-restart" class="mt-8 px-8 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-full font-bold text-white transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(16,185,129,0.5)]">
                         אתחל שרת והתחל מחדש
                     </button>
                 </div>
 
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
                     <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-server text-blue-500"></i> סימולציית הגנת סייבר: משולש ה-CIA
+                        <i class="fas fa-server text-emerald-400"></i> סימולציית הגנת סייבר: משולש ה-CIA
                     </h3>
                     <div class="flex gap-4 items-center">
                         <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-emerald-400 border border-emerald-500/30">
@@ -101,7 +101,7 @@
                         <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-amber-400 border border-amber-500/30">
                             <i class="fas fa-dollar-sign mr-2"></i> <span id="cia-val-money">5,000</span>
                         </div>
-                        <button id="cia-btn-start" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-bold transition-colors">
+                        <button id="cia-btn-start" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-md shadow-emerald-900/40">
                             התחל משחק <i class="fas fa-play ml-2"></i>
                         </button>
                     </div>

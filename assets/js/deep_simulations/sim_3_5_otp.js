@@ -58,10 +58,10 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     .chain-box { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; background: #1e293b; border: 1px solid #475569; border-radius: 4px; font-family: monospace; font-size: 12px; margin: 2px; }
                     .chain-box.active-server { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
-                    .chain-box.active-client { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); }
+                    .chain-box.active-client { border-color: #14b8a6; background: rgba(20, 184, 166, 0.2); }
                     .chain-box.used { opacity: 0.3; }
                     
-                    .packet-anim { position: absolute; z-index: 20; background: #3b82f6; color: white; padding: 5px 10px; border-radius: 4px; font-family: monospace; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; box-shadow: 0 0 10px rgba(59, 130, 246, 0.8); }
+                    .packet-anim { position: absolute; z-index: 20; background: #059669; color: white; padding: 5px 10px; border-radius: 4px; font-family: monospace; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; box-shadow: 0 0 10px rgba(16, 185, 129, 0.8); }
                     @keyframes slideAcross { 0% { left: 10%; opacity: 1; } 50% { left: 50%; opacity: 1; transform: scale(1.2); } 100% { left: 85%; opacity: 0; } }
                     @keyframes slideAttacker { 0% { left: 10%; opacity: 1; } 40% { left: 40%; opacity: 1; } 50% { left: 50%; top: 50%; opacity: 0; transform: scale(0.5); } 100% { left: 50%; opacity: 0; } }
                 </style>
@@ -77,17 +77,17 @@
                     <div class="w-full flex justify-between px-10 mb-8 relative z-10">
                         
                         <!-- Client -->
-                        <div class="w-[30%] glass-panel rounded-xl p-4 border-blue-900/50 flex flex-col items-center text-center">
-                            <div class="text-3xl text-blue-400 mb-2"><i class="fas fa-laptop"></i></div>
-                            <h4 class="font-bold text-blue-400 mb-1">לקוח (Client)</h4>
+                        <div class="w-[30%] glass-panel rounded-xl p-4 border-teal-900/50 flex flex-col items-center text-center">
+                            <div class="text-3xl text-teal-400 mb-2"><i class="fas fa-laptop"></i></div>
+                            <h4 class="font-bold text-teal-400 mb-1">לקוח (Client)</h4>
                             <div class="text-[10px] text-slate-400 mb-3">יודע את ה-SEED ומחשב את שרשרת הגיבוב בכל התחברות.</div>
                             
                             <div class="bg-black/50 p-2 rounded w-full border border-slate-700 mb-3 text-xs">
                                 התחברות מס' <span id="otp-login-num" class="font-bold text-white">1</span><br>
-                                שולח: H<sup><span id="otp-client-pow" class="font-bold">99</span></sup> = <span id="otp-client-val" class="font-mono text-blue-400"></span>
+                                שולח: H<sup><span id="otp-client-pow" class="font-bold">99</span></sup> = <span id="otp-client-val" class="font-mono text-teal-400"></span>
                             </div>
                             
-                            <button id="otp-btn-login" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold text-sm transition-colors">
+                            <button id="otp-btn-login" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold text-sm transition-colors">
                                 בצע התחברות למערכת
                             </button>
                         </div>

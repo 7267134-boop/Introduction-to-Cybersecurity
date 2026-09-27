@@ -200,7 +200,7 @@
         let textColors = 'text-white';
         
         if (type === 'plain') {
-            bg = 'bg-blue-900/50'; border = 'border-blue-500'; textColors = 'text-blue-200';
+            bg = 'bg-teal-900/40'; border = 'border-teal-500'; textColors = 'text-teal-200';
         } else if (type === 'cipher') {
             bg = 'bg-slate-800 border-dashed opacity-30'; border = 'border-slate-500'; textColors = 'text-slate-500'; // Default hidden state
         } else if (type === 'cipher-revealed') {

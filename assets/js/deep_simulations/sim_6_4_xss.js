@@ -36,8 +36,8 @@
                     .mock-alert { background: #e2e8f0; border-radius: 8px; width: 300px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transform: translateY(-20px); transition: transform 0.3s; }
                     .mock-alert-header { background: #cbd5e1; padding: 10px 15px; color: #334155; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
                     .mock-alert-body { padding: 20px; color: #0f172a; text-align: center; display: flex; gap: 15px; align-items: center; }
-                    .mock-alert-btn { display: block; width: calc(100% - 30px); margin: 0 auto 15px; padding: 8px; background: #3b82f6; color: white; text-align: center; border-radius: 4px; cursor: pointer; }
-                    .mock-alert-btn:hover { background: #2563eb; }
+                    .mock-alert-btn { display: block; width: calc(100% - 30px); margin: 0 auto 15px; padding: 8px; background: #10b981; color: white; text-align: center; border-radius: 4px; cursor: pointer; }
+                    .mock-alert-btn:hover { background: #059669; }
                     
                     .show-alert { opacity: 1; pointer-events: auto; }
                     .show-alert .mock-alert { transform: translateY(0); }
@@ -57,7 +57,7 @@
                     <!-- Left: Form -->
                     <div class="lg:w-1/3 flex flex-col gap-4">
                         <div class="glass-panel p-5 rounded-xl border border-slate-600 flex-1">
-                            <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-pen mr-2 text-blue-400"></i> הוספת תגובה (Guestbook)</h4>
+                            <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-pen mr-2 text-emerald-400"></i> הוספת תגובה (Guestbook)</h4>
                             
                             <textarea id="xss-input" class="w-full h-32 bg-slate-800 border border-slate-600 rounded p-3 text-white font-mono text-sm outline-none focus:border-orange-500 resize-none mb-4" placeholder="Write a comment here..."></textarea>
                             
@@ -66,7 +66,7 @@
                                 <button class="px-2 py-1 bg-slate-800 border border-slate-600 rounded text-[11px] hover:bg-slate-700 flex-1" onclick="document.getElementById('xss-input').value='<img src=x onerror=\\'alert(\"XSS via Image tag!\")\\'>'">הזרק תמונה פגומה</button>
                             </div>
                             
-                            <button id="xss-btn-submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded font-bold transition-colors">Post Comment</button>
+                            <button id="xss-btn-submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded font-bold transition-colors">Post Comment</button>
                             
                             <!-- Defense Toggle -->
                             <div class="mt-8 bg-slate-800 border border-slate-700 rounded-lg p-4">
@@ -183,7 +183,7 @@
             }
             
             let isAttacker = comment.author === 'Attacker (You)';
-            let authorClass = isAttacker ? 'text-rose-400' : 'text-blue-400';
+            let authorClass = isAttacker ? 'text-rose-400' : 'text-emerald-400';
             
             // We need to carefully inject this.
             // If defense is OFF, we actually want to simulate the XSS visually.

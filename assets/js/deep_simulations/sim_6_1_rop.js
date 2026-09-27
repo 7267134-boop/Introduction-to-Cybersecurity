@@ -37,10 +37,10 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     
                     .gadget-btn { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 10px; cursor: pointer; transition: all 0.2s; text-align: left; position: relative; }
-                    .gadget-btn:hover { background: #334155; transform: translateX(-5px); border-color: #3b82f6; }
+                    .gadget-btn:hover { background: #334155; transform: translateX(-5px); border-color: #10b981; }
                     
                     .stack-slot { border: 2px dashed #475569; border-radius: 8px; height: 60px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-family: monospace; position: relative; background: rgba(0,0,0,0.3); transition: all 0.3s; cursor: pointer; }
-                    .stack-slot.filled { border: 2px solid #3b82f6; background: rgba(59, 130, 246, 0.1); }
+                    .stack-slot.filled { border: 2px solid #10b981; background: rgba(16, 185, 129, 0.15); }
                     .stack-slot:hover { border-color: #ef4444; }
                     .stack-slot:hover::after { content: '× Remove'; position: absolute; right: 10px; color: #ef4444; font-size: 10px; font-weight: bold; font-family: sans-serif; }
                     
@@ -55,7 +55,7 @@
                 <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
                     <div>
                         <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                            <i class="fas fa-link text-blue-500"></i> עקיפת DEP באמצעות ROP (Return-Oriented Programming)
+                            <i class="fas fa-link text-emerald-500"></i> עקיפת DEP באמצעות ROP (Return-Oriented Programming)
                         </h3>
                         <p class="text-sm text-slate-400 mt-1">המטרה: לבנות שרשרת קריאות שמריצה <code>system("/bin/sh")</code>.</p>
                     </div>
@@ -65,8 +65,8 @@
                     
                     <!-- Left: Library Gadgets -->
                     <div class="lg:w-1/3 flex flex-col gap-4">
-                        <div class="glass-panel p-4 rounded-xl flex-1 border-blue-900/50">
-                            <h4 class="font-bold text-blue-400 mb-2 border-b border-slate-700 pb-2"><i class="fas fa-book mr-2"></i> ספריית התוכנה (libc)</h4>
+                        <div class="glass-panel p-4 rounded-xl flex-1 border-emerald-900/50">
+                            <h4 class="font-bold text-emerald-400 mb-2 border-b border-slate-700 pb-2"><i class="fas fa-book mr-2"></i> ספריית התוכנה (libc)</h4>
                             <div class="text-xs text-slate-400 mb-4">לחץ על פיסות הקוד (Gadgets) כדי להוסיף אותן למחסנית, וצור שרשרת קריאות.</div>
                             
                             <div class="flex flex-col gap-3" id="rop-gadgets-list">
@@ -193,7 +193,7 @@
         dom.rip.innerText = gadget.addr;
         dom.rip.className = "text-amber-400 font-bold";
         
-        let outStr = `<span class="text-blue-400">-> Executing: ${gadget.code} at ${gadget.addr}</span><br>`;
+        let outStr = `<span class="text-emerald-400">-> Executing: ${gadget.code} at ${gadget.addr}</span><br>`;
         dom.termOutput.innerHTML += outStr;
         
         // Simulate effects
@@ -271,7 +271,7 @@
                 <div class="gadget-btn flex flex-col" data-id="${g.id}">
                     <div class="flex justify-between items-center mb-1">
                         <span class="font-bold text-white text-sm font-mono">${g.code}</span>
-                        <span class="text-[10px] text-blue-400 bg-blue-900/30 px-2 py-0.5 rounded">${g.addr}</span>
+                        <span class="text-[10px] text-emerald-400 bg-emerald-900/30 px-2 py-0.5 rounded">${g.addr}</span>
                     </div>
                     <span class="text-[10px] text-slate-400">${g.desc}</span>
                 </div>
@@ -293,7 +293,7 @@
                         <div class="text-center w-full relative z-10 pointer-events-none">
                             <div class="text-[10px] text-slate-400 absolute -top-5 left-2">Stack[${i}]</div>
                             <div class="font-bold text-white">${item.code}</div>
-                            <div class="text-[9px] text-blue-300 mt-1">${item.addr}</div>
+                            <div class="text-[9px] text-emerald-300 mt-1">${item.addr}</div>
                         </div>
                     </div>
                 `;
@@ -313,7 +313,7 @@
         if (!state.isExecuting && state.stack.length === 0) {
             dom.termOutput.innerHTML = `
                 <div class="text-slate-400 mb-2 text-center mt-4">
-                    <div class="text-xs font-bold text-blue-400">רמז: איך קוראים לפונקציה בלינוקס 64 ביט?</div>
+                    <div class="text-xs font-bold text-emerald-400">רמז: איך קוראים לפונקציה בלינוקס 64 ביט?</div>
                     <div class="text-[10px] mt-1">כדי לקרוא ל-system("/bin/sh") צריך קודם לשים את הכתובת של "/bin/sh" באוגר RDI, ורק אז לקפוץ ל-system().</div>
                 </div>
             `;

@@ -22,18 +22,18 @@
                     .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
                     
                     .cmd-term { font-family: monospace; font-size: 14px; background: #000; padding: 15px; border-radius: 8px; border: 1px solid #334155; color: #a3e635; min-height: 250px; overflow-y: auto; display: flex; flex-direction: column; }
-                    .cmd-prompt { color: #3b82f6; font-weight: bold; }
+                    .cmd-prompt { color: #10b981; font-weight: bold; }
                     
                     /* Backend Code Block */
                     .backend-code { font-family: monospace; font-size: 12px; background: #1e293b; padding: 15px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; }
                     .kw { color: #f472b6; }
-                    .fn { color: #60a5fa; }
+                    .fn { color: #34d399; }
                     .str { color: #fcd34d; }
                     .var { color: #38bdf8; }
                     .comment { color: #94a3b8; font-style: italic; }
                     .vuln-line { background: rgba(225, 29, 72, 0.2); border-left: 3px solid #ef4444; padding-left: 5px; margin: 2px -5px; }
                     
-                    .loader { border: 3px solid #f3f3f3; border-top: 3px solid #3b82f6; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; margin-right: 10px; }
+                    .loader { border: 3px solid #f3f3f3; border-top: 3px solid #10b981; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; margin-right: 10px; }
                     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
                 </style>
 
@@ -50,16 +50,16 @@
                     
                     <!-- Left: Web Interface -->
                     <div class="lg:w-1/2 flex flex-col gap-4">
-                        <div class="glass-panel p-6 rounded-xl border border-blue-900/50 flex flex-col">
+                        <div class="glass-panel p-6 rounded-xl border border-emerald-900/50 flex flex-col">
                             <h4 class="font-bold text-white mb-2 text-xl flex items-center gap-2">
-                                <i class="fas fa-globe text-blue-400"></i> Web Ping Utility v1.0
+                                <i class="fas fa-globe text-emerald-400"></i> Web Ping Utility v1.0
                             </h4>
                             <p class="text-xs text-slate-400 mb-6">Enter an IP address to check server reachability.</p>
                             
                             <label class="text-sm font-bold text-slate-300 mb-1">Target IP Address:</label>
                             <div class="flex gap-2 mb-4">
-                                <input type="text" id="cmd-input" class="w-full bg-slate-800 border border-slate-600 rounded p-3 text-white font-mono text-lg outline-none focus:border-blue-500" placeholder="e.g. 8.8.8.8" value="8.8.8.8">
-                                <button id="cmd-btn-submit" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded font-bold transition-colors">Ping</button>
+                                <input type="text" id="cmd-input" class="w-full bg-slate-800 border border-slate-600 rounded p-3 text-white font-mono text-lg outline-none focus:border-emerald-500" placeholder="e.g. 8.8.8.8" value="8.8.8.8">
+                                <button id="cmd-btn-submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2 rounded font-bold transition-colors">Ping</button>
                             </div>
                             
                             <div class="mt-4 flex gap-2 flex-wrap">
@@ -90,7 +90,7 @@
                         <div class="glass-panel p-4 rounded-xl flex-1 flex flex-col">
                             <h4 class="font-bold text-slate-300 mb-2 flex items-center justify-between">
                                 <span><i class="fas fa-desktop mr-2"></i> Server Terminal Output</span>
-                                <span id="cmd-loading" style="display:none;" class="text-blue-400 text-xs"><div class="loader"></div> Executing...</span>
+                                <span id="cmd-loading" style="display:none;" class="text-emerald-400 text-xs"><div class="loader"></div> Executing...</span>
                             </h4>
                             
                             <div id="cmd-terminal" class="cmd-term flex-1">
