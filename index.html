@@ -298,20 +298,20 @@
             box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
         }
 
-        /* Seamless Inner-Shield Intelligence Display (Inside the Shield Face) */
+        /* Seamless Inner-Shield Intelligence Display (Inside the Shield Face) - Royal Silver Elegance */
         .shield-interior-display {
             position: absolute;
-            top: 48%;
+            top: 41%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 66%;
-            max-width: 420px;
+            width: 52%;
+            max-width: 250px;
             text-align: center;
             z-index: 35;
-            padding: 1.25rem 1rem;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0.35rem 0.4rem;
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .shield-interior-display.active {
@@ -320,15 +320,16 @@
             transform: translate(-50%, -50%) scale(1);
         }
 
-        /* Subtle radial softening on the shield face for maximum text legibility */
+        /* Royal Silver radial softening on the shield face for maximum text legibility */
         .shield-interior-display::before {
             content: "";
             position: absolute;
-            inset: -20px;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 80%);
+            inset: -8px;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.88) 45%, rgba(226, 232, 240, 0.3) 70%, transparent 85%);
             border-radius: 50%;
             z-index: -1;
             pointer-events: none;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
         }
 
         /* Sword Interactive Hover Glow & Handle Badge */
@@ -442,7 +443,7 @@
             z-index: 4;
             background-color: #020d09;
             background-image: 
-                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.08) 50%, transparent 80%),
+                radial-gradient(circle at 50% 50%, rgba(226, 232, 240, 0.30) 0%, rgba(203, 213, 225, 0.18) 42%, rgba(148, 163, 184, 0.07) 65%, transparent 78%),
                 radial-gradient(circle at 15% 30%, rgba(52, 211, 153, 0.06) 0%, transparent 40%),
                 radial-gradient(circle at 85% 70%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
                 linear-gradient(rgba(16, 185, 129, 0.10) 1px, transparent 1px),
@@ -499,7 +500,7 @@
             user-select: none;
         }
 
-        /* SOC Rotating Radar Sweep & Concentric Rings */
+        /* SOC Rotating Radar Sweep & Concentric Rings - Molten Liquid Silver Ripple Pool */
         .soc-radar-circles {
             position: absolute;
             top: 50%;
@@ -508,11 +509,151 @@
             width: 760px;
             height: 760px;
             border-radius: 50%;
-            border: 1px dashed rgba(16, 185, 129, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            background: radial-gradient(circle at 50% 50%, 
+                rgba(255, 255, 255, 0.92) 0%, 
+                rgba(248, 250, 252, 0.82) 16%, 
+                rgba(226, 232, 240, 0.70) 34%, 
+                rgba(203, 213, 225, 0.56) 52%, 
+                rgba(148, 163, 184, 0.38) 72%, 
+                rgba(100, 116, 139, 0.18) 88%, 
+                rgba(71, 85, 105, 0.05) 96%, 
+                transparent 100%
+            );
+            box-shadow: 
+                inset 0 0 160px rgba(255, 255, 255, 0.85),
+                inset 0 0 80px rgba(226, 232, 240, 0.65),
+                inset 0 0 35px rgba(255, 255, 255, 0.95),
+                0 0 85px rgba(255, 255, 255, 0.70),
+                0 0 160px rgba(203, 213, 225, 0.45);
             pointer-events: none;
             z-index: 5;
+            overflow: hidden;
+            animation: moltenSilverBreathing 8s ease-in-out infinite alternate;
         }
 
+        @keyframes moltenSilverBreathing {
+            0% {
+                box-shadow: 
+                    inset 0 0 140px rgba(255, 255, 255, 0.75),
+                    inset 0 0 70px rgba(226, 232, 240, 0.55),
+                    0 0 70px rgba(248, 250, 252, 0.55),
+                    0 0 140px rgba(203, 213, 225, 0.35);
+            }
+            100% {
+                box-shadow: 
+                    inset 0 0 180px rgba(255, 255, 255, 0.92),
+                    inset 0 0 90px rgba(241, 245, 249, 0.75),
+                    0 0 100px rgba(255, 255, 255, 0.85),
+                    0 0 180px rgba(226, 232, 240, 0.55);
+            }
+        }
+
+        /* Molten Metal Liquid Caustics & Surface Shimmer */
+        .molten-surface-shimmer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 45deg at 50% 50%,
+                rgba(255, 255, 255, 0.35) 0deg,
+                rgba(203, 213, 225, 0.08) 60deg,
+                rgba(255, 255, 255, 0.45) 120deg,
+                rgba(148, 163, 184, 0.06) 180deg,
+                rgba(255, 255, 255, 0.38) 240deg,
+                rgba(203, 213, 225, 0.10) 300deg,
+                rgba(255, 255, 255, 0.35) 360deg
+            );
+            filter: blur(8px);
+            mix-blend-mode: overlay;
+            animation: moltenLiquidDrift 18s linear infinite;
+        }
+
+        @keyframes moltenLiquidDrift {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.03); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .molten-specular-flow {
+            position: absolute;
+            inset: 15%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 35% 35%, rgba(255, 255, 255, 0.65) 0%, rgba(241, 245, 249, 0.30) 30%, transparent 65%);
+            filter: blur(12px);
+            pointer-events: none;
+            animation: moltenSpecularGlint 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes moltenSpecularGlint {
+            0% { opacity: 0.6; transform: translate(-3%, -3%) scale(0.97); }
+            100% { opacity: 1; transform: translate(3%, 3%) scale(1.04); }
+        }
+
+        /* Dynamic Expanding Water Ripples on Molten Silver */
+        .liquid-silver-ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.2);
+            width: 760px;
+            height: 760px;
+            border-radius: 50%;
+            pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 
+                0 0 25px rgba(255, 255, 255, 0.95), 
+                inset 0 0 18px rgba(255, 255, 255, 0.8),
+                0 0 50px rgba(226, 232, 240, 0.5);
+            opacity: 0;
+            animation: moltenMetalWaterRipple 9s cubic-bezier(0.15, 0.6, 0.25, 1) infinite;
+        }
+
+        .liquid-silver-ripple.ripple-1 { animation-delay: 0s; }
+        .liquid-silver-ripple.ripple-2 { animation-delay: 1.5s; }
+        .liquid-silver-ripple.ripple-3 { animation-delay: 3.0s; }
+        .liquid-silver-ripple.ripple-4 { animation-delay: 4.5s; }
+        .liquid-silver-ripple.ripple-5 { animation-delay: 6.0s; }
+        .liquid-silver-ripple.ripple-6 { animation-delay: 7.5s; }
+
+        @keyframes moltenMetalWaterRipple {
+            0% {
+                transform: translate(-50%, -50%) scale(0.18);
+                opacity: 0;
+                border-width: 3.5px;
+                border-color: rgba(255, 255, 255, 1);
+                box-shadow: 0 0 30px rgba(255, 255, 255, 1), inset 0 0 20px rgba(255, 255, 255, 0.9);
+            }
+            8% {
+                opacity: 1;
+                border-color: rgba(255, 255, 255, 0.98);
+            }
+            45% {
+                opacity: 0.90;
+                border-width: 2.5px;
+                border-color: rgba(255, 255, 255, 0.90);
+                box-shadow: 0 0 24px rgba(255, 255, 255, 0.85), inset 0 0 16px rgba(241, 245, 249, 0.7);
+            }
+            75% {
+                opacity: 0.65;
+                border-width: 1.8px;
+                border-color: rgba(241, 245, 249, 0.75);
+                box-shadow: 0 0 18px rgba(226, 232, 240, 0.6), inset 0 0 12px rgba(226, 232, 240, 0.45);
+            }
+            95% {
+                opacity: 0.15;
+                border-width: 1.2px;
+                border-color: rgba(203, 213, 225, 0.3);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.05);
+                opacity: 0;
+                box-shadow: none;
+                border-color: transparent;
+            }
+        }
+
+        /* Tactical Silver Rings (Concentric Harmonic Calibrations) */
         .soc-radar-circles::before {
             content: '';
             position: absolute;
@@ -522,7 +663,9 @@
             width: 580px;
             height: 580px;
             border-radius: 50%;
-            border: 1px solid rgba(16, 185, 129, 0.16);
+            border: 1.8px solid rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 0 85px rgba(255, 255, 255, 0.45), 0 0 45px rgba(255, 255, 255, 0.5);
+            pointer-events: none;
         }
 
         .soc-radar-circles::after {
@@ -531,12 +674,15 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 400px;
-            height: 400px;
+            width: 390px;
+            height: 390px;
             border-radius: 50%;
-            border: 1px dashed rgba(16, 185, 129, 0.14);
+            border: 1.5px dashed rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.40);
+            pointer-events: none;
         }
 
+        /* Luminous Radar Beam Stirring the Molten Silver */
         .soc-radar-sweep {
             position: absolute;
             top: 50%;
@@ -544,11 +690,20 @@
             width: 380px;
             height: 380px;
             transform-origin: top left;
-            background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.16) 0deg, transparent 65deg, transparent 360deg);
+            background: conic-gradient(
+                from 0deg, 
+                rgba(255, 255, 255, 0.75) 0deg, 
+                rgba(248, 250, 252, 0.42) 10deg, 
+                rgba(226, 232, 240, 0.18) 28deg, 
+                rgba(148, 163, 184, 0.05) 50deg, 
+                transparent 75deg, 
+                transparent 360deg
+            );
             border-radius: 50%;
             pointer-events: none;
             z-index: 6;
-            animation: radarRotate 14s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.9));
+            animation: radarRotate 12s linear infinite;
         }
 
         @keyframes radarRotate {
@@ -718,13 +873,13 @@
         .cyber-concept-tag {
             position: absolute;
             display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.35rem 0.75rem;
-            border-radius: 0.65rem;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            white-space: nowrap;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.15rem;
+            padding: 0.24rem 0.50rem;
+            border-radius: 0.5rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             user-select: none;
             pointer-events: auto;
             cursor: pointer;
@@ -732,18 +887,22 @@
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
             animation: conceptPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
             z-index: 45;
+            max-width: 190px;
+            box-sizing: border-box;
         }
 
         .cyber-concept-tag:hover {
-            transform: scale(1.15) translateY(-2px) !important;
+            transform: scale(1.06) translateY(-2px) !important;
             z-index: 70;
         }
 
-        /* Red/Amber Threat Variant */
+        /* Red/Amber Threat Variant - Glides gently toward silver shield, impacts, and deflects */
         .cyber-concept-tag.is-threat {
-            background: rgba(26, 8, 12, 0.92);
+            background: rgba(26, 8, 12, 0.94);
             border: 1px solid rgba(239, 68, 68, 0.55);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(239, 68, 68, 0.25);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(239, 68, 68, 0.25);
+            transition: left 4.8s linear, top 4.8s linear, transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            will-change: left, top, transform, opacity;
         }
         .cyber-concept-tag.is-threat:hover {
             background: rgba(45, 10, 16, 0.98);
@@ -751,11 +910,26 @@
             box-shadow: 0 6px 26px rgba(239, 68, 68, 0.65);
         }
 
+        /* Deflecting / Bouncing state when impacting the outermost silver radar ripple */
+        .cyber-concept-tag.is-threat.deflecting {
+            transition: left 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
+                        top 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
+                        transform 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
+                        opacity 1.1s ease-out, 
+                        filter 1.1s ease,
+                        box-shadow 1.1s ease !important;
+            opacity: 0 !important;
+            filter: brightness(2.4) drop-shadow(0 0 25px rgba(255, 255, 255, 0.95)) !important;
+            box-shadow: 0 0 35px rgba(255, 255, 255, 0.95), 0 0 20px rgba(239, 68, 68, 0.9) !important;
+            border-color: #ffffff !important;
+            pointer-events: none;
+        }
+
         /* Emerald/Green Defense Variant */
         .cyber-concept-tag.is-defense {
-            background: rgba(3, 35, 26, 0.92);
+            background: rgba(3, 35, 26, 0.94);
             border: 1px solid rgba(16, 185, 129, 0.55);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(16, 185, 129, 0.25);
             color: #a7f3d0;
         }
         .cyber-concept-tag.is-defense:hover {
@@ -993,7 +1167,16 @@
 
                     <!-- SOC Platform Tactical Green HUD & Grid Layers -->
                     <div class="soc-grid-overlay"></div>
-                    <div class="soc-radar-circles"></div>
+                    <div class="soc-radar-circles" id="soc-radar-circles">
+                        <div class="molten-surface-shimmer"></div>
+                        <div class="molten-specular-flow"></div>
+                        <div class="liquid-silver-ripple ripple-1"></div>
+                        <div class="liquid-silver-ripple ripple-2"></div>
+                        <div class="liquid-silver-ripple ripple-3"></div>
+                        <div class="liquid-silver-ripple ripple-4"></div>
+                        <div class="liquid-silver-ripple ripple-5"></div>
+                        <div class="liquid-silver-ripple ripple-6"></div>
+                    </div>
                     <div class="soc-radar-sweep"></div>
 
                     <!-- SOC Top Ticker Strip (Realtime Metrics) -->
@@ -1016,56 +1199,6 @@
                         <div class="soc-crosshair-mark tr"></div>
                         <div class="soc-crosshair-mark bl"></div>
                         <div class="soc-crosshair-mark br"></div>
-                    </div>
-
-                    <!-- Left SOC Telemetry Panel -->
-                    <div class="soc-hud-panel left-hud hidden xl:flex">
-                        <div class="soc-hud-header">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>SOC INCIDENT RADAR</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>INTRUSION DETECTION:</span>
-                            <span class="text-emerald-400 font-bold">ACTIVE (NIDS/HIDS)</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>THREAT MONITOR:</span>
-                            <span class="text-rose-400 font-bold">26 VULNS TRACKED</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>ANOMALY SCAN:</span>
-                            <span class="text-emerald-300 font-bold">REALTIME HEURISTICS</span>
-                        </div>
-                        <div class="soc-log-feed" id="soc-left-logs">
-                            <div class="text-rose-400 font-mono text-[9px]">> BLOCKED: SYN Flood [Port 443]</div>
-                            <div class="text-emerald-400 font-mono text-[9px]">> TLS 1.3 Handshake: Validated</div>
-                            <div class="text-amber-400 font-mono text-[9px]">> Honeypot Trap: Probe Captured</div>
-                        </div>
-                    </div>
-
-                    <!-- Right SOC Telemetry Panel -->
-                    <div class="soc-hud-panel right-hud hidden xl:flex">
-                        <div class="soc-hud-header">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>SECURITY OPERATIONS</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>FIREWALL STATUS:</span>
-                            <span class="text-emerald-400 font-bold">STATEFUL FILTERING</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>DEFENSE SUITE:</span>
-                            <span class="text-emerald-300 font-bold">24 PROTOCOLS READY</span>
-                        </div>
-                        <div class="soc-hud-stat">
-                            <span>ZERO TRUST:</span>
-                            <span class="text-emerald-400 font-bold">ENFORCED 100%</span>
-                        </div>
-                        <div class="soc-log-feed" id="soc-right-logs">
-                            <div class="text-emerald-400 font-mono text-[9px]">> AES-GCM-256: Session Cipher OK</div>
-                            <div class="text-sky-400 font-mono text-[9px]">> WAF: SQLi Payload Dropped</div>
-                            <div class="text-emerald-300 font-mono text-[9px]">> SOC Integrity: 99.98% Normal</div>
-                        </div>
                     </div>
 
                     <!-- Ambient CRT Scanlines & Glass Glare -->
@@ -1472,27 +1605,30 @@
             </svg>
 
             <!-- Layer 3: Seamless Inner-Shield Intelligence Display (Inside the Shield Face) -->
-            <div class="shield-interior-display" id="shield-center-content">
+            <div class="shield-interior-display active" id="shield-center-content">
                 <!-- Chapter / Module Badge Pill -->
                 <div id="display-badge"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black mb-2 shadow-sm transition-all duration-300">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5" id="badge-icon"></i>
-                    <span id="badge-text"></span>
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold mb-1 shadow-sm transition-all duration-300">
+                    <i data-lucide="shield-check" class="w-3 h-3" id="badge-icon"></i>
+                    <span id="badge-text">מפת הניווט האינטראקטיבית</span>
                 </div>
 
                 <!-- Chapter Title -->
-                <h3 id="display-title" class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 mb-2 leading-tight tracking-tight transition-all duration-300">
+                <h3 id="display-title" class="text-[13px] sm:text-[13.5px] md:text-[14px] font-black text-slate-900 mb-1 leading-tight tracking-tight max-w-[235px] mx-auto text-center transition-all duration-300">
+                    מבוא לאבטחת המרחב המקוון
                 </h3>
 
                 <!-- Chapter Description / Key Topics -->
-                <p id="display-text" class="text-slate-700 text-xs sm:text-sm md:text-base leading-relaxed max-w-[340px] md:max-w-[400px] mx-auto mb-4 font-semibold transition-all duration-300">
+                <p id="display-text" class="text-slate-600 text-[10.5px] sm:text-[11px] leading-snug max-w-[235px] mx-auto mb-2 font-normal text-center transition-all duration-300">
+                    העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות לתרגול שאלות ונספח א'.
                 </p>
 
                 <!-- Action Button to Chapter / Exam / Summary -->
-                <a id="display-action-btn" href="#"
-                    class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-md transition-all duration-300 hover:scale-105 hover:shadow-lg">
-                    <span id="action-btn-text"></span>
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <a id="display-action-btn" href="javascript:void(0)"
+                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg font-bold text-[11px] text-white shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
+                    style="pointer-events: none; opacity: 0.9; background: linear-gradient(135deg, #475569, #1e293b);">
+                    <span id="action-btn-text">העבירו עכבר לבחירת פרק 🛡️</span>
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                 </a>
             </div>
 
@@ -1653,81 +1789,81 @@
                 {
                     id: 1,
                     num: "1",
-                    title: "סכנות ושיטות להגנה על נתונים",
+                    title: "פרק 1: סכנות ושיטות להגנה על נתונים",
                     badge: "פרק 1: יסודות האבטחה",
                     badgeColor: "#34d399",
-                    desc: "משולש ה-CIA (סודיות, שלמות, זמינות), מודל הנכסים והאיומים, שיטות הגנה וניהול (SIEM, יומנים), והגנת הפרטיות ברשת (Tor, Crowds, P3P).",
+                    desc: "בפרק זה נלמד על משולש ה-CIA (סודיות, שלמות וזמינות), מודל הנכסים ואיומי הסייבר, שיטות הגנה ויומני SIEM, ופתרונות פרטיות ברשת כמו Tor ו-Crowds.",
                     link: "chapter_1.html"
                 },
                 {
                     id: 2,
                     num: "2",
-                    title: "כלים קריפטוגרפיים",
+                    title: "פרק 2: כלים קריפטוגרפיים",
                     badge: "פרק 2: קריפטוגרפיה",
                     badgeColor: "#10b981",
-                    desc: "עקרונות קרקהופס ושנון, צפנים קלאסיים, הצפנה סימטרית (DES, 3DES, AES), מצבי פעולה (ECB, CBC), הצפנה א-סימטרית (RSA, Diffie-Hellman), ופונקציות גיבוב/חתימה דיגיטלית.",
+                    desc: "בפרק זה נלמד על עקרונות קרקהופס ושנון, צפנים קלאסיים, הצפנה סימטרית (DES ו-AES), מצבי פעולה (ECB ו-CBC), הצפנה א-סימטרית (RSA), ופונקציות גיבוב וחתימה דיגיטלית.",
                     link: "chapter_2.html"
                 },
                 {
                     id: 3,
                     num: "3",
-                    title: "בקרת כניסה (אימות הזיהוי)",
+                    title: "פרק 3: בקרת כניסה (אימות הזיהוי)",
                     badge: "פרק 3: אימות זיהוי",
                     badgeColor: "#059669",
-                    desc: "ארבעת ממדי האימות (MFA), אחסון סיסמאות (shadow, SAM, NTLM), שיטות Salt & Pepper, סיסמאות חד-פעמיות (OTP/Lamport), ופרוטוקולי Needham-Schroeder וקרברוס (Kerberos).",
+                    desc: "בפרק זה נלמד על ארבעת ממדי האימות (MFA), אחסון סיסמאות (shadow, SAM ו-NTLM), מנגנוני Salt & Pepper, סיסמאות חד-פעמיות (OTP), ופרוטוקול קרברוס (Kerberos).",
                     link: "chapter_3.html"
                 },
                 {
                     id: 4,
                     num: "4",
-                    title: "בקרת גישה",
+                    title: "פרק 4: בקרת גישה",
                     badge: "פרק 4: בקרת גישה",
                     badgeColor: "#14b8a6",
-                    desc: "רכיבי מודל ההגנה (Subject, Object), מודל DAC (מטריצת גישה, ACL, C-List), מודל RBAC (תפקידים והפרדת סמכויות), ומודלים פורמליים: BLP (סודיות), ביבא (שלמות), וקלארק-ווילסון.",
+                    desc: "בפרק זה נלמד על רכיבי מודל ההגנה (Subject ו-Object), מודל DAC (מטריצת גישה ו-ACL), מודל RBAC מבוסס תפקידים, ומודלי אבטחה פורמליים: BLP, ביבא וקלארק-ווילסון.",
                     link: "chapter_4.html"
                 },
                 {
                     id: 5,
                     num: "5",
-                    title: "הגנה במערכות הפעלה",
+                    title: "פרק 5: הגנה במערכות הפעלה",
                     badge: "פרק 5: הגנת OS",
                     badgeColor: "#22c55e",
-                    desc: "מנגנוני הגנת יסוד (זיכרון, תהליכים, קבצים), בקרת גישה בלינוקס (משתמשים, 9 ביטים, SetUID/SetGID), ובקרת גישה ב-Windows (SRM, LSA, אסימון אבטחה, DACL/SACL).",
+                    desc: "בפרק זה נלמד על מנגנוני הגנת זיכרון, תהליכים וקבצים, בקרת גישה בלינוקס (9 ביטים ו-SetUID), ובקרת גישה ב-Windows (ארכיטקטורת SRM, אסימון אבטחה, ו-DACL/SACL).",
                     link: "chapter_5.html"
                 },
                 {
                     id: 6,
                     num: "6",
-                    title: "פגיעות ומתקפות יישום",
+                    title: "פרק 6: פגיעות ומתקפות יישום",
                     badge: "פרק 6: חולשות יישומים",
                     badgeColor: "#84cc16",
-                    desc: "גלישת חוצץ (Buffer Overflow) ומנגנוני הגנה (Canary, DEP/NX, ASLR), עקיפת DEP באמצעות ROP, החדרת פקודות מערכת, הזרקות SQL (SQLi), ומתקפות XSS (Stored / Reflected).",
+                    desc: "בפרק זה נלמד על גלישת חוצץ (Buffer Overflow) ומנגנוני הגנה (Canary, DEP, ASLR), עקיפת DEP באמצעות ROP, החדרת פקודות מערכת, הזרקות SQL, ומתקפות XSS.",
                     link: "chapter_6.html"
                 },
                 {
                     id: 7,
                     num: "7",
-                    title: "תוכנות זדוניות (Malware)",
+                    title: "פרק 7: תוכנות זדוניות (Malware)",
                     badge: "פרק 7: נוזקות",
                     badgeColor: "#10b981",
-                    desc: "מנגנוני פעולה של וירוסים ותולעים, טכניקות התחמקות (חמקן, פולימורפי), שיטות אנטי-וירוס (חתימות, בדיקת שלמות), וארגזי חול (Sandboxing).",
+                    desc: "בפרק זה נלמד על מנגנוני הפעולה של וירוסים ותולעים, טכניקות התחמקות (חמקן ופולימורפי), שיטות פעולה של אנטי-וירוס (חתימות ובדיקת שלמות), וארגזי חול (Sandboxing).",
                     link: "chapter_7.html"
                 },
                 {
                     id: 8,
                     num: "8",
-                    title: "הגנה ברשתות ובאינטרנט",
+                    title: "פרק 8: הגנה ברשתות ובאינטרנט",
                     badge: "פרק 8: אבטחת רשת",
                     badgeColor: "#6ee7b7",
-                    desc: "מתקפות מניעת שירות (DoS/DDoS, SYN Flood), מערכות גילוי חדירות (IDS/IPS - HIDS מול NIDS), חומות אש (Firewalls - Stateless, Stateful, WAF), ופרוטוקולים מאובטחים (IPsec, SSL/TLS).",
+                    desc: "בפרק זה נלמד על מתקפות מניעת שירות (DoS/DDoS ו-SYN Flood), מערכות גילוי חדירות (IDS/IPS), חומות אש מגוונות (Stateless, Stateful, WAF), ופרוטוקולי IPsec ו-SSL/TLS.",
                     link: "chapter_8.html"
                 }
             ],
             exam: {
                 badge: "חרב הפלדה והאש: הכנה למבחן",
                 badgeColor: "#f59e0b",
-                title: "מאגר שאלות אמריקאיות ותרגול למבחן",
-                desc: "מערכת תרגול שאלות אינטראקטיבית עם משוב מיידי, רמזים, הסברים מפורטים ומעקב ביצועים להצלחה מרבית בבחינה.",
+                title: "מאגר שאלות ותרגול למבחן",
+                desc: "באזור זה נתרגל שאלות אמריקאיות ושאלות פתוחות מתוך מבחנים, עם משוב מיידי, רמזים, פתרונות מלאים והסברים פדגוגיים מפורטים להצלחה מרבית בבחינה.",
                 link: "quiz.html",
                 linkText: "למערכת התרגול ◄"
             },
@@ -1735,9 +1871,18 @@
                 badge: "חרב הסייבר והאור: סיכום הקורס",
                 badgeColor: "#0284c7",
                 title: "נספח א': איומי רשת נוספים",
-                desc: "הרחבה מעמיקה על מגוון איומי סייבר מתקדמים, תרחישי תקיפה מורכבים ברשתות וטכניקות התגוננות משלימות.",
+                desc: "בנספח זה נלמד על וקטורי תקיפה מורכבים ברשתות תקשורת, פרוטוקולים משלימים, ניתוח תרחישי סייבר מתקדמים וטכניקות התגוננות משלימות.",
                 link: "appendix_a.html",
                 linkText: "לקריאת נספח א' ◄"
+            },
+            defaultState: {
+                badge: "מפת הניווט האינטראקטיבית",
+                badgeColor: "#64748b",
+                title: "מבוא לאבטחת המרחב המקוון",
+                desc: "העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות לתרגול שאלות ונספח א'.",
+                linkText: "העבירו עכבר לבחירת פרק 🛡️",
+                link: "javascript:void(0)",
+                isDefault: true
             }
         };
 
@@ -1779,10 +1924,7 @@
 
             // Function to smoothly show chapter or module content inside the shield
             function showCenter(item) {
-                if (!item || !item.title) {
-                    hideCenter();
-                    return;
-                }
+                if (!item) item = contentData.defaultState;
                 clearTimeout(hideTimer);
 
                 const defenseContainer = document.getElementById('defense-matrix-container');
@@ -1793,30 +1935,42 @@
                 displayTitle.textContent = item.title;
                 displayText.textContent = item.desc;
                 badgeText.textContent = item.badge;
-                actionBtn.href = item.link;
+                actionBtn.href = item.link || 'javascript:void(0)';
                 actionBtnText.textContent = item.linkText || ("כניסה לפרק " + (item.num || "") + " ◄");
 
-                if (item.badgeColor) {
+                if (item.isDefault) {
+                    displayBadge.style.backgroundColor = 'rgba(100, 116, 139, 0.15)';
+                    displayBadge.style.color = '#475569';
+                    displayBadge.style.borderColor = 'rgba(148, 163, 184, 0.4)';
+                    actionBtn.style.background = 'linear-gradient(135deg, #475569, #1e293b)';
+                    actionBtn.style.pointerEvents = 'none';
+                    actionBtn.style.opacity = '0.9';
+                } else if (item.badgeColor) {
                     displayBadge.style.backgroundColor = item.badgeColor + '20';
                     displayBadge.style.color = item.badgeColor;
                     displayBadge.style.borderColor = item.badgeColor + '40';
                     actionBtn.style.background = 'linear-gradient(135deg, ' + item.badgeColor + ', #0f172a)';
+                    actionBtn.style.pointerEvents = 'auto';
+                    actionBtn.style.opacity = '1';
                 }
 
                 centerDisplay.classList.add('active');
                 if (window.lucide) lucide.createIcons();
             }
 
-            // Function to smoothly hide the inner display when not hovering
+            // Show initial default state inside shield
+            showCenter(contentData.defaultState);
+
+            // Smoothly return to default idle state when not hovering
             function hideCenter() {
                 clearTimeout(hideTimer);
                 hideTimer = setTimeout(() => {
-                    centerDisplay.classList.remove('active');
+                    showCenter(contentData.defaultState);
                     const defenseContainer = document.getElementById('defense-matrix-container');
                     if (defenseContainer) {
                         defenseContainer.classList.remove('hidden-mode');
                     }
-                }, 140);
+                }, 180);
             }
 
             // Keep display active when hovering the content itself (allowing seamless button clicks)
@@ -1871,7 +2025,6 @@
                 nodeLink.style.borderColor = chapter.badgeColor;
                 nodeLink.style.color = chapter.badgeColor;
                 nodeLink.style.boxShadow = '0 0 15px ' + chapter.badgeColor + '66, inset 0 0 10px ' + chapter.badgeColor + '33';
-                nodeLink.title = chapter.title;
 
                 // Hover & Interaction on the node itself
                 nodeLink.addEventListener('mouseenter', () => {
@@ -2166,6 +2319,78 @@
                     mitigation: "אימות קפדני (Whitelisting), שימוש בפונקציות נתיב אבסולוטי (realpath) והרצת השרת בתוך Chroot jail.",
                     icon: "folder-tree",
                     color: "#d97706"
+                },
+                {
+                    id: "pod",
+                    en: "Ping of Death (ICMP)",
+                    he: "הצפת חבילות ICMP מוגדלות",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
+                    desc: "שליחת חבילות IP/ICMP הגדולות מהגודל המרבי המותר (65,535 בתים) באמצעות פיצול (Fragmentation), מה שגורם לקריסת מחסנית הרשת של היעד בעת ההרכבה מחדש.",
+                    mitigation: "בדיקת גבולות גודל חבילות בקרנל וחסימת חבילות מפוצלות בלתי תקינות בחומת האש.",
+                    icon: "bomb",
+                    color: "#ef4444"
+                },
+                {
+                    id: "sqli_tautology",
+                    en: "SQL Tautology Bypass",
+                    he: "הזרקת SQL באמצעות טאוטולוגיה (' OR 1=1)",
+                    category: "פגיעות ומתקפות יישום",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
+                    desc: "החדרת ביטוי אמת קבוע לתנאי השאילתה בבסיס הנתונים (כגון ' OR '1'='1), המאלץ את השאילתה להחזיר תמיד תוצאה חיובית ועוקף מנגנוני אימות.",
+                    mitigation: "שימוש בשאילתות מבוססות פרמטרים (Prepared Statements) והפרדה מוחלטת בין קוד לנתונים.",
+                    icon: "database",
+                    color: "#dc2626"
+                },
+                {
+                    id: "rop_attack",
+                    en: "ROP Chain Attack",
+                    he: "עקיפת מנגנון DEP ע\"י שרשור Gadgets",
+                    category: "פגיעות ומתקפות יישום",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
+                    desc: "עקיפת מנגנון DEP/NX (מניעת הרצת קוד במחסנית) על ידי ניצול מקטעי קוד קיימים בזיכרון התוכנית המסתימים בפקודת ret ושרשורם לביצוע פעולות שרירותיות.",
+                    mitigation: "הפעלת אקראיות מרחב הכתובות (ASLR) יחד עם בדיקת תקינות זרימת בקרה (CFI).",
+                    icon: "terminal",
+                    color: "#b91c1c"
+                },
+                {
+                    id: "poly_worm",
+                    en: "Polymorphic Network Worm",
+                    he: "תולעת רשת פולימורפית בעלת מנוע מוטציה",
+                    category: "תוכנות זדוניות (Malware)",
+                    chapterNum: "7",
+                    chapterName: "תוכנות זדוניות (Malware)",
+                    desc: "נוזקה המפיצה את עצמה באופן אוטונומי ברשת תוך הצפנת גוף הקוד שלה במפתח שונה ושינוי מנוע הפענוח בכל הדבקה כדי להתחמק מסריקות חתימה של אנטי-וירוס.",
+                    mitigation: "ניתוח התנהגותי (Heuristics), הרצה בסביבות ארגז חול (Sandboxing) וזיהוי תעבורת הפצה חריגה.",
+                    icon: "cpu",
+                    color: "#e11d48"
+                },
+                {
+                    id: "dns_rebinding",
+                    en: "DNS Rebinding Attack",
+                    he: "עקיפת מדיניות אותו מקור (SOP)",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
+                    desc: "מניפולציה על זמן החיים (TTL) של רשומת DNS כך שדפדפן הקורבן פונה תחילה לשרת התוקף ולאחר מכן מנותב לכתובת IP פנימית (127.0.0.1 או נתב מקומי).",
+                    mitigation: "אימות כותרת Host Header בשרתים הפנימיים ושימוש ב-DNS Pinning.",
+                    icon: "network",
+                    color: "#ea580c"
+                },
+                {
+                    id: "mac_flood",
+                    en: "CAM Table / MAC Flooding",
+                    he: "הצפת טבלת מתג להפיכתו ל-Hub",
+                    category: "מתקפות רשת ותקשורת",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
+                    desc: "שליחת אלפי כתובות MAC מזויפות למתג הרשת עד שטבלת ה-CAM מתמלאת, מה שמאלץ את המתג לפעול כ-Hub ולהפיץ כל חבילה לכל הפורטים (Fail-Open).",
+                    mitigation: "הפעלת Port Security במתגים המגביל את כמות כתובות ה-MAC המורשות בכל פורט.",
+                    icon: "share-2",
+                    color: "#f59e0b"
                 }
             ];
 
@@ -2464,46 +2689,38 @@
             // ================= UNIFIED DYNAMIC AMBIENT CONCEPT RADAR (OUTSIDE SHIELD ONLY) =================
             const threatsRadar = document.getElementById('cyber-threats-radar');
 
-            // 30 Distributed Outer Radar Slots strictly across widescreen monitor flanks and outer margins
-            // COMPLETELY outside the central 505px shield and crossed lightsabers
+            // Distributed Outer Radar Slots strictly in corners and outer flanks
+            // COMPLETELY outside the central 760px luminous silver circular zone around the shield
             const radarSlots = [
-                // Directly OVER the Left SOC HUD Panel (which sits in background at z-index: 10)
-                { x: 3, y: 10 },
-                { x: 9, y: 18 },
-                { x: 3, y: 27 },
-                { x: 9, y: 36 },
+                // Top-Left Corner
+                { left: 1.5, top: 6 },
+                { left: 2.5, top: 15 },
+                { left: 1.5, top: 24 },
 
-                // Left Flank below HUD Panel
-                { x: 2, y: 48 },
-                { x: 13, y: 54 },
-                { x: 2, y: 64 },
-                { x: 13, y: 72 },
-                { x: 2, y: 82 },
-                { x: 12, y: 90 },
+                // Mid-Left Outer Flank (Tucked against edge, leaving huge clearance to circle)
+                { left: 1.5, top: 36 },
+                { left: 2.5, top: 47 },
+                { left: 1.5, top: 58 },
 
-                // Directly OVER the Right SOC HUD Panel (which sits in background at z-index: 10)
-                { x: 84, y: 10 },
-                { x: 77, y: 18 },
-                { x: 85, y: 27 },
-                { x: 78, y: 36 },
+                // Bottom-Left Corner
+                { left: 1.5, top: 68 },
+                { left: 2.5, top: 78 },
+                { left: 1.5, top: 88 },
 
-                // Right Flank below HUD Panel
-                { x: 86, y: 48 },
-                { x: 75, y: 54 },
-                { x: 86, y: 64 },
-                { x: 75, y: 72 },
-                { x: 86, y: 82 },
-                { x: 76, y: 90 },
+                // Top-Right Corner
+                { right: 1.5, top: 6 },
+                { right: 2.5, top: 15 },
+                { right: 1.5, top: 24 },
 
-                // Top Margin (Above shield apex)
-                { x: 38, y: 4 },
-                { x: 50, y: 4 },
-                { x: 62, y: 4 },
+                // Mid-Right Outer Flank (Tucked against edge, leaving huge clearance to circle)
+                { right: 1.5, top: 36 },
+                { right: 2.5, top: 47 },
+                { right: 1.5, top: 58 },
 
-                // Bottom Margin (Below shield lower tip)
-                { x: 38, y: 93 },
-                { x: 50, y: 93 },
-                { x: 62, y: 93 }
+                // Bottom-Right Corner
+                { right: 1.5, top: 68 },
+                { right: 2.5, top: 78 },
+                { right: 1.5, top: 88 }
             ];
 
             const activeSlots = new Set();
@@ -2530,28 +2747,53 @@
                 const tag = document.createElement('div');
                 tag.className = 'cyber-concept-tag ' + (isThreat ? 'is-threat' : 'is-defense');
                 tag.title = 'לחץ להסבר מפורט על ' + concept.he;
-                tag.style.left = slot.x + '%';
-                tag.style.top = slot.y + '%';
 
+                // Monitor screen dimensions and center for vector calculation
+                const screenRect = threatsRadar.getBoundingClientRect();
+                const screenW = screenRect.width || threatsRadar.offsetWidth || 1100;
+                const screenH = screenRect.height || threatsRadar.offsetHeight || 720;
+                const centerX = screenW / 2;
+                const centerY = screenH / 2;
+
+                let startX, startY;
+                if (slot.right !== undefined) {
+                    startX = screenW - ((slot.right / 100) * screenW) - 170;
+                } else {
+                    startX = (slot.left / 100) * screenW;
+                }
+                startY = (slot.top / 100) * screenH;
+
+                tag.style.left = startX + 'px';
+                tag.style.top = startY + 'px';
+
+                // Two-line layout: Line 1 = English title + icon/ping, Line 2 = Hebrew name below
                 if (isThreat) {
                     tag.innerHTML = `
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-                        </span>
-                        <i data-lucide="${concept.icon || 'shield-alert'}" class="w-3.5 h-3.5 text-rose-400"></i>
-                        <span class="text-xs font-mono font-black text-rose-300">${concept.en}</span>
-                        <span class="text-[10px] text-slate-300 font-medium hidden sm:inline">[${concept.he}]</span>
+                        <div class="flex items-center gap-1.5 leading-none" dir="ltr">
+                            <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-rose-500"></span>
+                            </span>
+                            <i data-lucide="${concept.icon || 'shield-alert'}" class="w-3 h-3 text-rose-400 flex-shrink-0"></i>
+                            <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-rose-300 tracking-tight whitespace-nowrap">${concept.en}</span>
+                        </div>
+                        <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3" dir="rtl">
+                            ${concept.he}
+                        </div>
                     `;
                 } else {
                     tag.innerHTML = `
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                        </span>
-                        <i data-lucide="${concept.icon || 'shield-check'}" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span class="text-xs font-mono font-black text-emerald-300">${concept.en}</span>
-                        <span class="text-[10px] text-slate-300 font-medium hidden sm:inline">[${concept.he}]</span>
+                        <div class="flex items-center gap-1.5 leading-none" dir="ltr">
+                            <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                            </span>
+                            <i data-lucide="${concept.icon || 'shield-check'}" class="w-3 h-3 text-emerald-400 flex-shrink-0"></i>
+                            <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-emerald-300 tracking-tight whitespace-nowrap">${concept.en}</span>
+                        </div>
+                        <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3" dir="rtl">
+                            ${concept.he}
+                        </div>
                     `;
                 }
 
@@ -2575,17 +2817,69 @@
 
                 tag.addEventListener('click', burstConcept);
 
-                const lifespan = 6000 + Math.random() * 2500;
-                setTimeout(() => {
-                    if (!isBursting) {
-                        isBursting = true;
-                        tag.classList.add('bursting');
-                        setTimeout(() => {
-                            tag.remove();
-                            activeSlots.delete(slotIndex);
-                        }, 400);
-                    }
-                }, lifespan);
+                // RED THREATS: Gentle inward drift -> Impact on outer silver ripple (380px radius) -> Deflection bounce -> Fade out
+                if (isThreat) {
+                    // Tag center coordinates
+                    const tagCenterX = startX + 85;
+                    const tagCenterY = startY + 20;
+
+                    // Vector towards screen center
+                    const dx = centerX - tagCenterX;
+                    const dy = centerY - tagCenterY;
+                    const currentDist = Math.hypot(dx, dy);
+
+                    // Radius of the outermost silver ripple barrier
+                    const silverBarrierRadius = 380;
+                    const travelDist = Math.max(45, currentDist - silverBarrierRadius);
+
+                    const ux = dx / (currentDist || 1);
+                    const uy = dy / (currentDist || 1);
+
+                    const impactX = startX + ux * travelDist;
+                    const impactY = startY + uy * travelDist;
+
+                    // Repelled outward bounce by ~45px
+                    const bounceX = impactX - ux * 45;
+                    const bounceY = impactY - uy * 45;
+
+                    // Start gentle inward drift towards the silver barrier
+                    requestAnimationFrame(() => {
+                        tag.style.left = impactX + 'px';
+                        tag.style.top = impactY + 'px';
+                    });
+
+                    // At 4.8s: Collision with silver shield occurs! Deflect & bounce off!
+                    setTimeout(() => {
+                        if (!isBursting && tag.parentNode) {
+                            tag.classList.add('deflecting');
+                            tag.style.left = bounceX + 'px';
+                            tag.style.top = bounceY + 'px';
+                            tag.style.transform = `scale(0.85) rotate(${Math.random() > 0.5 ? 8 : -8}deg)`;
+
+                            // After 1.1s deflection bounce, fade out and remove
+                            setTimeout(() => {
+                                if (tag.parentNode) {
+                                    tag.remove();
+                                    activeSlots.delete(slotIndex);
+                                }
+                            }, 1100);
+                        }
+                    }, 4800);
+
+                } else {
+                    // GREEN DEFENSES: Friendly protective nodes that remain calm for ~7.5 seconds
+                    const lifespan = 6500 + Math.random() * 2000;
+                    setTimeout(() => {
+                        if (!isBursting && tag.parentNode) {
+                            isBursting = true;
+                            tag.classList.add('bursting');
+                            setTimeout(() => {
+                                tag.remove();
+                                activeSlots.delete(slotIndex);
+                            }, 400);
+                        }
+                    }, lifespan);
+                }
             }
 
             // Initialize Ambient Concept Radar (Spawning only OUTSIDE the shield)
