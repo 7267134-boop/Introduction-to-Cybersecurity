@@ -1,0 +1,349 @@
+<!-- ========================================================================= -->
+<!-- TAB 3: מנגנוני הידבקות והסוואה (7.3) -->
+<!-- ========================================================================= -->
+<section id="tab-infection-masking" class="tab-content animate-fade-in p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
+
+    <!-- Header Section -->
+    <div class="border-b border-emerald-200/80 pb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100/90 border border-indigo-300 text-xs font-black text-indigo-950 mb-3 shadow-xs">
+            <span>🧬 פרק 7 · יחידת לימוד 7.3</span>
+            <span>•</span>
+            <span>מנגנוני הידבקות, סקטור האתחול ושיטות הסוואה</span>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+            מנגנוני הידבקות והסוואה של וירוסים ותולעים
+        </h2>
+        <p class="text-sm md:text-base text-slate-700 mt-2 font-medium leading-relaxed">
+            הבדלי הידבקות ופגיעות מערכות הפעלה, תולעת האינטרנט מ-1988, ושחזור מדויק של איורים 7.1, 7.2 ו-7.3.
+        </p>
+    </div>
+
+    <!-- Mandatory Mental Model Banner -->
+    <div class="bg-gradient-to-br from-indigo-50 via-teal-50/40 to-slate-50 border-2 border-indigo-300/80 rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 border border-indigo-300 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                🧠
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-xl md:text-2xl font-black text-indigo-950 tracking-tight">
+                    מודל מנטלי ועיקרון מנחה: טפילות דיגיטלית ואמנות ההסוואה
+                </h3>
+                <p class="text-slate-800 text-sm md:text-base leading-relaxed font-normal">
+                    בעוד שתולעת רשת היא יצור עצמאי המסוגל לנוע בכוחות עצמו, וירוס קלאסי הוא <strong>טפיל מושלם</strong>: הוא אינו מופיע כקובץ נפרד במערכת ההפעלה, אלא מוכרח להיצמד לקובץ לגיטימי קיים או להשתלט על סקטור האתחול של הדיסק.
+                    <br>
+                    כדי להבטיח את הישרדותו מול תוכנות האנטי-וירוס, הווירוס פיתח טכניקות מתוחכמות של <strong>דחיסה והצפנה</strong>: הוא דוחס את הקובץ המקורי ואת עצמו, כך שנפח הקובץ הנגוע נשאר <strong>זהה בדיוק בבייט לקובץ המקורי</strong>.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                    <div class="bg-white/90 rounded-xl p-3 border border-indigo-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-indigo-950 block mb-1">🎯 איור 7.1: הסטת כניסה</span>
+                        <span class="text-xs text-slate-700 leading-snug block">החלפת פקודת הפתיחה להרצת הווירוס, ובסיום קפיצה (Jump) חזרה לקוד המקורי.</span>
+                    </div>
+                    <div class="bg-white/90 rounded-xl p-3 border border-emerald-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-emerald-950 block mb-1">💽 איור 7.2: Boot-Sector ופסיקות</span>
+                        <span class="text-xs text-slate-700 leading-snug block">השתלטות בשלב האתחול, העתקת הסקטור המקורי, והשתלטות מחזורית על פסיקות מערכת.</span>
+                    </div>
+                    <div class="bg-white/90 rounded-xl p-3 border border-slate-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-slate-900 block mb-1">📦 איור 7.3: חמש שיטות דחיסה</span>
+                        <span class="text-xs text-slate-700 leading-snug block">שילוב דחיסה והצפנה השומר על גודל הקובץ ללא שינוי ומכשיל בדיקת אורך פשוטה.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: וירוסים, תולעים ופגיעות מערכות הפעלה -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-black text-sm flex items-center justify-center">1</span>
+            <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                וירוסים, תולעים ופגיעות מערכות הפעלה
+            </h3>
+        </div>
+        <div class="prose text-slate-800 text-sm md:text-base leading-relaxed space-y-3 font-normal">
+            <p>
+                ראינו קודם כי ההבדל היסודי בין וירוס לתולעת טמון בצורך ב<strong>"סיוע" מצד המשתמש</strong>: הווירוס זקוק לפעולה אנושית (כגון פתיחת קובץ או הפעלת תוכנית) וזקוק לקובץ קיים כדי להידבק אליו, בעוד שתולעת מופצת כקובץ עצמאי ומנצלת חולשות מערכת כדי לחדור ולהתפשט באופן עצמאי לחלוטין.
+            </p>
+            <p>
+                בספרות הפופולרית ניתן למצוא דוגמאות רבות לווירוסים הפוגעים במערכות ההפעלה של ה-PC (לרוב Windows).
+                <strong>הסיבה לכך איננה בהכרח משום שמערכת זו פחות בטיחותית מאחרות</strong>, אלא בעיקר משום שרוב המשתמשים בעולם עובדים בה — וכפועל יוצא, מרבית ניסיונות התקיפה מופנים כנגדה!
+            </p>
+
+            <!-- Historical Case Study: 1988 Unix Worm with Contextual Launch Button -->
+            <div class="relative p-5 md:p-6 rounded-2xl bg-gradient-to-br from-slate-50 to-white border-2 border-slate-200/90 shadow-2xs space-y-3">
+                <!-- Contextual Launch Button (Computational Models Paradigm) -->
+                <button onclick="openSingleSim('sim-wrapper-morris', 'מעבדה 7.3: תולעת מוריס (1988) - ניצול sendmail במצב Debug והקמת CERT')"
+                    class="absolute top-4 left-4 w-11 h-11 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                    title="פתח מעבדה אינטראקטיבית: תולעת מוריס">
+                    <span class="text-lg transform group-hover:rotate-12 transition-transform">🕹️</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📜</span>
+                    <h4 class="font-black text-slate-900 text-base">המקרה ההיסטורי הראשון: תולעת האינטרנט מ-1988 (Morris Worm)</h4>
+                </div>
+                <p class="text-xs md:text-sm text-slate-800 leading-relaxed font-normal">
+                    למעשה, המקרה הראשון בהיסטוריה של תולעת שהתפשטה ברשת האינטרנט ופגעה במחשבים רבים אירע <strong>דווקא במערכת Unix בשנת 1988</strong> (אירוע המתואר בהרחבה במאמר <code class="font-mono font-bold">[EICH88]</code>).
+                    <br>
+                    תולעת זו השתמשה במספר שיטות חדירה, כגון ניחוש מילות מפתח (סיסמאות) וניצול חולשות בשירותי מערכת ההפעלה Unix.
+                    בפרט, אחת החולשות המרכזיות הייתה בתוכנית השליחה של דואר אלקטרוני (<code class="font-mono text-cyan-800 font-bold">sendmail</code>), אשר רצה במכונות רבות ב<strong>מצב פיתוח (debug mode)</strong>. מצב זה אפשר להריץ פקודה כחלק מקריאת הודעת הדוא"ל — וכך עברה התולעת ממחשב למחשב!
+                </p>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-medium">
+                    <strong>🛡️ לקח הקשחת המערכת (System Hardening):</strong>
+                    על מנהל המערכת לוודא, באמצעות קביעת תצורה נכונה ומאובטחת, ששום שירות במערכת ההפעלה אינו רץ במצב debug בסביבת ייצור. אירוע זה הוביל ישירות להקמת צוות התגובה העולמי הראשון לאירועי אבטחה: ה-<strong>CERT</strong> (Computer Emergency Response Team).
+                    לחצו על כפתור ה-🕹️ להפעלת הדמיית התפשטות תולעת מוריס בזמן אמת!
+                </div>
+            </div>
+
+            <!-- Macro Viruses Note -->
+            <p>
+                מעבר לרשתות, וירוסים מתפשטים גם דרך דואר אלקטרוני ודרך <strong>תוכניות מקרו (Macro Viruses)</strong> של יישומים משרדיים (כגון MS-Word). המקרו מורכב משורות קוד (בדרך כלל ב-Visual Basic Script / VB script) המתבצעות אוטומטית עם טעינת המסמך. ללא בקרת אבטחה מתאימה, קוד זה יכול לבצע פעילות זדונית מלאה במחשב.
+            </p>
+        </div>
+    </div>
+
+    <!-- Section 2: איור 7.1 - צורות הידבקות לקובץ תמים -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-black text-sm flex items-center justify-center">2</span>
+            <div>
+                <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                    איור 7.1: צורות הידבקות של וירוסים לקובץ הרצה "תמים"
+                </h3>
+                <p class="text-xs md:text-sm text-slate-600 font-medium mt-0.5">
+                    כיצד וירוס "מתחבר" לתוכנית לגיטימית ומופעל במקום התוכנית הרגילה
+                </p>
+            </div>
+        </div>
+
+        <p class="text-slate-800 text-sm md:text-base leading-relaxed font-normal">
+            הווירוס מחליף את נקודת הכניסה של התוכנית הלגיטימית כך שקוד הווירוס יתבצע ראשון. רק לאחר שהווירוס מסיים את פעולתו הזדונית, הוא מבצע קפיצה (jump) לתחילת הקוד המקורי כדי שהמשתמש לא ירגיש בדבר:
+        </p>
+
+        <!-- Figure 7.1 Visual Graphic Diagram -->
+        <div class="p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Diagram Card -->
+                <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-xs space-y-3">
+                    <div class="text-xs font-black text-slate-900 border-b pb-2 flex items-center justify-between">
+                        <span>קובץ הרצה נגוע (Infected Executable)</span>
+                        <span class="font-mono text-emerald-700 font-bold">Entry Point Hijack</span>
+                    </div>
+                    <!-- Block Representation -->
+                    <div class="space-y-2 font-mono text-xs text-center">
+                        <div class="p-3 rounded-xl bg-rose-100 border-2 border-rose-300 text-rose-950 font-bold relative">
+                            <span class="text-[11px] block text-rose-800 mb-0.5">1. נקודת כניסה שהוסטה:</span>
+                            קוד הווירוס הזדוני (Virus Code)
+                            <div class="text-[10px] text-rose-700 mt-1">מבצע הדבקה, נזק והתפשטות</div>
+                        </div>
+                        <div class="flex justify-center text-indigo-600 font-black text-base py-0.5">
+                            ↓ פקודת JMP (קפיצה לתחילת הקוד המקורי)
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-100 border-2 border-slate-300 text-slate-800 font-medium">
+                            <span class="text-[11px] block text-slate-600 mb-0.5">2. תוכנית יישומית מקורית:</span>
+                            קוד התוכנית הלגיטימית (Original Program)
+                            <div class="text-[10px] text-slate-500 mt-1">רצה כרגיל ומחזירה פלט תקין למשתמש</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div class="space-y-3 text-xs md:text-sm text-slate-800 leading-relaxed font-normal">
+                    <h4 class="font-black text-slate-900 text-base">מהלך הפעולה של איור 7.1:</h4>
+                    <ol class="list-decimal list-inside space-y-2 pr-1 text-slate-700">
+                        <li><strong>הסטת נקודת הכניסה:</strong> במקום להצביע על שגרת ה-`main` של התוכנית המקורית, מצביע ה-Header על כתובת קוד הווירוס.</li>
+                        <li><strong>הרצת הפעילות הזדונית:</strong> הווירוס סורק את הדיסק, מדביק קבצים נוספים ומבצע את המטען שלו (Payload).</li>
+                        <li><strong>החזרת שליטה שקטה:</strong> בסיום, הווירוס מבצע הוראת `JMP` אל הכתובת המקורית. המשתמש מפעיל את התוכנית ורואה אותה נפתחת כסדרה, מבלי לחשוד שהמערכת זה עתה נדבקה!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: איור 7.2 - Boot-Sector וירוס והשתלטות על פסיקות -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-black text-sm flex items-center justify-center">3</span>
+            <div>
+                <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                    איור 7.2: וירוס Boot-Sector והשתלטות על מערך הפסיקות
+                </h3>
+                <p class="text-xs md:text-sm text-slate-600 font-medium mt-0.5">
+                    השתלטות בשלב האתחול המוקדם ויירוט מחזורי של פסיקות מערכת ההפעלה
+                </p>
+            </div>
+        </div>
+
+        <div class="prose text-slate-800 text-sm md:text-base leading-relaxed space-y-3 font-normal">
+            <p>
+                <strong>וירוס ה-Boot Sector</strong> משתלט על המערכת בשלב מוקדם מאוד — <strong>שלב האתחול</strong>. משום כך, הוא אינו מופיע כ"קובץ רגיל" במערכת ההפעלה!
+            </p>
+            <p>
+                מכיוון שכתובת סקטור האתחול קבועה בדיסק (סקטור 0), הווירוס פועל במנגנון מחוכם:
+            </p>
+            <ul class="list-disc list-inside space-y-1 pr-2 font-medium text-slate-800">
+                <li>מעתיק את תוכן ה-Boot Sector המקורי לסקטור פנוי אחר בדיסק.</li>
+                <li>שותל את קוד הווירוס שלו בתוך ה-Boot Sector המקורי.</li>
+                <li>בסיום טעינתו, הווירוס קורא בעצמו ל-Boot Sector המקורי (באמצעות קריאות קלט/פלט ברמה נמוכה — low-level I/O) כדי שהמחשב ימשיך לעלות.</li>
+            </ul>
+            <p class="text-xs md:text-sm font-semibold text-rose-950 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                ⚠️ וירוסים אלו מסוכנים ביותר: מכיוון שהם נטענים לפני מערכת ההפעלה ולפני שתוכנות האנטי-וירוס מתחילות לפעול, קשה מאוד לאתרם ולהסירם לאחר שחדרו למערכת!
+            </p>
+
+            <h4 class="font-black text-slate-900 text-base pt-2">השתלטות מחזורית על מערך הפסיקות (Interrupt Vector Table):</h4>
+            <p>
+                וירוס זה מסוגל להשתלט על מערך הפסיקות, לעיתים בהדרגה. גם אם מערכת ההפעלה מחזירה לעצמה את השליטה, הווירוס מסוגל להשתלט עליה מחדש בעת הקריאה הבאה לפסיקה:
+            </p>
+        </div>
+
+        <!-- Figure 7.2 Visual Graphic Diagram (a, b, c) -->
+        <div class="p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <!-- Step a -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-indigo-200 shadow-xs space-y-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-black text-sm mx-auto flex items-center justify-center">a</div>
+                    <h5 class="font-black text-indigo-950 text-sm">השתלטות על פסיקה</h5>
+                    <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                        הווירוס מחליף את כתובת מנהל הפסיקה במערך הפסיקות, ומקבל שליטה בכל פעם שהפסיקה מופעלת.
+                    </p>
+                </div>
+
+                <!-- Step b -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-xs space-y-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-700 text-white font-black text-sm mx-auto flex items-center justify-center">b</div>
+                    <h5 class="font-black text-slate-900 text-sm">מערכת ההפעלה פועלת</h5>
+                    <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                        לאחר ביצוע הקוד הזדוני, מערכת ההפעלה מקבלת בחזרה את השליטה בסיום הטיפול בפסיקה וממשיכה לעבוד.
+                    </p>
+                </div>
+
+                <!-- Step c -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-rose-200 shadow-xs space-y-2">
+                    <div class="w-8 h-8 rounded-full bg-rose-600 text-white font-black text-sm mx-auto flex items-center justify-center">c</div>
+                    <h5 class="font-black text-rose-950 text-sm">השתלטות מחודשת</h5>
+                    <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                        בכל פעם שמתבצעת קריאה חוזרת לפסיקה הנגועה, הווירוס מיירט אותה ומשתלט עליה שוב ושוב!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rootkit Annotation -->
+            <div class="p-4 rounded-xl bg-indigo-50/80 border border-indigo-200 text-indigo-950 text-xs font-medium leading-relaxed">
+                <strong>🔧 הקשר ל-Rootkits:</strong> פעולה דומה מתוארת בספרות בהקשר של <strong>Rootkits</strong> — סט של כלים מוכנים שנועדו להעניק למשתמש זדוני גישת מנהל מערכת (System Administrator) תוך הסתרת עקבותיו בקרנל.
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: איור 7.3 - שיטות להסוואת וירוסים (חמש השיטות) -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-black text-sm flex items-center justify-center">4</span>
+            <div>
+                <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                    איור 7.3: שיטות להסוואת וירוסים (חמשת מבני הקבצים)
+                </h3>
+                <p class="text-xs md:text-sm text-slate-600 font-medium mt-0.5">
+                    דחיסה והצפנה המותירות את גודל הקובץ ללא שום שינוי
+                </p>
+            </div>
+        </div>
+
+        <p class="text-slate-800 text-sm md:text-base leading-relaxed font-normal">
+            הסוג הנפוץ יותר של וירוסים, ואשר יחסית קל לגלותו בסריקה פשוטה, הוא וירוס המוסיף את עצמו בסוף התוכנית ומגדיל את נפח הקובץ.
+            כדי להסוות את קיומם ולהכשיל סורקי אנטי-וירוס הבודקים את אורך הקבצים, וירוסים משתמשים בטכניקות של <strong>דחיסה (Compression) והצפנה (Encryption)</strong>.
+            להלן חמש השיטות המוצגות באיור 7.3:
+        </p>
+
+        <!-- Figure 7.3 Graphic Cards Grid (a, b, c, d, e) -->
+        <div class="space-y-3 pt-1">
+            <!-- (a) -->
+            <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-800 font-black text-xs flex items-center justify-center">(a)</span>
+                    <div>
+                        <h5 class="font-black text-slate-900 text-sm">תוכנית לא נגועה (Original Program)</h5>
+                        <p class="text-xs text-slate-600 font-normal">קובץ תקין ומקורי בגודל בסיס $S$.</p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-xs font-mono font-bold text-slate-700">
+                    גודל קובץ: $S$ (בסיס)
+                </div>
+            </div>
+
+            <!-- (b) -->
+            <div class="p-4 rounded-2xl bg-white border-2 border-rose-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-rose-200 text-rose-900 font-black text-xs flex items-center justify-center">(b)</span>
+                    <div>
+                        <h5 class="font-black text-rose-950 text-sm">תוכנית נגועה בווירוס המוסיף עצמו בסוף הקובץ</h5>
+                        <p class="text-xs text-slate-600 font-normal">הווירוס מוצמד בסוף הקובץ. נפח הקובץ גדל — קל לגלות בבדיקת אורך!</p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-xs font-mono font-bold text-rose-900">
+                    גודל קובץ: $S + V$ (גדל!)
+                </div>
+            </div>
+
+            <!-- (c) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-300 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-200 text-emerald-950 font-black text-xs flex items-center justify-center">(c)</span>
+                    <div>
+                        <h5 class="font-black text-emerald-950 text-sm">וירוס הדוחס את עצמו ואת התוכנית המקורית</h5>
+                        <p class="text-xs text-slate-700 font-normal">הקוד המקורי והווירוס נדחסים יחד כך שהנפח הכולל נשאר זהה ל-(a).</p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-mono font-black text-emerald-950">
+                    גודל קובץ: $S$ (ללא שינוי!)
+                </div>
+            </div>
+
+            <!-- (d) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-300 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-200 text-emerald-950 font-black text-xs flex items-center justify-center">(d)</span>
+                    <div>
+                        <h5 class="font-black text-emerald-950 text-sm">וירוס הדוחס את התוכנית המקורית, ומצפין ודוחס את עצמו</h5>
+                        <p class="text-xs text-slate-700 font-normal">הווירוס מוצפן ודחוס, והתוכנית המקורית דחוסה. נפח הקובץ נשמר מדויק.</p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-mono font-black text-emerald-950">
+                    גודל קובץ: $S$ (ללא שינוי!)
+                </div>
+            </div>
+
+            <!-- (e) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border-2 border-emerald-300 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-200 text-emerald-950 font-black text-xs flex items-center justify-center">(e)</span>
+                    <div>
+                        <h5 class="font-black text-emerald-950 text-sm">וירוס הדוחס את התוכנית, את עצמו, ואת שגרות הדחיסה וההצפנה</h5>
+                        <p class="text-xs text-slate-700 font-normal">הסוואה מלאה של כל הרכיבים בתוך הקובץ הדחוס והמוצפן.</p>
+                    </div>
+                </div>
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-mono font-black text-emerald-950">
+                    גודל קובץ: $S$ (ללא שינוי!)
+                </div>
+            </div>
+        </div>
+
+        <!-- Figure 7.3 Critical Takeaway Alert -->
+        <div class="p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-300 text-amber-950 text-xs md:text-sm font-medium leading-relaxed">
+            <strong class="font-black text-amber-950">📌 דגש קריטי מאיור 7.3 למבחן:</strong>
+            שימו לב שבשיטות <strong>(c), (d) ו-(e)</strong>, גודל הקובץ הסופי נשאר <strong>זהה לחלוטין</strong> לגודלו המקורי ב-(a)!
+            כתוצאה מכך, אנטי-וירוס פשוט הבודק רק האם גודל הקובץ השתנה ייכשל לחלוטין באיתור הווירוס. כדי לגלותם, נדרשות טכניקות מתוחכמות בהרבה שנלמד בסעיף הבא.
+        </div>
+    </div>
+
+    <!-- Navigation Footer -->
+    <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+        <button onclick="showTab('tab-backdoors-trojans')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+            <span class="font-mono">→</span>
+            <span>לסעיף הקודם: דלתות פתוחות וסוסים</span>
+        </button>
+        <button onclick="showTab('tab-antivirus-evasion')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-100 hover:bg-teal-200 border-2 border-teal-300 text-teal-950 font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+            <span>לסעיף הבא: מערכות אנטי-וירוס והתחמקות</span>
+            <span class="font-mono">←</span>
+        </button>
+    </div>
+
+</section>

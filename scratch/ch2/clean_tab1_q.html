@@ -1,0 +1,359 @@
+        <!-- SUB-CHAPTER 2.1: tab-fundamentals -->
+        <div id="questions-tab-fundamentals">
+            <!-- Open Questions List -->
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-teal-50/70 border border-teal-200 rounded-xl mb-4 text-xs md:text-sm text-teal-900 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בהגדרות היסוד של תורת ההצפנה, מודל הסודיות המושלמת של שאנון (OTP), עקרון קרקהופס, תוקף פסיבי מול אקטיבי, ועקרונות הבלבול והפיזור.
+                </div>
+
+                <!-- Q 2.1.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.1.1: מהי סודיות מושלמת (Perfect Secrecy) על פי שאנון, מדוע פנקס חד-פעמי (One-Time Pad) מממש אותה, ומהי הקטסטרופה הקריפטוגרפית המתרחשת בעת שימוש חוזר במפתח?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מפקדה צבאית משתמשת בהצפנת One-Time Pad (XOR בין טקסט גלוי למפתח אקראי לחלוטין באותו אורך). קצין הקשר החליט לחסוך בהפצת מפתחות והצפין שתי פקודות מבצעיות שונות ($M_1, M_2$) בעזרת אותו מפתח סודי $K$. האויב יירט את שני הטקסטים המוצפנים ($C_1, C_2$). מדוע פעולה זו מבטלת לחלוטין את הסודיות המושלמת ומאפשרת פענוח מלא של ההודעות?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> סודיות מושלמת פירושה שטקסט מוצפן אינו מסגיר אפילו רמז זעיר על הטקסט המקורי – כל הודעה אפשרית באותו אורך סבירה באותה מידה. אך כאשר משתמשים באותו מפתח פעמיים, "המפתח מבטל את עצמו" בפעולת חיבור בינארית פשוטה, ושתי ההודעות נחשפות זו כנגד זו.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>הגדרת סודיות מושלמת (Shannon's Perfect Secrecy):</strong><br>
+                            סכמת הצפנה מקיימת סודיות מושלמת אם ורק אם ההתפלגות האפריורית של ההודעה שווה להתפלגות האפוסטריורית בהינתן הטקסט המוצפן:
+                            $$\Pr[M = m \mid C = c] = \Pr[M = m] \quad \forall m \in \mathcal{M}, c \in \mathcal{C}$$
+                            שאנון הוכיח שתנאי הכרחי לסודיות מושלמת הוא שאורך המפתח חייב להיות לפחות כאורך ההודעה ($|K| \ge |M|$), והמפתח חייב להיבחר בהתפלגות אחידה לחלוטין ולעולם לא לשמש שוב.<br>
+                            2. <strong>אלגוריתם OTP:</strong>
+                            $$C = M \oplus K, \quad M = C \oplus K$$
+                            3. <strong>קריסת המערכת בשימוש חוזר (Two-Time Pad):</strong><br>
+                            אם תוקף מיירט $C_1 = M_1 \oplus K$ ו-$C_2 = M_2 \oplus K$, ביצוע XOR בין שני הטקסטים המוצפנים מניב:
+                            $$C_1 \oplus C_2 = (M_1 \oplus K) \oplus (M_2 \oplus K) = M_1 \oplus M_2$$
+                            המפתח $K$ נמחק לחלוטין מהמשוואה! היות ושפות טבעיות כוללות יתירות גבוהה (כ-75%), ניתוח תדירויות וטכניקות גרירת מילים מוכרות (Crib Dragging) משחזרות את שני הטקסטים הגלויים $M_1, M_2$ בוודאות כמעט מוחלטת.
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            גנרטור פסאודו-אקראי (PRNG) המייצר זרם מפתחות מתוך Seed קצר אינו OTP! מערכת כזו היא Stream Cipher ומספקת רק ביטחון חישובי, ולא סודיות מושלמת אינפורמציונית.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: OTP הוא הצופן היחיד המספק ביטחון מתמטי בלתי-מותנה, אך הוא קורס לחלוטין ברגע שמשתמשים במפתח יותר מפעם אחת ($C_1 \oplus C_2 = M_1 \oplus M_2$).
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.1.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.1.2: מדוע עקרון קרקהופס (Kerckhoffs's Principle) פוסל את גישת ה-Security through Obscurity, וכיצד ניסח זאת קלוד שאנון ("האויב מכיר את המערכת")?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> חברת הזנק לפיתוח שבבי IoT החליטה לא להשתמש באלגוריתם AES התקני, אלא להמציא אלגוריתם הצפנה סודי וקנייני משלה. סמנכ"ל הפיתוח טוען: "אף האקר בעולם אינו מכיר את האלגוריתם שלנו, ולכן אנו מאובטחים פי כמה מ-AES שכל קוד המקור שלו פתוח באינטרנט". מדוע קהילת הקריפטוגרפיה רואה בגישה זו כשל אבטחה קטסטרופלי?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> אם סודיות של כספת נשענת על כך שאיש אינו יודע איך המנעול בנוי מבפנים – ברגע שמנעולן אחד יפרק אותה או שעובד ממורמר ידליף את השרטוט, כל מיליוני הכספות הופכות לחסרות ערך באותו רגע. לעומת זאת, מנעול שסודו תלוי בקוד סודי בלבד ניתן לאיפוס והחלפה בשנייה אחת.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            אוגוסט קרקהופס ניסח בשנת 1883 שישה עקרונות להצפנה צבאית, שהחשוב שבהם קובע:<br>
+                            <em>"המערכת לא חייבת לדרוש סודיות, ואינה צריכה לגרום נזק אם היא נופלת לידי האויב."</em><br>
+                            במילים מודרניות: <strong>ביטחון המערכת הקריפטוגרפית חייב להיות תלוי אך ורק בסודיות המפתח, ולא בסודיות האלגוריתם.</strong><br>
+                            קלוד שאנון תמצת זאת בצורה חדה: <em>"The enemy knows the system"</em> (האויב מכיר את המערכת). עלינו להניח תמיד שהתוקף מחזיק בקוד המקור, במפרט החומרה ובכל פרטי המימוש.<br>
+                            יתרונות הגישה הפומבית:
+                            1. <strong>ביקורת עמיתים עולמית:</strong> אלגוריתמים כמו AES או RSA נבחנו במשך עשרות שנים בידי מיטב המתמטיקאים בעולם.
+                            2. <strong>התאוששות מידית:</strong> אם מפתח נחשף, פשוט מחליפים מפתח. אין צורך להחליף חומרה או לשכתב תוכנה במיליוני מכשירים.
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            אין לבלבל בין סודיות האלגוריתם (שאסורה) לבין סודיות המפתח הפרטי (שחובה לשמור). פתיחות האלגוריתם היא שמבטיחה את עוצמתו כאשר המפתח סודי.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: "Security through Obscurity" מספקת אשליית ביטחון מסוכנת. ביטחון אמין נשען על אלגוריתם פומבי שנבחן בקפידה, בשילוב מפתח סודי באורך מספק.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.1.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.1.3: מהו ההבדל המהותי בין תוקף פסיבי (Passive Attacker) לתוקף אקטיבי (Active Attacker), לאילו יעדי אבטחה מכוון כל אחד, ומדוע הצפנה בלבד אינה מגנה מפני תוקף אקטיבי?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> ארגון פיננסי מיישם הצפנת AES חזקה בין שני סניפים. תוקף שיושב על קו התקשורת אינו יכול לפענח את הנתונים, אך הוא משבש ביטים בטקסט המוצפן או משכפל הודעות ישנות ומשדר אותן שוב. מנהל המערכת טוען: "הטקסט מוצפן לחלוטין ולכן המידע בטוח". מדוע טענה זו שגויה, ואיזה סוג תוקף פועל כאן?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> תוקף פסיבי הוא כמו מאזין סתרים שמקשיב לשיחה אך אינו מתערב בה. תוקף אקטיבי הוא כמו שודד שנכנס לערוץ, קורע מכתבים, משנה בהם מספרים, או שולח מכתבים מזויפים בשם אחרים. הצפנה נועלת את המכתב במעטפה אטומה, אך אינה מונעת ממישהו להשמיד אותו או לשנות ביטים אקראיים בתוכו!
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>תוקף פסיבי (Passive Attack):</strong><br>
+                            - מטרתו: חשיפת תוכן ההודעה (פגיעה בסודיות - Confidentiality) או ניתוח תנועה (Traffic Analysis).<br>
+                            - מאפיין: התוקף אינו משנה דבר בתווך השידור, ולכן קשה מאוד לגלות את קיומו בזמן אמת.<br>
+                            - מענה הגנתי: הצפנה חזקה (סימטרית או א-סימטרית).<br>
+                            2. <strong>תוקף אקטיבי (Active Attack):</strong><br>
+                            - מטרתו: שינוי מידע, הזרקת פקודות מזויפות, השבתת שירות (DoS), או התחזות (פגיעה בשלמות Integrity, זמינות Availability, ואותנטיות Authenticity).<br>
+                            - מאפיין: קל יחסית לגלות את השיבוש, אך קשה למנוע אותו פיזית בתווך פתוח.<br>
+                            - מענה הגנתי: מנגנוני אימות מסרים (MAC, CBC-MAC, HMAC) וחתימות דיגיטליות, בשילוב מספרים סידוריים או חותמות זמן למניעת מתקפות שידור חוזר (Replay Attacks).
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            הנחה שגויה היא שהצפנה מספקת שלמות. בצפני בלוקים או זרם רבים (ללא אימות AEAD), שינוי של סיבית בטקסט המוצפן משנה באופן צפוי או כאוטי את הטקסט המפוענח מבלי שהמקבל ידע שההודעה שובשה!
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: הצפנה מגנה מפני תוקף פסיבי בלבד; הגנה מפני תוקף אקטיבי מחייבת מנגנוני אימות שלמות (MAC או חתימה דיגיטלית).
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.1.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.1.4: מה ההבדל בין בטיחות מלאה (Unconditional Security) לבטיחות חישובית (Computational Security), ומדוע מרחב מפתחות של $2^{128}$ הופך חיפוש ממצה (Brute Force) לבלתי אפשרי מעשית?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס מערכות טוען: "היות ואלגוריתם AES-128 אינו מספק סודיות מושלמת מתמטית כפי ששאנון הוכיח עבור OTP, הוא ייפרץ בתוך שעות על ידי מחשב-על באמצעות חיפוש ממצה". כיצד מושג הביטחון החישובי וסדרי הגודל של $2^{128}$ מפריכים טענה זו לחלוטין?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> בטיחות מלאה היא מנעול שאי אפשר לפתוח גם אם יש לך את כל הזמן והאנרגיה ביקום. בטיחות חישובית היא מנעול שניתן לפתוח עקרונית אם תבדוק את כל הקודים, אבל מספר הקודים גדול ממספר האטומים ביקום, כך שסריקתם תיקח מיליארדי שנים.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>בטיחות מלאה / אינפורמציונית (Unconditional Security):</strong><br>
+                            הטקסט המוצפן אינו מכיל מספיק מידע כדי לשחזר את הטקסט הגלוי, ללא תלות בעוצמת המחשוב של התוקף. מתקיים אך ורק ב-One-Time Pad העומד בכל שלושת התנאים.<br>
+                            2. <strong>בטיחות חישובית (Computational Security):</strong><br>
+                            הצופן עומד בשני תנאים מעשיים:
+                            - עלות שבירת הצופן עולה על ערכו של המידע המוצפן.
+                            - הזמן הנדרש לשבירת הצופן עולה על משך הזמן שבו המידע חייב להישאר סודי.<br>
+                            3. <strong>עוצמת מרחב המפתחות ב-AES ($2^{128}$):</strong><br>
+                            מרחב של $2^{128} \approx 3.4 \times 10^{38}$ מפתחות. אפילו אם נבנה מחשב-על המסוגל לבדוק $10^{12}$ (טריליון) מפתחות בשנייה:
+                            $$\frac{2^{128}}{10^{12} \times 365 \times 86400} \approx 10^{19} \text{ years}$$
+                            משך זמן זה עולה פי מיליארד על גיל היקום כולו! לכן, חיפוש ממצה כנגד 128 ביט אינו ישים מעשית.
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            לעומת AES-128, מפתח של 56 סיביות ב-DES מייצר מרחב של $2^{56} \approx 7.2 \times 10^{16}$ מפתחות בלבד. במחשוב מודרני מבוסס שבבים ייעודיים (FPGA/ASIC), מרחב זה נסרק במלואו בתוך שעות בודדות!
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: כל ההצפנה המודרנית (AES, RSA) נשענת על ביטחון חישובי; מרחב מפתחות של 128 סיביות ומעלה מנטרל לחלוטין את איום החיפוש הממצה.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.1.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.1.5: כיצד מגדיר שאנון את עקרונות הבלבול (Confusion) והפיזור (Diffusion), וכיצד הם מיושמים בצופני גושים מודרניים ובאפקט המפולת (Avalanche Effect)?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מתכנן צפנים יצר אלגוריתם בלוקים המורכב אך ורק משכבות עוקבות של החלפות בתים אי-ליניאריות (S-Boxes) ללא כל פעולת תמורה, הזזה או ערבוב סיביות. בבדיקת מעבדה התברר כי שינוי של סיבית אחת בקלט משפיע רק על בית בודד בפלט. איזה עקרון הופר כאן, ומדוע הצופן פגיע לפיצוח מהיר?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> בלבול דואג לכך שהקשר בין המפתח לטקסט המוצפן יהיה מסובך ומעורפל (כמו מבוך). פיזור דואג לכך שאם תשליך גרגיר חול אחד לקצה אחד של המערכת, תיווצר סופת אבק שתשנה לפחות חצי מהפלט כולו (אפקט המפולת).
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            קלוד שאנון (1949) הגדיר את שני עמודי התווך של צופן גושים:
+                            1. <strong>בלבול (Confusion):</strong>
+                            מטרתו להסתיר את הקשר הסטטיסטי בין המפתח הסודי ($K$) לטקסט המוצפן ($C$).
+                            - <em>מימוש:</em> פעולות אי-ליניאריות מורכבות, בעיקר תיבות החלפה (S-Boxes - Substitution Boxes). מונע תקיפות אלגבריות וליניאריות.
+                            2. <strong>פיזור (Diffusion):</strong>
+                            מטרתו להפיץ את המבנה הסטטיסטי והיתירות של הטקסט הגלוי על פני כלל הטקסט המוצפן.
+                            - <em>מימוש:</em> פעולות תמורה (Permutation / P-Boxes), הזזות שורות (ShiftRows), וערבוב עמודות (MixColumns).
+                            - <em>אפקט המפולת (Avalanche Effect):</em> דרישה קריטית שלפיה שינוי של סיבית בודדת בטקסט הגלוי או במפתח חייב לגרום לשינוי של כ-50% מסיביות הטקסט המוצפן באופן אקראי לכאורה, כבר לאחר סבבים בודדים.
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            החלפה בלבד אינה מגנה מפני ניתוח מודולרי (פיצוח בית אחר בית). תמורה בלבד (שינוי מיקומי ביטים) היא פעולה ליניארית לחלוטין הנפרצת באלגברה ליניארית. רק הסינתזה של שתיהן מייצרת ביטחון אמיתי.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: Confusion (אי-ליניאריות של S-Boxes) יחד עם Diffusion (פיזור סיביות של ShiftRows ו-MixColumns) הם המנגנונים המבטיחים את אפקט המפולת ואת חסינות הצופן המודרני.
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות (4 מסיחים עם משוב מפורט והרחבה):</strong>
+                </div>
+
+                <!-- MCQ 2.1.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע שימוש באותו מפתח סודי $K$ להצפנת שתי הודעות שונות ($C_1 = M_1 \oplus K, C_2 = M_2 \oplus K$) בצופן One-Time Pad מהווה כשל אבטחה מוחלט?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! ביצוע XOR בין שני הטקסטים המוצפנים מניב: C_1 ⊕ C_2 = M_1 ⊕ M_2. המפתח מתבטל לחלוטין, ויתירות השפה הטבעית מאפשרת לחלץ את שתי ההודעות המקוריות בקלות!')" class="q-option-btn">
+                            <span>ביצוע XOR בין שני הטקסטים המוצפנים מבטל את המפתח ומניב $C_1 \oplus C_2 = M_1 \oplus M_2$, מה שחושף את ההודעות עקב יתירות השפה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח אינו נחשף ישירות ב-C_1 ⊕ C_2 אלא מתבטל מהמשוואה, ומשאיר את ה-XOR של שתי ההודעות.')" class="q-option-btn">
+                            <span>משום שביצוע XOR בין שני הטקסטים המוצפנים חושף ישירות את המפתח הסודי $K$.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הצפנת שתי הודעות שונות תחת אותו מפתח מפיקה שני טקסטים מוצפנים שונים לחלוטין.')" class="q-option-btn">
+                            <span>משום ששני הטקסטים המוצפנים יהיו זהים לחלוטין והתוקף יידע שההודעות היו זהות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הבעיה אינה אורך ההודעה אלא עצם השימוש החוזר במפתח שמבטל את הסודיות המושלמת.')" class="q-option-btn">
+                            <span>משום ש-OTP מוגבל להצפנת תווים בודדים בלבד ואינו תומך בהודעות באורך שונה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> אסון ה-Two-Time Pad.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כאשר מפתח משמש פעמיים, פעולת ה-XOR האסוציאטיבית והקומוטטיבית גורמת למפתח להתבטל עם עצמו ($K \oplus K = 0$). כתוצאה מכך, $C_1 \oplus C_2 = M_1 \oplus M_2$. מאחר שבשפות אנושיות יש כ-75% יתירות סטטיסטית, קל מאוד להפריד בין ההודעות.</p>
+                            <p><strong>שורה תחתונה:</strong> פנקס חד-פעמי חייב להישאר חד-פעמי לחלוטין!</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.1.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">איזו מהטענות הבאות מבטאת באופן המדויק ביותר את עקרון קרקהופס (Kerckhoffs's Principle)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זוהי גישת Security through Obscurity הפסולה והמסוכנת.')" class="q-option-btn">
+                            <span>ביטחון המערכת מותנה בכך שאלגוריתם ההצפנה יישמר בסוד מוחלט מפני האויב.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'מדויק! עקרון קרקהופס קובע שביטחון המערכת אינו צריך לדרוש את סודיות האלגוריתם, וחייב להישען אך ורק על סודיות המפתח, כפי שתמצת שאנון: The enemy knows the system!')" class="q-option-btn">
+                            <span>ביטחון המערכת אינו צריך לדרוש את סודיות האלגוריתם, וחייב להישען אך ורק על שמירת סודיותו של המפתח הסודי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: עקרון קרקהופס חל על כל מערכות ההצפנה, סימטריות וא-סימטריות כאחד.')" class="q-option-btn">
+                            <span>צופן בטוח חייב להשתמש בשני מפתחות נפרדים (הצפנה א-סימטרית) בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: עקרון קרקהופס מתמקד בסודיות המפתח ולא באורך ההודעה המקסימלי.')" class="q-option-btn">
+                            <span>אורך ההודעה המוצפנת חייב להיות תמיד זהה לאורך המפתח הסודי.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> פתיחות אלגוריתמית וסודיות מפתח בלעדית.</p>
+                            <p><strong>ניתוח מעמיק:</strong> קרקהופס הבין שמפתחות קל להחליף אם נחשפו, אך אלגוריתם שהוטמע במיליוני מכשירים קשה מאוד להחליף. אלגוריתמים פומביים זוכים לביקורת עמיתים מעמיקה ומוכחים כבטוחים.</p>
+                            <p><strong>שורה תחתונה:</strong> האלגוריתם ידוע לכל &mdash; רק המפתח סודי.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.1.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהו ההבדל המהותי בין תוקף פסיבי (Passive Attacker) לתוקף אקטיבי (Active Attacker) בעולם האבטחה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! תוקף פסיבי מאזין ומנסה לפגוע בסודיות (מטופל ע״י הצפנה), בעוד תוקף אקטיבי משנה, מזייף או משבש נתונים (פוגע בשלמות וזמינות) ומחייב מנגנוני אימות!')" class="q-option-btn">
+                            <span>תוקף פסיבי מבצע האזנה בלבד ופוגע בסודיות (מטופל ע"י הצפנה), בעוד תוקף אקטיבי משנה או מזייף מידע (מחייב מנגנוני אימות כגון MAC).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: חיפוש ממצה הוא שיטת פיצוח שאינה קשורה להבחנה בין פסיבי (האזנה) לאקטיבי (שינוי/זיוף).')" class="q-option-btn">
+                            <span>תוקף פסיבי משתמש בחיפוש ממצה בלבד, בעוד תוקף אקטיבי מבצע ניתוח סטטיסטי בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוקף אקטיבי תוקף כל סוגי הצפנים והפרוטוקולים, סימטריים וא-סימטריים כאחד.')" class="q-option-btn">
+                            <span>תוקף פסיבי תוקף צופני בלוקים בלבד, בעוד תוקף אקטיבי תוקף צופני זרם בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוקף אקטיבי אינו מחזיק במפתח הפרטי אלא מנסה לזייף או לשנות הודעות ללא המפתח.')" class="q-option-btn">
+                            <span>תוקף פסיבי פועל ללא מפתח, בעוד שתוקף אקטיבי מחזיק תמיד במפתח הפרטי של הקורבן.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> סודיות מול שלמות ואותנטיות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> הצפנה בלבד מגנה על סודיות מול האזנה פסיבית. תוקף אקטיבי מסוגל לשנות ביטים בתווך או לשדר הודעות ישנות (Replay Attack), ולכן נדרש מנגנון אימות ייעודי.</p>
+                            <p><strong>שורה תחתונה:</strong> האזנה = הצפנה; שינוי/זיוף = אימות ושלמות.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.1.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע אורך מפתח של 56 סיביות ב-DES נחשב לבלתי מאובטח בעליל, בעוד שאורך מפתח של 128 סיביות ב-AES מספק ביטחון חישובי איתן מול חיפוש ממצה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! מרחב של 2^56 (כ-7.2*10^16) ניתן לסריקה תוך שעות ספורות בחומרה ייעודית, בעוד ש-2^128 (כ-3.4*10^38) דורש מיליארדי שנים גם עם כל עוצמת המחשוב העולמית!')" class="q-option-btn">
+                            <span>מרחב של $2^{56}$ נסרק בתוך שעות ספורות במחשבי-על ייעודיים (כגון ה-DES Cracker), בעוד ש-$2^{128}$ דורש מיליארדי שנים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DES הוא צופן מודרני מבוסס רשת פייסטל החסין לחלוטין מניתוח תדירויות של אותיות בודדות.')" class="q-option-btn">
+                            <span>משום ש-DES ניתן לפיצוח באמצעות ניתוח תדירויות סטטיסטי של אותיות בתוך שניות בודדות ללא צורך בחיפוש ממצה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פרדוקס ימי ההולדת רלוונטי להתנגשויות בגיבוב ולא לחיפוש ממצה של מפתחות הצפנה.')" class="q-option-btn">
+                            <span>משום שאלגוריתם DES חשוף להתנגשויות ימי הולדת בגלל גודל המפתח שלו.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח ב-AES סודי אך אינו מוחלף מעצמו בכל בלוק.')" class="q-option-btn">
+                            <span>משום שאלגוריתם AES מחליף מפתח בכל בלוק מחדש ולכן לא ניתן לסרוק אותו.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> גידול מעריכי של מרחב המפתחות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כל סיבית שנוספת למפתח מכפילה פי 2 את מרחב החיפוש. הפער בין 56 סיביות ל-128 סיביות הוא פקטור של $2^{72} \approx 4.7 \times 10^{21}$! גם אם תסרוק טריליון מפתחות בשנייה, 128 סיביות דורשות מיליארדי שנים.</p>
+                            <p><strong>שורה תחתונה:</strong> 56 ביט נפרץ; 128 ביט מספק ביטחון חישובי מוחלט מול חיפוש ממצה.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.1.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">במינוח הקריפטוגרפי של קלוד שאנון, איזה רכיב בצופן מודרני אחראי בעיקר על השגת "פיזור" (Diffusion)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תיבות החלפה (S-Boxes) הן רכיב אי-ליניארי האחראי בעיקר על בלבול (Confusion).')" class="q-option-btn">
+                            <span>תיבות החלפה (S-Boxes) המבצעות המרה אי-ליניארית של בתים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'מדויק! פיזור (Diffusion) מושג על ידי פעולות תמורה (P-Boxes), הזזת שורות (ShiftRows) וערבוב עמודות (MixColumns), המפיצות שינוי של סיבית בודדת על פני כלל הבלוק (אפקט המפולת)!')" class="q-option-btn">
+                            <span>פעולות תמורה, הזזת שורות (ShiftRows) וערבוב עמודות (MixColumns) המפזרות את השפעת כל סיבית על פני הבלוק כולו.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AddRoundKey מזריק את המפתח הסודי אך אינו מפזר את הסיביות על פני הבלוק.')" class="q-option-btn">
+                            <span>פעולת ה-XOR הפשוטה עם מפתח הסבב (AddRoundKey).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: וקטור אתחול משמש במצבי שרשור בלוקים (CBC) אך אינו הרכיב הפנימי של פיזור בתוך צופן הבלוק.')" class="q-option-btn">
+                            <span>וקטור האתחול (IV) המוזן בראשית ההצפנה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> בלבול (Confusion) מול פיזור (Diffusion).</p>
+                            <p><strong>ניתוח מעמיק:</strong> בלבול מסתיר את הקשר בין המפתח לטקסט המוצפן (מבוצע ע"י S-Boxes). פיזור מפזר את היתירות הסטטיסטית של הטקסט הגלוי על פני כל הטקסט המוצפן ומבטיח את אפקט המפולת (מבוצע ע"י ShiftRows ו-MixColumns).</p>
+                            <p><strong>שורה תחתונה:</strong> S-Box = Confusion; Permutation/MixColumns = Diffusion.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>

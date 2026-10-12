@@ -1,0 +1,326 @@
+        <!-- ======================= -->
+        <!-- MODULE 5: אנטרופיה ומידע -->
+        <!-- ======================= -->
+        <section id="tab-entropy-information" class="tab-content w-full">
+            <div class="content-wrapper max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+                <header class="mb-8 border-b border-slate-200 pb-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3 border border-emerald-300">
+                        <span>📊 יחידת לימוד 3.6</span>
+                        <span>•</span>
+                        <span>תורת האינפורמציה של שאנון ואבטחת מידע</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">3.6 אנטרופיה, קידוד אופטימלי וזרימת אינפורמציה</h1>
+                    <p class="text-slate-600 mt-2 text-base md:text-lg leading-relaxed">
+                        כימות רמת אי-הוודאות של סיסמאות ומפתחות, תורת שאנון (1948), משפט קידוד המקור, חישוב תוחלת קידוד הופמן, אנטרופיה מותנית, ותרגיל הדגל של זרימת המידע בבחירות בהוואי.
+                    </p>
+                </header>
+
+                <!-- חלק 0: המוטיבציה של אבטחת מידע - מדוע תורת המידע קריטית לסייבר? -->
+                <div class="concept-box relative bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white rounded-3xl p-6 md:p-8 shadow-xl border border-indigo-800/50">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-lg border border-indigo-500/30">🔐</div>
+                        <h2 class="text-xl md:text-2xl font-black text-white">מדוע תורת האינפורמציה היא עמוד השדרה של אבטחת משתמשים?</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-300 leading-relaxed text-sm md:text-base">
+                        <p>
+                            בעולם אבטחת המידע, אנו נוטים למדוד חוזק של סיסמה לפי <strong>אורכה במספר תווים</strong> (למשל: "חייבת להכיל 8 תווים, אות גדולה וספרה"). אך הגדרה זו עלולה להטעות באופן קטלני:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-2">
+                                <strong class="text-rose-400 block font-bold">⚠️ אשליית האנטרופיה התמימה:</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    משתמש הבוחר בסיסמה <code class="font-mono bg-slate-950 text-amber-300 px-1.5 py-0.5 rounded border border-slate-800">S@manthA1!</code> סבור שהמערכת מוגנת במרחב של $94^8 \approx 2^{52}$ אפשרויות. אך בפועל, בני אדם אינם מחוללי אקראיות! הם בוחרים מילים מילוניות ומבצעים החלפות צפויות ($a \to @$, $s \to \$$). התוקף מודע לדפוסים אלו, ולכן <strong>כמות אי-הוודאות האמיתית</strong> צונחת לפחות מ-18 ביטים (חיפוש שנמשך שניות בודדות).
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-2">
+                                <strong class="text-emerald-400 block font-bold">🛡️ המענה המדעי של קלוד שאנון:</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    תורת האינפורמציה מספקת כלי מתמטי מדויק לכימות <strong>כמות הסודיות (אי-הוודאות)</strong> האמיתית שיש לתוקף לגבי מפתח, סיסמה או מאפיין ביומטרי. יתרה מזאת: היא מאפשרת למדוד בדיוק <strong>כמה מידע דולף לתוקף</strong> כאשר הוא מיירט רמזים צדדיים או נתונים חלקיים ברשת!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- חלק 1: הגדרת האנטרופיה של שאנון -->
+                <div class="concept-box relative bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-all">
+                    <!-- Launch Button for Entropy Simulation -->
+                    <button onclick="openSingleSim('sim-shannon-entropy', 'מעבדת חקר: חישוב אנטרופיה של שאנון וקידוד הופמן')"
+                        class="absolute top-6 left-6 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                        title="פתח מעבדת סימולציה אינטראקטיבית">
+                        <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                    </button>
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg shadow-xs">📐</div>
+                        <h2 class="text-xl md:text-2xl font-black text-slate-900">1. תורת האינפורמציה של קלוד שאנון (1948) והאינטואיציה מאחורי הנוסחה</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-700 leading-relaxed text-sm md:text-base">
+                        <div class="p-4 bg-indigo-50/70 border border-indigo-200 rounded-2xl text-indigo-950 font-medium">
+                            <strong>🧠 עיקרון מנחה:</strong> האנטרופיה היא מספר חיובי המייצג בביטים את <strong>כמות המידע המינימלית הנדרשת לייצוג עצם הסתברותי</strong> (שפה, משתנה מקרי), או באופן שקול – את <strong>מידת אי-הוודאות</strong> שיש לנו לגבי תוצאת המערכת לפני התרחשותה.
+                        </div>
+
+                        <!-- הסבר אינטואיטיבי על מושג המידע וההפתעה -->
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm md:text-base">💡 מהו "מידע" לפי שאנון? מדד ההפתעה (Surprise Value):</h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                שאנון הבחין כי כמות המידע שאירוע מסוים מעניק לנו עומדת ביחס הפוך להסתברות התרחשותו:
+                            </p>
+                            <ul class="text-xs md:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>מאורע ודאי ($p = 1$):</strong> אם מישהו מספר לנו שהשמש זרחה הבוקר במזרח, הוא לא חידש לנו דבר! כמות המידע שקיבלנו היא אפס מוחלט: $\log_2(1) = 0$.</li>
+                                <li><strong>מאורע נדיר ביותר ($p \to 0$):</strong> אם מישהו מספר לנו על מאורע שסיכויו אחד למיליון, התרחשותו נושאת כמות עצומה של הפתעה ואינפורמציה חדשה!</li>
+                                <li><strong>מדוע בסיס 2 ($\log_2$)?</strong> בעולם המחשוב, כל החלטה יסודית היא בינארית (כן/לא, 0 או 1). ביט אחד מייצג את כמות המידע הנדרשת להכרעה בין שתי אפשרויות שוות-סיכוי ($-\log_2(0.5) = 1$).</li>
+                                <li><strong>מדוע לוגריתם?</strong> בגלל תכונת החיבוריות (Additivity): כאשר מתרחשים שני מאורעות בלתי-תלויים $A$ ו-$B$, ההסתברות הכוללת היא מכפלתם ($p_A \cdot p_B$), אך המידע המצטבר אמור להתחבר! הפונקציה המתמטית היחידה הממירה מכפלה לסכום היא הלוגריתם: $\log_2\left(\frac{1}{p_A p_B}\right) = \log_2\left(\frac{1}{p_A}\right) + \log_2\left(\frac{1}{p_B}\right)$.</li>
+                            </ul>
+                        </div>
+
+                        <!-- הנוסחה היסודית -->
+                        <p class="pt-2">
+                            האנטרופיה $H(L)$ של שפה או מקור מידע $L$ מוגדרת כ<strong>תוחלת (ממוצע משוקלל)</strong> של כמויות המידע של כל הסמלים $\sigma \in L$:
+                        </p>
+
+                        <div class="p-4 bg-slate-900 text-emerald-400 font-mono text-center rounded-2xl border border-slate-700 text-base md:text-lg shadow-inner">
+                            $$H(L) = \sum_{\sigma \in L} p(\sigma) \log_2\left(\frac{1}{p(\sigma)}\right) = -\sum_{\sigma \in L} p(\sigma) \log_2(p(\sigma))$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- חלק 2: דוגמת שפת 6 הסמלים וקידוד הופמן -->
+                <div class="concept-box relative bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shadow-xs">🔤</div>
+                        <h2 class="text-xl md:text-2xl font-black text-slate-900">2. שפת 6 הסמלים, משפט קידוד המקור והתלכדות אורך הקוד</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-700 leading-relaxed text-sm md:text-base">
+                        <p>
+                            נבחן דוגמה יסודית לשפה המורכבת משישה סמלים בלבד $\{a_1, a_2, a_3, a_4, a_5, a_6\}$ עם התפלגות לא-אחידה:
+                        </p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs">
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₁</strong>: 50% (1/2)</div>
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₂</strong>: 25% (1/4)</div>
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₃</strong>: 12.5% (1/8)</div>
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₄</strong>: 6.25% (1/16)</div>
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₅</strong>: 3.125% (1/32)</div>
+                            <div class="p-2.5 bg-slate-50 border rounded-xl font-mono"><strong>a₆</strong>: 3.125% (1/32)</div>
+                        </div>
+
+                        <!-- הדילמה בין קידוד נאיבי לקידוד אופטימלי -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+                                <strong class="text-slate-900 block font-bold text-xs md:text-sm">❌ הגישה הנאיבית (קוד באורך אחיד):</strong>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    כדי לייצג 6 סמלים שונים בקוד באורך קבוע, נדרשים <strong>3 ביטים לכל תו</strong> ($\lceil\log_2(6)\rceil = 3$, שכן 2 ביטים מספיקים רק ל-4 סמלים). אם נשדר מיליון תווים, נצרוך 3,000,000 ביטים.
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2">
+                                <strong class="text-emerald-950 block font-bold text-xs md:text-sm">✅ החישוב התיאורטי של שאנון:</strong>
+                                <p class="text-xs text-emerald-900 leading-relaxed">
+                                    נחשב את האנטרופיה המדויקת של השפה:
+                                    $$H = \frac{1}{2}\log_2(2) + \frac{1}{4}\log_2(4) + \frac{1}{8}\log_2(8) + \frac{1}{16}\log_2(16) + 2 \times \frac{1}{32}\log_2(32) = 1.8416 \text{ bits}$$
+                                    שאנון מוכיח: כמות המידע האמיתית הממוצעת לתו היא רק <strong>1.8416 ביטים</strong>!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- קידוד הופמן באורך משתנה -->
+                        <div class="p-5 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-300 rounded-2xl space-y-3">
+                            <h3 class="text-emerald-950 font-bold text-sm md:text-base flex items-center gap-2">
+                                <span>🌲</span> מימוש מעשי: קידוד הופמן באורך משתנה (Huffman Coding)
+                            </h3>
+                            <p class="text-xs md:text-sm text-emerald-900 leading-relaxed">
+                                כיצד מנצלים את הפער? מקצים קודים קצרים לסמלים שכיחים וקודים ארוכים לסמלים נדירים, באופן שמונע אי-ודאות בפענוח (Prefix-Free Code):
+                            </p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 font-mono text-center text-xs">
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₁ &larr; <strong>0</strong> (1 bit)</span>
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₂ &larr; <strong>10</strong> (2 bits)</span>
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₃ &larr; <strong>110</strong> (3 bits)</span>
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₄ &larr; <strong>1110</strong> (4 bits)</span>
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₅ &larr; <strong>11110</strong> (5 bits)</span>
+                                <span class="bg-white p-2 rounded-xl border border-emerald-200">a₆ &larr; <strong>11111</strong> (5 bits)</span>
+                            </div>
+                            <div class="pt-2 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                                נחשב את תוחלת אורך הקוד הממוצע:
+                                $$L_{avg} = \sum p(\sigma) l(\sigma) = \frac{1}{2}(1) + \frac{1}{4}(2) + \frac{1}{8}(3) + \frac{1}{16}(4) + 2 \times \frac{1}{32}(5) = 1.8416 \text{ bits}$$
+                                <div class="p-2.5 bg-white/90 rounded-xl border border-emerald-300 font-bold text-emerald-900 text-xs mt-2">
+                                    🎯 שיא האלגנטיות: תוחלת האורך מתלכדת ב-100% עם האנטרופיה! כאשר ההסתברויות הן חזקות של 2, אורך הקוד האופטימלי של כל סמל שווה בדיוק לכמות המידע שלו ($\log_2(1/p) = l$), ואין אפילו ביט אחד מבוזבז של יתירות.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- חלק 3: אנטרופיה כאי-ודאות ואנטרופיה מותנית -->
+                <div class="concept-box relative bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg shadow-xs">🗳️</div>
+                        <h2 class="text-xl md:text-2xl font-black text-slate-900">3. אנטרופיה כמדד לאי-ודאות ואנטרופיה מותנית (Conditional Entropy)</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-700 leading-relaxed text-sm md:text-base">
+                        <p>
+                            האנטרופיה אינה רק מדד לדחיסה; היא בראש ובראשונה <strong>מדד לכמות אי-הוודאות</strong> של צופה במערכת. נדגים זאת באמצעות מירוץ של 6 מועמדים לנשיאות:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
+                            <div class="p-3.5 bg-slate-50 border rounded-2xl space-y-1">
+                                <strong class="text-slate-900 block font-bold">1. שוויון מלא (מקסימום אי-ודאות):</strong>
+                                <p class="text-xs text-slate-600">כל אחד מה-6 בעל סיכוי של $1/6$. אין לנו שום מושג מי ינצח.</p>
+                                <div class="font-mono pt-1 text-slate-900 font-bold">$$H = \log_2(6) \approx 2.585 \text{ bits}$$</div>
+                            </div>
+                            <div class="p-3.5 bg-slate-50 border rounded-2xl space-y-1">
+                                <strong class="text-slate-900 block font-bold">2. מועמד מוביל 90% (אי-ודאות נמוכה):</strong>
+                                <p class="text-xs text-slate-600">מועמד אחד עם 90%, וחמשת האחרים עם 2% כל אחד. כמעט בטוח מי ינצח.</p>
+                                <div class="font-mono pt-1 text-slate-900 font-bold">$$H \approx 0.7012 \text{ bits}$$</div>
+                            </div>
+                            <div class="p-3.5 bg-slate-50 border rounded-2xl space-y-1">
+                                <strong class="text-slate-900 block font-bold">3. ודאות מוחלטת (100%):</strong>
+                                <p class="text-xs text-slate-600">התוצאה ידועה מראש. אין שום הפתעה ושום אי-ודאות.</p>
+                                <div class="font-mono pt-1 text-slate-900 font-bold">$$H = 0 \text{ bits}$$</div>
+                            </div>
+                        </div>
+
+                        <!-- אנטרופיה מותנית ומזג האוויר -->
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm md:text-base flex items-center gap-2">
+                                <span>🌤️</span> אנטרופיה מותנית (Conditional Entropy) ודוגמת מזג האוויר
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                מה קורה כאשר נודע לנו מידע חלקי או חיצוני? נניח שתוצאות הבחירות ($X$) תלויות במזג האוויר ביום ההצבעה ($Y$). האנטרופיה המותנית $H(X|Y)$ מודדת <strong>כמה אי-ודאות נותרה לגבי $X$ לאחר שגילינו את ערכו של $Y$</strong>:
+                                $$H(X|Y) = \sum_{j} p(y_j) H(X|y_j)$$
+                            </p>
+                            <div class="p-3 bg-white rounded-xl border text-xs space-y-1.5 font-medium">
+                                <div>• <strong>יום בהיר (הסתברות 50%):</strong> התפלגות רגילה &larr; $H = 1.8416 \text{ bits}$</div>
+                                <div>• <strong>יום מעונן (הסתברות 30%):</strong> מועמד מוביל מנצח ב-90% &larr; $H = 0.7012 \text{ bits}$</div>
+                                <div>• <strong>יום גשום (הסתברות 20%):</strong> כולם נשארים בבית, שוויון מוחלט &larr; $H = 2.585 \text{ bits}$</div>
+                                <div class="pt-2 font-mono font-bold text-emerald-800 text-center text-xs md:text-sm border-t border-slate-100">
+                                    $$H(X|Y) = 0.5(1.8416) + 0.3(0.7012) + 0.2(2.585) = 1.64816 \text{ bits}$$
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                שימו לב: הידיעה של מזג האוויר צמצמה את אי-הוודאות הממוצעת מ-1.8416 ל-1.648 ביטים. <strong>ההפרש בין השניים הוא בדיוק המידע שהרווחנו!</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- חלק 4: תרגיל הבחירות בהוואי וזרימת אינפורמציה -->
+                <div class="concept-box relative bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-lg shadow-xs">🌺</div>
+                        <h2 class="text-xl md:text-2xl font-black text-slate-900">4. תרגיל הדגל: הבחירות בהוואי (Summers, 1998) וזרימת אינפורמציה</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-700 leading-relaxed text-sm md:text-base">
+                        <div class="p-4 bg-teal-50/70 border border-teal-200 rounded-2xl text-xs md:text-sm text-teal-950 space-y-2">
+                            <strong class="text-sm block">🎯 נתוני הבעיה (שאלת מבחן קלאסית):</strong>
+                            <p class="leading-relaxed">
+                                במדינת הוואי ידועים הנתונים הדמוגרפיים הבאים:
+                            </p>
+                            <ul class="list-disc list-inside space-y-1 text-teal-900">
+                                <li><strong>נשים:</strong> 75% תומכות במפלגה הדמוקרטית ו-25% ברפובליקנית.</li>
+                                <li><strong>גברים (בעלים):</strong> 70% תומכים בדמוקרטים ו-30% ברפובליקנים.</li>
+                                <li><strong>קשר זוגי מותנה:</strong> מבין הנשים הרפובליקניות, <strong>80% נשואות לבעלים דמוקרטים!</strong></li>
+                            </ul>
+                            <div class="p-2.5 bg-white rounded-xl border border-teal-300 font-bold text-teal-950 mt-2">
+                                ❓ השאלה המרכזית: כמה אינפורמציה על מפלגת הבעל אנו מרוויחים כאשר אנו יודעים באיזו מפלגה תומכת האישה?
+                            </div>
+                        </div>
+
+                        <!-- טבלת הסתברויות משותפת (טבלה 3.1 במדריך) -->
+                        <div>
+                            <h4 class="font-bold text-xs md:text-sm text-slate-900 mb-2">שלב 1: בניית טבלת ההסתברויות המשותפת (Joint Distribution):</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center border-collapse text-xs md:text-sm shadow-xs rounded-xl overflow-hidden">
+                                    <thead>
+                                        <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-900">
+                                            <th class="p-3 text-right">מפלגת הבעל / מפלגת האישה</th>
+                                            <th class="p-3">אישה דמוקרטית (75%)</th>
+                                            <th class="p-3">אישה רפובליקנית (25%)</th>
+                                            <th class="p-3 font-bold bg-slate-200/60">סך הכל בעלים</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 font-mono">
+                                        <tr>
+                                            <td class="p-3 text-right font-bold font-sans">בעל דמוקרטי (D)</td>
+                                            <td class="p-3 text-emerald-700 font-bold">50%</td>
+                                            <td class="p-3 text-emerald-700 font-bold">20% <span class="text-slate-400 font-sans text-xs">(80% מתוך 25%)</span></td>
+                                            <td class="p-3 bg-slate-200/40 font-bold">70%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 text-right font-bold font-sans">בעל רפובליקני (R)</td>
+                                            <td class="p-3 text-blue-700 font-bold">25%</td>
+                                            <td class="p-3 text-blue-700 font-bold">5% <span class="text-slate-400 font-sans text-xs">(20% מתוך 25%)</span></td>
+                                            <td class="p-3 bg-slate-200/40 font-bold">30%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5">
+                                <em>הסבר לגזירת הערכים:</em> מתוך 25% נשים רפובליקניות, 80% נשואות לדמוקרטים ($0.25 \times 0.8 = 0.20$), ולכן 20% הנותרות נשואות לרפובליקנים ($0.25 \times 0.2 = 0.05$). מכיוון שסך הבעלים הדמוקרטים הוא 70%, נותר עבור האישה הדמוקרטית $0.70 - 0.20 = 0.50$. מכיוון שסך הבעלים הרפובליקנים הוא 30%, נותר $0.30 - 0.05 = 0.25$.
+                            </p>
+                        </div>
+
+                        <!-- שלבי הפתרון המתמטי המלא -->
+                        <div class="p-5 bg-slate-900 text-white rounded-2xl border border-slate-700 space-y-3 font-mono text-xs md:text-sm">
+                            <div class="text-amber-400 font-sans font-bold text-sm">החישוב המתמטי צעד-אחר-צעד:</div>
+                            
+                            <div class="space-y-1 text-slate-300">
+                                <div>1. אנטרופיה מותנית כשהאישה רפובליקנית ($P(R)=0.2, P(D)=0.8$):</div>
+                                <div class="text-emerald-300 pl-4">$$H(H | W = R) = 0.2\log_2(5) + 0.8\log_2(1.25) = 0.722 \text{ bits}$$</div>
+                            </div>
+
+                            <div class="space-y-1 text-slate-300">
+                                <div>2. אנטרופיה מותנית כשהאישה דמוקרטית (יחס 2:1 בין דמוקרטים לרפובליקנים &larr; $2/3, 1/3$):</div>
+                                <div class="text-emerald-300 pl-4">$$H(H | W = D) = \frac{1}{3}\log_2(3) + \frac{2}{3}\log_2(1.5) = 0.918 \text{ bits}$$</div>
+                                <div class="text-amber-300 text-[11px] font-sans pl-4">
+                                    💡 <em>שימו לב לפרדוקס המרתק:</em> כשהאישה דמוקרטית, אי-הוודאות לגבי הבעל דווקא <strong>עולה</strong> מ-0.881 ל-0.918 ביטים!
+                                </div>
+                            </div>
+
+                            <div class="space-y-1 text-slate-300">
+                                <div>3. שקלול האנטרופיה המותנית הכוללת:</div>
+                                <div class="text-emerald-300 pl-4">$$H(H | W) = 0.75(0.918) + 0.25(0.722) = 0.869 \text{ bits}$$</div>
+                            </div>
+
+                            <div class="space-y-1 text-slate-300">
+                                <div>4. אנטרופיה של הבעל ללא כל ידע מוקדם על האישה (70% מול 30%):</div>
+                                <div class="text-emerald-300 pl-4">$$H(H) = 0.7\log_2\left(\frac{1}{0.7}\right) + 0.3\log_2\left(\frac{1}{0.3}\right) = 0.881 \text{ bits}$$</div>
+                            </div>
+
+                            <div class="p-3.5 bg-emerald-950 rounded-xl border border-emerald-600 text-emerald-200 font-sans font-medium text-xs md:text-sm space-y-1.5">
+                                <strong class="text-emerald-300 text-sm block">🎯 זרימת האינפורמציה (Information Gain / Mutual Information):</strong>
+                                <p>
+                                    ידיעת מפלגת האישה מפחיתה את אי-הוודאות לגבי הבעל בהפרש המדויק:
+                                </p>
+                                <div class="font-mono text-center text-amber-300 text-base my-1">
+                                    $$I(H; W) = H(H) - H(H | W) = 0.881 - 0.869 = 0.012 \text{ bits}$$
+                                </div>
+                                <div class="p-2.5 bg-emerald-900/60 rounded-lg border border-emerald-700/60 text-xs text-white leading-relaxed">
+                                    <strong>🧠 הלקח המכריע לאבטחת מידע:</strong>
+                                    למרות הנתון הדרמטי שלכאורה "80% מהנשים הרפובליקניות נשואות לדמוקרטים", הרווח המעשי בידיעת האישה הוא <strong>0.012 ביטים בלבד (פחות מ-1.4% מסך המידע!)</strong>. 
+                                    בני אדם נוטים ליפול בהטיות קוגניטיביות ולהאמין שמידע צדדי מסוים חושף את כל הסוד. חישוב האנטרופיה של שאנון מנפץ אשליות אלו ומוכיח מתי מידע הוא באמת משמעותי ומתי השפעתו זניחה לחלוטין.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION FOOTER -->
+                <div class="w-full flex justify-between items-center pt-8 border-t border-slate-200 mt-8">
+                    <button onclick="showTab('tab-threats-mfa')" class="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-all flex items-center gap-2 cursor-pointer">
+                        <span>→</span>
+                        <span>חזרה ל-3.5: איומים ואימות רב-שלבי</span>
+                    </button>
+                    <button onclick="showTab('tab-exercises')" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+                        <span>המשך ל-3.7: שאלות ותרגילים</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </div>
+        </section>

@@ -1,0 +1,287 @@
+        <!-- ============================================== -->
+        <!-- REPO 2: questions-tab-protocols (3.2 אימות הדדי ופרוטוקולי רשת) -->
+        <!-- ============================================== -->
+        <div id="questions-tab-protocols">
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> יחידה זו עוסקת בפרוטוקול Needham-Schroeder, מתקפת Replay של דנינג-סאקו, רכיבי Kerberos (AS, TGS, TGT, Authenticator), ואימות חוצה-תחומים (Cross-Realm) בין מוסדות.
+                </div>
+
+                <!-- Q 3.2.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.2.1: מהו המצב ההתחלתי של פרוטוקול Needham-Schroeder, כיצד פועלים 5 שלביו, ומדוע אליס מחזירה לבוב דווקא $N_B - 1$?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> אליס ובוב מחוברים לרשת עוינת ורוצים להקים שיחה מאובטחת באמצעות מפתח משותף חדש, אך הם מעולם לא החליפו מפתחות ביניהם. כיצד שרת מרכזי (KDC) מסייע להם להשיג אימות הדדי ולסכל התחזות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום שכל תחנה ברשת תשמור מפתח עבור כל תחנה אחרת (מה שידרוש $O(n^2)$ מפתחות), כל תחנה שומרת מפתח סודי אחד בלבד מול שרת ה-KDC המרכזי. ה-KDC מייצר מפתח שיחה זמני, ומעביר אותו לשני הצדדים במעטפות מוצפנות.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <em>מצב התחלתי:</em> לאליס יש מפתח סודי $K_A$ מול ה-KDC, ולבוב יש מפתח סודי $K_B$ מול ה-KDC.<br>
+                        2. <em>חמשת השלבים:</em><br>
+                        &bull; שלב 1: $A \to KDC: A, B, N_A$ — אליס מגרילה מספר חד-פעמי $N_A$ ושולחת בקשה גלויה.<br>
+                        &bull; שלב 2: $KDC \to A: E_{K_A}(N_A, B, K_{AB}, E_{K_B}(K_{AB}, A))$ — ה-KDC שולח מפתח שיחה חדש $K_{AB}$ ואת ה-Nonce של אליס שמוכיח טריות, לצד הכרטיס עבור בוב.<br>
+                        &bull; שלב 3: $A \to B: E_{K_B}(K_{AB}, A)$ — אליס מעבירה לבוב את הכרטיס המוצפן במפתח שלו.<br>
+                        &bull; שלב 4: $B \to A: E_{K_{AB}}(N_B)$ — בוב מחלץ את $K_{AB}$, מגריל Nonce משלו ($N_B$), ושולח אותו מוצפן במפתח השיחה כאתגר לאליס.<br>
+                        &bull; שלב 5: $A \to B: E_{K_{AB}}(N_B - 1)$ — אליס מפענחת את $N_B$, מחסרת 1, ומצפינה חזרה ב-$K_{AB}$. בוב מוודא את החישוב — הושג אימות הדדי!<br>
+                        3. <em>מדוע $N_B - 1$?</em> אם אליס הייתה מחזירה את $N_B$ ללא שינוי, תוקף בתווך היה יכול לבצע Reflection Attack (להחזיר את אותה ההודעה ששלח בוב). ביצוע הפעולה המתמטית מוכיח שאליס אכן פענחה את ההודעה והחזיקה במפתח השיחה בזמן אמת.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות נפוצה היא לחשוב שה-KDC פונה ישירות לבוב. בפועל, ה-KDC מחזיר את הכרטיס של בוב לאליס, והיא זו שמעבירה אותו לבוב בשלב 3.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> הפרוטוקול משיג חלוקת מפתח שיחה ואימות הדדי תוך 5 שלבים בלבד, בהסתמך על Nonces ושרת KDC מרכזי.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.2.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.2.2: מהי מתקפת השידור החוזר של דנינג-סאקו (Denning-Sacco Attack), וכיצד תוספת חותמת זמן (Timestamp) פותרת אותה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> תוקף מצותת לרשת והקליט את הודעה 3 של אליס לבוב: $E_{K_B}(K_{AB}, A)$. כעבור שנה, מפתח השיחה הישן $K_{AB}$ נפרץ. כיצד יכול התוקף לנצל כרטיס ישן זה להתחזות לאליס, ומה היה חסר בכרטיס?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> בוב מקבל את הכרטיס בשלב 3 כשהוא מוצפן במפתח שלו $K_B$, אך הכרטיס אינו מכיל שום פרט המעיד <em>מתי</em> הוא נוצר. מבחינת בוב, הכרטיס יכול היה להיווצר לפני עשר שניות או לפני שלוש שנים.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <em>הכשל המובנה:</em> בהודעה 2, אליס קיבלה את $N_A$ ולכן היא יודעת שההודעה טרייה. אך בהודעה 3, בוב מקבל $E_{K_B}(K_{AB}, A)$ ללא שום Nonce מטעמו וללא חותמת זמן.<br>
+                        2. <em>מהלך המתקפה:</em> התוקף שולח שוב את הודעה 3 לבוב: $E_{K_B}(K_{AB}, A)$. בוב מפענח במפתח שלו $K_B$, מחלץ את $K_{AB}$ הפרוץ, ומאתגר את התוקף בשלב 4 עם $E_{K_{AB}}(N_B)$. מכיוון שהתוקף מחזיק ב-$K_{AB}$ הפרוץ, הוא מפענח בקלות, מחשב $E_{K_{AB}}(N_B - 1)$ ומחזיר לבוב. בוב בטוח שהוא משוחח עם אליס!<br>
+                        3. <em>הפתרון (דנינג וסאקו 1981):</em> הוספת חותמת זמן של שעון ה-KDC לתוך הכרטיס:
+                        $$E_{K_B}(K_{AB}, A, T)$$
+                        כאשר בוב מפענח את הכרטיס, הוא בודק האם השעה עדכנית: $|Clock_B - T| < \Delta t$. כרטיס ישן נפסל במקום!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> פתרון חותמת זמן מחייב סנכרון שעונים בין כלל מחשבי הרשת (באמצעות NTP מאובטח). סטיית שעון גדולה עלולה לאפשר Replay או לגרום לדחיית משתמשים חוקיים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> ללא חותמת זמן בכרטיס, שידור חוזר של כרטיסים ישנים ומפתחות סשן שנחשפו מאפשר התחזות מלאה. חותמת הזמן מבטיחה פקיעת תוקף מהירה (Expiry).</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.2.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.2.3: מהם ארבעת הרכיבים המרכזיים של Kerberos (AS, TGS, TGT, Authenticator) וכיצד הם מממשים Single Sign-On (SSO)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> עובד בארגון ניגש במהלך היום לעשרות שרתי קבצים, דואר ומדפסות. אם יידרש להקליד סיסמה לכל שרת, הסיסמה תעבור ברשת פעמים רבות והמשתמש יחווה חיכוך מתסכל. כיצד קרברוס פותר זאת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> קרברוס פועל כמו לונה פארק: בכניסה מציגים תעודה ורוכשים צמיד VIP (זהו ה-TGT). מעתה, בכל מתקן פשוט מציגים את הצמיד ומקבלים כרטיס ספציפי למתקן, מבלי לחזור לקופאית הראשית ומבלי להציג שוב תעודת זהות.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>AS (Authentication Server):</strong> השרת שמאמת את זהות המשתמש מול סיסמתו פעם אחת בבוקר.<br>
+                        2. <strong>TGS (Ticket Granting Server):</strong> השרת שמנפיק כרטיסי שירות ספציפיים למשאבים השונים ברשת.<br>
+                        3. <strong>TGT (Ticket Granting Ticket):</strong> כרטיס מוצפן במפתח של ה-TGS ($K_{TGS}$). הוא מאוחסן בזיכרון המחשב של המשתמש ומעיד שהוא עבר אימות ראשוני בהצלחה.<br>
+                        4. <strong>Authenticator:</strong> מבנה נתונים שנוצר ע"י הלקוח ומכיל חותמת זמן ומזהה לקוח, מוצפן במפתח השיחה שחולק עם ה-TGS או שרת השירות. הוא מוכיח שהמשתמש הוא הבעלים החוקי של הכרטיס (מונע גניבת כרטיס ללא המפתח).<br>
+                        5. <em>מימוש SSO:</em> המשתמש מקליד סיסמה רק מול ה-AS. מרגע שקיבל TGT ומפתח $K_{C,TGS}$, הסיסמה נמחקת מה-RAM. כל פנייה עתידית לשרת שירות נעשית אוטומטית ע"י הצגת ה-TGT ל-TGS.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> ה-TGT אינו מיועד לשרת השירות הסופי! שרת השירות מקבל רק Service Ticket שהונפק ע"י ה-TGS ספציפית עבורו.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> הפרדת תפקידי ה-AS וה-TGS בשילוב TGT מאפשרת אימות שקוף לכל שירותי הרשת ללא חשיפת סיסמת המשתמש מעבר לאימות הבוקר הראשוני.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.2.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.2.4: כיצד פועל אימות חוצה-תחומים (Cross-Realm Kerberos) – דוגמת סטודנט באוניברסיטה הפתוחה הניגש לשרת בבר-אילן?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> סטודנט רשום באוניברסיטה הפתוחה ואין לו חשבון משתמש או סיסמה באוניברסיטת בר-אילן. כיצד יכול הסטודנט לגשת למסד נתונים מחקרי בבר-אילן באמצעות אימות מבוסס קרברוס?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> כשם שדרכון ישראלי מאפשר כניסה למדינה זרה משום ששתי המדינות מכירות זו בזו, כך שני תחומי קרברוס (Realms) יכולים לכונן הסכם אמון הדדי באמצעות מפתח סודי משותף.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <em>הסכם אמון (Inter-realm Trust):</em> שרתי ה-KDC של האוניברסיטה הפתוחה ושל בר-אילן חולקים מפתח סודי משותף שהוגדר מראש.<br>
+                        2. <em>אימות מקומי:</em> הסטודנט מזדהה כרגיל מול ה-AS של האו"פ ומקבל TGT מקומי של האו"פ.<br>
+                        3. <em>בקשת כרטיס חוצה-תחומים:</em> הסטודנט פונה ל-TGS של האו"פ ומבקש כרטיס ל-TGS של אוניברסיטת בר-אילן.<br>
+                        4. <em>הנפקת Cross-Realm TGT:</em> ה-TGS של האו"פ מנפיק כרטיס TGT המיועד ל-TGS של בר-אילן, כשהוא מוצפן במפתח המשותף שבין המוסדות.<br>
+                        5. <em>פנייה ל-TGS בבר-אילן:</em> הסטודנט מציג את ה-Cross-Realm TGT ל-TGS של בר-אילן. ה-TGS בבר-אילן מפענח את הכרטיס, מזהה שהסטודנט אומת כדין ע"י האו"פ השותפה, ומנפיק לו כרטיס שירות (Service Ticket) למשאב המבוקש בבר-אילן.<br>
+                        6. <em>גישה למשאב:</em> הסטודנט מציג את כרטיס השירות לשרת המשאב בבר-אילן ומקבל גישה מלאה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הסטודנט לעולם אינו מקבל כרטיס שירות ישירות מה-TGS של האו"פ עבור שרת בבר-אילן! ה-TGS המקומי יכול להנפיק רק כרטיס מעבר (Cross-Realm TGT) אל ה-TGS המרוחק.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> שרשרת אמון בין KDCs מאפשרת גישה מאובטחת חוצת-ארגונים מבלי לנהל משתמשים כפולים ומבלי להעביר סיסמאות ברשת.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.2.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.2.5: מהם היתרונות והחסרונות של הבטחת טריות באמצעות Nonce לעומת חותמת זמן (Timestamp)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס אבטחה מתלבט האם לבסס את הפרוטוקול הארגוני על אתגרי Nonce (כמו ב-Needham-Schroeder) או על חותמות זמן (כמו ב-Kerberos). מהן הפשרות ההנדסיות בין שתי הגישות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> Nonce אינו תלוי בשעון אך דורש שיחה מקדימה (Round Trip נוסף) ושמירת מצב. Timestamp חוסך חילופי הודעות אך תלוי בסנכרון שעונים אמין ברשת.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>הבטחת טריות באמצעות Nonce:</strong><br>
+                        &bull; <em>יתרון:</em> חסינות מוחלטת מבעיות שעון – אין צורך בסנכרון זמנים בין התחנות.<br>
+                        &bull; <em>חסרון:</em> מחייב סבב הודעות מקדים (הצד המאמת חייב להגריל ולשלוח את ה-Nonce תחילה), ודורש שמירת מצב (State) בזיכרון המאמת עד קבלת התשובה.<br>
+                        2. <strong>הבטחת טריות באמצעות Timestamp:</strong><br>
+                        &bull; <em>יתרון:</em> מאפשר אימות חד-כיווני מיידי בהודעה בודדת (חוסך סבב תקשורת שלם ברשת).<br>
+                        &bull; <em>חסרון:</em> תלות קריטית בסנכרון שעונים מדויק בין השרתים והלקוחות. אם תוקף מבצע מניפולציה על פרוטוקול NTP, הוא עלול להרחיב את חלון השידור החוזר או לגרום למניעת שירות (DoS).</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> גם עם חותמת זמן קיים חלון סכנה זעיר ($\Delta t$). לכן בקרברוס השרתים מנהלים בנוסף Replay Cache קצר טווח שמוחק כרטיסים שכבר הוצגו בתוך חלון ה-$\Delta t$.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> פרוטוקול Nonce עדיף כשאין שעון אמין; פרוטוקול Timestamp (Kerberos) עדיף לביצועים מהירים ברשתות ארגוניות מסונכרנות.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>🎯 שאלות רב-ברירתיות (אמריקאיות):</strong> בחנו את הבנתכם לגבי שלבי Needham-Schroeder, פרצת Denning-Sacco, וארכיטקטורת Kerberos.
+                </div>
+
+                <!-- MCQ 3.2.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע אליס מצרפת מספר אקראי חד-פעמי ($N_A$) לבקשה שהיא שולחת ל-KDC בשלב הראשון של פרוטוקול Needham-Schroeder?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Nonce אינו משמש כמפתח הצפנה סודי אלא כמזהה טריות בלבד.')" class="q-option-btn">
+                            <span>כדי שה-Nonce ישמש ישירות כמפתח השיחה הסימטרי $K_{AB}$ בינה לבין בוב</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! כאשר ה-KDC מחזיר את הודעה 2 כשהיא מוצפנת ב-K_A וכוללת את N_A, אליס יודעת בוודאות שההודעה נוצרה בתגובה לבקשתה הנוכחית ואינה הקלטה ישנה (הבטחת טריות).')" class="q-option-btn">
+                            <span>כדי לוודא שהתשובה שהיא מקבלת מה-KDC טרייה ונוצרה בעקבות בקשתה הנוכחית (מניעת Replay)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Nonce של אליס אינו משמש לסנכרון שעונים מול בוב.')" class="q-option-btn">
+                            <span>כדי לסנכרן את שעון המחשב שלה מול שעונו של בוב לקראת שלב 4</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-KDC מייצר את הכרטיס עבור בוב, לא ה-Nonce של אליס.')" class="q-option-btn">
+                            <span>כדי לאפשר ל-KDC לבצע 25 איטרציות של DES על הסיסמה של בוב</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> Nonce כאתגר טריות (Freshness Guarantee).</p>
+                            <p><strong>ניתוח מעמיק:</strong> הופעת $N_A$ בתוך הודעה 2 מוכיחה לאליס שה-KDC עיבד את בקשתה כעת ולא מדובר בשידור חוזר.</p>
+                            <p><strong>שורה תחתונה:</strong> Nonce מבטיח טריות ומונע התקפת שידור חוזר על אליס.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.2.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהי נקודת התורפה הקריטית בפרוטוקול Needham-Schroeder שהובילה למתקפת דנינג-סאקו (Denning-Sacco)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-KDC אמין לחלוטין לפי הנחות המודל.')" class="q-option-btn">
+                            <span>ה-KDC חושף את המפתחות הסודיים $K_A$ ו-$K_B$ בטקסט גלוי בהודעה 1</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: חיסור 1 מ-N_B הוא תקין לחלוטין ומונע Reflection.')" class="q-option-btn">
+                            <span>החיסור $N_B - 1$ בשלב 5 פגיע להתקפת יום הולדת מתמטית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! הודעה 3 המועברת לבוב אינה מכילה Nonce מטעמו של בוב ואינה מכילה חותמת זמן. לכן אם מפתח סשן ישן ייחשף בעתיד, תוקף יכול לשדר שוב את הודעה 3 הישנה ולהתחזות לאליס.')" class="q-option-btn">
+                            <span>הודעה 3 המועברת לבוב אינה מכילה Nonce של בוב או חותמת זמן, ולכן ניתן לשדר כרטיס ישן שוב אם מפתח השיחה ייפרץ</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הפרוטוקול מבוסס מפתחות סימטריים ולא תעודות X.509.')" class="q-option-btn">
+                            <span>היעדר בדיקת תעודות דיגיטליות ברשימת ביטול תעודות (CRL) מול CA</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> היעדר חותמת זמן בכרטיס הופך אותו ל"נצחי" ומאפשר שידור חוזר.</p>
+                            <p><strong>ניתוח מעמיק:</strong> דנינג וסאקו הציעו להוסיף חותמת זמן לכרטיס המוצפן, מה שהיווה את הבסיס הישיר לפיתוח קרברוס.</p>
+                            <p><strong>שורה תחתונה:</strong> תיקון דנינג-סאקו = הוספת Timestamp לכרטיס.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.2.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע שרת האימות (AS) ב-Kerberos מנפיק ללקוח כרטיס TGT, במקום להנפיק לו ישירות כרטיס לשרת השירות הסופי?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! ה-TGT מאפשר למשתמש להזדהות מול ה-TGS עבור שירותים מרובים במהלך יום העבודה מבלי להקליד שוב סיסמה ומבלי לחשוף את סיסמתו ברשת (SSO).')" class="q-option-btn">
+                            <span>כדי לאפשר Single Sign-On: המשתמש מזין סיסמה פעם אחת בלבד ומקבל כרטיסים לכל שרתי הרשת מבלי להקליד סיסמה שוב</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שרת ה-AS מכיר רק את סיסמאות המשתמשים ולא בהכרח את כל מפתחות השרתים השונים בארגון.')" class="q-option-btn">
+                            <span>משום שה-AS אינו מכיר את מפתח המשתמש $K_C$ ומסוגל לתקשר רק באמצעות Salt</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-TGT אינו מבטל את הצורך בהצפנה.')" class="q-option-btn">
+                            <span>כדי לבטל את הצורך בהצפנה בהמשך היום ולהעביר מידע בטקסט גלוי מהיר</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-TGT אינו מיועד לפרימת שרשרת למפורט.')" class="q-option-btn">
+                            <span>כדי להפעיל שרשרת גיבוב חד-כיוונית של למפורט מול שרת המיילים בלבד</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> Single Sign-On (SSO) וצמצום חשיפת סיסמאות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> ללא TGT, המשתמש היה צריך להקליד סיסמה מחדש בכל פנייה לשרת שירות נפרד, או שהתוכנה הייתה צריכה לשמור את סיסמת המשתמש ב-RAM כל היום.</p>
+                            <p><strong>שורה תחתונה:</strong> TGT = מפתח כניסה יומי לשרת ה-TGS ללא חשיפת סיסמה.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.2.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">באימות חוצה-תחומים (Cross-Realm Kerberos), כיצד מתאפשרת גישת סטודנט מהאוניברסיטה הפתוחה למשאב בבר-אילן?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הסטודנט אינו מקבל חשבון או סיסמה בבר-אילן.')" class="q-option-btn">
+                            <span>הסטודנט נדרש להירשם תחילה מול ה-AS של בר-אילן ולהגדיר סיסמה חדשה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-KDC של האו\"פ אינו מכיר את מפתח שרת היעד בבר-אילן.')" class="q-option-btn">
+                            <span>ה-TGS של האו\"פ מנפיק ישירות כרטיס שירות עבור שרת היעד בבר-אילן</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! שרתי ה-KDC חולקים מפתח סודי משותף (Inter-realm Key), ולכן ה-TGS של האו\"פ מנפיק כרטיס Cross-Realm TGT מוצפן במפתח זה, שבאמצעותו הסטודנט פונה ל-TGS בבר-אילן.')" class="q-option-btn">
+                            <span>שרתי ה-KDC חולקים מפתח משותף (Inter-realm Key), וה-TGS של האו\"פ מנפיק Cross-Realm TGT המופנה ל-TGS של בר-אילן</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אימות Kerberos אינו מבוסס סריקת טביעת אצבע מרחוק.')" class="q-option-btn">
+                            <span>האימות מבוצע ע\"י השוואת טביעת האצבע של הסטודנט במאגר הביומטרי הממשלתי</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> הסכם אמון בין-תחומי (Inter-Realm Trust).</p>
+                            <p><strong>ניתוח מעמיק:</strong> ה-TGS המקומי מנפיק כרטיס המיועד ל-TGS הזר. רק ה-TGS הזר רשאי להנפיק את כרטיס השירות הסופי למשאב שלו.</p>
+                            <p><strong>שורה תחתונה:</strong> Inter-realm Key בין KDCs מאפשר הנפקת Cross-Realm TGT.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.2.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע בכל פנייה לשרת בקרברוס הלקוח מצרף לכרטיס (Ticket) גם הודעת Authenticator עצמאית?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Authenticator אינו קשור למסנן בלום.')" class="q-option-btn">
+                            <span>כדי לוודא שהסיסמה של הלקוח אינה נמצאת ברשימה השחורה של מסנן בלום</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! הכרטיס לבדו ניתן לגניבה על גבי הרשת. ה-Authenticator מכיל חותמת זמן עדכנית ומוצפן במפתח השיחה שרק הלקוח החוקי יודע, וכך מוכיח שהשולח הוא הבעלים החוקי של הכרטיס.')" class="q-option-btn">
+                            <span>כדי להוכיח שהשולח מחזיק במפתח השיחה ושולט בו כעת, שכן הכרטיס כשלעצמו ניתן ליירוט ע\"י תוקף</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Authenticator אינו מאריך את תוקף הכרטיס ל-10 שנים.')" class="q-option-btn">
+                            <span>כדי להאריך את תוקף הכרטיס מ-5 דקות ל-10 שנים נוספות</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Authenticator מוצפן סימטרית במפתח השיחה, ללא תעודות CA.')" class="q-option-btn">
+                            <span>כדי להעביר חתימה דיגיטלית א-סימטרית מאושרת על ידי רשות אישורים עולמית (Root CA)</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> הוכחת בעלות עדכנית על מפתח השיחה (Proof of Possession).</p>
+                            <p><strong>ניתוח מעמיק:</strong> כרטיס הוא סטאטי למשך שעות ספורות. אם תוקף גונב כרטיס מהרשת, הוא עדיין לא יוכל להשתמש בו ללא מפתח השיחה ליצירת ה-Authenticator הטרי.</p>
+                            <p><strong>שורה תחתונה:</strong> Ticket + Authenticator = אימות שלם ומאובטח.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>

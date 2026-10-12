@@ -1,0 +1,253 @@
+        <!-- ==================== UNIT 4: tab-rbac ==================== -->
+        <div id="questions-tab-rbac">
+            <div class="open-questions-list space-y-4">
+                <!-- Q 4.4.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.4.1: כשל זרימת המידע במודל DAC והפגיעות המובנית לסוסים טרויאניים</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מדוע מודל DAC אינו מסוגל למנוע דליפת מידע בין משתמשים כאשר מופעלת תוכנה זדונית?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במודל DAC ההרשאות נבדקות ברמת התהליך הפועל בשם המשתמש, ללא מודעות לתוכן הזורם.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>תרחיש הכשל:</strong> נניח שלאליס יש הרשאת קריאה לקובץ סודי A והרשאת כתיבה לקובץ ציבורי X, ולבוב יש הרשאת קריאה לקובץ X בלבד.<br>
+                        2. <strong>פעולת הסוס הטרויאני:</strong> אליס מריצה תוכנה תמימה לכאורה שהודבקה בקוד זדוני. התוכנה קוראת את המידע הסודי מקובץ A וכותבת אותו ישירות לקובץ X.<br>
+                        3. <strong>התוצאה:</strong> בוב קורא את קובץ X ומקבל גישה למידע הסודי של A, בסתירה גמורה למדיניות הארגון!<br>
+                        4. <strong>כשל אינהרנטי:</strong> במודל DAC אין דרך טכנולוגית למנוע מאליס לכתוב מידע לקובץ שבבעלותה, כי המערכת בודקת רק האם לאליס מותר לכתוב ל-X, ואינה עוקבת אחר מקור המידע.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אין צורך בקנוניה בין אליס לבוב. מספיק שאליס הוטעתה להריץ תוכנה זדונית הפועלת תחת ההרשאות הלגיטימיות שלה.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: מודל DAC פגיע אינהרנטית לסוסים טרויאניים כיוון שאינו מבקר זרימת מידע (Information Flow) לאחר קריאתו.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.4.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.4.2: ארכיטקטורת RBAC: משתמשים, תפקידים, הרשאות ופתרון הפיצוץ הקומבינטורי</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד שכבת הביניים של התפקידים (Roles) מפשטת את ניהול האבטחה בארגונים גדולים?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לחבר אלפי עובדים ישירות לרבבות קבצים, RBAC מציב שכבת הפשטה גאונית באמצע.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מיפוי דו-שלבי:</strong> משתמשים משויכים לתפקידים ($User \to Role$), והרשאות מוענקות לתפקידים ($Role \to Permission$). אין קשר ישיר בין משתמש להרשאה!<br>
+                        2. <strong>פתרון פיצוץ קומבינטורי:</strong> בארגון עם 10,000 עובדים ו-100,000 קבצים, שינוי תפקיד ידני ב-DAC דורש מחיקה והוספה של מאות הרשאות פרטניות. ב-RBAC, העברת עובד לתפקיד חדש דורשת פעולה בודדת: עדכון שיוך התפקיד שלו.<br>
+                        3. <strong>שיקוף המבנה הארגוני:</strong> תפקידים מייצגים פונקציות עסקיות אמיתיות (רופא, אחות, מנהל חשבונות) ולא מושגי מחשב מופשטים.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות לראות בתפקיד סתם 'קבוצת משתמשים'. תפקיד כולל הגדרת פעילות פונקציונלית, אילוצים וזמני הפעלה מוגדרים.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: RBAC מנתק את הקשר הישיר בין המשתמש להרשאה, מפשט את הניהול ומצמצם שגיאות אנוש בארגון.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.4.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.4.3: משפחת מודלי RBAC (מ-RBAC0 ועד RBAC3) ורעיון ה-Session</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהם ההבדלים המדויקים בין ארבעת המודלים במשפחה, וכיצד מושג ה-Session מיישם Least Privilege?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> תקן RBAC מגדיר התפתחות היררכית מובנית מרמת הבסיס ועד לרמה המקיפה ביותר.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>RBAC0 (מודל הליבה):</strong> מגדיר משתמשים, תפקידים, הרשאות ו-Sessions. ה-Session מאפשר למשתמש להפעיל רק תת-קבוצה של תפקידיו בכל רגע נתון, ובכך מונע טעויות אנוש והפעלת הרשאות יתר.<br>
+                        2. <strong>RBAC1 (היררכיה):</strong> מוסיף ירושת הרשאות בין תפקידים ($Role\ Hierarchy$). תפקיד בכיר יורש אוטומטית את הרשאות התפקידים הכפופים לו.<br>
+                        3. <strong>RBAC2 (אילוצים):</strong> מוסיף אילוצים (Constraints), כגון הפרדת תפקידים סטטית ודינמית (Static/Dynamic SoD) והגבלת מספר המשתמשים בתפקיד.<br>
+                        4. <strong>RBAC3 (מאוחד):</strong> מודל שלם המשלב הן היררכיית תפקידים (RBAC1) והן מערכת אילוצים (RBAC2).</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> Session אינו רק מושג של דפדפן אינטרנט; ב-RBAC זהו מנגנון בטיחות המאפשר למנהל מערכת לפעול כמשתמש רגיל עד לרגע שבו הוא זקוק להרשאות מנהל.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: המשפחה נעה מ-RBAC0 הבסיסי ועד RBAC3 המאחד היררכיה ואילוצים, כאשר ה-Session מיישם מינימליות זכות.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.4.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.4.4: תפקידים פרטיים (Private Roles) בהיררכיית RBAC1</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מדוע לעיתים נדרש למנוע ירושת הרשאות לתפקידים בכירים, וכיצד תפקיד פרטי פותר זאת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> ירושה אוטומטית עלולה לגרום למנהלים בכירים להחזיק בהרשאות רגישות שאינן הולמות את תפקידם.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>דילמת הירושה:</strong> בהיררכיה רגילה, מנהל מחלקה יורש את כל ההרשאות של מהנדס, רופא או עובד כפוף. אולם ישנן פעולות מקצועיות (כגון ניתוח רפואי או חתימה משפטית) שרק בעל המקצוע רשאי לבצע, ואסור שהמנהל האדמיניסטרטיבי יירש אותן.<br>
+                        2. <strong>הגדרת תפקיד פרטי:</strong> תפקיד שהרשאותיו אינן מחלחלות במעלה עץ ההיררכיה. ההרשאות מוגבלות אך ורק למשתמש המשויך ישירות לתפקיד זה.<br>
+                        3. <strong>שימוש מעשי:</strong> מניעת ריכוז כוח מופרז בידי דרגי ניהול ושמירה קפדנית על עקרון הפרדת התפקידים.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> תפקיד פרטי אינו אומר שהמשתמש סודי, אלא שההרשאות שלו אינן עוברות בירושה במעלה ההיררכיה.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: תפקידים פרטיים בולמים ירושת יתר בהיררכיה ומבטיחים שהרשאות מקצועיות רגישות לא יוענקו אוטומטית למנהלים בכירים.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.4.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.4.5: אדמיניסטרציה של RBAC: CSO ריכוזי לעומת מודל אוסבורן המבוזר</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד ארגון ענק מנהל את שינויי התפקידים מבלי ליצור צוואר בקבוק ניהולי?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> האדמיניסטרציה של RBAC יכולה להתבצע באדם יחיד או להתבזר באמצעות המודל עצמו.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מודל ריכוזי (CSO):</strong> בארגונים קטנים, קצין אבטחה ראשי (Chief Security Officer - CSO) מנהל לבדו את כל המיפויים, התפקידים וההיררכיות.<br>
+                        2. <strong>הצורך בביזור:</strong> בארגון מבוזר עם סניפים רבים, אדם בודד אינו מסוגל להתמודד עם היקף השינויים היומיומי.<br>
+                        3. <strong>ביזור באמצעות RBAC (מודל אוסבורן - Osborn):</strong> שימוש במודל RBAC כדי לנהל את עצמו! מוגדרים תפקידים אדמיניסטרטיביים נפרדים (Admin Roles). לכל מנהל-משנה ניתנת הרשאה לשנות שיוכי עובדים רק במחלקה שלו, בעוד שה-CSO שומר על שליטה במבנה התפקידים העליון ובאילוצי הארגון.<br>
+                        4. <strong>אלגוריתם אוסבורן:</strong> מודל מתמטי המבטיח שהוספה, מחיקה או עדכון של תפקידים בגרף לא יפרו את חוקי האבטחה הארגוניים.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> ביזור אדמיניסטרציה ללא מודל מובנה עלול לפרק את מדיניות האבטחה. מודל אוסבורן כופה חוקים מתמטיים על שינויי הגרף.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: RBAC מאפשר לנהל את האדמיניסטרציה של עצמו: ה-CSO שולט במבנה העל, ומנהלי משנה מנהלים שיוכים מקומיים בצורה מבוזרת.
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="mcq-questions-list space-y-6">
+                <!-- MCQ 4.4.1 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.4.1: מדוע מודל בקרת גישה דיסקרטית (DAC) פגיע אינהרנטית להתקפות סוס טרויאני?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! תוכנה זדונית הפועלת בשם המשתמש קוראת מידע מסווג ומעתיקה אותו לקובץ משותף ללא הפרעה של DAC.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שהמודל בודק הרשאות תהליך לפי זהות המשתמש המריץ אותו, ואינו מבקר את זרימת המידע לאחר קריאתו.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. שמירת סיסמאות אינה שייכת ללוגיקת מודל DAC.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שבמודל DAC כל הסיסמאות נשמרות כטקסט גלוי לחלוטין בקובץ המערכת הראשי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. DAC מאפשר יצירת קבצים כחלק בסיסי מהמערכת.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון ש-DAC אינו מאפשר למשתמשים ליצור קבצים חדשים אלא לקרוא קבצים קיימים בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. DAC הוא המודל הסטנדרטי במערכות הפעלה מודרניות כגון לינוקס וחלונות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שהמודל פותח במקור אך ורק עבור מחשבי שפופרות ריק ישנים ללא מערכת הפעלה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.4.2 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.4.2: מהו תפקידו המרכזי של מושג ה-Session במודל RBAC0?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! ה-Session מממש Least Privilege ומאפשר למשתמש להפעיל הרשאות חזקות רק בעת הצורך.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">לאפשר למשתמש להפעיל רק תת-קבוצה של התפקידים וההרשאות שלו בזמן נתון, ובכך לממש את עקרון מינימליות הזכות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין קשר להיסטוריית גלישה או לפרסום.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">לשמור את היסטוריית הגלישה של המשתמש בדפדפן למשך 30 ימים לצורכי פרסום.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. הצפנת מקלדת אינה שייכת למודל RBAC.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">להצפין את כל התקשורת בין המקלדת למעבד באמצעות פרוטוקול TLS 1.3.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מחיקת קבצים אינה מטרת ה-Session ב-RBAC.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">למחוק את כל הקבצים הזמניים בדיסק בכל פעם שהמשתמש מתנתק מהרשת.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.4.3 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.4.3: מהי המטרה העיקרית של הגדרת 'תפקיד פרטי' (Private Role) במודל RBAC1?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! תפקיד פרטי בולם ירושת יתר של הרשאות מקצועיות ספציפיות אל עבר מנהלים אדמיניסטרטיביים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">למנוע מהרשאות מקצועיות רגישות לעבור בירושה במעלה עץ ההיררכיה אל תפקידים בכירים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. תפקיד פרטי אינו מסתיר את זהות המשתמש מהמערכת.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">להסתיר את שמו של המשתמש מפני מנהל המערכת והאדמיניסטרטור הראשי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. תפקיד פרטי אינו עוקף את בקרת הגישה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">לאפשר למשתמש לעקוף את כל מנגנוני בקרת הגישה של המערכת ללא תיעוד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. חסימת שעות שייכת לבקרת גישה תלוית סביבה/הקשר.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">לחסום את המשתמש מלהתחבר למערכת בשעות הלילה ובסופי שבוע בלבד.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.4.4 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.4.4: איזה עקרון אבטחה מרכזי מיושם באמצעות אילוצים (Constraints) במודל RBAC2?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! אילוצי RBAC2 מונעים ממשתמש אחד להחזיק בתפקידים סותרים (כגון מגיש בקשה ומאשר הלוואה).')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">הפרדת תפקידים (Separation of Duties).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. איסור קריאה למעלה שייך למודל BLP.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">עקרון איסור קריאה למעלה (No Read Up).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. הצפנה א-סימטרית שייכת לקריפטוגרפיה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">הצפנת נתונים א-סימטרית מקצה לקצה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. סגמנטציה היא מנגנון חומרה במערכות הפעלה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">חלוקת זיכרון לסגמנטים בחומרה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.4.5 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.4.5: כיצד פותר מודל אוסבורן (Osborn) את עומס הניהול בארגונים מבוזרים גדולים?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! אוסבורן מציגה ביזור אדמיניסטרטיבי מובנה שבו RBAC מנהל את עצמו באמצעות תפקידי ניהול מוגדרים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">הוא משתמש במודל RBAC עצמו כדי להגדיר תפקידים אדמיניסטרטיביים מבוזרים המנהלים שיוכים מקומיים תחת חוקי המערכת.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. ביטול בקרת גישה עומד בניגוד מוחלט לאבטחת מידע.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">הוא מבטל לחלוטין את השימוש בבקרת גישה ומאפשר לכל עובד לגשת לכל הנתונים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל אינו מערב בינה מלאכותית חיצונית ללא פיקוח.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">הוא מעביר את כל ניהול ההרשאות לבינה מלאכותית חיצונית הפועלת ללא פיקוח אנושי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. עובדים אינם כותבים קוד להגדרת תפקידם בכל בוקר.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">הוא דורש מכל עובד להגדיר מחדש את תפקידו בכל בוקר באמצעות כתיבת קוד פייתון.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+            </div>
+        </div>

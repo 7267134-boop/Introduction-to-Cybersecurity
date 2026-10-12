@@ -1,0 +1,59 @@
+﻿<!-- TERM: איך מנפיקים ומאמתים -->
+<div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                            <h3 class="text-2xl font-bold mb-8 text-center text-slate-800">איך מנפיקים ומאמתים דרכון אינטרנטי?</h3>
+                            
+                            <!-- CUSTOM RESPONSIVE FLOWCHART: X.509 CERTIFICATE ISSUANCE & VERIFICATION (REPLACING MERMAID) -->
+<div class="my-10 p-6 bg-slate-900 rounded-3xl border-2 border-emerald-500/40 shadow-2xl text-white">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+        <div>
+            <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">תרשים זרימה אינטראקטיבי 2.6
+            </div>
+            <h4 class="text-2xl font-black text-white">מחזור החיים של תעודת X.509: יצירה, הנפקה ב-CA ואימות בדפדפן</h4>
+        </div>
+        <span
+            class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full border border-emerald-500/40 font-semibold">
+            PKI & Digital Certificates Flow
+        </span>
+    </div>
+
+    <p class="text-slate-300 text-sm leading-relaxed mb-6">
+        תהליך שלושת השלבים שפותר את בעיית המפתחות המזויפים והתקפות אדם-באמצע:
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- STAGE 1: REGISTRATION & ISSUANCE -->
+        <div class="bg-slate-800/90 border border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                    <span class="px-2 py-0.5 bg-blue-500/20 text-blue-300 text-xs font-bold rounded">שלב 1: הנפקה
+                        ב-CA</span>
+                    <span class="text-xl">📝</span>
+                </div>
+                <h5 class="font-bold text-blue-200 text-base mb-2">בוב פונה לרשות האישורים</h5>
+                <div class="space-y-2 text-xs text-slate-300">
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        1. בוב מייצר זוג מפתחות מקומי: פרטי ($PR_b$) וציבורי ($PU_b$).
+                    </div>
+                    <div class="p-2 bg-slate-950 rounded border border-slate-700">
+                        2. בוב שולח בקשת אישור (CSR) ל-CA הכוללת את $PU_b$ ופרטי הזיהוי.
+                    </div>
+                    <div class="p-2 bg-blue-950/80 rounded border border-blue-700 text-blue-200">
+                        3. ה-CA מאמת את זהותו של בוב, מייצר תעודת X.509, וחותם עליה בעזרת המפתח הפרטי שלו: <span
+                            class="font-mono text-emerald-400 font-bold">Sign(PR_ca, Hash(Cert))</span>.
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700 text-[11px] text-blue-400 font-semibold">
+                התוצאה: לבוב יש תעודת X.509 חתומה
+            </div>
+        </div>
+
+        <!-- STAGE 2: COMMUNICATION -->
+        <div class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
+                    <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 text-xs font-bold rounded">שלב 2: יצירת
+                        קשר</span>
+                    <span class="text-xl">🌐</span>
+                </div>
+                <h5 clas

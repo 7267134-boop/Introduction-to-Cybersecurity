@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-symmetric-container');
     if (!container) return;
 
@@ -22,85 +22,85 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[650px] flex flex-col">
+            <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl shadow-xl border border-slate-700 text-slate-700 font-medium font-sans p-3.5 md:p-4 overflow-hidden relative min-h-0 flex flex-col">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .aes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: fit-content; margin: 0 auto; }
-                    .aes-cell { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: #1e293b; border: 1px solid #475569; font-family: monospace; font-size: 16px; font-weight: bold; transition: all 0.5s ease; border-radius: 4px; }
+                    .aes-cell { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: #1e293b; border: 1px solid #475569; font-family: monospace; font-size: 13px; font-weight: bold; transition: all 0.5s ease; border-radius: 4px; }
                     
                     /* Stage Animations */
-                    .anim-sub { background: #8b5cf6 !important; color: white !important; transform: scale(1.1); border-color: #a78bfa !important; box-shadow: 0 0 15px rgba(139, 92, 246, 0.5); }
+                    .anim-sub { background: #8b5cf6 !important; color: white !important; transform: scale(1.08); border-color: #a78bfa !important; box-shadow: 0 0 12px rgba(139, 92, 246, 0.5); }
                     .anim-shift { background: #3b82f6 !important; color: white !important; }
                     .anim-mix { background: #f59e0b !important; color: black !important; }
-                    .anim-addkey { background: #10b981 !important; color: white !important; border-color: #34d399 !important; box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+                    .anim-addkey { background: #10b981 !important; color: white !important; border-color: #34d399 !important; box-shadow: 0 0 12px rgba(16, 185, 129, 0.5); }
                     
                     .stage-card { opacity: 0.4; transition: opacity 0.3s; border: 1px solid transparent; }
                     .stage-active { opacity: 1; border-color: #60a5fa; background: rgba(30, 64, 175, 0.2); }
                 </style>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-th text-emerald-400"></i> הצפנה סימטרית - מודל צופן בלוקים (כדוגמת AES)
+                <div class="flex justify-between items-center mb-2.5 border-b border-slate-700 pb-2 shrink-0">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-th text-emerald-900 font-bold text-sm"></i> הצפנה סימטרית - מודל צופן בלוקים (כדוגמת AES)
                     </h3>
                 </div>
 
-                <div class="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
+                <div class="flex-1 flex flex-col lg:flex-row gap-3 min-h-0">
                     
                     <!-- Left: Control & Pipeline -->
-                    <div class="lg:w-1/3 flex flex-col gap-4 overflow-y-auto">
-                        <div class="glass-panel rounded-xl p-4">
-                            <label class="block text-xs text-slate-400 mb-1">הודעה (בלוק של 16 תווים בדיוק):</label>
-                            <input type="text" id="sym-input" value="TOP SECRET DATA!" class="w-full bg-black border border-slate-600 rounded p-2 text-white font-mono mb-4 focus:border-emerald-500 outline-none uppercase" maxlength="16">
+                    <div class="lg:w-1/3 flex flex-col gap-2.5 overflow-y-auto">
+                        <div class="glass-panel rounded-xl p-3">
+                            <label class="block text-xs text-slate-600 mb-0.5">הודעה (בלוק של 16 תווים בדיוק):</label>
+                            <input type="text" id="sym-input" value="TOP SECRET DATA!" class="w-full bg-black border border-slate-600 rounded p-1.5 text-white font-mono mb-2 focus:border-emerald-500 outline-none uppercase text-xs" maxlength="16">
                             
-                            <label class="block text-xs text-slate-400 mb-1">מפתח סימטרי:</label>
-                            <input type="text" value="MY_SECRET_KEY123" class="w-full bg-black border border-slate-600 rounded p-2 text-emerald-400 font-mono mb-4 focus:border-emerald-500 outline-none uppercase" disabled>
+                            <label class="block text-xs text-slate-600 mb-0.5">מפתח סימטרי:</label>
+                            <input type="text" value="MY_SECRET_KEY123" class="w-full bg-black border border-slate-600 rounded p-1.5 text-emerald-900 font-bold font-mono mb-2 focus:border-emerald-500 outline-none uppercase text-xs" disabled>
                             
-                            <button id="sym-btn-start" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors">
-                                הדגם סבב הצפנה (Round) <i class="fas fa-play ml-2"></i>
+                            <button id="sym-btn-start" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors text-xs">
+                                הדגם סבב הצפנה (Round) <i class="fas fa-play ml-1.5"></i>
                             </button>
                         </div>
 
                         <!-- Pipeline Stages -->
-                        <div class="glass-panel rounded-xl p-4 flex-1 flex flex-col gap-2">
-                            <h4 class="font-bold text-slate-300 mb-2 border-b border-slate-700 pb-1 text-sm">שלבי הסבב (Round) ב-AES:</h4>
+                        <div class="glass-panel rounded-xl p-3 flex-1 flex flex-col gap-1.5">
+                            <h4 class="font-bold text-slate-700 font-medium mb-1 border-b border-slate-700 pb-1 text-xs">שלבי הסבב (Round) ב-AES:</h4>
                             
-                            <div class="stage-card p-3 rounded-lg bg-slate-800" id="sym-stage-1">
-                                <div class="font-bold text-purple-400 text-sm"><i class="fas fa-exchange-alt mr-2"></i> 1. SubBytes</div>
-                                <div class="text-[10px] text-slate-400 mt-1">החלפת כל בית (תו) בבית אחר לפי טבלת החלפה (S-Box) סטנדרטית. מספק עמימות (Confusion).</div>
+                            <div class="stage-card p-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-200" id="sym-stage-1">
+                                <div class="font-bold text-purple-400 text-xs"><i class="fas fa-exchange-alt mr-1"></i> 1. SubBytes</div>
+                                <div class="text-[10px] text-slate-600 mt-0.5">החלפת כל בית (תו) ב-S-Box. מספק עמימות (Confusion).</div>
                             </div>
                             
-                            <div class="stage-card p-3 rounded-lg bg-slate-800" id="sym-stage-2">
-                                <div class="font-bold text-teal-400 text-sm"><i class="fas fa-arrows-alt-h mr-2"></i> 2. ShiftRows</div>
-                                <div class="text-[10px] text-slate-400 mt-1">הזזת השורות במטריצה שמאלה. מספק פיזור (Diffusion).</div>
+                            <div class="stage-card p-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-200" id="sym-stage-2">
+                                <div class="font-bold text-teal-900 font-bold text-xs"><i class="fas fa-arrows-alt-h mr-1"></i> 2. ShiftRows</div>
+                                <div class="text-[10px] text-slate-600 mt-0.5">הזזת שורות המטריצה שמאלה. מספק פיזור (Diffusion).</div>
                             </div>
                             
-                            <div class="stage-card p-3 rounded-lg bg-slate-800" id="sym-stage-3">
-                                <div class="font-bold text-amber-400 text-sm"><i class="fas fa-random mr-2"></i> 3. MixColumns</div>
-                                <div class="text-[10px] text-slate-400 mt-1">ערבוב מתמטי של כל עמודה. מספק פיזור (Diffusion) נוסף ברמת העמודה.</div>
+                            <div class="stage-card p-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-200" id="sym-stage-3">
+                                <div class="font-bold text-amber-900 font-bold text-xs"><i class="fas fa-random mr-1"></i> 3. MixColumns</div>
+                                <div class="text-[10px] text-slate-600 mt-0.5">ערבוב מתמטי של כל עמודה. מספק פיזור (Diffusion) נוסף.</div>
                             </div>
                             
-                            <div class="stage-card p-3 rounded-lg bg-slate-800" id="sym-stage-4">
-                                <div class="font-bold text-emerald-400 text-sm"><i class="fas fa-key mr-2"></i> 4. AddRoundKey</div>
-                                <div class="text-[10px] text-slate-400 mt-1">פעולת XOR של המטריצה עם מפתח הסבב (Round Key) שנגזר מהמפתח הראשי.</div>
+                            <div class="stage-card p-2 rounded-lg bg-slate-100 text-slate-800 border border-slate-200" id="sym-stage-4">
+                                <div class="font-bold text-emerald-900 font-bold text-xs"><i class="fas fa-key mr-1"></i> 4. AddRoundKey</div>
+                                <div class="text-[10px] text-slate-600 mt-0.5">פעולת XOR של המטריצה עם מפתח הסבב (Round Key).</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Right: Visual Grid -->
-                    <div class="lg:w-2/3 glass-panel rounded-xl p-6 flex flex-col items-center relative">
-                        <div class="absolute top-4 right-4 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 text-xs font-bold text-slate-300">
-                            סבב (Round): <span id="sym-round-val" class="text-teal-400">0</span>/10
+                    <div class="lg:w-2/3 glass-panel rounded-xl p-3.5 flex flex-col items-center relative">
+                        <div class="absolute top-4 right-4 bg-slate-100 text-slate-800 border border-slate-200 px-3 py-1 rounded-full border border-slate-700 text-xs font-bold text-slate-700 font-medium">
+                            סבב (Round): <span id="sym-round-val" class="text-teal-900 font-bold">0</span>/10
                         </div>
 
-                        <h4 class="font-bold text-center text-slate-400 mb-8 mt-4" id="sym-action-title">מצב התחלתי (Plaintext Matrix 4x4)</h4>
+                        <h4 class="font-bold text-center text-slate-600 mb-8 mt-4" id="sym-action-title">מצב התחלתי (Plaintext Matrix 4x4)</h4>
                         
                         <div class="aes-grid" id="sym-grid">
                             <!-- 16 cells -->
                         </div>
                         
                         <div class="mt-8 text-center" id="sym-result-container" class="hidden">
-                            <div class="text-xs text-slate-400 mb-1">מצב הבלוק (Hex):</div>
-                            <div id="sym-hex-output" class="w-full bg-black border border-slate-700 rounded p-4 font-mono text-sm text-emerald-400 tracking-widest break-all"></div>
+                            <div class="text-xs text-slate-600 mb-1">מצב הבלוק (Hex):</div>
+                            <div id="sym-hex-output" class="w-full bg-black border border-slate-700 rounded p-4 font-mono text-sm text-emerald-900 font-bold tracking-widest break-all"></div>
                         </div>
                         
                     </div>
@@ -307,7 +307,7 @@
                             dom.btnStart.classList.remove('opacity-50');
                             
                             if (state.round >= state.maxRounds) {
-                                dom.actionTitle.innerHTML = `<span class="text-emerald-400"><i class="fas fa-check-circle mr-2"></i>הצפנה הושלמה (10 סבבים)</span>`;
+                                dom.actionTitle.innerHTML = `<span class="text-emerald-900 font-bold"><i class="fas fa-check-circle mr-2"></i>הצפנה הושלמה (10 סבבים)</span>`;
                                 dom.btnStart.innerHTML = 'אפס להתחלה <i class="fas fa-redo ml-2"></i>';
                                 dom.btnStart.className = 'w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold transition-colors';
                             } else {

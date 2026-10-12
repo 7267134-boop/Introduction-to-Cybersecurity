@@ -1,0 +1,386 @@
+﻿
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות במצבי פעולה של צופני גוש (ECB, CBC, CTR, GCM), הסכנה שבהדלפת דפוסים, שרשור בלוקים, מתקפת Padding Oracle, והצפנה מאומתת (AEAD).
+            </div>
+
+            <!-- Q 2.4.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.4.1: מדוע מצב פעולה Electronic Codebook (ECB) נחשב לפסול לחלוטין לשימוש באבטחת מידע, וכיצד תמונת הפינגווין של לינוקס (ECB Penguin) ממחישה את כישלונו?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מפתח מערכות מידע רפואיות מצפין צילומי רנטגן של חולים באמצעות AES-128 במצב ECB. הוא טוען: "AES הוא האלגוריתם המאובטח בעולם, וכל בלוק של 128 סיביות מוצפן תחת מפתח סודי חזק". למרות זאת, כאשר פותחים את קובץ התמונה המוצפן, רואים בבירור את קווי המתאר של הצלעות והאיברים הפנימיים של החולה. כיצד זה ייתכן?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו ספר קודים שבו המילה "לבן" מוחלפת תמיד במילה "ירוק", והמילה "שחור" מוחלפת תמיד ב"צהוב". אם תיקח תמונה בשחור-לבן ותחליף כל פיקסל לפי ספר זה, התמונה תהפוך לצהוב-ירוק – אך כל צורת הציור, הגבולות והדמויות יישארו גלויים לעין במדויק.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        במצב ECB (Electronic Codebook), כל בלוק טקסט גלוי $P_i$ מוצפן באופן עצמאי לחלוטין ללא תלות בבלוקים אחרים:
+                        $$C_i = E_K(P_i)$$
+                        השלכות קריפטוגרפיות קטלניות:
+                        1. <strong>דטרמיניזם ושימור דפוסים:</strong>
+                        אם $P_i = P_j$, אזי בהכרח $C_i = C_j$. בתמונות מפת סיביות (כמו קובץ ה-BMP המפורסם של Tux the Penguin), אזורים גדולים בעלי צבע אחיד (רקע לבן, גוף שחור) מורכבים מבלוקים זהים החוזרים על עצמם. בטקסט המוצפן בלוקים אלו מומרים לבלוקים מוצפנים זהים, ודפוס התמונה משתמר בשלמותו!
+                        2. <strong>הפרת Semantic Security (IND-CPA):</strong>
+                        צופן במצב ECB אינו מסוגל לעבור ניסוי אי-הבחנה (Indistinguishability). תוקף השולח שתי הודעות $M_0 = \text{"AAAA"}$ ו-$M_1 = \text{"ABAB"}$ יזהה מיד איזו הודעה הוצפנה לפי חזרתיות הבלוקים בטקסט המוצפן.
+                        3. <strong>מתקפות חיתוך והדבקה (Cut-and-Paste Attacks):</strong>
+                        תוקף יכול לשנות את סדר הבלוקים המוצפנים, להשמיט בלוקים או להחליף בלוק של עובד א' בבלוק של עובד ב' (למשל בהעברות בנקאיות מוצפנות) מבלי לדעת את המפתח ומבלי שייגרם שום כשל פענוח!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ECB מותר לשימוש אך ורק במקרה קצה אחד ויחיד: הצפנת נתון שאורכו קצר או שווה לגודל בלוק יחיד (128 סיביות) ואשר לעולם אינו חוזר על עצמו (כמו הצפנת מפתח סשן יחיד - Key Wrapping). בכל תרחיש אחר, השימוש בו אסור בתכלית.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ECB מצפין כל בלוק בנפרד, חושף דפוסים סטטיסטיים ופגיע למתקפות Cut-and-Paste. לעולם אין להשתמש ב-ECB להצפנת מידע העולה על בלוק בודד.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.4.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.4.2: כיצד פועל מנגנון השרשור במצב CBC (Cipher Block Chaining), מדוע ה-IV חייב להיות אקראי ובלתי צפוי, וכיצד מתפשטות שגיאות שידור בפענוח?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מפתח רשת מימש מצב CBC והשתמש במונה פשוט כוקטור אתחול ($IV_1 = 1, IV_2 = 2, IV_3 = 3$). האקר המאזין לתקשורת הצליח לנחש במדויק טקסטים גלויים שנשלחו ברשת (מתקפת Chosen-Plaintext מבוססת IV צפוי, כפי שקרה במתקפת BEAST על TLS 1.0). מדוע IV חייב להיות אקראי קריפטוגרפית (CSPRNG), וכיצד שיבוש של סיבית אחת בכבל התקשורת משפיע על הפענוח?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ב-CBC כל בלוק נקשר בשרשרת לבלוק שלפניו: הבלוק המוצפן הקודם מעורבב עם הבלוק הגלוי הנוכחי. ה-IV הוא "החוליה הראשונה" בשרשרת. אם תוקף יודע מראש מה יהיה ה-IV הבא, הוא יכול להתאים את הטקסט הגלוי שלו כך שיבטל את ה-IV וישווה בין הצפנות.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>משוואות CBC:</strong>
+                        - <em>הצפנה:</em>
+                        $$C_0 = IV$$
+                        $$C_i = E_K(P_i \oplus C_{i-1}) \quad \text{for } i \ge 1$$
+                        - <em>פענוח:</em>
+                        $$P_i = D_K(C_i) \oplus C_{i-1}$$
+                        2. <strong>דרישת האקראיות של ה-IV:</strong>
+                        ה-IV אינו חייב להישמר בסוד (הוא נשלח בגלוי יחד עם הטקסט המוצפן), אך הוא <strong>חייב להיות בלתי ניתן לחיזוי (Unpredictable)</strong> בעת בחירת הטקסט הגלוי (IND-CPA). אם ה-IV צפוי, תוקף יכול לבצע התקפת CPA על ידי שליחת $P = IV_{\text{next}} \oplus C_{\text{target}} \oplus P_{\text{guess}}$.
+                        3. <strong>התפשטות שגיאות בפענוח (Error Propagation):</strong>
+                        נניח שבמהלך השידור נגרמה שגיאה (Bit-flip) בסיבית אחת בבלוק המוצפן $C_i$:
+                        - <em>בבלוק $P_i$:</em> היות ו-$C_i$ השגוי מוזן ישירות לפונקציית הפענוח $D_K(C_i)$, פלט הפענוח מושחת לחלוטין עקב אפקט המפולת. $P_i$ הופך ל-Garbage (ג'יבריש אקראי לחלוטין).
+                        - <em>בבלוק $P_{i+1}$:</em> הנוסחה היא $P_{i+1} = D_K(C_{i+1}) \oplus C_i$. היות ו-$C_{i+1}$ תקין, הפלט של $D_K(C_{i+1})$ תקין! ה-XOR עם $C_i$ השגוי יגרום לשינוי <strong>בדיוק באותה סיבית בודדת</strong> ב-$P_{i+1}$!
+                        - <em>בבלוק $P_{i+2}$ ואילך:</em> הפענוח מתאושש לחלוטין (Self-Synchronizing)! השגיאה נעלמת כלא הייתה.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        תכונת ההתאוששות של CBC מאפשרת לתוקף לבצע <em>Bit-Flipping Attack</em>: על ידי שינוי סיבית ב-$C_i$, התוקף משנה בדיוק את אותה סיבית ב-$P_{i+1}$ (למשל שינוי תו `isAdmin=0` ל-`isAdmin=1`). לכן, CBC מחייב תמיד אימות שלמות (HMAC).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: CBC דורש IV אקראי ובלתי צפוי. שגיאת שידור ב-$C_i$ משמידה את $P_i$ ומשבשת סיבית בודדת ב-$P_{i+1}$, אך אינה מתפשטת הלאה.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.4.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.4.3: כיצד פועלת מתקפת Padding Oracle (Vaudenay) על צופן CBC, וכיצד הדלפת ערוץ-צד של שגיאות ריפוד מאפשרת פענוח מלא של טקסט מוצפן ללא המפתח?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שרת אינטרנט מקבל הודעות מוצפנות ב-AES-CBC עם ריפוד תקני PKCS#7. כאשר השרת מפענח את המידע ומגלה שהריפוד בסוף הקובץ שגוי, הוא מחזיר שגיאת HTTP 500 ("Invalid Padding"). כאשר הריפוד תקין אך תוכן ההודעה שגוי, הוא מחזיר שגיאת HTTP 400 ("Bad Request"). כיצד הבדל תמים זה בין שתי הודעות השגיאה אפשר לחוקרים לפרוץ עוגיות מוצפנות ולפענח תעבורת TLS (מתקפת POODLE)?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו משחק "חם-קר" שבו הכספת נעולה, אך בכל פעם שאתה מקיש קוד, היא אומרת לך האם הספרה האחרונה מסתיימת לפי כללי הדקדוק. על ידי בדיקת 256 אפשרויות לבית האחרון, השרת "צועק" לך מתי פגעת בריפוד החוקי, וכך חושף את הבית המקורי!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>תקן הריפוד PKCS#7:</strong>
+                        בבלוק של $B$ בתים (למשל 16 בתים ב-AES), אם חסרים $k$ בתים בסוף ההודעה ($1 \le k \le B$), מרפדים את הבלוק ב-$k$ בתים שערכם הוא $k$:
+                        - חסר בית 1: מרפדים ב-`0x01`.
+                        - חסרים 2 בתים: מרפדים ב-`0x02 0x02`.
+                        - הבלוק מלא בדיוק: מוסיפים בלוק שלם של 16 בתים של `0x10 0x10 ... 0x10`.
+                        2. <strong>מנגנון התקיפה (Serge Vaudenay, 2002):</strong>
+                        התוקף מעוניין לפענח את הבלוק $C_i$ בעזרת הבלוק שקדם לו $C_{i-1}$.
+                        הקשר בפענוח הוא:
+                        $$P_i[15] = D_K(C_i)[15] \oplus C_{i-1}[15]$$
+                        - התוקף שולח לשרת את הזוג $(C'_{i-1}, C_i)$, כאשר הוא משנה את הבית האחרון $C'_{i-1}[15]$ לערך ניסיוני $g \in [0, 255]$.
+                        - השרת מפענח: $P'_i[15] = D_K(C_i)[15] \oplus g$.
+                        - מתוך 256 ניסיונות, עבור ערך $g$ יחיד בדיוק יתקבל $P'_i[15] = \text{0x01}$ (ריפוד חוקי!), והשרת יחזיר HTTP 400 במקום HTTP 500!
+                        - מיד כשהשרת מאשר ריפוד תקין, התוקף מחלץ את ערך הביניים:
+                        $$D_K(C_i)[15] = g \oplus \text{0x01}$$
+                        ומכאן משחזר ישירות את הטקסט הגלוי האמיתי:
+                        $$P_i[15] = D_K(C_i)[15] \oplus C_{i-1}[15] = g \oplus \text{0x01} \oplus C_{i-1}[15]$$
+                        - לאחר חילוץ הבית ה-15, התוקף מכוון לריפוד `0x02 0x02` ומחלץ את הבית ה-14, וכך הלאה עד לפענוח הבלוק כולו תוך לכל היותר $256 \times 16 = 4096$ בקשות!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        הסתרת הודעת השגיאה אינה פותרת את הבעיה אם יש הבדל בזמני התגובה (Timing Attack): שגיאת ריפוד נכשלת מהר יותר משגיאת עיבוד נתונים. הפתרון האמיתי היחיד הוא מעבר למצב הצפנה מאומתת (AEAD) כמו AES-GCM.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: ערוץ-צד של שגיאות ריפוד ב-CBC מהווה אורקל פענוח מושלם (CCA). הגנה מושגת רק באמצעות אימות קריפטוגרפי שלם (Encrypt-then-MAC או AES-GCM).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.4.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.4.4: כיצד מצב Counter (CTR) הופך צופן גושים לצופן זרם, מהם יתרונותיו במקביליות וגישה אקראית, ומהו אסון השימוש החוזר ב-Nonce?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> ארכיטקט ענן מעצב מערכת אחסון קבצים מבוזרת (כגון שרת קבצים בענן) המאפשרת למשתמשים לקרוא ולעדכן מקטעים קטנים בתוך קובץ וידאו ענק של 100GB. הוא פוסל את מצב CBC ובוחר במצב CTR. מדוע CBC אינו מתאים לתרחיש זה, ואיזה יתרון ביצועי ייחודי מספק מצב CTR?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> ב-CBC, כדי לקרוא את הבלוק המיליון, אתה חייב להמתין שהשרת יפענח את כל 999,999 הבלוקים שלפניו. במצב CTR, הבלוקים אינם תלויים זה בזה: המחשב מייצר "זרם מפתח" לפי מונה מתמטי, ויכול לגשת ישירות לכל נקודה בזמן ובמקביל בכל ליבות המעבד!
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>משוואות מצב CTR:</strong>
+                        קלט הצופן הוא שרשור של ערך חד-פעמי ($Nonce$) ומונה ($Counter$):
+                        $$T_i = Nonce \parallel i \quad (\text{בלוק של 128 סיביות})$$
+                        זרם המפתח (Keystream) מופק על ידי הצפנת המונה:
+                        $$K_i = E_K(T_i)$$
+                        ההצפנה והפענוח מתבצעים שניהם באמצעות $XOR$:
+                        $$C_i = P_i \oplus E_K(T_i), \quad P_i = C_i \oplus E_K(T_i)$$
+                        2. <strong>יתרונות ארכיטקטוניים:</strong>
+                        - <em>מקביליות מלאה (Full Parallelization):</em> הצפנה ופענוח של כל הבלוקים יכולים להתבצע בו-זמנית על פני עשרות ליבות מעבד או מאיצי GPU/AES-NI.
+                        - <em>גישה אקראית (Random Access):</em> כדי לפענח את בלוק $j$, אין צורך לעבד את הבלוקים $0 \dots j-1$. פשוט מחשבים $E_K(Nonce \parallel j) \oplus C_j$.
+                        - <em>אין צורך בריפוד (No Padding):</em> הבלוק האחרון עובר XOR רק באורך הסיביות הנדרש, ואין שום תקורת גודל לקובץ.
+                        - <em>פונקציית פענוח אינה נדרשת:</em> גם בפענוח משתמשים בפונקציית <strong>ההצפנה</strong> $E_K$, מה שחוסך חומרה ייעודית של $D_K$.
+                        3. <strong>האסון של חזרת Nonce (Nonce Reuse Catastrophe):</strong>
+                        אם המערכת מצפינה שתי הודעות עם אותו $Key$ ואותו $Nonce$, זרם המפתחות זהה לחלוטין:
+                        $$C_1 \oplus C_2 = (P_1 \oplus K) \oplus (P_2 \oplus K) = P_1 \oplus P_2$$
+                        והגענו שוב למלכודת ה-Two-Time Pad!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        במצב CTR קל מאוד לתוקף לבצע שינוי סיביות מכוון (Bit-Flipping): שינוי ביט בטקסט המוצפן משנה בדיוק את אותו ביט בטקסט הגלוי ללא כל התרעת שגיאה! לכן, שימוש ב-CTR ללא אימות שלמות אסור.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: מצב CTR מספק מקביליות וגישה אקראית מעולות, אך מחייב הקפדה מוחלטת על אי-חזרה של ה-Nonce והצמדת מנגנון אימות שלמות.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.4.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.4.5: מדוע הצפנה בלבד אינה מספקת שלמות, כיצד פועל מנגנון AEAD במצב Galois/Counter Mode (GCM), ומהו תפקידו של המידע הנלווה (Associated Data)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> בחבילת תקשורת רשת מאובטחת, כתובת ה-IP וכותרות הניתוב (Headers) חייבות להישאר גלויות כדי שנתבי האינטרנט ידעו לאן להעביר את החבילה. עם זאת, אסור לתוקף בדרך לשנות את כתובת היעד או להזריק פקודות ניתוב זדוניות. כיצד מודל ה-AEAD מאפשר בו-זמנית להצפין את גוף ההודעה ולאמת את שלמות הכותרות הגלויות?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו מעטפה שקופה של דואר רשמי: הכתובת הכתובה בחוץ חייבת להיות גלויה כדי שהדוור יקרא אותה, אך היא חתומה בחותם שעווה מלכותי; המכתב שבפנים, לעומת זאת, סגור במעטפת פלדה אטומה. אם מישהו ינסה למחוק את הכתובת בחוץ או להחליף את המכתב בפנים – החותם יישבר והדואר ייפסל מיד.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פרדיגמת AEAD (Authenticated Encryption with Associated Data):</strong>
+                        מנגנון יחיד המספק שלוש תכונות במקביל:
+                        - סודיות (Confidentiality) עבור ה-Plaintext ($P$).
+                        - שלמות ואימות (Integrity & Authenticity) הן עבור ה-Plaintext והן עבור המידע הנלווה ($AAD$ - Additional Authenticated Data).
+                        - תוצר: טקסט מוצפן $C$ ותג אימות $Tag$ (באורך 128 סיביות).
+                        2. <strong>ארכיטקטורת Galois/Counter Mode (GCM):</strong>
+                        - <em>הצפנה:</em> מתבצעת באמצעות מצב CTR רגיל ($C_i = P_i \oplus E_K(Counter_i)$).
+                        - <em>אימות באמצעות GHASH:</em> פונקציית גיבוב אוניברסלית יעילה במיוחד הפועלת מעל שדה גלואה $GF(2^{128})$ מודולו הפולינום:
+                        $$f(x) = x^{128} + x^7 + x^2 + x + 1$$
+                        מפתח הגיבוב $H$ נגזר מהצפנת בלוק אפסים: $H = E_K(0^{128})$.
+                        כל הבלוקים של ה-$AAD$ ושל ה-$C$ מוזנים בזה אחר זה לפונקציית GHASH המבצעת כפל בשדה:
+                        $$X_i = (X_{i-1} \oplus Data_i) \cdot H$$
+                        לבסוף, התוצאה מעורבבת ב-XOR עם הצפנת ה-IV המקורי להפקת ה-$Tag$:
+                        $$Tag = \text{MSB}_t(\text{GHASH}(AAD, C) \oplus E_K(J_0))$$
+                        3. <strong>יעילות חומרה:</strong>
+                        במעבדים מודרניים קיימת פקודת אסמבלי ייעודית `PCLMULQDQ` (Carry-less Multiplication) המבצעת כפל ב-$GF(2^{128})$ במחזור שעון בודד, מה שהופך את GCM למהיר פי כמה מחישוב נפרד של AES ולאחריו HMAC!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ב-GCM, שימוש חוזר ב-Nonce תחת אותו מפתח שובר את תג האימות לחלוטין! תוקף יכול לחלץ את מפתח הגיבוב $H$ ולזייף תגי אימות לכל הודעה עתידית.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: AES-GCM הוא תקן הזהב בתעשייה (TLS 1.3 ו-IPsec) המשלב הצפנת CTR עם אימות GHASH מעל $GF(2^{128})$, ומבטיח סודיות ושלמות בביצועי חומרה מקסימליים.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את שליטתכם במצבי פעולה, מתקפת פינגווין, התפשטות שגיאות, Padding Oracle ו-GCM.
+            </div>
+
+            <!-- MCQ 2.4.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע תמונת הפינגווין של לינוקס (ECB Penguin) נשארת מזוהה וברורה לעין גם לאחר הצפנה מלאה באלגוריתם AES במצב ECB?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אלגוריתם AES כולל 10 סבבים ומפתח מלא; הכשל אינו באלגוריתם אלא במצב הפעולה.')" class="q-option-btn">
+                        <span>משום שאלגוריתם AES אינו מפעיל מספיק סבבים של ערבוב סיביות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! במצב ECB כל בלוק מוצפן באופן דטרמיניסטי ועצמאי לחלוטין ($C_i = E_K(P_i)$). בלוקים זהים בטקסט הגלוי (כגון שטחי צבע אחידים בתמונה) מומרים לבלוקים מוצפנים זהים, והדפוס הכללי נשמר במלואו!')" class="q-option-btn">
+                        <span>משום שבמצב ECB בלוקי טקסט גלוי זהים מניבים תמיד בלוקי טקסט מוצפן זהים, ובכך נשמרים הדפוסים הוויזואליים של המידע.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תקלה בשערים לוגיים אינה הגורם לכשל מבני זה.')" class="q-option-btn">
+                        <span>בשל שגיאת קוד במנהל ההתקן של כרטיס המסך המונעת הצפנת צבעים כהים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח אינו נחשף על גבי המסך אלא הדפוסים בלבד.')" class="q-option-btn">
+                        <span>משום שהמפתח הסודי מוטבע אוטומטית כסימן מים בפיקסלים של התמונה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> חוסר אקראיות סמנטית במצב ECB.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ECB אינו מסתיר דפוסים סטטיסטיים. בלוקים זהים הופכים לבלוקים זהים, מה ששובר לחלוטין את הסודיות.</p>
+                        <p><strong>שורה תחתונה:</strong> ECB שומר על יתירות ודפוסים עקב הצפנה בלתי תלויה של כל בלוק.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.4.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">במהלך שידור קובץ מוצפן במצב CBC, שובשה סיבית בודדת (1-bit error) בבלוק המוצפן $C_3$. כיצד תשפיע שגיאה זו על הטקסט המפוענח בצד המקבל?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שגיאה ב-CBC אינה מתפשטת עד סוף הקובץ אלא מוגבלת לשני בלוקים בלבד.')" class="q-option-btn">
+                        <span>כל הבלוקים החל מ-$P_3$ ועד סוף הקובץ יפוענחו כג'יבריש מוחלט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! על פי נוסחת הפענוח של CBC: $P_3 = D_K(C_3) \oplus C_2$, ולכן שיבוש ב-$C_3$ משחית לחלוטין את $P_3$ עקב אפקט המפולת של הצופן. לעומת זאת, $P_4 = D_K(C_4) \oplus C_3$, ומאחר ש-$C_4$ תקין, השיבוש ב-$C_3$ מתבטא רק בשיבוש של אותה סיבית בודדת ב-$P_4$, ומשם המערכת מתאוששת!')" class="q-option-btn">
+                        <span>הבלוק $P_3$ יושחת לחלוטין ויהפוך לג'יבריש, ובבלוק $P_4$ תשובש סיבית בודדת בדיוק באותו מיקום, ואילו שאר הבלוקים יפוענחו באופן תקין לחלוטין.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בלוק P3 מושפע ישירות מפונקציית הפענוח ולכן יושחת כולו, ולא רק בסיבית אחת.')" class="q-option-btn">
+                        <span>רק סיבית אחת תשובש ב-$P_3$, וכל שאר הבלוקים יפוענחו ללא שום שגיאה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CBC אינו כולל תיקון שגיאות אוטומטי.')" class="q-option-btn">
+                        <span>השגיאה תתוקן אוטומטית הודות לפעולת ה-XOR עם ה-IV.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> התפשטות שגיאות ב-CBC: $P_i$ מושמד, $P_{i+1}$ סופג היפוך ביט בודד.</p>
+                        <p><strong>ניתוח מעמיק:</strong> תכונה זו נקראת Self-synchronizing: המערכת מתאוששת משגיאות שידור בתוך שני בלוקים.</p>
+                        <p><strong>שורה תחתונה:</strong> שיבוש ב-$C_i$ הורס את $P_i$ ומשנה ביט אחד ב-$P_{i+1}$.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.4.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזה תנאי הכרחי נדרש לתוקף כדי להוציא לפועל מתקפת Padding Oracle מוצלחת כנגד שרת המשתמש ב-CBC?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המתקפה פועלת בדיוק כאשר המפתח הסודי אינו ידוע לתוקף!')" class="q-option-btn">
+                        <span>ידיעה מוקדמת של מפתח ההצפנה הסודי $K$.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! מתקפת Padding Oracle מבוססת על ערוץ-צד שבו השרת מגיב באופן מובחן (הודעת שגיאה שונה, קוד HTTP שונה, או הפרש בזמני תגובה) כאשר הריפוד (Padding) אינו חוקי לעומת מצב שבו הריפוד חוקי אך התוכן שגוי!')" class="q-option-btn">
+                        <span>יכולת להבחין בין תגובת השרת לשגיאת ריפוד (Invalid Padding) לבין תגובתו לפענוח בעל ריפוד חוקי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המתקפה פועלת גם על מפתחות ארוכים ביותר (כגון AES-256).')" class="q-option-btn">
+                        <span>שימוש במפתח קצר מ-40 סיביות בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המתקפה מפצחת את המידע ללא שליטה פיזית בשרת.')" class="q-option-btn">
+                        <span>גישה פיזית לזיכרון ה-RAM של השרת בזמן פעולת הפענוח.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ניצול הדלפת מידע מהאורקל (Side-Channel Information Leak).</p>
+                        <p><strong>ניתוח מעמיק:</strong> כל אימת שהשרת מסגיר האם הריפוד היה תקין או לא, התוקף הופך את השרת למכשיר פענוח עיוור בית אחר בית.</p>
+                        <p><strong>שורה תחתונה:</strong> הבחנה בשגיאות ריפוד מאפשרת פענוח מלא של CBC ללא מפתח.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.4.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזה יתרון ביצועי מובהק קיים במצב Counter (CTR) לעומת מצב Cipher Block Chaining (CBC)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! במצב CTR, כל בלוק מוצפן באמצעות מונה עצמאי ($E_K(Nonce \parallel i)$) ללא תלות בתוצאות הבלוקים הקודמים. לכן ניתן לבצע חישוב מקבילי מלא הן בהצפנה והן בפענוח על פני מספר ליבות מעבד במקביל, וכן לבצע קריאה אקראית של כל בלוק!')" class="q-option-btn">
+                        <span>הצפנה ופענוח יכולים להתבצע במקביליות מלאה (Parallel processing) ומתאפשרת גישה אקראית ישירה (Random Access) לכל בלוק.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מצב CTR אינו מספק אימות מובנה ופגיע מאוד לשינוי סיביות (Bit-Flipping).')" class="q-option-btn">
+                        <span>מצב CTR מספק אימות שלמות אוטומטי ללא צורך ב-MAC.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אורך המפתח נקבע לפי האלגוריתם (AES) ולא משתנה בין מצבי הפעולה.')" class="q-option-btn">
+                        <span>מצב CTR משתמש במפתחות קצרים ב-50% מאשר CBC עבור אותה רמת אבטחה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CTR דורש ש-Nonce לא יחזור על עצמו לעולם!')" class="q-option-btn">
+                        <span>במצב CTR מותר להשתמש באותו Nonce שוב ושוב ללא הגבלה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> מקביליות וגישה אקראית במצב CTR.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ב-CBC הצפנה חייבת להיות טורית לחלוטין (כל בלוק תלוי בקודמו). ב-CTR הבלוקים מנותקים זה מזה ומחושבים במקביל.</p>
+                        <p><strong>שורה תחתונה:</strong> CTR מאפשר מקביליות מלאה וגישה אקראית ללא השהיה.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.4.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהו המאפיין הייחודי של מנגנון הצפנה מאומתת מסוג AEAD (כגון AES-GCM)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AEAD אינו מבטל את הצורך במפתח סודי.')" class="q-option-btn">
+                        <span>הוא מאפשר הצפנה ללא שימוש במפתח סודי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! AEAD (Authenticated Encryption with Associated Data) מצפין את תוכן ההודעה ובמקביל מייצר תג אימות (Tag) המאמת הן את שלמות הטקסט המוצפן והן את שלמות המידע הנלווה (כגון כתובות IP בכותרת) שנשאר גלוי!')" class="q-option-btn">
+                        <span>הוא מספק בו-זמנית סודיות לתוכן ההודעה, ואימות שלמות (Authentication Tag) הן להודעה והן לנתונים נלווים גלויים (AAD).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: GCM משתמש ב-XOR מעל GF(2^128) ואינו מפעיל אלגוריתם RSA כלל.')" class="q-option-btn">
+                        <span>הוא משלב הצפנת RSA בתוך כל בלוק של AES.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AEAD אינו מכפיל את גודל הקובץ אלא רק מוסיף תג קצר של 16 בתים.')" class="q-option-btn">
+                        <span>הוא מכפיל את נפח המידע פי 3 כדי למנוע אובדן פקטות ברשת.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההגדרה של AEAD.</p>
+                        <p><strong>ניתוח מעמיק:</strong> שילוב סודיות יחד עם אימות שלמות מונע מתקפות Bit-Flipping ו-Padding Oracle במכה אחת.</p>
+                        <p><strong>שורה תחתונה:</strong> AEAD מבטיח סודיות לצד אימות שלמות להודעה ולמידע נלווה (AAD).</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    

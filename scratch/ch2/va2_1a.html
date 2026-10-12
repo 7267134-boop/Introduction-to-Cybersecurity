@@ -1,0 +1,107 @@
+                        <!-- VISUAL AID 2.1a: KERCKHOFFS' PRINCIPLE VS SECURITY THROUGH OBSCURITY -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center text-xl font-bold">2.1א</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">עזר חזותי 2.1א • עיקרון יסוד מחייב</span>
+                                        <h4 class="text-2xl font-black text-white">עקרון קרקהופס (Kerckhoffs) מול אשליית האבטחה דרך עמימות</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                                    Shannon's Maxim
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                עקרון קרקהופס (1883) קובע כי <strong>אבטחת המערכת חייבת להישען אך ורק על סודיות המפתח, גם אם כל פרטי האלגוריתם ידועים לתוקף במלואם</strong>. התרשים הבא משווה בין תפיסה מדעית זו לבין הכשל המסוכן של "אבטחה באמצעות עמימות" (Security through Obscurity):
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 420" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-obscure" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-kerck" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <filter id="f-kerck" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: FLAWED SECURITY THROUGH OBSCURITY -->
+                                    <g transform="translate(30, 25)" filter="url(#f-kerck)">
+                                        <rect width="410" height="370" rx="16" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                                        <rect width="410" height="36" rx="16" fill="url(#g-obscure)"/>
+                                        <rect y="20" width="410" height="16" fill="url(#g-obscure)"/>
+                                        <text x="205" y="24" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">❌ אבטחה דרך עמימות (Security through Obscurity)</text>
+
+                                        <g transform="translate(20, 50)">
+                                            <!-- Point 1 -->
+                                            <rect y="0" width="370" height="60" rx="8" fill="#1e293b" stroke="#7f1d1d" stroke-width="1.2"/>
+                                            <text x="15" y="22" fill="#fca5a5" font-size="11" font-weight="bold">אלגוריתם סודי שהומצא בארגון ("צופן סודי")</text>
+                                            <text x="15" y="42" fill="#94a3b8" font-size="9">הארגון מאמין שאף אחד לא יבין את הקוד הבינארי שלו.</text>
+
+                                            <!-- Point 2 -->
+                                            <rect y="70" width="370" height="60" rx="8" fill="#1e293b" stroke="#7f1d1d" stroke-width="1.2"/>
+                                            <text x="15" y="92" fill="#fca5a5" font-size="11" font-weight="bold">חוסר בביקורת עמיתים (Peer Review)</text>
+                                            <text x="15" y="112" fill="#94a3b8" font-size="9">האלגוריתם מלא חולשות מתמטיות סמויות שלא נבדקו בידי מומחים.</text>
+
+                                            <!-- Point 3 -->
+                                            <rect y="140" width="370" height="75" rx="8" fill="#1e293b" stroke="#7f1d1d" stroke-width="1.2"/>
+                                            <text x="15" y="162" fill="#fca5a5" font-size="11" font-weight="bold">כשל החשיפה הבלתי-נמנע (Disaster on Leak)</text>
+                                            <text x="15" y="182" fill="#94a3b8" font-size="9">הדלפת קוד, ריגול, או הנדסה לאחור (Reverse Engineering)</text>
+                                            <text x="15" y="198" fill="#ef4444" font-size="9" font-weight="bold">מרסקת את האבטחה של כל המשתמשים בארגון לצמיתות!</text>
+
+                                            <!-- Point 4: Cost of recovery -->
+                                            <rect y="225" width="370" height="65" rx="8" fill="#3b0764" stroke="#9333ea" stroke-width="1.2"/>
+                                            <text x="15" y="247" fill="#e9d5ff" font-size="10" font-weight="bold">עלות התאוששות אסטרונומית:</text>
+                                            <text x="15" y="267" fill="#cbd5e1" font-size="9">חובה לתכנן, לכתוב ולהפיץ אלגוריתם חדש מחדש לכל המערכות.</text>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: KERCKHOFFS' PRINCIPLE -->
+                                    <g transform="translate(480, 25)" filter="url(#f-kerck)">
+                                        <rect width="410" height="370" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="410" height="36" rx="16" fill="url(#g-kerck)"/>
+                                        <rect y="20" width="410" height="16" fill="url(#g-kerck)"/>
+                                        <text x="205" y="24" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">✔️ עקרון קרקהופס (The Enemy Knows the System)</text>
+
+                                        <g transform="translate(20, 50)">
+                                            <!-- Point 1 -->
+                                            <rect y="0" width="370" height="60" rx="8" fill="#1e293b" stroke="#065f46" stroke-width="1.2"/>
+                                            <text x="15" y="22" fill="#a7f3d0" font-size="11" font-weight="bold">אלגוריתם פומבי וגלוי (Public Cipher: AES, RSA)</text>
+                                            <text x="15" y="42" fill="#94a3b8" font-size="9">הקוד מפורסם, פתוח ומתועד בספרות הבינלאומית ללא סודות.</text>
+
+                                            <!-- Point 2 -->
+                                            <rect y="70" width="370" height="60" rx="8" fill="#1e293b" stroke="#065f46" stroke-width="1.2"/>
+                                            <text x="15" y="92" fill="#a7f3d0" font-size="11" font-weight="bold">ביקורת עמיתים עולמית של עשרות שנים</text>
+                                            <text x="15" y="112" fill="#94a3b8" font-size="9">אלפי חוקרים בעולם ניסו לפצח אותו ללא הצלחה – ביטחון מוכח!</text>
+
+                                            <!-- Point 3 -->
+                                            <rect y="140" width="370" height="75" rx="8" fill="#1e293b" stroke="#065f46" stroke-width="1.2"/>
+                                            <text x="15" y="162" fill="#a7f3d0" font-size="11" font-weight="bold">הסוד היחיד הוא המפתח (Key-Only Secrecy: K)</text>
+                                            <text x="15" y="182" fill="#94a3b8" font-size="9">מחרוזת אקראית קצרה (128/256 ביטים). גם אם האלגוריתם ידוע,</text>
+                                            <text x="15" y="198" fill="#34d399" font-size="9" font-weight="bold">חיפוש ממצה דורש 2¹²⁸ ניסיונות – מיליארדי שנים למחשב-על!</text>
+
+                                            <!-- Point 4: Zero-cost recovery -->
+                                            <rect y="225" width="370" height="65" rx="8" fill="#064e3b" stroke="#059669" stroke-width="1.2"/>
+                                            <text x="15" y="247" fill="#6ee7b7" font-size="10" font-weight="bold">עלות התאוששות אפסית וזמינות מלאה:</text>
+                                            <text x="15" y="267" fill="#cbd5e1" font-size="9">אם מפתח נגנב – מגרילים מפתח חדש במיקרו-שניות ללא שינוי קוד!</text>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-4 p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 text-xs text-slate-300 flex items-start gap-3">
+                                <span class="text-xl">🔑</span>
+                                <div>
+                                    <strong class="text-emerald-300 block mb-1">התובנה של קלוד שאנון (Shannon's Maxim):</strong>
+                                    <span>
+                                        "האויב מכיר את המערכת" (The enemy knows the system). ההנחה הקריפטוגרפית היסודית היא שהתוקף מחזיק בעותק מלא של הקוד ומכיר את האלגוריתם טוב מכם. לכן, הביטחון היחיד חייב לנבוע ממרחב מפתחות עצום שלא מאפשר חיפוש ממצה.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>

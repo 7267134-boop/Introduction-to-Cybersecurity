@@ -1,0 +1,1182 @@
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT LOGIC & SIMULATION ENGINES                                       -->
+    <!-- ========================================================================= -->
+    <script>
+        // =========================================================================
+        // GLOBAL STATE & TAB NAVIGATION
+        // =========================================================================
+        const TABS = [
+            'tab-os-basics',
+            'tab-linux',
+            'tab-windows',
+            'tab-matrix-caps',
+            'tab-trusted-hardening'
+        ];
+
+        function showTab(tabId) {
+            // Hide all tabs
+            TABS.forEach(id => {
+                const el = document.getElementById(id);
+                const btn = document.getElementById('btn-' + id);
+                if (el) {
+                    el.classList.remove('active');
+                    el.style.display = 'none';
+                }
+                if (btn) {
+                    btn.classList.remove('active', 'bg-emerald-100/90', 'text-emerald-950', 'border-emerald-300');
+                    btn.classList.add('text-stone-700');
+                }
+            });
+
+            // Show selected tab
+            const targetEl = document.getElementById(tabId);
+            const targetBtn = document.getElementById('btn-' + tabId);
+            if (targetEl) {
+                targetEl.style.display = 'block';
+                setTimeout(() => targetEl.classList.add('active'), 10);
+            }
+            if (targetBtn) {
+                targetBtn.classList.add('active', 'bg-emerald-100/90', 'text-emerald-950', 'border-emerald-300');
+                targetBtn.classList.remove('text-stone-700');
+            }
+
+            // Scroll main content to top
+            const mainContent = document.getElementById('main-content');
+            if (mainContent) mainContent.scrollTop = 0;
+
+            // Save to localStorage
+            try {
+                localStorage.setItem('ch5_active_tab', tabId);
+            } catch (e) {}
+
+            // Re-render math if available
+            if (window.renderMathInElement && targetEl) {
+                renderMathInElement(targetEl);
+            }
+        }
+
+        // =========================================================================
+        // SIDEBAR TOGGLE LOGIC
+        // =========================================================================
+        function toggleSidebar() {
+            const sidebar = document.querySelector('aside');
+            const icon = document.getElementById('sidebar-toggle-icon');
+            if (!sidebar) return;
+
+            const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+            if (isCollapsed) {
+                sidebar.classList.remove('sidebar-collapsed');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+                try { localStorage.setItem('ch5_sidebar_collapsed', 'false'); } catch (e) {}
+            } else {
+                sidebar.classList.add('sidebar-collapsed');
+                if (icon) icon.style.transform = 'rotate(180deg)';
+                try { localStorage.setItem('ch5_sidebar_collapsed', 'true'); } catch (e) {}
+            }
+        }
+
+        // =========================================================================
+        // QUESTIONS MODAL CONTROLLER
+        // =========================================================================
+        let currentModalUnitId = null;
+
+        function showQuestions(unitTabId, titleText, evt) {
+            if (evt) evt.stopPropagation();
+            currentModalUnitId = unitTabId;
+
+            const modal = document.getElementById('questions-modal');
+            const titleEl = document.getElementById('modal-section-name');
+            const openSec = document.getElementById('modal-open-section');
+            const mcqSec = document.getElementById('modal-mcq-section');
+
+            if (!modal || !openSec || !mcqSec) return;
+
+            if (titleEl) {
+                titleEl.textContent = titleText || 'שאלות מנחות ותרגול';
+            }
+
+            // Load questions from repo
+            const repoUnit = document.getElementById('questions-' + unitTabId);
+            if (repoUnit) {
+                const openSource = repoUnit.querySelector('.open-questions-list');
+                const mcqSource = repoUnit.querySelector('.mcq-questions-list');
+
+                openSec.innerHTML = openSource ? openSource.innerHTML : '<p class="text-slate-500">אין שאלות פתוחות זמינות ליחידה זו.</p>';
+                mcqSec.innerHTML = mcqSource ? mcqSource.innerHTML : '<p class="text-slate-500">אין שאלות אמריקאיות זמינות ליחידה זו.</p>';
+            }
+
+            // Default to open questions tab
+            switchModalTab('open');
+
+            // Open modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            const modalBox = modal.querySelector('div');
+            if (modalBox) {
+                modalBox.classList.remove('scale-95');
+                modalBox.classList.add('scale-100');
+            }
+
+            // Render math in modal
+            if (window.renderMathInElement) {
+                renderMathInElement(modal);
+            }
+        }
+
+        function closeQuestionsModal() {
+            const modal = document.getElementById('questions-modal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            const modalBox = modal.querySelector('div');
+            if (modalBox) {
+                modalBox.classList.remove('scale-100');
+                modalBox.classList.add('scale-95');
+            }
+        }
+
+        function switchModalTab(tabType) {
+            const openSec = document.getElementById('modal-open-section');
+            const mcqSec = document.getElementById('modal-mcq-section');
+            const btnOpen = document.getElementById('modal-tab-btn-open');
+            const btnMcq = document.getElementById('modal-tab-btn-mcq');
+
+            if (tabType === 'open') {
+                if (openSec) openSec.classList.remove('hidden');
+                if (mcqSec) mcqSec.classList.add('hidden');
+                if (btnOpen) {
+                    btnOpen.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
+                }
+                if (btnMcq) {
+                    btnMcq.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer';
+                }
+            } else {
+                if (openSec) openSec.classList.add('hidden');
+                if (mcqSec) mcqSec.classList.remove('hidden');
+                if (btnMcq) {
+                    btnMcq.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer';
+                }
+                if (btnOpen) {
+                    btnOpen.className = 'flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer';
+                }
+            }
+        }
+
+        function handleOptionClick(button, isCorrect, expText) {
+            const questionBox = button.closest('.q-item-box');
+            if (!questionBox) return;
+
+            const allButtons = questionBox.querySelectorAll('.q-option-btn');
+            const feedbackEl = questionBox.querySelector('.q-feedback-box');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+            });
+
+            if (isCorrect) {
+                button.className = 'q-option-btn correct text-right p-3 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 font-bold flex items-start gap-2 w-full';
+                button.disabled = false;
+                button.classList.remove('opacity-70');
+                if (feedbackEl) {
+                    feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-medium block';
+                    feedbackEl.innerHTML = '<b class="text-emerald-800">כל הכבוד, תשובה נכונה! 🎉</b><br>' + expText;
+                }
+            } else {
+                button.className = 'q-option-btn incorrect text-right p-3 rounded-xl border border-rose-400 bg-rose-50 text-rose-900 font-bold flex items-start gap-2 w-full';
+                if (feedbackEl) {
+                    feedbackEl.className = 'q-feedback-box mt-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs font-medium block';
+                    feedbackEl.innerHTML = '<b class="text-rose-800">תשובה שגויה. עיינו בניתוח:</b><br>' + expText;
+                }
+            }
+
+            if (window.renderMathInElement && feedbackEl) {
+                renderMathInElement(feedbackEl);
+            }
+        }
+
+        // =========================================================================
+        // SINGLE SIMULATION MODAL CONTROLLER
+        // =========================================================================
+        let activeSimWrapper = null;
+
+        function openSingleSim(simWrapperId, titleText) {
+            const modal = document.getElementById('single-sim-modal');
+            const titleEl = document.getElementById('single-sim-modal-title');
+            const contentArea = document.getElementById('single-sim-content-area');
+            const store = document.getElementById('simulations-store');
+
+            if (!modal || !contentArea || !store) return;
+
+            // If a simulation is already inside modal, return it to store
+            if (activeSimWrapper) {
+                store.appendChild(activeSimWrapper);
+                activeSimWrapper = null;
+            }
+
+            const targetWrapper = document.getElementById(simWrapperId);
+            if (!targetWrapper) return;
+
+            if (titleEl) {
+                titleEl.textContent = titleText || 'מעבדה אינטראקטיבית';
+            }
+
+            // Move wrapper into modal content area
+            contentArea.innerHTML = '';
+            contentArea.appendChild(targetWrapper);
+            activeSimWrapper = targetWrapper;
+
+            // Open modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            const modalBox = modal.querySelector('div');
+            if (modalBox) {
+                modalBox.classList.remove('scale-95');
+                modalBox.classList.add('scale-100');
+            }
+
+            // Trigger window resize so any dynamic graphs adapt
+            window.dispatchEvent(new Event('resize'));
+
+            // Specific inits
+            if (simWrapperId === 'sim-wrapper-5-1') {
+                sim1Preset('user_valid');
+            } else if (simWrapperId === 'sim-wrapper-5-2') {
+                sim2Calc();
+            } else if (simWrapperId === 'sim-wrapper-5-3') {
+                sim3Preset('correct');
+            } else if (simWrapperId === 'sim-wrapper-5-4') {
+                sim4SwitchView('matrix');
+            } else if (simWrapperId === 'sim-wrapper-5-5') {
+                sim5Preset('clean_boot');
+            }
+        }
+
+        function closeSingleSim() {
+            const modal = document.getElementById('single-sim-modal');
+            const store = document.getElementById('simulations-store');
+
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                const modalBox = modal.querySelector('div');
+                if (modalBox) {
+                    modalBox.classList.remove('scale-100');
+                    modalBox.classList.add('scale-95');
+                }
+            }
+
+            if (activeSimWrapper && store) {
+                store.appendChild(activeSimWrapper);
+                activeSimWrapper = null;
+            }
+        }
+
+        // =========================================================================
+        // SIMULATION 5.1 ENGINE: Memory Protection, Rings & Trap Lab
+        // =========================================================================
+        const sim1State = {
+            mode: 'user', // 'user' or 'kernel'
+            model: 'base-limit',
+            base: 0x2000,
+            limit: 0x4000,
+            ibmKey: 5,
+            pswKey: 5,
+            pswCompromised: false
+        };
+
+        function sim1SetMode(mode) {
+            sim1State.mode = mode;
+            const btnUser = document.getElementById('sim1-btn-user');
+            const btnKernel = document.getElementById('sim1-btn-kernel');
+            const badgeMode = document.getElementById('sim1-badge-mode');
+            const regRing = document.getElementById('sim1-reg-ring');
+            const regKey = document.getElementById('sim1-reg-key');
+            const statusBox = document.getElementById('sim1-status-box');
+            const desc = document.getElementById('sim1-cpu-mode-desc');
+
+            if (mode === 'user') {
+                if (btnUser) btnUser.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all';
+                if (btnKernel) btnKernel.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 hover:text-white shadow-xs cursor-pointer transition-all';
+                if (badgeMode) {
+                    badgeMode.className = 'px-3 py-1 bg-blue-900/80 text-blue-200 border border-blue-500/40 rounded-xl text-xs font-mono font-bold';
+                    badgeMode.textContent = 'Ring 3: User Mode';
+                }
+                if (regRing) regRing.textContent = 'Ring 3 (User)';
+                if (regKey) regKey.textContent = '5';
+                if (desc) desc.textContent = 'User Mode (Ring 3): פקודות מיוחסות חסומות. פנייה מחוץ לתחום גורמת ל-Trap מיידי.';
+                if (statusBox) statusBox.innerHTML = '<span class="text-emerald-400 font-bold">מצב משתמש (User Mode - Ring 3):</span> המעבד אוכף בדיקות גבול ומפתחות הגנה על כל פנייה פיזית לזיכרון.';
+            } else {
+                if (btnKernel) btnKernel.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-xs cursor-pointer transition-all';
+                if (btnUser) btnUser.className = 'py-2 px-3 rounded-xl text-xs font-bold bg-slate-700 text-slate-300 hover:text-white shadow-xs cursor-pointer transition-all';
+                if (badgeMode) {
+                    badgeMode.className = 'px-3 py-1 bg-rose-900/80 text-rose-200 border border-rose-500/40 rounded-xl text-xs font-mono font-bold';
+                    badgeMode.textContent = 'Ring 0: Supervisor Mode';
+                }
+                if (regRing) regRing.textContent = 'Ring 0 (Supervisor)';
+                if (regKey) regKey.textContent = '0 (Master Key)';
+                if (desc) desc.textContent = 'Supervisor Mode (Ring 0): שליטה מלאה בחומרה. מפתח 0 מאפשר עקיפה מלאה של כל בדיקות ההגנה.';
+                if (statusBox) statusBox.innerHTML = '<span class="text-rose-400 font-bold">מצב מפקח (Supervisor Mode - Ring 0):</span> פקודות מוגנות מותרות. מפתח 0 מאפשר עקיפה מלאה של בדיקות הזיכרון.';
+            }
+        }
+
+        function sim1ChangeModel() {
+            const sel = document.getElementById('sim1-model-select');
+            if (!sel) return;
+            sim1State.model = sel.value;
+            const info = document.getElementById('sim1-memory-info');
+            const userDetails = document.getElementById('sim1-block-user-details');
+            const desc = document.getElementById('sim1-model-desc');
+
+            if (sim1State.model === 'base-limit') {
+                if (info) info.textContent = 'תחום מורשה: 0x2000 - 0x5FFF (Base + Limit)';
+                if (userDetails) userDetails.textContent = 'Base = 0x2000, Limit = 0x4000 | חומרה משווה: Base <= Addr < Base + Limit';
+                if (desc) desc.textContent = 'אוגרי בסיס וגבול: כל כתובת נבדקת בשערי חומרה מול אוגר Base ואוגר Limit.';
+            } else if (sim1State.model === 'ibm360') {
+                if (info) info.textContent = 'ארכיטקטורת IBM-360: מפתח בלוק = 5 | מפתח PSW = ' + (sim1State.mode === 'kernel' ? '0' : '5');
+                if (userDetails) userDetails.textContent = 'בלוק 2KB נושא מפתח 5. המעבד משווה: מפתח PSW מול מפתח הבלוק (או מפתח 0)';
+                if (desc) desc.textContent = 'מפתחות הגנה: כל בלוק פיזי מתוייג במספר מפתח (4 ביט). פנייה מותרת אם המפתח זהה או שה-PSW הוא 0.';
+            } else {
+                if (info) info.textContent = 'דפדוף: ביטי הגנה ברמת דף [Present=1, R/W=1, User/Supervisor=User]';
+                if (userDetails) userDetails.textContent = 'דפי זיכרון מוגנים: ביט Present מוודא נוכחות ב-RAM, ביט R/W מוודא הרשאת כתיבה, ביט U/S מבדיל בין מפקח למשתמש';
+                if (desc) desc.textContent = 'דפדוף (Paging): הגנה מבוססת ביטי טבלת דפים (Read/Write, Present, User/Supervisor).';
+            }
+        }
+
+        function sim1SetQuickAddr(addrStr) {
+            const input = document.getElementById('sim1-target-addr');
+            if (input) input.value = addrStr;
+        }
+
+        function sim1TestAccess(op) {
+            const addrInput = document.getElementById('sim1-target-addr');
+            const statusBox = document.getElementById('sim1-status-box');
+            const indicator = document.getElementById('sim1-indicator-light');
+            if (!addrInput || !statusBox) return;
+
+            let addr = parseInt(addrInput.value.trim(), 16);
+            if (isNaN(addr)) {
+                addr = 0x3500;
+                addrInput.value = '0x3500';
+            }
+
+            const hexStr = '0x' + addr.toString(16).toUpperCase();
+            let isAllowed = false;
+            let reason = '';
+
+            if (sim1State.mode === 'kernel') {
+                isAllowed = true;
+                reason = `<b>גישה מאושרת (Supervisor Ring 0):</b> המעבד פועל במצב מפקח. כל מרחבי הזיכרון נגישים לפעולת ${op === 'read' ? 'קריאה (Read)' : 'כתיבה (Write)'}.`;
+                if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-xs shadow-emerald-400/50';
+            } else {
+                // User mode
+                if (addr >= 0x0000 && addr <= 0x1FFF) {
+                    isAllowed = false;
+                    reason = `<b>הפרת אבטחה חמורה (Hardware Trap)!</b> הכתובת ${hexStr} שייכת למרחב מערכת ההפעלה (OS Kernel). המעבד מנע את הגישה וירה מלכודת מיידית לקרנל!`;
+                    if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-rose-500 shadow-xs shadow-rose-500/80 animate-pulse';
+                } else if (addr >= 0x2000 && addr <= 0x5FFF) {
+                    isAllowed = true;
+                    reason = `<b>גישה מאושרת ✅</b> הכתובת ${hexStr} שוכנת בתחום התהליך (0x2000–0x5FFF). פעולת ה-${op === 'read' ? 'קריאה' : 'כתיבה'} בוצעה בהצלחה מלאה.`;
+                    if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-xs shadow-emerald-400/50';
+                } else {
+                    isAllowed = false;
+                    reason = `<b>חריגת גבול (Limit Overflow / Segfault)!</b> הכתובת ${hexStr} שייכת לתהליך זר (מפתח 8). אוגר הגבול חסם את הפנייה!`;
+                    if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-amber-500 shadow-xs shadow-amber-500/80 animate-pulse';
+                }
+            }
+
+            statusBox.innerHTML = `
+                <div class="${isAllowed ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                    ${reason}
+                </div>
+                <div class="mt-2 text-slate-400 text-[11px] border-t border-slate-800 pt-1.5 flex justify-between">
+                    <span>כתובת: <b>${hexStr}</b> | פעולה: <b>${op.toUpperCase()}</b></span>
+                    <span>מודל: <b>${sim1State.model}</b> | מצב: <b>${sim1State.mode}</b></span>
+                </div>
+            `;
+        }
+
+        function sim1TriggerSvc() {
+            const statusBox = document.getElementById('sim1-status-box');
+            const indicator = document.getElementById('sim1-indicator-light');
+            if (!statusBox) return;
+
+            if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-cyan-400 shadow-xs shadow-cyan-400/80 animate-ping';
+
+            statusBox.innerHTML = `
+                <div class="text-cyan-300 font-bold mb-1">🔄 תהליך קריאת מערכת מבוקרת (Supervisor Call - SVC):</div>
+                <ol class="list-decimal list-inside space-y-1 text-slate-300 text-[11px]">
+                    <li>תהליך המשתמש טוען מספר שירות מבוקש ומבצע פקודת <code class="text-yellow-300">SVC 0x80</code>.</li>
+                    <li>החומרה עוצרת את ההרצה ושומרת את ה-PC וה-PSW של המשתמש במחסנית הקרנל.</li>
+                    <li>המעבד עובר באופן מבוקר וחומרתי מ-<b>Ring 3</b> ל-<b>Ring 0 (Supervisor)</b>.</li>
+                    <li>הקרנל בודק את הפרמטרים מתוך מרחב הזיכרון של המשתמש ומבצע את השירות המבוקש.</li>
+                    <li>בסיום, הקרנל מריץ פקודת <code class="text-emerald-300">Return from Interrupt</code> המשחזרת את מצב ה-Ring 3.</li>
+                </ol>
+                <div class="mt-2 text-emerald-300 text-xs font-bold">
+                    ✅ מעבר בטוח ומבוקר הושלם ללא הפרת בידוד הזיכרון!
+                </div>
+            `;
+        }
+
+        function sim1Preset(preset) {
+            if (preset === 'user_valid') {
+                sim1SetMode('user');
+                sim1SetQuickAddr('0x3500');
+                sim1TestAccess('read');
+            } else if (preset === 'kernel_trap') {
+                sim1SetMode('user');
+                sim1SetQuickAddr('0x1000');
+                sim1TestAccess('read');
+            } else if (preset === 'limit_fault') {
+                sim1SetMode('user');
+                sim1SetQuickAddr('0x7500');
+                sim1TestAccess('write');
+            } else if (preset === 'svc_call') {
+                sim1SetMode('user');
+                sim1TriggerSvc();
+            } else if (preset === 'psw_attack') {
+                const statusBox = document.getElementById('sim1-status-box');
+                const indicator = document.getElementById('sim1-indicator-light');
+                if (statusBox) {
+                    statusBox.innerHTML = `
+                        <div class="text-rose-400 font-bold mb-1">💥 מתקפת דריסת PSW (Program Status Word) בעיצומה:</div>
+                        <p class="text-slate-300 text-[11px] mb-2 leading-relaxed">
+                            התהליך הזדוני ניצל פרצת זיכרון וכתב לכתובת 0x0150 שבה נשמר עותק ה-PSW של המערכת. הביט המגדיר מצב מפקח (Supervisor) הוחלף מ-0 ל-1 ישירות בזיכרון! בעת פקודת Load PSW, המעבד עבר למצב Ring 0!
+                        </p>
+                        <div class="p-2 bg-rose-950/80 rounded border border-rose-500 text-rose-200 font-bold text-xs">
+                            🛑 המעבד עבר ל-Supervisor Mode עקב דריסת ה-PSW!
+                        </div>
+                    `;
+                }
+                if (indicator) indicator.className = 'w-3 h-3 rounded-full bg-rose-500 shadow-xs shadow-rose-500/80 animate-ping';
+                sim1SetMode('kernel');
+            } else if (preset === 'reset') {
+                sim1SetMode('user');
+                sim1SetQuickAddr('0x3500');
+                const sel = document.getElementById('sim1-model-select');
+                if (sel) sel.value = 'base-limit';
+                sim1ChangeModel();
+                const statusBox = document.getElementById('sim1-status-box');
+                if (statusBox) statusBox.textContent = 'מצב חומרה אופס למצב התחלתי נקי.';
+            }
+        }
+
+        // =========================================================================
+        // SIMULATION 5.2 ENGINE: Linux DAC, SUID, Deletion Paradox & Trojan Lab
+        // =========================================================================
+        function sim2SwitchSubtab(tab) {
+            const viewCalc = document.getElementById('sim2-view-calc');
+            const viewSuid = document.getElementById('sim2-view-suid');
+            const viewTrojan = document.getElementById('sim2-view-trojan');
+
+            const btnCalc = document.getElementById('sim2-subtab-btn-calc');
+            const btnSuid = document.getElementById('sim2-subtab-btn-suid');
+            const btnTrojan = document.getElementById('sim2-subtab-btn-trojan');
+
+            [viewCalc, viewSuid, viewTrojan].forEach(v => { if (v) v.classList.add('hidden'); });
+            [btnCalc, btnSuid, btnTrojan].forEach(b => {
+                if (b) b.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer transition-all';
+            });
+
+            if (tab === 'calc') {
+                if (viewCalc) viewCalc.classList.remove('hidden');
+                if (btnCalc) btnCalc.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all';
+            } else if (tab === 'suid') {
+                if (viewSuid) viewSuid.classList.remove('hidden');
+                if (btnSuid) btnSuid.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all';
+            } else {
+                if (viewTrojan) viewTrojan.classList.remove('hidden');
+                if (btnTrojan) btnTrojan.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-xs cursor-pointer transition-all';
+            }
+        }
+
+        function sim2Calc() {
+            const ur = document.getElementById('sim2-u-r')?.checked ? 4 : 0;
+            const uw = document.getElementById('sim2-u-w')?.checked ? 2 : 0;
+            const ux = document.getElementById('sim2-u-x')?.checked ? 1 : 0;
+
+            const gr = document.getElementById('sim2-g-r')?.checked ? 4 : 0;
+            const gw = document.getElementById('sim2-g-w')?.checked ? 2 : 0;
+            const gx = document.getElementById('sim2-g-x')?.checked ? 1 : 0;
+
+            const or_ = document.getElementById('sim2-o-r')?.checked ? 4 : 0;
+            const ow = document.getElementById('sim2-o-w')?.checked ? 2 : 0;
+            const ox = document.getElementById('sim2-o-x')?.checked ? 1 : 0;
+
+            const sSuid = document.getElementById('sim2-s-suid')?.checked ? 4 : 0;
+            const sSgid = document.getElementById('sim2-s-sgid')?.checked ? 2 : 0;
+            const sSticky = document.getElementById('sim2-s-sticky')?.checked ? 1 : 0;
+
+            const sVal = sSuid + sSgid + sSticky;
+            const uVal = ur + uw + ux;
+            const gVal = gr + gw + gx;
+            const oVal = or_ + ow + ox;
+
+            let uExecChar = ux ? 'x' : '-';
+            if (sSuid) uExecChar = ux ? 's' : 'S';
+
+            let gExecChar = gx ? 'x' : '-';
+            if (sSgid) gExecChar = gx ? 's' : 'S';
+
+            let oExecChar = ox ? 'x' : '-';
+            if (sSticky) oExecChar = ox ? 't' : 'T';
+
+            const str = '-' +
+                (ur ? 'r' : '-') + (uw ? 'w' : '-') + uExecChar +
+                (gr ? 'r' : '-') + (gw ? 'w' : '-') + gExecChar +
+                (or_ ? 'r' : '-') + (ow ? 'w' : '-') + oExecChar;
+
+            const out = document.getElementById('sim2-perm-output');
+            if (out) out.textContent = `${str} (${sVal ? sVal.toString() : '0'}${uVal}${gVal}${oVal})`;
+
+            const breakdown = document.getElementById('sim2-bits-breakdown');
+            if (breakdown) {
+                breakdown.innerHTML = `ביטים בינאריים: Special=${sSuid ? '1' : '0'}${sSgid ? '1' : '0'}${sSticky ? '1' : '0'} | User=${ur ? '1' : '0'}${uw ? '1' : '0'}${ux ? '1' : '0'} | Group=${gr ? '1' : '0'}${gw ? '1' : '0'}${gx ? '1' : '0'} | Others=${or_ ? '1' : '0'}${ow ? '1' : '0'}${ox ? '1' : '0'}`;
+            }
+
+            const meaning = document.getElementById('sim2-meaning-text');
+            if (meaning) {
+                meaning.innerHTML = `
+                    <b>בעלים (${uVal}):</b> ${ux ? 'כניסה/הרצה מותרת ✅' : 'הרצה חסומה ❌'}, ${ur ? 'קריאה מותרת ✅' : 'קריאה חסומה ❌'}, ${uw ? 'כתיבה/עדכון מותרת ✅' : 'כתיבה חסומה ❌'} ${sSuid ? '<span class="text-rose-400 font-bold">[SUID פעיל]</span>' : ''}<br>
+                    <b>קבוצה (${gVal}):</b> ${gx ? 'כניסה/הרצה מותרת ✅' : 'הרצה חסומה ❌'}, ${gr ? 'קריאה מותרת ✅' : 'קריאה חסומה ❌'}, ${gw ? 'כתיבה מותרת ✅' : 'כתיבה חסומה ❌'} ${sSgid ? '<span class="text-yellow-400 font-bold">[SGID פעיל]</span>' : ''}<br>
+                    <b>אחרים (${oVal}):</b> ${ox ? 'כניסה/הרצה מותרת ✅' : 'הרצה חסומה ❌'}, ${or_ ? 'קריאה מותרת ✅' : 'קריאה חסומה ❌'}, ${ow ? 'כתיבה מותרת ✅' : 'כתיבה חסומה ❌'} ${sSticky ? '<span class="text-amber-400 font-bold">[Sticky Bit פעיל]</span>' : ''}
+                `;
+            }
+        }
+
+        function sim2Preset(preset) {
+            sim2SwitchSubtab('calc');
+            const setBoxes = (u, g, o, suid, sgid, sticky) => {
+                const set = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+                set('sim2-u-r', u[0]); set('sim2-u-w', u[1]); set('sim2-u-x', u[2]);
+                set('sim2-g-r', g[0]); set('sim2-g-w', g[1]); set('sim2-g-x', g[2]);
+                set('sim2-o-r', o[0]); set('sim2-o-w', o[1]); set('sim2-o-x', o[2]);
+                set('sim2-s-suid', suid); set('sim2-s-sgid', sgid); set('sim2-s-sticky', sticky);
+            };
+
+            if (preset === '755') {
+                setBoxes([true, true, true], [true, false, true], [true, false, true], false, false, false);
+            } else if (preset === '644') {
+                setBoxes([true, true, false], [true, false, false], [true, false, false], false, false, false);
+            } else if (preset === '777') {
+                setBoxes([true, true, true], [true, true, true], [true, true, true], false, false, false);
+            } else if (preset === '4755') {
+                setBoxes([true, true, true], [true, false, true], [true, false, true], true, false, false);
+            } else if (preset === '1777') {
+                setBoxes([true, true, true], [true, true, true], [true, true, true], false, false, true);
+            } else if (preset === 'paradox') {
+                const paradoxBox = document.getElementById('sim2-paradox-output');
+                if (paradoxBox) {
+                    paradoxBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                sim2RunDeleteParadox(false);
+                return;
+            }
+            sim2Calc();
+        }
+
+        function sim2RunDeleteParadox(withSticky) {
+            const out = document.getElementById('sim2-paradox-output');
+            if (!out) return;
+
+            if (!withSticky) {
+                out.innerHTML = `
+                    <div class="text-rose-400 font-bold mb-1">💥 הקובץ נמחק בהצלחה על ידי בוב! (rm alice_secret.txt)</div>
+                    <div class="text-slate-300 leading-relaxed space-y-1">
+                        <div>• למרות שלאליס יש הרשאת 0400 ולבוב אין שום הרשאה על הקובץ, המחיקה הצליחה!</div>
+                        <div>• <b>מדוע?</b> מחיקת קובץ ב-Unix היא פעולת <code>unlink</code> על <b>הספרייה המכילה</b> (/shared/), שבה רשום שם הקובץ ומספר ה-inode שלו.</div>
+                        <div>• מכיוון שלבוב יש הרשאת כתיבה (w) בספרייה, הוא מורשה להסיר ממנה רשומות, ללא תלות בהרשאות הקובץ עצמו!</div>
+                    </div>
+                    <div class="mt-2 text-amber-300 font-bold">
+                        ⚠️ זהו פרדוקס מחיקת הקבצים הקלאסי ב-Unix DAC.
+                    </div>
+                `;
+            } else {
+                out.innerHTML = `
+                    <div class="text-emerald-400 font-bold mb-1">🛡️ המחיקה נחסמה! rm: cannot remove 'alice_secret.txt': Operation not permitted</div>
+                    <div class="text-slate-300 leading-relaxed space-y-1">
+                        <div>• על הספרייה /shared/ הוגדר <b>Sticky Bit (+t)</b> (הרשאות 1777).</div>
+                        <div>• החוק של Sticky Bit בספרייה: רק <b>הבעלים של הקובץ (Alice)</b> או <b>משתמש root</b> מורשים למחוק או לשנות שמות של קבצים בספרייה זו.</div>
+                        <div>• בוב אינו הבעלים של הקובץ ואינו root, ולכן ניסיון המחיקה שלו נבלם לחלוטין!</div>
+                    </div>
+                    <div class="mt-2 text-emerald-300 font-bold">
+                        ✅ זהו המנגנון המגן על ספריית /tmp בכל מערכות Linux/Unix.
+                    </div>
+                `;
+            }
+        }
+
+        function sim2SuidStep(step) {
+            const ruid = document.getElementById('sim2-live-ruid');
+            const euid = document.getElementById('sim2-live-euid');
+            const suid = document.getElementById('sim2-live-suid');
+            const out = document.getElementById('sim2-suid-output');
+            if (!out) return;
+
+            if (step === 1) {
+                if (ruid) ruid.textContent = '1001 (student)';
+                if (euid) euid.textContent = '0 (root)';
+                if (suid) suid.textContent = '0 (root)';
+                out.innerHTML = `
+                    <div class="text-emerald-400 font-bold">שלב 1: הפעלת /usr/bin/passwd</div>
+                    <div>הקרנל מזהה את ביט ה-SUID בקובץ. ה-Effective UID מתחלף מ-1001 ל-<b>0 (root)</b>! ה-Real UID נותר 1001 (student).</div>
+                `;
+            } else if (step === 2) {
+                out.innerHTML = `
+                    <div class="text-amber-400 font-bold">שלב 2: קריאה ל-access("/etc/shadow", W_OK)</div>
+                    <div>הפונקציה <code>access()</code> בודקת הרשאות מול ה-<b>Real UID (1001)</b>. התוצאה: <b class="text-rose-400">EACCES (נדחה!)</b>. המערכת מזהה שהמשתמש האמיתי אינו root.</div>
+                `;
+            } else if (step === 3) {
+                out.innerHTML = `
+                    <div class="text-emerald-400 font-bold">שלב 3: פתיחה עם open("/etc/shadow", O_WRONLY)</div>
+                    <div>הפונקציה <code>open()</code> בודקת הרשאות מול ה-<b>Effective UID (0)</b>. התוצאה: <b class="text-emerald-400">אישור מלא ✅</b>. הקובץ נפתח לכתיבה והסיסמה עודכנה בבטחה.</div>
+                `;
+            } else if (step === 4) {
+                if (euid) euid.textContent = '1001 (student)';
+                out.innerHTML = `
+                    <div class="text-purple-400 font-bold">שלב 4: השמטת זכויות זמנית (Drop Privileges)</div>
+                    <div>התוכנית קוראת לפונקציה <code>setuid(ruid)</code> כדי להוריד את ה-euid ל-1001 בעת ביצוע משימות בלתי מיוחסות. עקרון המזעור (Principle of Least Privilege).</div>
+                `;
+            } else if (step === 5) {
+                if (euid) euid.textContent = '0 (root)';
+                out.innerHTML = `
+                    <div class="text-cyan-400 font-bold">שלב 5: שחזור זכויות משמורות (Restore Privileges)</div>
+                    <div>התוכנית משחזרת את ה-euid ל-0 באמצעות ה-<b>Saved UID</b> כדי לסיים את כתיבת קובץ ה-shadow.</div>
+                `;
+            }
+        }
+
+        function sim2RunTrojan(scenario) {
+            const term = document.getElementById('sim2-terminal');
+            if (!term) return;
+
+            if (scenario === 'attack') {
+                term.innerHTML = `
+                    <div>root@server:~/shared_project# echo $PATH</div>
+                    <div class="text-yellow-400">.:/usr/local/bin:/usr/bin:/bin</div>
+                    <div class="mt-2">root@server:~/shared_project# su</div>
+                    <div class="text-yellow-300 mt-1">Password: ***********</div>
+                    <div class="text-slate-400 mt-1">[...] ממתין לפעולת הסוס הטרויאני...</div>
+                `;
+                setTimeout(() => {
+                    term.innerHTML += `
+                        <div class="text-rose-400 font-bold mt-2">🚨 סוס טרויאני (./su) יירט את הפקודה!</div>
+                        <div class="text-slate-300 text-[11px] leading-relaxed">
+                            הסיסמה נרשמה בחשאי בקובץ: <code class="text-amber-300">/tmp/.stolen_root_passwords</code><br>
+                            כעת הסקריפט מריץ ברקע את <code class="text-cyan-300">/bin/su</code> האמיתי כדי שהמנהל לא יחשוד כלל!
+                        </div>
+                        <div class="text-emerald-400 font-bold mt-2">root@server:~/shared_project# _</div>
+                    `;
+                }, 700);
+            } else if (scenario === 'defend_path') {
+                term.innerHTML = `
+                    <div>root@server:~/shared_project# echo $PATH</div>
+                    <div class="text-emerald-400">/usr/local/bin:/usr/bin:/bin  (הספרייה הנוכחית . אינה בנתיב!)</div>
+                    <div class="mt-2">root@server:~/shared_project# su</div>
+                    <div class="text-slate-300 mt-1">הקרנל מדלג על ./su המקומי ומריץ ישירות את הקובץ המקורי <code class="text-emerald-400">/bin/su</code>.</div>
+                    <div class="text-emerald-400 font-bold mt-2">✅ ניסיון ה-PATH Hijacking נכשל לחלוטין!</div>
+                `;
+            } else {
+                term.innerHTML = `
+                    <div>root@server:~/shared_project# /usr/bin/sudo -i</div>
+                    <div class="text-emerald-400">נתיב בינארי מוחלט (Absolute Path) &larr; אפס עמימות!</div>
+                    <div class="text-slate-300 mt-1">פקודת sudo מתעלמת ממשתנה ה-PATH של המשתמש ומאפסת סביבה בטוחה (secure_path).</div>
+                    <div class="text-emerald-400 font-bold mt-2">✅ המערכת מוגנת מפני סוסים טרויאניים בספריות עבודה.</div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // SIMULATION 5.3 ENGINE: Windows NT SRM Access Check Engine
+        // =========================================================================
+        const sim3State = {
+            scenario: 'correct',
+            isAdmin: false,
+            isOwner: false
+        };
+
+        function sim3UpdateToken() {
+            sim3State.isAdmin = !!document.getElementById('sim3-token-admin')?.checked;
+            sim3State.isOwner = !!document.getElementById('sim3-token-owner')?.checked;
+            sim3Preset(sim3State.scenario);
+        }
+
+        function sim3Preset(scenario) {
+            sim3State.scenario = scenario;
+            const daclList = document.getElementById('sim3-dacl-list');
+            const badge = document.getElementById('sim3-final-badge');
+            const telem = document.getElementById('sim3-telemetry');
+
+            if (badge) {
+                badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-slate-800 text-slate-400 border border-slate-700';
+                badge.textContent = 'סטטוס: ממתין להרצת אלגוריתם ה-SRM';
+            }
+            if (telem) {
+                telem.textContent = 'בחרת תרחיש: ' + scenario + '. לחץ על "הרץ את אלגוריתם ה-SRM" לצפייה בהכרעה.';
+            }
+
+            if (!daclList) return;
+
+            if (scenario === 'correct') {
+                daclList.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/70 flex items-center justify-between">
+                        <span>ACE 1: <b class="text-rose-400">DENY</b> Alice (S-1-5-21-1001) &larr; <b class="text-yellow-300">Write, Delete</b></span>
+                        <span class="text-[10px] bg-rose-900 px-2 py-0.5 rounded text-white font-bold">Explicit Deny</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/70 flex items-center justify-between">
+                        <span>ACE 2: <b class="text-emerald-400">ALLOW</b> Engineers (S-1-5-21-2002) &larr; <b class="text-yellow-300">Read, Write</b></span>
+                        <span class="text-[10px] bg-emerald-900 px-2 py-0.5 rounded text-white font-bold">Explicit Allow</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/70 flex items-center justify-between">
+                        <span>ACE 3: <b class="text-emerald-400">ALLOW</b> Developers (S-1-5-21-2001) &larr; <b class="text-yellow-300">Read</b></span>
+                        <span class="text-[10px] bg-emerald-900 px-2 py-0.5 rounded text-white font-bold">Explicit Allow</span>
+                    </div>
+                `;
+            } else if (scenario === 'flawed') {
+                daclList.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/70 flex items-center justify-between">
+                        <span>ACE 1: <b class="text-emerald-400">ALLOW</b> Engineers (S-1-5-21-2002) &larr; <b class="text-yellow-300">Read, Write</b></span>
+                        <span class="text-[10px] bg-amber-900 px-2 py-0.5 rounded text-amber-200 font-bold">Allow First (Bug!)</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/70 flex items-center justify-between">
+                        <span>ACE 2: <b class="text-rose-400">DENY</b> Alice (S-1-5-21-1001) &larr; <b class="text-yellow-300">Write, Delete</b></span>
+                        <span class="text-[10px] bg-rose-900 px-2 py-0.5 rounded text-white font-bold">Explicit Deny</span>
+                    </div>
+                `;
+            } else if (scenario === 'owner') {
+                const ownerBox = document.getElementById('sim3-token-owner');
+                if (ownerBox) ownerBox.checked = true;
+                sim3State.isOwner = true;
+                daclList.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/70 flex items-center justify-between">
+                        <span>ACE 1: <b class="text-rose-400">DENY</b> Everyone &larr; <b class="text-yellow-300">All Access (Full Lock)</b></span>
+                        <span class="text-[10px] bg-rose-900 px-2 py-0.5 rounded text-white font-bold">Explicit Deny All</span>
+                    </div>
+                    <div class="p-2 bg-purple-950/80 rounded-xl border border-purple-500/50 text-[11px] text-purple-200">
+                        👑 <b>זכות בעלים אינהרנטית:</b> בעל הקובץ מחזיק תמיד בזכות <code>WRITE_DAC</code> לשינוי הרשאות, אפילו כשה-DACL נועל אותו ב-Deny!
+                    </div>
+                `;
+            } else if (scenario === 'null_dacl') {
+                daclList.innerHTML = `
+                    <div class="p-3 bg-amber-950/80 rounded-xl border border-amber-500 text-amber-200 font-bold text-center">
+                        ⚠️ אין רשימת DACL לאובייקט (pDacl == NULL). הקובץ מופקר לחלוטין!
+                    </div>
+                `;
+            } else if (scenario === 'empty_dacl') {
+                daclList.innerHTML = `
+                    <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 text-slate-300 font-bold text-center">
+                        🚫 רשימת DACL קיימת אך ריקה מתוכן (AceCount == 0). חסימה מלאה לכל פונה!
+                    </div>
+                `;
+            } else if (scenario === 'sacl_audit') {
+                daclList.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/70 flex items-center justify-between">
+                        <span>ACE 1: <b class="text-rose-400">DENY</b> Alice &larr; <b class="text-yellow-300">Write</b></span>
+                        <span class="text-[10px] bg-rose-900 px-2 py-0.5 rounded text-white font-bold">Explicit Deny</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-cyan-950/80 border border-cyan-500/70 flex items-center justify-between">
+                        <span>SACL Entry: <b class="text-cyan-400">AUDIT</b> Everyone &larr; <b class="text-yellow-300">Failed Write Attempts</b></span>
+                        <span class="text-[10px] bg-cyan-900 px-2 py-0.5 rounded text-white font-bold">Audit Failure</span>
+                    </div>
+                `;
+            }
+        }
+
+        function sim3RunAlgorithm() {
+            const reqRead = !!document.getElementById('sim3-req-read')?.checked;
+            const reqWrite = !!document.getElementById('sim3-req-write')?.checked;
+            const reqDelete = !!document.getElementById('sim3-req-delete')?.checked;
+            const reqWriteDac = !!document.getElementById('sim3-req-writedac')?.checked;
+
+            const telem = document.getElementById('sim3-telemetry');
+            const badge = document.getElementById('sim3-final-badge');
+            if (!telem || !badge) return;
+
+            let remaining = [];
+            if (reqRead) remaining.push('Read');
+            if (reqWrite) remaining.push('Write');
+            if (reqDelete) remaining.push('Delete');
+            if (reqWriteDac) remaining.push('WriteDAC');
+
+            if (remaining.length === 0) {
+                telem.innerHTML = '<span class="text-amber-400">לא נבחרו זכויות מבוקשות. בחר לפחות זכות אחת.</span>';
+                return;
+            }
+
+            let log = `<div class="font-bold text-white mb-1.5">▶️ מהלך אלגוריתם ה-SRM (AccessCheck):</div>`;
+            log += `<div>זכויות מבוקשות: <span class="text-yellow-300">[${remaining.join(', ')}]</span></div>`;
+
+            // Check Owner privilege for WRITE_DAC
+            if (sim3State.isOwner && remaining.includes('WriteDAC')) {
+                log += `<div class="text-purple-300 mt-1">👑 <b>זכות בעלים:</b> אליס היא הבעלים &larr; זכות <code>WRITE_DAC</code> הוענקה אינהרנטית!</div>`;
+                remaining = remaining.filter(r => r !== 'WriteDAC');
+            }
+
+            if (sim3State.scenario === 'null_dacl') {
+                log += `<div class="text-amber-300 mt-1">האובייקט חסר DACL (NULL DACL) &larr; ה-SRM מאשר את כל הזכויות המבוקשות מיידית!</div>`;
+                telem.innerHTML = log;
+                badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-emerald-900 text-emerald-200 border border-emerald-600';
+                badge.textContent = '✅ אישור גישה מלא (NULL DACL Grants All)';
+                return;
+            }
+
+            if (sim3State.scenario === 'empty_dacl') {
+                log += `<div class="text-rose-400 mt-1">ה-DACL קיים אך ריק מ-ACEs &larr; אין אף רשומת Allow לצבירת זכויות!</div>`;
+                telem.innerHTML = log;
+                badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-rose-900 text-rose-200 border border-rose-600';
+                badge.textContent = '❌ גישה נדחתה לחלוטין (Empty DACL Denies All)';
+                return;
+            }
+
+            if (sim3State.scenario === 'correct' || sim3State.scenario === 'sacl_audit') {
+                log += `<div class="mt-1.5 text-slate-300">סריקת <b>ACE 1 (Deny Alice: Write, Delete)</b>:</div>`;
+                log += `<div>• התאמת SID: המשתמש הוא Alice (S-1-5-21-1001) &larr; התאמה חיובית!</div>`;
+
+                if (remaining.includes('Write') || remaining.includes('Delete')) {
+                    const deniedRights = remaining.filter(r => r === 'Write' || r === 'Delete');
+                    log += `<div class="text-rose-400 font-bold mt-1">🛑 חוק Deny-before-Allow הופעל! זכות אסורה (${deniedRights.join(', ')}) נדרשה.</div>`;
+                    log += `<div class="text-rose-300">הסריקה הופסקה מיידית (Immediate Termination). יתר ה-ACEs כלל לא נבדקו!</div>`;
+
+                    if (sim3State.scenario === 'sacl_audit') {
+                        log += `<div class="mt-2 p-2 bg-cyan-950/90 rounded border border-cyan-500 text-cyan-200 text-[10px]">
+                            📜 <b>רישום אירוע ביקורת ב-SACL (Event ID 4656 / 4663):</b><br>
+                            Access Request: Write | Status: Access Denied | Subject: Alice | Object: financial_report.xlsx
+                        </div>`;
+                    }
+
+                    telem.innerHTML = log;
+                    badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-rose-900 text-rose-200 border border-rose-600';
+                    badge.textContent = '❌ הגישה נדחתה (STATUS_ACCESS_DENIED)';
+                    return;
+                } else {
+                    log += `<div class="text-slate-400">• הזכויות הנותרות אינן נשללות ברשומה זו. ממשיך לרשומה הבאה...</div>`;
+                    log += `<div class="mt-1 text-slate-300">סריקת <b>ACE 2 (Allow Engineers: Read, Write)</b>:</div>`;
+                    log += `<div>• התאמת SID: Alice חברה בקבוצת Engineers. הזכות Read נצברה בהצלחה!</div>`;
+                    remaining = remaining.filter(r => r !== 'Read');
+
+                    if (remaining.length === 0) {
+                        telem.innerHTML = log + `<div class="text-emerald-400 font-bold mt-1.5">כל הזכויות המבוקשות נצברו בהצלחה!</div>`;
+                        badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-emerald-900 text-emerald-200 border border-emerald-600';
+                        badge.textContent = '✅ הגישה אושרה (STATUS_SUCCESS - Handle Granted)';
+                    } else {
+                        telem.innerHTML = log + `<div class="text-rose-400 font-bold mt-1.5">סיום סריקת DACL: נותרו זכויות שלא אושרו (${remaining.join(', ')}). הגישה נדחתה!</div>`;
+                        badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-rose-900 text-rose-200 border border-rose-600';
+                        badge.textContent = '❌ הגישה נדחתה (חסרות זכויות שלא הוענקו)';
+                    }
+                }
+            } else if (sim3State.scenario === 'flawed') {
+                log += `<div class="mt-1.5 text-slate-300">סריקת <b>ACE 1 (Allow Engineers: Read, Write)</b>:</div>`;
+                log += `<div>• התאמת SID: Alice חברה ב-Engineers. הזכויות Read ו-Write נצברו!</div>`;
+                remaining = remaining.filter(r => r !== 'Read' && r !== 'Write');
+
+                if (remaining.length === 0) {
+                    log += `<div class="text-rose-400 font-bold mt-1.5">🚨 פרצת אבטחה חמורה עקב סדר שגוי! כל הזכויות נצברו לפני שה-SRM הגיע לרשומת ה-Deny!</div>`;
+                    telem.innerHTML = log;
+                    badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-amber-900 text-amber-200 border border-amber-600';
+                    badge.textContent = '⚠️ גישה אושרה שלא כדין עקב סדר DACL לקוי!';
+                } else {
+                    log += `<div class="mt-1 text-slate-300">סריקת <b>ACE 2 (Deny Alice)</b>: הזכות ${remaining.join(', ')} נדחתה.</div>`;
+                    telem.innerHTML = log;
+                    badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-rose-900 text-rose-200 border border-rose-600';
+                    badge.textContent = '❌ הגישה נדחתה עבור הזכויות הנותרות';
+                }
+            } else if (sim3State.scenario === 'owner') {
+                if (remaining.length === 0) {
+                    log += `<div class="text-emerald-400 font-bold mt-1.5">זכות WRITE_DAC הוענקה ישירות עקב בעלות!</div>`;
+                    telem.innerHTML = log;
+                    badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-purple-900 text-purple-200 border border-purple-600';
+                    badge.textContent = '👑 אושר שינוי הרשאות לבעל הקובץ (Owner)';
+                } else {
+                    log += `<div class="text-rose-400 font-bold mt-1.5">ה-DACL מכיל Deny All על קריאה/כתיבה. הבעלים נחסם מקריאה, אך שומר על WRITE_DAC!</div>`;
+                    telem.innerHTML = log;
+                    badge.className = 'mt-3 p-2.5 rounded-xl text-center font-bold text-xs bg-rose-900 text-rose-200 border border-rose-600';
+                    badge.textContent = '❌ גישת תוכן נדחתה, אך בעלות מאפשרת לאפס את ה-DACL';
+                }
+            }
+        }
+
+        // =========================================================================
+        // SIMULATION 5.4 ENGINE: Access Matrix, Capabilities & TOCTTOU Lab
+        // =========================================================================
+        function sim4SwitchView(view) {
+            const viewMat = document.getElementById('sim4-view-matrix');
+            const viewToc = document.getElementById('sim4-view-tocttou');
+            const viewRev = document.getElementById('sim4-view-revoke');
+
+            const btnMat = document.getElementById('sim4-btn-matrix');
+            const btnToc = document.getElementById('sim4-btn-tocttou');
+            const btnRev = document.getElementById('sim4-btn-revoke');
+
+            [viewMat, viewToc, viewRev].forEach(v => { if (v) v.classList.add('hidden'); });
+            [btnMat, btnToc, btnRev].forEach(b => {
+                if (b) b.className = 'px-4 py-2 rounded-xl font-bold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer transition-all';
+            });
+
+            if (view === 'matrix') {
+                if (viewMat) viewMat.classList.remove('hidden');
+                if (btnMat) btnMat.className = 'px-4 py-2 rounded-xl font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all';
+            } else if (view === 'tocttou') {
+                if (viewToc) viewToc.classList.remove('hidden');
+                if (btnToc) btnToc.className = 'px-4 py-2 rounded-xl font-bold bg-amber-600 text-white shadow-xs cursor-pointer transition-all';
+            } else {
+                if (viewRev) viewRev.classList.remove('hidden');
+                if (btnRev) btnRev.className = 'px-4 py-2 rounded-xl font-bold bg-purple-600 text-white shadow-xs cursor-pointer transition-all';
+            }
+        }
+
+        function sim4Preset(preset) {
+            if (preset === 'acl_cols') {
+                sim4SwitchView('matrix');
+                const expl = document.getElementById('sim4-matrix-explanation');
+                if (expl) {
+                    expl.innerHTML = `
+                        <div class="text-blue-300 font-bold mb-1">🗄️ פריסת עמודות: Access Control Lists (ACL)</div>
+                        <div>חיתוך המטריצה לפי <b>עמודות</b> מצמיד לכל אובייקט (קובץ, מדפסת) רשימה של המשתמשים המורשים לגשת אליו.</div>
+                        <div class="mt-1 text-slate-300">• <b>יתרון:</b> קל מאוד לברר מי ניגש לקובץ מסוים, ולשלול גישה לאובייקט במחיקת שורה מהקובץ.</div>
+                        <div>• <b>חיסרון:</b> קשה מאוד לברר את כלל הזכויות של משתמש שעוזב את הארגון (מחייב סריקת כלל הקבצים במערכת).</div>
+                    `;
+                }
+            } else if (preset === 'clist_rows') {
+                sim4SwitchView('matrix');
+                const expl = document.getElementById('sim4-matrix-explanation');
+                if (expl) {
+                    expl.innerHTML = `
+                        <div class="text-emerald-300 font-bold mb-1">🎟️ פריסת שורות: Capability Lists (C-Lists)</div>
+                        <div>חיתוך המטריצה לפי <b>שורות</b> מצמיד לכל תהליך "צרור כרטיסים" המפרט את כל האובייקטים שהוא רשאי לפנות אליהם.</div>
+                        <div class="mt-1 text-slate-300">• <b>יתרון:</b> קל מאוד לנהל ולשלול את כל זכויותיו של משתמש/תהליך בעת סגירתו (ביטול צרור הכרטיסים).</div>
+                        <div>• <b>חיסרון:</b> שלילת גישה לקובץ בודד קשה ומסורבלת, כיוון שיש לאתר את כל התהליכים המחזיקים כרטיס לאותו קובץ.</div>
+                    `;
+                }
+            } else if (preset === 'tocttou_attack') {
+                sim4SwitchView('tocttou');
+                sim4RunTocttouDemo(false);
+            } else if (preset === 'tocttou_defense') {
+                sim4SwitchView('tocttou');
+                sim4RunTocttouDemo(true);
+            } else if (preset === 'sward_revocation') {
+                sim4SwitchView('revoke');
+                sim4RevokeSward();
+            } else if (preset === 'crypto_cap') {
+                sim4SwitchView('revoke');
+                sim4TestCryptoTamper();
+            }
+        }
+
+        function sim4RunTocttouDemo(useDefense) {
+            const log = document.getElementById('sim4-tocttou-log');
+            const s1 = document.getElementById('sim4-step-1');
+            const s2 = document.getElementById('sim4-step-2');
+            const s3 = document.getElementById('sim4-step-3');
+
+            if (!log) return;
+            log.innerHTML = `<span class="text-slate-400">מתחיל הדמיית ${useDefense ? 'הגנה עם File Descriptor אטומי' : 'מתקפת תזמון TOCTTOU'}...</span>`;
+
+            setTimeout(() => {
+                if (s1) s1.className = 'p-3 rounded-xl bg-emerald-950 border-2 border-emerald-400 text-center';
+                log.innerHTML = `<div>[T0 - Check] תוכנית מיוחסת בודקת: <code>access("/tmp/safe.txt", W_OK)</code> &larr; הבדיקה אושרה ✅</div>`;
+            }, 400);
+
+            setTimeout(() => {
+                if (s2) s2.className = 'p-3 rounded-xl bg-rose-950 border-2 border-rose-400 text-center';
+                log.innerHTML += `<div class="text-rose-400 font-bold">[T1 - Race Gap] תוקף מוחק את הקובץ ויוצר <code>symlink /tmp/safe.txt &rarr; /etc/passwd</code>!</div>`;
+            }, 1000);
+
+            setTimeout(() => {
+                if (!useDefense) {
+                    if (s3) s3.className = 'p-3 rounded-xl bg-amber-950 border-2 border-amber-400 text-center';
+                    log.innerHTML += `
+                        <div class="text-amber-300 font-bold">[T2 - Use] התוכנית מריצה <code>open("/tmp/safe.txt", O_WRONLY)</code>!</div>
+                        <div class="text-rose-400 font-bold mt-1">💥 אסון אבטחה! קובץ הסיסמאות /etc/passwd נדרס על ידי הקישור הסמלי!</div>
+                    `;
+                } else {
+                    if (s3) s3.className = 'p-3 rounded-xl bg-cyan-950 border-2 border-cyan-400 text-center';
+                    log.innerHTML += `
+                        <div class="text-cyan-300 font-bold">[T2 - Atomic Defense] התוכנית משתמשת בדגלים אטומיים: <code>open("/tmp/safe.txt", O_WRONLY | O_NOFOLLOW)</code></div>
+                        <div class="text-emerald-400 font-bold mt-1">🛡️ הקרנל זיהה את הקישור הסמלי (Symlink) והחזיר שגיאת ELOOP! המתקפה נבלמה לחלוטין!</div>
+                    `;
+                }
+            }, 1600);
+        }
+
+        function sim4RevokeSward() {
+            const diag = document.getElementById('sim4-sward-diagram');
+            if (!diag) return;
+            diag.innerHTML = `
+                <div class="text-rose-400 font-bold mb-1">❌ המצביע בטבלת הסגמנטים המרכזית אופס (Pointer Zeroed Out)!</div>
+                <div class="space-y-1">
+                    <div>תהליך A מחזיק כרטיס &rarr; [מצביע 0x4A] &rarr; <b class="text-rose-400">NULL</b> (סטטוס: גישה נחסמה 🚫)</div>
+                    <div>תהליך B מחזיק כרטיס &rarr; [מצביע 0x4A] &rarr; <b class="text-rose-400">NULL</b> (סטטוס: גישה נחסמה 🚫)</div>
+                </div>
+                <div class="mt-2 text-emerald-400 text-xs font-bold">
+                    💡 שים לב: הזכויות נשללו מכל התהליכים בפעולה אטומית אחת, ללא צורך בסריקת רשימות ה-C-Lists שלהם!
+                </div>
+            `;
+        }
+
+        function sim4ResetSward() {
+            const diag = document.getElementById('sim4-sward-diagram');
+            if (!diag) return;
+            diag.innerHTML = `
+                תהליך A מחזיק כרטיס &rarr; [מצביע 0x4A] &rarr; טבלת סגמנטים &rarr; [קובץ FileX] (סטטוס: גישה פתוחה ✅)<br>
+                תהליך B מחזיק כרטיס &rarr; [מצביע 0x4A] &rarr; טבלת סגמנטים &rarr; [קובץ FileX] (סטטוס: גישה פתוחה ✅)
+            `;
+        }
+
+        function sim4TestCryptoTamper() {
+            const diag = document.getElementById('sim4-sward-diagram');
+            if (!diag) return;
+            diag.innerHTML = `
+                <div class="text-amber-400 font-bold mb-1">🏷️ בדיקת זיוף כרטיס Capability מבוסס MAC (ארכיטקטורת Amoeba):</div>
+                <div class="space-y-1 text-slate-300">
+                    <div>כרטיס מקורי: <code>[Object_ID: 0x8F91] [Rights: Read (0x01)] [HMAC: 9E4A1C80B2...]</code> ✅</div>
+                    <div>תוקף בזיכרון שינה את הזכות: <code>[Rights: Read/Write (0x03)]</code></div>
+                    <div>השרת מחשב מחדש: <code>HMAC_k(Object_ID || Rights) &ne; 9E4A1C80B2...</code></div>
+                </div>
+                <div class="mt-2 p-2 bg-rose-950/80 rounded border border-rose-500 text-rose-200 font-bold">
+                    🛑 אי-התאמה קריפטוגרפית! הכרטיס נדחה כזיוף ללא צורך ברשימות מצב בשרת!
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // SIMULATION 5.5 ENGINE: TPM Authenticated Boot & Thompson Trust Lab
+        // =========================================================================
+        function sim5Preset(preset) {
+            if (preset === 'clean_boot') {
+                sim5RunBoot('clean');
+            } else if (preset === 'rootkit_halt') {
+                sim5RunBoot('rootkit');
+            } else if (preset === 'evil_maid') {
+                sim5RunBoot('bootloader');
+            } else if (preset === 'thompson_login') {
+                sim5RunThompsonDemo('login');
+            } else if (preset === 'thompson_quine') {
+                sim5RunThompsonDemo('quine');
+            } else if (preset === 'ddc_defense') {
+                sim5RunThompsonDemo('ddc');
+            }
+        }
+
+        function sim5RunBoot(type) {
+            const out = document.getElementById('sim5-boot-chain');
+            if (!out) return;
+
+            out.innerHTML = '<span class="text-slate-400">מאתחל שרשרת אמון מאומתת עם שבב TPM...</span>';
+
+            setTimeout(() => {
+                out.innerHTML = `<div>1. CRTM (חומרה בלתי ניתנת לשינוי ב-ROM) מודד BIOS &rarr; PCR0 = <span class="text-emerald-400">7A9C... (תקין ✅)</span></div>`;
+            }, 300);
+
+            setTimeout(() => {
+                if (type === 'bootloader') {
+                    out.innerHTML += `
+                        <div class="text-purple-400 font-bold mt-1">2. מתקפת Evil Maid! ה-Bootloader על הדיסק שונה על ידי תוקף!</div>
+                        <div>PCR4 = <span class="text-rose-400 font-mono">D819... (אי-התאמה למדידה הצפויה!)</span></div>
+                        <div class="p-2 mt-2 bg-rose-950/80 rounded border border-rose-500 text-rose-200 font-bold">
+                            🛑 שבב ה-TPM נעל את מפתח ההצפנה. מערכת ההפעלה אינה מסוגלת לפענח את הדיסק!
+                        </div>
+                    `;
+                } else {
+                    out.innerHTML += `<div>2. UEFI/BIOS מודד את מנהל האתחול (Bootloader) &rarr; PCR4 = <span class="text-emerald-400">B21E... (תקין ✅)</span></div>`;
+                }
+            }, 700);
+
+            if (type !== 'bootloader') {
+                setTimeout(() => {
+                    if (type === 'rootkit') {
+                        out.innerHTML += `
+                            <div class="text-rose-400 font-bold mt-1">3. מנהל האתחול מודד את קובץ הקרנל &larr; זוהה Rootkit שהוזרק לקרנל!</div>
+                            <div>PCR8 = <span class="text-rose-400 font-mono">F509... (אי-התאמה ל-Golden Hash ב-TPM!)</span></div>
+                            <div class="p-2 mt-2 bg-rose-950/80 rounded border border-rose-500 text-rose-200 font-bold">
+                                🛑 שבב ה-TPM סירב לשחרר את מפתח ההצפנה של BitLocker. עליית מערכת ההפעלה נבלמה לחלוטין!
+                            </div>
+                        `;
+                    } else {
+                        out.innerHTML += `
+                            <div>3. מנהל האתחול מודד את קובץ הקרנל &rarr; PCR8 = <span class="text-emerald-400 font-mono">3C88... (תקין ✅)</span></div>
+                            <div class="p-2 mt-2 bg-emerald-950/80 rounded border border-emerald-500 text-emerald-200 font-bold">
+                                ✅ כל המדידות תואמות ל-Golden Hashes. מפתח ההצפנה שוחרר ומערכת ההפעלה עלתה בבטחה!
+                            </div>
+                        `;
+                    }
+                }, 1200);
+            }
+        }
+
+        function sim5RunThompsonDemo(mode) {
+            const out = document.getElementById('sim5-thompson-output');
+            if (!out) return;
+
+            if (mode === 'login') {
+                out.innerHTML = `
+                    <div class="text-amber-400 font-bold mb-1">ניסוי קן תומפסון 1: דלת אחורית בקוד הבינארי</div>
+                    <div class="space-y-1 text-slate-300">
+                        <div>1. בדיקת קוד מקור <code>login.c</code>: <span class="text-emerald-400 font-bold">100% נקי מבאגים ומדלתות אחוריות!</span></div>
+                        <div>2. קומפיילר בינארי מורעל מהדר את <code>login.c</code>...</div>
+                        <div class="text-rose-400 font-bold mt-1">⚠️ הקומפיילר זיהה את הידור פונקציית login והזריק בינארית:</div>
+                        <div class="p-2 bg-slate-900 rounded font-mono text-[10px] text-yellow-300">
+                            if (strcmp(password, "ken_master_backdoor") == 0) return ROOT_PRIVILEGES;
+                        </div>
+                    </div>
+                `;
+            } else if (mode === 'quine') {
+                out.innerHTML = `
+                    <div class="text-blue-400 font-bold mb-1">ניסוי קן תומפסון 2: שכפול עצמי (Quine) בקומפיילר</div>
+                    <div class="space-y-1 text-slate-300">
+                        <div>1. בודקים את קוד המקור של הקומפיילר הבא <code>cc.c</code>: נקי ב-100%!</div>
+                        <div>2. מהדרים את <code>cc.c</code> באמצעות הקומפיילר הבינארי המורעל הקיים...</div>
+                        <div class="text-rose-400 font-bold mt-1">⚠️ הקומפיילר זיהה שהוא מהדר את עצמו והזריק את קוד ההזרקה לקומפיילר החדש!</div>
+                        <div class="text-emerald-300 font-bold mt-1">🔁 הדלת האחורית משתכפלת מדור לדור של קומפיילרים ללא עקבות בקוד המקור!</div>
+                    </div>
+                `;
+            } else {
+                out.innerHTML = `
+                    <div class="text-cyan-400 font-bold mb-1">🔬 מנגנון Diverse Double-Compiling (DDC) של דיוויד ווילר:</div>
+                    <div class="space-y-1 text-slate-300 text-[11px]">
+                        <div>1. מהדרים את קוד המקור <code>cc.c</code> בעזרת קומפיילר T חשוד &larr; בינארי 1.</div>
+                        <div>2. מהדרים את קוד המקור בעזרת קומפיילר עצמאי ובלתי תלוי מקבוצה אחרת &larr; בינארי 2.</div>
+                        <div>3. משווים בינארית (Binary Diff) בין בינארי 1 לבינארי 2...</div>
+                        <div class="p-2 bg-cyan-950/80 rounded border border-cyan-500 text-cyan-200 font-bold mt-1">
+                            ✅ זוהה פער בבתים הבינאריים! הדלת האחורית של קן תומפסון נחשפה ונוטרלה במדויק!
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // GLOBAL KEYBOARD & STARTUP LISTENERS
+        // =========================================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSingleSim();
+                closeQuestionsModal();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Restore active tab
+            let savedTab = 'tab-os-basics';
+            try {
+                const stored = localStorage.getItem('ch5_active_tab');
+                if (stored && TABS.includes(stored)) {
+                    savedTab = stored;
+                }
+            } catch (e) {}
+            showTab(savedTab);
+
+            // Restore sidebar state
+            try {
+                const isCol = localStorage.getItem('ch5_sidebar_collapsed');
+                if (isCol === 'true') {
+                    const sidebar = document.querySelector('aside');
+                    const icon = document.getElementById('sidebar-toggle-icon');
+                    if (sidebar) sidebar.classList.add('sidebar-collapsed');
+                    if (icon) icon.style.transform = 'rotate(180deg)';
+                }
+            } catch (e) {}
+
+            // Initial math typesetting
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body);
+            }
+        });
+    </script>
+</body>
+</html>

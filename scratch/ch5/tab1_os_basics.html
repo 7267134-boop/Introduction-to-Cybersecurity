@@ -1,0 +1,742 @@
+            <!-- ========================================================================= -->
+            <!-- TAB 1: 5.1 מנגנוני הגנת יסוד ב-OS                                          -->
+            <!-- ========================================================================= -->
+            <section id="tab-os-basics" class="tab-content active animate-fade-in">
+                <div class="content-wrapper bg-white p-8 lg:p-10 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    
+                    <!-- Header -->
+                    <header class="mb-8 border-b border-slate-200 pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-600 mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 py-1 px-3 rounded-full">פרק 5 • סעיף 5.1</span>
+                            <span>ארכיטקטורת חומרה ומערכת הפעלה</span>
+                        </div>
+                        <h2 class="text-3xl lg:text-4xl font-black text-slate-800 tracking-tight mb-2">מנגנוני הגנת יסוד במערכת ההפעלה (OS Protection Mechanisms)</h2>
+                        <p class="text-slate-600 text-base lg:text-lg">הגנת זיכרון היסטורית ומודרנית (דפים מול סגמנטים), מצבי עבודה (User מול Kernel), פקודות מוגנות, והגנה על התקני קלט/פלט וקבצים.</p>
+                    </header>
+
+                    <!-- NARRATIVE CONNECTION: FROM CHAPTER 4 TO CHAPTER 5 -->
+                    <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 border-r-4 border-emerald-400 p-6 rounded-2xl text-white shadow-md mb-8">
+                        <h3 class="text-xl font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                            <span>🗺️</span> הגשר הפדגוגי: ממודלים מופשטים לאכיפה פיזית בחומרה
+                        </h3>
+                        <p class="text-slate-200 text-sm leading-relaxed mb-3">
+                            בפרק 4 ניסחנו את מודלי בקרת הגישה הלוגיים – ממטריצת הגישה ו-DAC ועד מודלים צבאיים מתמטיים כמו בל-לפדולה וביבא. אך מודל לוגי הוא רק שרטוט תיאורטי על הנייר.
+                        </p>
+                        <p class="text-slate-200 text-sm leading-relaxed">
+                            מי במציאות עומד בין תהליך תוכנה הרץ במחשב לבין הזיכרון הפיזי, הדיסק והרשת, ומוודא שאיש אינו עובר על הכללים? <strong>המעבד (CPU) ומערכת ההפעלה (OS) הפועלים בסנכרון הדוק!</strong>
+                            אם מערכת ההפעלה אינה מסוגלת לבודד את מרחבי הזיכרון, או אם תהליך יכול להריץ פקודות מעבד בלתי מבוקרות – כל חוקי האבטחה מתמוטטים ברגע. כאן נגלה כיצד נבנות החומות הפיזיות של עולם המחשוב.
+                        </p>
+                    </div>
+
+                    <!-- GUIDING PRINCIPLE & MENTAL MODEL BANNER -->
+                    <div class="concept-box relative bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-50 border-2 border-emerald-300 rounded-3xl p-7 shadow-sm mb-10 overflow-hidden">
+                        <button onclick="openSingleSim('sim-wrapper-5-1', 'מעבדת הגנת זיכרון וטבעות הרצה')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדת סימולציה אינטראקטיבית">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-950">מודל מנטלי ועיקרון מנחה: מתח ההפרדה והשיתוף (Separation vs. Sharing)</h3>
+                        </div>
+
+                        <p class="text-slate-800 text-sm lg:text-base leading-relaxed mb-4">
+                            <strong>חוק הברזל:</strong> מערכת הפעלה מודרנית ניצבת בפני סתירה מובנית: מחד גיסא, אנו דורשים <strong>הפרדה מוחלטת (Separation)</strong> בין משתמשים ובין תהליכים כדי למנוע זליגת מידע ושיבוש הדדי; מאידך גיסא, אנו מעוניינים ב<strong>שיתוף יעיל (Sharing)</strong> של קוד ספריות, עורכים ונתונים ציבוריים. פתרון המתח הזה נשען על ארכיטקטורת חומרה מבוקרת.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-medium">
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">🏰 בידוד זיכרון</span>
+                                אף תהליך אינו רשאי לקרוא או לשנות תא זיכרון שאינו שייך לו ללא היתר מפורש.
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">🚪 שער כניסה יחיד (SVC)</span>
+                                מעבר למצב מיוחס נעשה אך ורק דרך פסיקה מבוקרת בנקודת כניסה ידועה ומוגנת.
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">🔄 תלות הדדית</span>
+                                פגיעה בהגנת הזיכרון מאפשרת פריצה להגנת התהליכים – ולהיפך.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THREE SECURITY CATEGORIES IN OPERATING SYSTEMS -->
+                    <div class="mb-10 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xl">🛡️</span>
+                            <h4 class="text-lg font-black text-slate-900">שלוש קטגוריות ההגנה המרכזיות במערכת הפעלה</h4>
+                        </div>
+                        <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                            במערכת הפעלה ניתן לחלק את הגנות האבטחה לשלוש קטגוריות יסוד: <strong>1. הגנה על חשבון המשתמש</strong>, <strong>2. הגנה מהתקפות אינטרנט</strong>, ו-<strong>3. הגנה מפני התקפת גלישת חוצץ (Buffer Overflow)</strong>:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1.5 text-sm">1. הגנה על חשבון המשתמש (User Account Protection)</span>
+                                <p class="text-slate-700 leading-relaxed">
+                                    בקרת כניסה (Login), מנגנוני אימות זהות (Authentication), ובקרת גישה שיקול-דעתית (DAC) המגדירה אילו קבצים ומשאבים מותר לכל משתמש לקרוא, לכתוב או להריץ.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-50/80 border border-blue-200">
+                                <span class="font-bold text-blue-900 block mb-1.5 text-sm">2. הגנה מהתקפות אינטרנט (Network & Internet Attacks Protection)</span>
+                                <p class="text-slate-700 leading-relaxed">
+                                    חומות אש (Firewalls), בידוד שירותי רשת, סינון פורטים והגנה מפני חדירות זדוניות המגיעות מתווך הרשת החיצוני.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200">
+                                <span class="font-bold text-amber-900 block mb-1.5 text-sm">3. הגנה מפני התקפות גלישת חוצץ (Buffer Overflow Protection)</span>
+                                <p class="text-slate-700 leading-relaxed">
+                                    מניעת שיבוש מחסנית הקריאות ודריסת כתובות חזרה על ידי קוד זדוני (נושא מהותי ומרתק שנצלול לעומקו בפרק 6 הבא).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 1: MEMORY PROTECTION HISTORY -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">1</span>
+                            <h3 class="text-2xl font-black text-slate-800">התפתחות הגנת הזיכרון: מאוגרי גבול ועד מפתחות הגנה</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            הזיכרון הראשי (RAM) הוא המשאב הרגיש והראשוני ביותר הדורש הגנה. תהליך אחד אינו רשאי לגשת לנתוני תהליך אחר, ותהליך משתמש לעולם אינו רשאי לפגוע בזיכרון מערכת ההפעלה – שכן שם מאוחסנת <strong>טבלת התהליכים</strong>, ופגיעה בה תמוטט את המחשב כולו. לאורך ההיסטוריה פותחו מספר מנגנונים מרכזיים להגנת הזיכרון:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- Base & Limit Registers -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="flex items-center gap-2 mb-2 font-bold text-slate-900">
+                                    <span class="text-lg">📏</span> אוגרי בסיס וגבול (Base & Bound Registers)
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                                    ההגנה הפשוטה וההיסטורית ביותר (כפי שיושמה במחשבי Intel מסדרת 808X). המעבד מחזיק שני אוגרים מיוחדים: אוגר בסיס (כתובת התחלתית בזיכרון) ואוגר גבול (אורך התחום המותר). כל פנייה לזיכרון נבדקת בחומרה ונחסמת אם היא חורגת מגבולות אלו.
+                                </p>
+                                <div class="p-2.5 bg-emerald-50 rounded-lg text-emerald-900 text-xs font-semibold border border-emerald-200">
+                                    📌 הפרדת סגמנטים ב-808X: הוגדרו מקטעים נפרדים של 64K לקוד ולנתונים, כך שגלישת מערך נתונים לא יכלה לפגוע בקוד התוכנית.
+                                </div>
+                            </div>
+
+                            <!-- Protection Keys / Fence in IBM-360 -->
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="flex items-center gap-2 mb-2 font-bold text-slate-900">
+                                    <span class="text-lg">🔑</span> מפתחות הגנה (Protection Keys / Fence) ב-IBM-360
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                                    בארכיטקטורת IBM-360 הזיכרון חולק לאזורים קבועים של 2K או 4K, ולכל אזור הוצמד <strong>מפתח הגנה בן 4 ביטים</strong> (16 מפתחות שונים בסך הכל). תוכנית הורשתה לגשת אך ורק לאזורי זיכרון בעלי מפתח זהה למפתח שהוקצה לה במילה PSW.
+                                </p>
+                                <div class="p-2.5 bg-amber-50 rounded-lg text-amber-900 text-xs font-semibold border border-amber-200">
+                                    ⚠️ חריג מפתח 0: תוכנית הרצה עם מפתח 0 (מערכת ההפעלה) יכלה לקרוא ולכתוב לכל תא זיכרון במחשב. מגבלת המודל הייתה השימוש ב-16 מפתחות בלבד.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL AID 1.1: HARDWARE MEMORY PROTECTION SCHEMATIC -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-indigo-900/10 via-purple-900/5 to-teal-900/10 border-2 border-indigo-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-indigo-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">📐</span>
+                                    <h4 class="text-base lg:text-lg font-black text-indigo-950">תרשים השוואתי: ארכיטקטורות הגנת זיכרון בחומרה</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full font-bold border border-indigo-300">אביזר גרפי 5.1א</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                השוואה חזותית צבעונית בין שלושת המודלים ההיסטוריים של הגנת זיכרון ברמת החומרה: אוגרי גבול, מפתחות הגנה ב-IBM-360, ומחיצת ה-Fence.
+                            </p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <!-- Model A: Base & Bound -->
+                                <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-black text-xs text-indigo-900">1. אוגרי בסיס וגבול (Base & Limit)</span>
+                                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-mono font-bold">Intel 808X</span>
+                                        </div>
+                                        <div class="my-3 flex justify-center">
+                                            <svg viewBox="0 0 240 160" class="w-full h-auto max-w-[220px]">
+                                                <!-- CPU Address -->
+                                                <rect x="10" y="20" width="60" height="35" rx="6" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+                                                <text x="40" y="38" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="sans-serif" font-weight="bold">Logical Addr</text>
+                                                <text x="40" y="50" text-anchor="middle" fill="#DBEAFE" font-size="9" font-family="monospace">0x1500</text>
+                                                
+                                                <!-- Comparator -->
+                                                <path d="M 70 37 L 110 37" stroke="#64748B" stroke-width="2"/>
+                                                <polygon points="120,20 145,37 120,55 95,37" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+                                                <text x="120" y="41" text-anchor="middle" fill="#854D0E" font-size="10" font-weight="bold">&lt; Limit?</text>
+                                                
+                                                <!-- Pass to Base Adder -->
+                                                <path d="M 145 37 L 175 37" stroke="#10B981" stroke-width="2"/>
+                                                <circle cx="190" cy="37" r="14" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+                                                <text x="190" y="42" text-anchor="middle" fill="#047857" font-size="16" font-weight="bold">+</text>
+                                                
+                                                <!-- Base Register -->
+                                                <rect x="165" y="75" width="50" height="25" rx="4" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+                                                <text x="190" y="91" text-anchor="middle" fill="#334155" font-size="8" font-weight="bold">Base (0x2000)</text>
+                                                <path d="M 190 75 L 190 51" stroke="#64748B" stroke-width="2"/>
+                                                
+                                                <!-- Output Physical -->
+                                                <path d="M 204 37 L 230 37" stroke="#059669" stroke-width="2"/>
+                                                <text x="217" y="28" text-anchor="middle" fill="#059669" font-size="8" font-weight="bold">RAM</text>
+                                                
+                                                <!-- Trap Branch -->
+                                                <path d="M 120 55 L 120 110" stroke="#EF4444" stroke-width="2" stroke-dasharray="3"/>
+                                                <rect x="85" y="110" width="70" height="28" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                                                <text x="120" y="125" text-anchor="middle" fill="#991B1B" font-size="8" font-weight="bold">Trap / Violation</text>
+                                                <text x="120" y="134" text-anchor="middle" fill="#B91C1C" font-size="7">הפרת גבול עליון</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 mt-2">
+                                        <strong>עיקרון פעולה:</strong> בדיקה חומרתית פשוטה ומהירה באמצעות שני אוגרים. הכתובת הלוגית מוזזת בבסיס ונחסמת אם היא גדולה מהגבול.
+                                    </div>
+                                </div>
+
+                                <!-- Model B: IBM-360 Protection Keys -->
+                                <div class="bg-white rounded-2xl p-4 border border-purple-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-black text-xs text-purple-900">2. מפתחות הגנה (IBM-360 Keys)</span>
+                                            <span class="text-[10px] bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-mono font-bold">4-Bit Keys</span>
+                                        </div>
+                                        <div class="my-3 flex justify-center">
+                                            <svg viewBox="0 0 240 160" class="w-full h-auto max-w-[220px]">
+                                                <!-- PSW Key -->
+                                                <rect x="15" y="15" width="90" height="36" rx="6" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2"/>
+                                                <text x="60" y="32" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">PSW Register</text>
+                                                <text x="60" y="44" text-anchor="middle" fill="#EDE9FE" font-size="8" font-family="monospace">Protection Key: 5</text>
+                                                
+                                                <!-- Storage Key in RAM Block -->
+                                                <rect x="135" y="15" width="90" height="36" rx="6" fill="#06B6D4" stroke="#0891B2" stroke-width="2"/>
+                                                <text x="180" y="32" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">Memory 2K Block</text>
+                                                <text x="180" y="44" text-anchor="middle" fill="#CFFAFE" font-size="8" font-family="monospace">Storage Key: 5</text>
+                                                
+                                                <!-- Comparator Diamond -->
+                                                <path d="M 60 51 L 60 85 L 100 85" stroke="#6D28D9" stroke-width="2"/>
+                                                <path d="M 180 51 L 180 85 L 140 85" stroke="#0891B2" stroke-width="2"/>
+                                                
+                                                <polygon points="120,70 140,85 120,100 100,85" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+                                                <text x="120" y="89" text-anchor="middle" fill="#854D0E" font-size="11" font-weight="bold">== ?</text>
+                                                
+                                                <text x="120" y="62" text-anchor="middle" fill="#9333EA" font-size="8" font-weight="bold">או PSW Key == 0</text>
+                                                
+                                                <!-- Result Pass -->
+                                                <path d="M 140 85 L 175 85 L 175 115" stroke="#10B981" stroke-width="2"/>
+                                                <rect x="140" y="115" width="70" height="28" rx="6" fill="#D1FAE5" stroke="#059669" stroke-width="1.5"/>
+                                                <text x="175" y="130" text-anchor="middle" fill="#065F46" font-size="9" font-weight="bold">אישור גישה ✓</text>
+                                                <text x="175" y="139" text-anchor="middle" fill="#047857" font-size="8">התאמת מפתחות</text>
+                                                
+                                                <!-- Result Block -->
+                                                <path d="M 100 85 L 65 85 L 65 115" stroke="#EF4444" stroke-width="2"/>
+                                                <rect x="30" y="115" width="70" height="28" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                                                <text x="65" y="130" text-anchor="middle" fill="#991B1B" font-size="9" font-weight="bold">פסיקת הגנה ✗</text>
+                                                <text x="65" y="139" text-anchor="middle" fill="#B91C1C" font-size="8">אי-התאמה במפתח</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 mt-2">
+                                        <strong>עיקרון פעולה:</strong> לכל מסגרת זיכרון מוצמד מפתח בן 4 ביטים (16 מפתחות). מפתח 0 מאפשר גישת-על לכל הזיכרון (Master Key).
+                                    </div>
+                                </div>
+
+                                <!-- Model C: Fixed Fence Register -->
+                                <div class="bg-white rounded-2xl p-4 border border-teal-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="font-black text-xs text-teal-900">3. מחיצת הגנה (Fence Register)</span>
+                                            <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded font-mono font-bold">Boundary Fence</span>
+                                        </div>
+                                        <div class="my-3 flex justify-center">
+                                            <svg viewBox="0 0 240 160" class="w-full h-auto max-w-[220px]">
+                                                <!-- RAM Column -->
+                                                <rect x="40" y="15" width="70" height="130" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+                                                
+                                                <!-- OS Zone (Bottom) -->
+                                                <rect x="42" y="90" width="66" height="53" rx="0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+                                                <text x="75" y="115" text-anchor="middle" fill="#991B1B" font-size="9" font-weight="bold">מערכת הפעלה</text>
+                                                <text x="75" y="127" text-anchor="middle" fill="#B91C1C" font-size="8">(OS Kernel Space)</text>
+                                                
+                                                <!-- Fence Line -->
+                                                <line x1="30" y1="90" x2="120" y2="90" stroke="#DC2626" stroke-width="3" stroke-dasharray="4"/>
+                                                <polygon points="120,90 128,86 128,94" fill="#DC2626"/>
+                                                <text x="160" y="93" fill="#DC2626" font-size="9" font-weight="bold">Fence Addr</text>
+                                                
+                                                <!-- User Zone (Top) -->
+                                                <rect x="42" y="17" width="66" height="71" rx="0" fill="#E0F2FE" stroke="#0284C7" stroke-width="1"/>
+                                                <text x="75" y="45" text-anchor="middle" fill="#0369A1" font-size="9" font-weight="bold">תהליך משתמש</text>
+                                                <text x="75" y="57" text-anchor="middle" fill="#0284C7" font-size="8">(User Space)</text>
+                                                
+                                                <!-- Access checks -->
+                                                <path d="M 160 40 L 115 40" stroke="#0284C7" stroke-width="2"/>
+                                                <text x="175" y="43" fill="#0284C7" font-size="8" font-weight="bold">פנייה מעל הגדר ✓</text>
+                                                
+                                                <path d="M 160 120 L 115 120" stroke="#DC2626" stroke-width="2"/>
+                                                <text x="175" y="123" fill="#DC2626" font-size="8" font-weight="bold">פנייה מתחת לגדר ✗</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 mt-2">
+                                        <strong>עיקרון פעולה:</strong> קו מפריד חד-כיווני בחומרה. תוכנית משתמש מורשית לפנות אך ורק לכתובות הגבוהות מכתובת ה-Fence, המגינה על זיכרון הקרנל.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-100 p-4 rounded-xl text-slate-700 text-xs leading-relaxed border border-slate-300">
+                            <strong>תיוג זיכרון (Tagged Architecture):</strong> בהמשך הוצע מודל שבו לכל מילת זיכרון מוצמדים ביטי תיוג חומרתיים המגדירים את הרשאותיה (קריאה, כתיבה, או היותה מצביע מוגן). מודל זה מספק הגנה עדינה ברמת המילה הבודדת, אך התקורה החומרתית והביצועית הגבוהה הגבילה את הטמעתו למחשבים בודדים בלבד.
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 2: PAGING VS SEGMENTATION -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">2</span>
+                            <h3 class="text-2xl font-black text-slate-800">הגנה בזיכרון וירטואלי: דפים (Paging) מול סגמנטים (Segmentation)</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            עם המעבר לזיכרון וירטואלי, מנגנון הגנת הזיכרון הפך לחלק מובנה מתרגום הכתובות. כיום מבחינים בין שתי שיטות עיקריות, המשקפות הבדל עמוק בין יחידות פיזיות ליחידות לוגיות:
+                        </p>
+
+                        <!-- Comparison Table -->
+                        <div class="overflow-x-auto mb-6">
+                            <table class="w-full text-right border-collapse text-xs lg:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white">
+                                        <th class="p-3.5 rounded-tr-xl">מאפיין השוואתי</th>
+                                        <th class="p-3.5">הגנה מבוססת דפים (Paging)</th>
+                                        <th class="p-3.5 rounded-tl-xl">הגנה מבוססת סגמנטים (Segmentation)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 border border-slate-200">
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3.5 font-bold text-slate-900">אופי היחידה</td>
+                                        <td class="p-3.5 text-slate-700">יחידה פיזית קבועה בגודלה (למשל 4KB). אין לה משמעות לוגית למתכנת.</td>
+                                        <td class="p-3.5 text-emerald-900 font-semibold">יחידה לוגית בעלת משמעות (קוד, נתונים, מחסנית, מודול תוכנה). אורך משתנה.</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 hover:bg-slate-50">
+                                        <td class="p-3.5 font-bold text-slate-900">מנגנון ההגנה</td>
+                                        <td class="p-3.5 text-slate-700">ביטי הרשאה (Protection Bits) בטבלת הדפים: קריאה, כתיבה, נוכחות (Present/Absent).</td>
+                                        <td class="p-3.5 text-emerald-900 font-semibold">מתאר סגמנט (Segment Descriptor) הכולל אורך, סוג גישה (Read, Write, Execute), ורמת הגנה.</td>
+                                    </tr>
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3.5 font-bold text-slate-900">שיתוף קוד ונתונים (Sharing)</td>
+                                        <td class="p-3.5 text-rose-800">
+                                            <strong>קשה ומסורבל:</strong> דפים אינם תואמים לגבולות פונקציות. שיתוף דף עשוי לחשוף בטעות נתונים פרטיים השוכנים באותו דף.
+                                        </td>
+                                        <td class="p-3.5 text-emerald-800 font-bold">
+                                            <strong>טבעי ומאובטח:</strong> קל לשתף סגמנט קוד שלם (כגון עורך טקסט משותף) בין תהליכים, בעוד סגמנט הנתונים נשאר פרטי לחלוטין.
+                                        </td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 hover:bg-slate-50">
+                                        <td class="p-3.5 font-bold text-slate-900">פתרון פרגמנטציה</td>
+                                        <td class="p-3.5 text-emerald-800 font-bold">מצוין: אין פרגמנטציה חיצונית כלל; כל מסגרת דף מתאימה לכל דף.</td>
+                                        <td class="p-3.5 text-rose-800">בעייתי: גודל משתנה יוצר פרגמנטציה חיצונית ומקשה על הקצאת זיכרון רציף.</td>
+                                    </tr>
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3.5 font-bold text-slate-900">מימוש מודרני משולב</td>
+                                        <td class="p-3.5 text-slate-700 colspan-2" colspan="2">
+                                            <strong>Paged Segmentation:</strong> מרבית הארכיטקטורות המודרניות מחלקות את מרחב הכתובות לסגמנטים לוגיים, וכל סגמנט מחולק פנימית לדפים קבועים – שילוב מושלם בין יתרונות ההגנה של סגמנטים ליתרונות הניהול של דפים.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- VISUAL AID 1.2: PAGING VS SEGMENTATION ARCHITECTURE -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-cyan-900/10 via-sky-900/5 to-indigo-900/10 border-2 border-cyan-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-cyan-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">🗺️</span>
+                                    <h4 class="text-base lg:text-lg font-black text-slate-900">תרשים ארכיטקטורה: הגנה בדפים (Paging) מול הגנה בסגמנטים (Segmentation)</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-cyan-100 text-cyan-800 rounded-full font-bold border border-cyan-300">אביזר גרפי 5.1ב</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                תרשים השוואתי של מסלול תרגום הכתובת ואכיפת ההגנה בחומרה: חלוקה פיזית עיוורת לדפי 4KB לעומת חלוקה לוגית לפי מקטעי קוד, נתונים ומחסנית.
+                            </p>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- Card A: Paging Model -->
+                                <div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="font-black text-sm text-sky-900 flex items-center gap-1.5">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
+                                                מודל הדפים (Paging Memory Translation)
+                                            </span>
+                                            <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-mono font-bold">4KB Fixed</span>
+                                        </div>
+                                        <div class="my-2 flex justify-center">
+                                            <svg viewBox="0 0 380 200" class="w-full h-auto max-w-[360px]" style="font-family: system-ui, sans-serif;">
+                                                <defs>
+                                                    <linearGradient id="pageGrad" x1="0" y1="0" x2="1" y2="1">
+                                                        <stop offset="0%" stop-color="#0284C7"/>
+                                                        <stop offset="100%" stop-color="#0369A1"/>
+                                                    </linearGradient>
+                                                    <linearGradient id="ptGrad" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stop-color="#F0F9FF"/>
+                                                        <stop offset="100%" stop-color="#E0F2FE"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Virtual Address Box -->
+                                                <rect x="20" y="20" width="130" height="38" rx="6" fill="url(#pageGrad)" stroke="#0369A1" stroke-width="1.5"/>
+                                                <text x="85" y="37" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">Virtual Address</text>
+                                                <line x1="85" y1="20" x2="85" y2="58" stroke="#38BDF8" stroke-dasharray="2"/>
+                                                <text x="52" y="52" text-anchor="middle" fill="#BAE6FD" font-size="8" font-family="monospace">Page # (p)</text>
+                                                <text x="118" y="52" text-anchor="middle" fill="#BAE6FD" font-size="8" font-family="monospace">Offset (d)</text>
+
+                                                <!-- Arrow from Page # to Page Table -->
+                                                <path d="M 52 58 L 52 90 L 80 90" stroke="#0284C7" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+                                                
+                                                <!-- Page Table -->
+                                                <rect x="80" y="70" width="120" height="110" rx="6" fill="url(#ptGrad)" stroke="#0284C7" stroke-width="1.5"/>
+                                                <text x="140" y="85" text-anchor="middle" fill="#0369A1" font-size="10" font-weight="bold">Page Table</text>
+                                                <!-- Rows in Page Table -->
+                                                <rect x="85" y="92" width="110" height="16" fill="#FFFFFF" stroke="#BAE6FD"/>
+                                                <text x="100" y="104" font-size="8" fill="#64748B">p=0</text><text x="140" y="104" font-size="8" fill="#0284C7" font-weight="bold">Frame 7</text><text x="180" y="104" font-size="7" fill="#059669" font-weight="bold">R-W</text>
+                                                <rect x="85" y="110" width="110" height="16" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.5"/>
+                                                <text x="100" y="122" font-size="8" fill="#1E40AF" font-weight="bold">p=1</text><text x="140" y="122" font-size="8" fill="#1E40AF" font-weight="bold">Frame 3</text><text x="180" y="122" font-size="7" fill="#DC2626" font-weight="bold">R-O</text>
+                                                <rect x="85" y="128" width="110" height="16" fill="#FFFFFF" stroke="#BAE6FD"/>
+                                                <text x="100" y="140" font-size="8" fill="#64748B">p=2</text><text x="140" y="140" font-size="8" fill="#64748B">---</text><text x="180" y="140" font-size="7" fill="#94A3B8">Invalid</text>
+                                                <rect x="85" y="146" width="110" height="16" fill="#FFFFFF" stroke="#BAE6FD"/>
+                                                <text x="100" y="158" font-size="8" fill="#64748B">p=3</text><text x="140" y="158" font-size="8" fill="#0284C7" font-weight="bold">Frame 12</text><text x="180" y="158" font-size="7" fill="#059669" font-weight="bold">R-W</text>
+
+                                                <!-- Protection check trap -->
+                                                <path d="M 195 118 L 225 118 L 225 150" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="2" fill="none"/>
+                                                <rect x="200" y="150" width="65" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1"/>
+                                                <text x="232" y="163" text-anchor="middle" fill="#991B1B" font-size="7" font-weight="bold">Page Fault</text>
+                                                <text x="232" y="172" text-anchor="middle" fill="#B91C1C" font-size="6">חריגת הרשאת כתיבה</text>
+
+                                                <!-- Translation to Physical RAM -->
+                                                <path d="M 195 100 L 280 100" stroke="#059669" stroke-width="2" fill="none"/>
+                                                <!-- Offset pass-through -->
+                                                <path d="M 150 37 L 330 37 L 330 85" stroke="#0284C7" stroke-width="1.5" fill="none"/>
+
+                                                <!-- Physical Memory Box -->
+                                                <rect x="280" y="70" width="80" height="110" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+                                                <text x="320" y="85" text-anchor="middle" fill="#065F46" font-size="9" font-weight="bold">Physical RAM</text>
+                                                <rect x="285" y="93" width="70" height="22" rx="3" fill="#A7F3D0" stroke="#059669"/>
+                                                <text x="320" y="107" text-anchor="middle" fill="#065F46" font-size="8" font-weight="bold">Frame 7 (4KB)</text>
+                                                <rect x="285" y="120" width="70" height="22" rx="3" fill="#FFFFFF" stroke="#A7F3D0"/>
+                                                <text x="320" y="134" text-anchor="middle" fill="#64748B" font-size="8">Frame 8</text>
+                                                <rect x="285" y="147" width="70" height="22" rx="3" fill="#FFFFFF" stroke="#A7F3D0"/>
+                                                <text x="320" y="161" text-anchor="middle" fill="#64748B" font-size="8">Frame 9</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 bg-sky-50/70 p-3 rounded-xl border border-sky-200 mt-2">
+                                        <strong>מאפיין מפתח:</strong> גודל אחיד (4KB). ביטי הגנה (Protection Bits) ברמת הדף קובעים R/W. אין התאמה לגבולות פונקציות – שיתוף עלול לחשוף מידע זר באותו דף.
+                                    </div>
+                                </div>
+
+                                <!-- Card B: Segmentation Model -->
+                                <div class="bg-white rounded-2xl p-5 border border-purple-200 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="font-black text-sm text-purple-900 flex items-center gap-1.5">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span>
+                                                מודל הסגמנטים (Segmentation Memory Protection)
+                                            </span>
+                                            <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-mono font-bold">Variable Logical</span>
+                                        </div>
+                                        <div class="my-2 flex justify-center">
+                                            <svg viewBox="0 0 380 200" class="w-full h-auto max-w-[360px]" style="font-family: system-ui, sans-serif;">
+                                                <defs>
+                                                    <linearGradient id="segGrad" x1="0" y1="0" x2="1" y2="1">
+                                                        <stop offset="0%" stop-color="#7C3AED"/>
+                                                        <stop offset="100%" stop-color="#6D28D9"/>
+                                                    </linearGradient>
+                                                    <linearGradient id="stGrad" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stop-color="#FAF5FF"/>
+                                                        <stop offset="100%" stop-color="#F3E8FF"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Virtual Address (Seg, Offset) -->
+                                                <rect x="15" y="20" width="130" height="38" rx="6" fill="url(#segGrad)" stroke="#5B21B6" stroke-width="1.5"/>
+                                                <text x="80" y="37" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">Logical Address</text>
+                                                <line x1="80" y1="20" x2="80" y2="58" stroke="#C4B5FD" stroke-dasharray="2"/>
+                                                <text x="47" y="52" text-anchor="middle" fill="#EDE9FE" font-size="8" font-family="monospace">Seg # (s)</text>
+                                                <text x="112" y="52" text-anchor="middle" fill="#EDE9FE" font-size="8" font-family="monospace">Offset (d)</text>
+
+                                                <!-- Segment Table -->
+                                                <rect x="70" y="72" width="135" height="110" rx="6" fill="url(#stGrad)" stroke="#7C3AED" stroke-width="1.5"/>
+                                                <text x="137" y="87" text-anchor="middle" fill="#6D28D9" font-size="10" font-weight="bold">Segment Table</text>
+                                                
+                                                <!-- Header -->
+                                                <text x="82" y="100" font-size="7" fill="#6B7280" font-weight="bold">Seg</text>
+                                                <text x="110" y="100" font-size="7" fill="#6B7280" font-weight="bold">Base</text>
+                                                <text x="145" y="100" font-size="7" fill="#6B7280" font-weight="bold">Limit</text>
+                                                <text x="180" y="100" font-size="7" fill="#6B7280" font-weight="bold">Perms</text>
+
+                                                <!-- Rows -->
+                                                <rect x="75" y="104" width="125" height="18" fill="#EDE9FE" stroke="#8B5CF6"/>
+                                                <text x="82" y="117" font-size="8" fill="#4C1D95" font-weight="bold">0 (Code)</text>
+                                                <text x="115" y="117" font-size="7" fill="#5B21B6">0x1000</text>
+                                                <text x="150" y="117" font-size="7" fill="#5B21B6">24KB</text>
+                                                <text x="185" y="117" font-size="7" fill="#047857" font-weight="bold">R-X</text>
+
+                                                <rect x="75" y="125" width="125" height="18" fill="#FFFFFF" stroke="#E9D5FF"/>
+                                                <text x="82" y="138" font-size="8" fill="#4C1D95" font-weight="bold">1 (Data)</text>
+                                                <text x="115" y="138" font-size="7" fill="#5B21B6">0x8000</text>
+                                                <text x="150" y="138" font-size="7" fill="#5B21B6">16KB</text>
+                                                <text x="185" y="138" font-size="7" fill="#1D4ED8" font-weight="bold">R-W</text>
+
+                                                <rect x="75" y="146" width="125" height="18" fill="#FFFFFF" stroke="#E9D5FF"/>
+                                                <text x="82" y="159" font-size="8" fill="#4C1D95" font-weight="bold">2 (Stack)</text>
+                                                <text x="115" y="159" font-size="7" fill="#5B21B6">0xF000</text>
+                                                <text x="150" y="159" font-size="7" fill="#5B21B6">8KB</text>
+                                                <text x="185" y="159" font-size="7" fill="#B45309" font-weight="bold">R-W</text>
+
+                                                <!-- Limit Check Diamond -->
+                                                <polygon points="230,30 248,39 230,48 212,39" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+                                                <text x="230" y="42" text-anchor="middle" fill="#854D0E" font-size="7" font-weight="bold">d &lt; Limit?</text>
+                                                <path d="M 145 39 L 212 39" stroke="#7C3AED" stroke-width="1.5"/>
+
+                                                <!-- Adder Circle -->
+                                                <circle cx="270" cy="39" r="10" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.5"/>
+                                                <text x="270" y="43" text-anchor="middle" fill="#5B21B6" font-size="12" font-weight="bold">+</text>
+                                                <path d="M 248 39 L 260 39" stroke="#059669" stroke-width="1.5"/>
+
+                                                <!-- Physical Memory Blocks with Shared Code -->
+                                                <rect x="295" y="20" width="75" height="165" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+                                                <text x="332" y="34" text-anchor="middle" fill="#334155" font-size="8" font-weight="bold">Physical RAM</text>
+                                                
+                                                <rect x="300" y="40" width="65" height="42" rx="3" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+                                                <text x="332" y="55" text-anchor="middle" fill="#4C1D95" font-size="8" font-weight="bold">Shared Code</text>
+                                                <text x="332" y="67" text-anchor="middle" fill="#6D28D9" font-size="7">R-X (Shared)</text>
+
+                                                <rect x="300" y="87" width="65" height="35" rx="3" fill="#DBEAFE" stroke="#2563EB"/>
+                                                <text x="332" y="103" text-anchor="middle" fill="#1E40AF" font-size="8" font-weight="bold">Process 1 Data</text>
+                                                <text x="332" y="114" text-anchor="middle" fill="#3B82F6" font-size="7">R-W (Private)</text>
+
+                                                <rect x="300" y="127" width="65" height="35" rx="3" fill="#FEF3C7" stroke="#D97706"/>
+                                                <text x="332" y="143" text-anchor="middle" fill="#92400E" font-size="8" font-weight="bold">Process 2 Data</text>
+                                                <text x="332" y="154" text-anchor="middle" fill="#B45309" font-size="7">R-W (Private)</text>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 bg-purple-50/70 p-3 rounded-xl border border-purple-200 mt-2">
+                                        <strong>מאפיין מפתח:</strong> גודל משתנה מותאם ליחידות לוגיות (Code, Data, Stack). שיתוף קוד טבעי ומאובטח – שני תהליכים מצביעים לאותו סגמנט קוד, אך בעלי סגמנטי נתונים מבודדים.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Diagram box: Paging entry structure -->
+                        <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200">
+                            <h4 class="font-bold text-emerald-950 text-sm mb-2 flex items-center gap-2">
+                                <span>📋</span> מבנה כניסה טיפוסית בטבלת דפים (Page Table Entry)
+                            </h4>
+                            <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-center text-xs font-mono">
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">מספר מסגרת</span>
+                                    <span class="font-bold text-emerald-800">Page Frame</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">ביט הרשאה</span>
+                                    <span class="font-bold text-blue-800">Protection (R/W)</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">נוכחות בזיכרון</span>
+                                    <span class="font-bold text-slate-800">Present / Absent</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">השתנה בדיסק?</span>
+                                    <span class="font-bold text-amber-800">Modified / Dirty</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">היה שימוש?</span>
+                                    <span class="font-bold text-indigo-800">Referenced</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-300">
+                                    <span class="block text-[10px] text-slate-500 font-sans">מטמון</span>
+                                    <span class="font-bold text-slate-700">Caching</span>
+                                </div>
+                            </div>
+                            <p class="text-slate-600 text-xs mt-3 leading-relaxed">
+                                שדה ה-<strong>Protection</strong> מאפשר להבדיל באופן חד בין הרשאת קריאה בלבד לבין הרשאת כתיבה. פנייה לכתיבה בדף המסומן לקריאה בלבד מפעילה מיד פסיקת הגנה בחומרה (Page Fault / Protection Violation).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 3: PROCESS PROTECTION & PRIVILEGED INSTRUCTIONS -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">3</span>
+                            <h3 class="text-2xl font-black text-slate-800">הגנה על תהליכים ומצבי עבודה (User Mode מול Supervisor Mode)</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            בהגנה על תהליכים אנו עוסקים בשני אתגרים מקבילים:
+                            <strong>א.</strong> הגנה על תהליכי מערכת ההפעלה מפני תהליכי משתמש.
+                            <strong>ב.</strong> הגנה על תהליך משתמש אחד מפני תהליכי משתמשים אחרים.
+                        </p>
+
+                        <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white mb-6">
+                            <h4 class="text-lg font-bold text-cyan-300 mb-2 flex items-center gap-2">
+                                <span>🛡️</span> עקרון מצבי הפעולה (CPU Modes) וטבעות ההגנה (Rings)
+                            </h4>
+                            <p class="text-slate-300 text-xs lg:text-sm leading-relaxed mb-4">
+                                במעבד קיימים לפחות שני מצבי עבודה חומרתיים: <strong>User-mode</strong> (מצב משתמש לא מיוחס) ו-<strong>Kernel-mode / Supervisor-mode</strong> (מצב מפקח מיוחס).
+                                רק במצב Supervisor רשאי המעבד לבצע <strong>פקודות מוגנות (Privileged Instructions)</strong>: פקודות קלט/פלט ישירות, פקודות שינוי מפתחות זיכרון, ופקודות המשנות כתובות רגישות במערכת כגון כתובת מערך הפסיקות (Interrupt Vector).
+                            </p>
+
+                            <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                                <span class="text-yellow-300 font-bold block mb-1">🚪 קריאה מבוקרת (Supervisor Call - SVC / Kernel Trap):</span>
+                                <span class="text-slate-200 text-xs leading-relaxed block">
+                                    כאשר תהליך משתמש זקוק למשאב מערכת (כגון קריאה מקובץ), הוא אינו רשאי לקפוץ עצמאית לקוד הקרנל. במקום זאת, הוא מפעיל קריאת מערכת מבוקרת הנקראת <strong>SVC</strong> או <strong>Kernel-trap</strong>. המעבד עובר חומרתית למצב Supervisor, בודק את חוקיות הפרמטרים, מבצע את הפעולה המוגנת תחת הגברת זכויות מבוקרת (<strong>Controlled Invocation</strong>), ומחזיר את הבקרה למשתמש כשהמעבד שב למצב User-mode!
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL AID 1.3: CPU RINGS & SVC TRAP SEQUENCE -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-violet-950/10 via-purple-900/5 to-slate-900/10 border-2 border-purple-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-purple-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">⚙️</span>
+                                    <h4 class="text-base lg:text-lg font-black text-slate-900">תרשים זרימה: מעגל החיים של קריאת מערכת מבוקרת (SVC) וטבעות ההגנה</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-purple-100 text-purple-800 rounded-full font-bold border border-purple-300">אביזר גרפי 5.1ג</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                המחשה גרפית של שער הכניסה היחיד לקרנל: כיצד מעבד עובר בבטחה מ-User Mode למצב מפקח (Supervisor) ומחזיר את הבקרה ללא פרצת אבטחה.
+                            </p>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                                <!-- Col 1: Concentric Rings SVG (5 cols) -->
+                                <div class="lg:col-span-5 bg-slate-900 rounded-2xl p-5 border border-purple-800/40 shadow-inner flex flex-col items-center">
+                                    <span class="text-xs font-bold text-purple-300 mb-2 self-start">טבעות ההגנה בחומרה (Hierarchical Rings)</span>
+                                    <svg viewBox="0 0 260 220" class="w-full h-auto max-w-[240px]" style="font-family: system-ui, sans-serif;">
+                                        <!-- Ring 3 (Outer) -->
+                                        <circle cx="130" cy="110" r="100" fill="#1E293B" stroke="#60A5FA" stroke-width="2"/>
+                                        <text x="130" y="26" text-anchor="middle" fill="#93C5FD" font-size="9" font-weight="bold">Ring 3: User Space (יישומי משתמש)</text>
+                                        
+                                        <!-- Ring 2 / 1 (Intermediates) -->
+                                        <circle cx="130" cy="110" r="75" fill="#0F172A" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="3"/>
+                                        <text x="130" y="50" text-anchor="middle" fill="#A5B4FC" font-size="8">Ring 1 &amp; 2: Drivers / OS Services</text>
+
+                                        <!-- Ring 0 (Core Kernel) -->
+                                        <circle cx="130" cy="110" r="50" fill="#4C1D95" stroke="#C084FC" stroke-width="2.5"/>
+                                        <text x="130" y="105" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="black">Ring 0</text>
+                                        <text x="130" y="118" text-anchor="middle" fill="#E9D5FF" font-size="8" font-weight="bold">Kernel Mode</text>
+                                        <text x="130" y="129" text-anchor="middle" fill="#DDD6FE" font-size="7">כל הפקודות המוגנות</text>
+
+                                        <!-- Trap Gateway Arrow -->
+                                        <path d="M 130 185 L 130 162" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                                        <polygon points="130,157 125,165 135,165" fill="#F59E0B"/>
+                                        <rect x="90" y="188" width="80" height="20" rx="4" fill="#FEF3C7" stroke="#F59E0B"/>
+                                        <text x="130" y="201" text-anchor="middle" fill="#78350F" font-size="8" font-weight="bold">שער SVC / Trap</text>
+                                    </svg>
+                                    <span class="text-[10px] text-purple-300/80 text-center mt-2">מעבר מ-Ring 3 ל-Ring 0 מבוצע פיזית במעבד אך ורק דרך וקטור פסיקה ייעודי</span>
+                                </div>
+
+                                <!-- Col 2: 5-Step Trap Lifecycle Flow (7 cols) -->
+                                <div class="lg:col-span-7 space-y-2.5">
+                                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white border-r-4 border-blue-500 shadow-xs">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                                        <div class="text-xs">
+                                            <strong class="text-slate-900 block">קוד תהליך ב-User Mode (Ring 3)</strong>
+                                            <span class="text-slate-600">התוכנית מציבה ארגומנטים ברגיסטרים ומבקשת לקרוא מקובץ בדיסק (I/O).</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white border-r-4 border-amber-500 shadow-xs">
+                                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                                        <div class="text-xs">
+                                            <strong class="text-slate-900 block">הפעלת פקודת SVC / Kernel Trap</strong>
+                                            <span class="text-slate-600">הוראת תוכנה מיוחדת מייצרת פסיקה יזומה; החומרה שומרת את מצב האוגרים בזיכרון המשתמש.</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white border-r-4 border-purple-600 shadow-xs">
+                                        <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                                        <div class="text-xs">
+                                            <strong class="text-slate-900 block">החלפת מצב חומרתית וקפיצה למערך הפסיקות</strong>
+                                            <span class="text-slate-600">המעבד מעדכן את ביט המצב ל-Supervisor (Ring 0) וקופץ לכתובת הקבועה ב-<strong>Interrupt Vector</strong> המוגן.</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white border-r-4 border-emerald-500 shadow-xs">
+                                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">4</span>
+                                        <div class="text-xs">
+                                            <strong class="text-slate-900 block">ביצוע מבוקר בקרנל (Controlled Invocation)</strong>
+                                            <span class="text-slate-600">מערכת ההפעלה מאמתת את הפרמטרים, בודקת הרשאות בטבלת הקבצים, ומבצעת פקודת I/O מוגנת.</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 p-3 rounded-xl bg-white border-r-4 border-sky-500 shadow-xs">
+                                        <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-xs shrink-0">5</span>
+                                        <div class="text-xs">
+                                            <strong class="text-slate-900 block">חזרה ונסיגה מיידית ל-User Mode</strong>
+                                            <span class="text-slate-600">הוראת חזרה מפקחת משחזרת את מצב התוכנית (PSW) ומחזירה את המעבד ל-Ring 3 טרם החזרת התוצאה.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MUTUAL DEPENDENCY ALERT -->
+                        <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950">
+                            <div class="flex items-center gap-2 font-black text-rose-900 text-base mb-2">
+                                <span>⚠️</span> התלות ההדדית הקריטית בין הגנת זיכרון להגנת תהליכים (Mutual Dependency)
+                            </div>
+                            <p class="text-xs lg:text-sm leading-relaxed mb-3">
+                                <strong>מלכודת מבחן קלאסית:</strong> הגנת תהליכים והגנת זיכרון תלויות זו בזו באופן בלתי ניתן להפרדה:
+                            </p>
+                            <ul class="list-disc list-inside text-xs space-y-1.5 font-medium">
+                                <li>
+                                    <strong>מצד אחד:</strong> פקודות שינוי מפתחות הגנת זיכרון הן פקודות מוגנות הדורשות Supervisor-mode. אם תוקף משיג הרשאות Supervisor, הוא יכול לשנות את מפתחות הזיכרון כרצונו.
+                                </li>
+                                <li>
+                                    <strong>מצד שני:</strong> אם תוקף משיג גישה בלתי חוקית לזיכרון המערכת (למשל על ידי שינוי מפתח 0 ב-IBM-360), הוא יכול לדרוס את האזור שבו שמורה מילת מצב התוכנית (PSW - Program Status Word). כאשר מערכת ההפעלה תחזור לתהליך המשתמש באמצעות פקודת `Load PSW`, תהליך המשתמש ירוץ לפתע ב-<strong>Supervisor-mode</strong> מלא!
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 4: I/O & FILE PROTECTION -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">4</span>
+                            <h3 class="text-2xl font-black text-slate-800">הגנה על התקני קלט/פלט (I/O) ועל קבצים</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            ההגנה על התקני קלט/פלט (דיסקים, מדפסות, כרטיסי רשת) מהווה דוגמה מושלמת לשילוב בין הגנת תהליכים להגנת זיכרון:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-bold text-slate-900 text-sm mb-2">🖨️ הגנה על התקני I/O פיזיים</h4>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>פקודות I/O הן פקודות מוגנות:</strong> פקודות פיזיות כגון `Start I/O` אינן ניתנות להרצה ב-User-mode כלל.</li>
+                                    <li>• <strong>העברת הבקרה מוגנת בזיכרון:</strong> בעת סיום I/O, מופעלת פסיקה. הבקרה מועברת לקוד המטפל בפסיקה דרך <strong>מערך הפסיקות (Interrupt Vector)</strong>, השוכן באזור זיכרון מוגן לחלוטין של מערכת ההפעלה.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <h4 class="font-bold text-slate-900 text-sm mb-2">📁 הגנה על קבצים וטבלת הקבצים הפתוחים</h4>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>טבלת הקבצים הפתוחים (Open Files Table):</strong> כל פעולת I/O עוברת דרך טבלה זו השמורה בזיכרון המוגן של הקרנל.</li>
+                                    <li>• <strong>פתיחת וסגירת קבצים:</strong> פעולות מוגנות בקרנל. בעת פתיחת קובץ (Open) נבדקות הרשאות הגישה, וההרשאה נרשמת בטבלה.</li>
+                                    <li>• <strong>מדיניות בעלות מבוזרת (Ownership):</strong> בעוד שהגנת זיכרון נשלטת מרכזית על ידי הקרנל, הגנת קבצים נשלטת מבוזרת על ידי המשתמשים שיצרו את הקבצים.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-medium">
+                            💡 <strong>שורה תחתונה לסעיף 5.1:</strong> הגנת מערכת ההפעלה עומדת על שילוש קדוש: <strong>הגנת זיכרון</strong> חומרתית מונעת שיבוש נתונים וטבלאות; <strong>הגנת תהליכים</strong> מבטיחה שרק קוד מוסמך מריץ פקודות מוגנות; ו<strong>הגנת I/O</strong> מוודאת שכל גישה לקבצים ולהתקנים עוברת דרך טבלאות מבוקרות בקרנל.
+                        </div>
+                    </div>
+
+                    <!-- IN-TAB NAVIGATION STRIP (BOTTOM) -->
+                    <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <div></div>
+                        <button class="px-6 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-sm flex items-center gap-2 cursor-pointer" onclick="showTab('tab-linux')">
+                            <span>הבא: 5.2 בקרת גישה ב-Linux/Unix</span>
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

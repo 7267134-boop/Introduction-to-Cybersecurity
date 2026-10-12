@@ -1,0 +1,280 @@
+        <!-- ==================== UNIT 4: tab-matrix-caps ==================== -->
+        <div id="questions-tab-matrix-caps">
+            <!-- 5 OPEN QUESTIONS -->
+            <div class="open-questions-list space-y-4">
+                
+                <!-- Q4.1 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 1: מהם תחומי הגנה (Protection Domains) במטריצת הגישה וכיצד מתבצע מעבר תחום באמצעות SVC?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד מוגדר תחום הגנה (Protection Domain) במטריצת הגישה של למפסון (Lampson), וכיצד תהליך משנה את תחום ההגנה שלו (Domain Switch) כאשר הוא נדרש לבצע פעולה מיוחסת בשם המשתמש?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> תחום הגנה הוא כמו חדר עבודה עם ארגז כלים מוגדר. כל עוד אתם עובדים בחדר "עריכת מסמך", יש לכם רק עטים וניירות. אם אתם זקוקים לחותמת מנהל, אינכם יכולים להכניס את החותמת לחדרכם; במקום זאת, אתם עוברים דרך שער מבוקר (SVC) לחדר "משרד המנהל", מבצעים את החתימה תחת השגחה, וחוזרים לחדרכם המקורי.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> מטריצת הגישה היא מודל מופשט שבו השורות מייצגות תחומי הגנה (Domains, כגון משתמשים או תהליכים), העמודות מייצגות אובייקטים (Files, Devices, Processes), והתא $M[D, O]$ מכיל את קבוצת הזכויות שיש לתחום $D$ על אובייקט $O$. תחום הגנה מגדיר את מרחב הסמכויות הרגעי של תהליך. כאשר תהליך זקוק לפעולה הדורשת תחום הגנה אחר, מבוצע <strong>Domain Switch</strong>: התהליך אינו משנה את הרשאותיו ישירות, אלא מבצע קריאת מערכת (SVC/Kernel Trap) המעבירה את השליטה לקוד המערכת. הקרנל מעביר את התהליך לתחום ההגנה המיוחס, מבצע את הבדיקה הדרושה, וחוזר לתחום המשתמש.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות נפוצה היא לחשוב שתחום הגנה חייב להיות זהה לזהות המשתמש. במערכות מתקדמות, שני תהליכים של אותו משתמש יכולים לרוץ בשני תחומי הגנה שונים (למשל, תהליך דפדפן מבודד מול תהליך עורך קבצים), ובכך לממש את עקרון זכות המינימום.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> תחום הגנה הוא צבר של זכויות גישה רגעיות; מעבר תחומים (Domain Switch) מחייב שער מבוקר על ידי מערכת ההפעלה.</p>
+                    </div>
+                </details>
+
+                <!-- Q4.2 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 2: מהם היתרונות של רשימות בקרה (ACLs) וכיצד נוצרת פגיעות מרוץ הזמן (TOCTTOU)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> מהם היתרונות של פירוק מטריצת הגישה לרשימות בקרה (ACLs) המוצמדות לאובייקטים, וכיצד פער זמנים בין בדיקת ההרשאה לביצוע הפעולה מוביל לפגיעות מרוץ קטלנית מסוג TOCTTOU?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> בדיקת ACL דומה לשומר הבודק כרטיס טיסה בכניסה לשרוול המטוס. פגיעות TOCTTOU מתרחשת כאשר לאחר שהשומר בדק את הכרטיס ואישר מעבר, הנוסע רץ במהירות לקצה השרוול, מחליף את המזוודה במזוודת נפץ ברגע האחרון, ועולה למטוס – הפיקוח התבצע על אובייקט אחד, אך הפעולה בוצעה על אובייקט אחר!</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>יתרונות ה-ACL:</strong> פירוק המטריצה לפי עמודות (Columns) מצמיד לכל אובייקט רשימה של משתמשים וזכויותיהם. היתרון הוא ניהול טבעי (קל לקבוע מי רשאי לקרוא את הקובץ) וביטול הרשאות מיידי (Revocation פשוט על ידי מחיקת רשומה מהקובץ).
+                        2. <strong>פגיעות TOCTTOU (Time-Of-Check to Time-Of-Use):</strong> כאשר תוכנית מיוחסת (כגון SUID) בודקת הרשאות לפי שם קובץ (`access("/tmp/file")`), ולאחר מכן פותחת אותו (`open("/tmp/file")`), קיים חלון זמנים קצר בין הבדיקה (Time of Check) לשימוש (Time of Use). תוקף יכול לנצל חלון זה ולהחליף את הקובץ `/tmp/file` בקישור סימבולי (Symlink) המצביע לקובץ המערכת הרגיש `/etc/shadow`. התוכנית בודקת קובץ מורשה, אך כותבת לקובץ המערכת המושתל!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הפתרון ל-TOCTTOU הוא פעולה אטומית: פתיחת הקובץ תחילה לקבלת File Descriptor (Handle), וביצוע כל בדיקות האבטחה ישירות על ה-Handle ולא על נתיב הקובץ במערכת הקבצים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> רשימות ACL מייעלות ביטול הרשאות אך פגיעות ל-TOCTTOU כאשר בדיקת ההרשאה והגישה לקובץ אינן מתבצעות בפעולה אטומית אחת.</p>
+                    </div>
+                </details>
+
+                <!-- Q4.3 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 3: כיצד מאפשרים כרטיסי הרשאה (Capabilities) אצילת סמכויות מבוקרת ללא הגברת זכויות בלתי רצויה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד פועל מודל כרטיסי ההרשאה (Capabilities) המייצג את שורות מטריצת הגישה (C-Lists), ובמה הוא עדיף על מודל ה-ACL במניעת הגברת זכויות בלתי רצויה (Rights Amplification) ואצילת סמכויות מבוקרת?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במודל ACL, השוער בודק את תעודת הזהות שלכם מול רשימת מוזמנים. במודל כרטיסי הרשאה (Capability), יש לכם כרטיס פיזי להופעה: הכרטיס עצמו מעניק את הזכות לכניסה, ללא צורך בהצגת תעודת זהות! מי שמחזיק בכרטיס – מורשה להיכנס. כאשר אתם שולחים שליח לקחת את המעטפה, אתם מוסרים לו כרטיס ספציפי עבור אותה מעטפה בלבד, כך שהוא לא יכול לגשת לשום דבר אחר.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> בגישת שורות המטריצה, כל תהליך או תחום הגנה מחזיק רשימת כרטיסי הרשאה (C-List). כרטיס הרשאה (Capability) הוא צמד בלתי ניתן לזיוף: `(Object Pointer, Rights)`.
+                        במקום שהתהליך יציין שם קובץ ומערכת ההפעלה תבדוק את זהותו מול ה-ACL, התהליך מציג ישירות את הכרטיס המתאים: `read(cap_handle)`.
+                        יתרון עצום של מודל זה הוא מניעה מוחלטת של <strong>הגברת זכויות בלתי רצויה (Rights Amplification)</strong>: שרת אינו צריך לפעול תחת סמכויות העל הגלובליות שלו עבור לקוח. הלקוח מעביר לו במפורש אך ורק את ה-Capability הספציפי לקובץ היעד. השרת פועל אך ורק באמצעות הכרטיס שנמסר לו, ואינו יכול לפגוע בקבצים אחרים גם אם יש לו הרשאות על גלובליות במערכת!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> כרטיס הרשאה חייב להיות מוגן לחלוטין מפני שינוי או זיוף על ידי תוכנת המשתמש; אם משתמש יוכל לשנות את זכויות הכרטיס מ-Read ל-Write, כל מודל האבטחה יקרוס.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מודל ה-Capability מצמיד את ההרשאה להחזקת הכרטיס ומאפשר אצילת סמכויות דקה ובטוחה ללא סיכון להגברת זכויות בלתי מורשית.</p>
+                    </div>
+                </details>
+
+                <!-- Q4.4 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 4: כיצד מונעים זיוף של כרטיסי הרשאה בארכיטקטורה מתויגת לעומת מערכות מבוזרות?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד מונעת מערכת ההפעלה מתהליך זדוני ליצור בעצמו כרטיס הרשאה מזויף? השוו בין מנגנון ההגנה החומרתי בארכיטקטורה מתויגת (Tagged Architecture) לבין המנגנון הקריפטוגרפי במערכת מבוזרת (Amoeba).</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> כדי למנוע זיוף שטרות כסף, בנק מרכזי יכול להשתמש בשתי דרכים: הראשונה היא נייר מיוחד עם סיבים מגנטיים שהמדפסת הביתית מסרבת פיזית להדפיס עליו (חומרה ייעודית). השנייה היא חתימה דיגיטלית קריפטוגרפית שאינה ניתנת לחיקוי, המאפשרת להפיץ שטרות אפילו באינטרנט (קריפטוגרפיה).</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>ארכיטקטורה מתויגת (Tagged Architecture כפי שיושמה ב-HYDRA וב-Cambridge CAP):</strong> לכל מילה או בלוק בזיכרון הפיזי מוצמד ביט חומרה מיוחד (Tag Bit). ביט זה מסמן האם המילה היא "נתונים רגילים" או "כרטיס הרשאה (Capability)". פקודות משתמש רגילות אינן יכולות לשנות תוכן של תא זיכרון שתויג כ-Capability. רק קוד מערכת מיוחס במצב Supervisor מורשה לייצר או לשנות כרטיסים.
+                        2. <strong>הגנה קריפטוגרפית (מערכת Amoeba):</strong> במערכות מבוזרות ללא חומרה ייעודית, כרטיס ההרשאה נשמר במרחב המשתמש כמחרוזת ביטים רגילה המכילה: `(Server Port, Object ID, Rights, Check Field)`. ה-Check Field נוצר באמצעות פונקציית גיבוב קריפטוגרפית עם מפתח סודי הידוע לשרת בלבד: $\text{MAC} = H(K_{\text{Server}} \parallel \text{Object ID} \parallel \text{Rights})$. אם משתמש ינסה לשנות את הזכויות מ-Read ל-Write, ה-MAC לא יתאים והשרת ידחה את הכרטיס כזיוף.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הגנה קריפטוגרפית מאפשרת העברת כרטיסים על גבי הרשת ללא תלות בחומרה, אך דורשת כוח חישוב קריפטוגרפי ומקשה מאוד על ביטול הרשאות סלקטיבי.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מניעת זיוף כרטיסים נשענת על ביט חומרה מתויג במערכות מקומיות (HYDRA) או על חתימה קריפטוגרפית במערכות מבוזרות (Amoeba).</p>
+                    </div>
+                </details>
+
+                <!-- Q4.5 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 5: מדוע ביטול הרשאות בכרטיסי הרשאה הוא מורכב וכיצד מנגנון אינדיירקציה פותר קושי זה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> מדוע ביטול הרשאות (Revocation) במודל כרטיסי הרשאה קשה פי כמה מאשר במודל ACL, וכיצד מנגנון האינדיירקציה (Indirection) של ארכיטקטורת SWARD פותר קושי זה?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם הדפסתם 1,000 כרטיסי כניסה והפצתם אותם לאנשים ברחבי העיר, כדי לבטל כניסה של אדם אחד עליכם לרדוף אחריו ולחטוף את הכרטיס מידו. לעומת זאת, אם הכרטיס מפנה לדלפק ביניים (אינדיירקציה) ושם יושב פקיד הבודק תוקף, די בכך שתטלפנו לפקיד ותורו לו למחוק את המספר כדי שכל הכרטיסים הרלוונטיים יבוטלו ברגע אחד!</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> במודל Capabilities, כרטיסים משוכפלים ומופצים בין עשרות תהליכים (בתוך ה-C-Lists שלהם). אין למערכת אינדקס הפוך הממפה אובייקט לכל התהליכים המחזיקים בכרטיס שלו. כדי לאפשר ביטול הרשאות יעיל, מערכות מיישמות <strong>אינדיירקציה (Indirection)</strong>:
+                        בארכיטקטורת SWARD, כרטיס ההרשאה אינו מצביע ישירות על האובייקט הפיזי בזיכרון, אלא מצביע על רשומה בטבלת סגמנטים/אובייקטים ייעודית (Capability Descriptor Table).
+                        כאשר בעל האובייקט רוצה לבטל את ההרשאה לכל המחזיקים בכרטיס, הוא אינו צריך לחפש את הכרטיסים המפוזרים; הוא פשוט מוחק את הרשומה בטבלה המרכזית (או מאפס את המצביע לאובייקט). בפעם הבאה שתהליך ינסה להשתמש בכרטיס שבידיו, ה-Indirection תיכשל והגישה תיחסם מיד.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> פתרון אינדיירקציה מבטל את הגישה לכל מי שמחזיק בכרטיס שמפנה לאותה רשומה. כדי לאפשר ביטול סלקטיבי לחלק מהמשתמשים, יש ליצור רשומות אינדיירקציה נפרדות עבור רמות שיתוף שונות, או להשתמש בכרטיסים זמניים בעלי חותמת זמן ותפוגה קצרה.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> ביטול בכרטיסי הרשאה קשה בגלל פיזור הכרטיסים; אינדיירקציה מרכזת את ההפניה ומאפשרת ביטול גישה מיידי על ידי איפוס הרשומה המתווכת.</p>
+                    </div>
+                </details>
+
+            </div>
+
+            <!-- 5 MULTIPLE CHOICE QUESTIONS (MCQs) -->
+            <div class="mcq-questions-list space-y-6 mt-6">
+                
+                <!-- MCQ 4.1 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 1: מה מייצגת שורה במטריצת הגישה של למפסון (Lampson Access Matrix)?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. אובייקטים (כגון קבצים והתקנים) מיוצגים בעמודות המטריצה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>אובייקט פסיבי במערכת כגון קובץ, מדפסת או סגמנט זיכרון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה מדויקת! השורות במטריצת הגישה מייצגות תחומי הגנה (Protection Domains), המגדירים את הזכויות של ישויות פעילות כגון משתמשים או תהליכים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>תחום הגנה (Protection Domain), המייצג ישות אקטיבית כגון משתמש או תהליך רץ.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. מפתחות הצפנה אינם שורות במטריצת הגישה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>מפתח הצפנה סימטרי המשמש לאימות בלוקים בזיכרון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. רשומות ביקורת שייכות ליומני מערכת ולא למטריצת הגישה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>רשומת ביקורת (Audit Record) המפרטת ניסיונות כניסה כושלים למערכת.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> שורות הן סובייקטים/תחומים (Domains); עמודות הן אובייקטים (Objects).</p>
+                            <p><strong>ניתוח מעמיק:</strong> חיתוך השורה והעמודה $M[D, O]$ מגדיר את הזכויות שיש לתחום על האובייקט (קריאה, כתיבה, ביצוע, העברת בעלות).</p>
+                            <p><strong>שורה תחתונה:</strong> שורות = תחומי הגנה (Domains); עמודות = אובייקטים (Objects).</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 4.2 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 2: כיצד נוצרת פגיעות מרוץ הזמן מסוג TOCTTOU במערכות המשתמשות ב-ACL?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הרשאות כפולות אינן גורמות ל-TOCTTOU אלא סנכרון זמנים בין בדיקה לשימוש.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>כאשר למשתמש יש שתי הרשאות סותרות באותה רשימת ACL.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הצפנת דיסק אינה קשורה ל-TOCTTOU.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>כאשר מפתח הצפנת הדיסק מוחלף בזמן אתחול המערכת.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה נכונה! קיים חלון זמנים בין רגע בדיקת ההרשאה לבין רגע פתיחת הקובץ, שבו תוקף מחליף את הקובץ בקישור לקובץ מערכת רגיש.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>כאשר תוכנית מיוחסת בודקת הרשאות על שם קובץ ואז פותחת אותו, ותוקף מנצל את פער הזמנים להחלפת הקובץ בקישור סימבולי לקובץ רגיש.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. שעוני מעבד משפיעים על ביצועים אך אינם שורש פגיעות TOCTTOU.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>כאשר שעון המעבד אינו מסונכרן עם שרת ה-Kerberos המרכזי.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> חוסר אטומיות בין שלב האימות לשלב השימוש (Time of Check vs Time of Use).</p>
+                            <p><strong>ניתוח מעמיק:</strong> אם תוכנית SUID מריצה `access()` ואז `open()`, תוקף מריץ תהליך מקבילי שמחליף את הקובץ ב-Symlink בדיוק בין שתי הפעולות.</p>
+                            <p><strong>שורה תחתונה:</strong> הימנעו מבדיקה לפי נתיב; בצעו פתיחה ואבטחו את ה-File Descriptor ישירות.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 4.3 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 3: כיצד מוגן כרטיס הרשאה (Capability) מפני זיוף בארכיטקטורה מתויגת (Tagged Architecture)?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, true, 'מדויק! ביט תיוג חומרתי מסמן לתא הזיכרון מעמד של כרטיס הרשאה, והחומרה חוסמת כל ניסיון של תוכנית משתמש לכתוב ישירות לתא זה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>באמצעות ביט תיוג (Tag Bit) ברמת החומרה המונע מתוכניות משתמש לשנות את התוכן של תא הזיכרון המכיל את הכרטיס.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. ארכיטקטורה מתויגת נשענת על בידוד חומרתי ולא על חתימת RSA.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>באמצעות חתימת RSA באורך 4096 ביט המצורפת לכל שורת קוד בתוכנית.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. סיסמת משתמש אינה קשורה להגנת תאי זיכרון בארכיטקטורה מתויגת.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>באמצעות דרישה להקלדת סיסמת המשתמש בכל פעם שמתבצעת גישה לקובץ.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כרטיס הרשאה מאוחסן בזיכרון הראשי (RAM) ואינו דורש פנייה לדיסק.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>באמצעות שמירת כל הכרטיסים בסקטורים מוסתרים בדיסק הקשיח בלבד.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> אכיפת אי-שינוי ברמת החומרה על ידי סיבית תיוג ייעודית.</p>
+                            <p><strong>ניתוח מעמיק:</strong> מערכות כמו HYDRA ו-Cambridge CAP השתמשו ב-Tag Bit בחומרה: המעבד אפשר קריאת כרטיסים אך מנע כתיבה אליהם על ידי פקודות רגילות, ורק קוד Supervisor הורשה לכתוב לתוכם.</p>
+                            <p><strong>שורה תחתונה:</strong> בארכיטקטורה מתויגת, חומרת הזיכרון מגנה פיזית על כרטיסי ההרשאה מפני עריכה.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 4.4 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 4: מהו היתרון המרכזי של כרטיסי הרשאה (Capabilities) במניעת הגברת זכויות בלתי מורשית (Rights Amplification)?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כרטיסי הרשאה אינם מבטלים את הצורך בשרתים מיוחסים, אלא מספקים להם בקרת גישה מדויקת.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>הם מבטלים לחלוטין את הצורך בשרתים מיוחסים במערכת ההפעלה.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה מדויקת! הלקוח מוסר לשרת המיוחס את הכרטיס הספציפי לאובייקט היעד, והשרת משתמש רק בו – ללא יכולת לפגוע באובייקטים אחרים בעזרת סמכויותיו הגבוהות.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>הלקוח מעביר לשרת אך ורק את כרטיס ההרשאה לקובץ המבוקש, והשרת מוגבל לשימוש בו ללא יכולת לנצל את סמכויות היתר שלו לפגיעה בקבצים אחרים.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כרטיסי הרשאה אינם מבצעים גיבוי אוטומטי של קבצים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>הם מגבים אוטומטית כל קובץ שהשרת ניגש אליו לפני ביצוע השינוי.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כרטיס הרשאה מאפשר גישה ישירה ללא בדיקת רשימת שמות משתמשים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>הם מאלצים את השרת לבדוק את רשימת ה-ACL של כל קובץ לפני כל פקודת קריאה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> אצילת סמכות ממוקדת ומניעת הגברת זכויות (Rights Amplification).</p>
+                            <p><strong>ניתוח מעמיק:</strong> בהגברת זכויות בלתי רצויה, שרת מיוחס עלול לבצע פעולה בשם לקוח תוך שימוש שגוי בעוצמת היתר הגלובלית שלו. במודל Capability, לשרת יש אך ורק את הכרטיס שהלקוח הפקיד בידיו עבור אותה משימה ספציפית, ולכן הוא מנוע מלפגוע במשאבים אחרים.</p>
+                            <p><strong>שורה תחתונה:</strong> Capabilities קושרים את הסמכות לפעולה ומבטיחים אצילת סמכויות מבוקרת ללא הגברת זכויות.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 4.5 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 5: כיצד פותר מנגנון האינדיירקציה (Indirection) את קושי ביטול ההרשאות בכרטיסי הרשאה?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כרטיסי הרשאה אינם נמחקים מזיכרון כל התהליכים בסריקה כפויה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>באמצעות סריקה מיידית של כל הזיכרון ומחיקת כל הכרטיסים שהונפקו אי פעם.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה מדויקת! הכרטיס מצביע על רשומה מרכזית בטבלת ביניים; מחיקת הרשומה המרכזית מבטלת את הגישה לכל מחזיקי הכרטיסים ברגע אחד!')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>הכרטיס אינו מצביע ישירות על האובייקט אלא על רשומה בטבלת ביניים מרכזית; איפוס הרשומה בטבלה מבטל מיד את הגישה לכל המחזיקים בכרטיס.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. החלפת מפתח ה-RSA אינה מנגנון אינדיירקציה במודל SWARD.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>באמצעות החלפת מפתח ה-RSA הציבורי של בעל האובייקט בכל 60 שניות.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. נעילת מערכת אינה פתרון לביטול הרשאות.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>באמצעות נעילת מערכת ההפעלה עד שכל המשתמשים יחזירו את כרטיסיהם באופן ידני.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> נקודת בקרה מתווכת יחידה (Single Point of Indirection).</p>
+                            <p><strong>ניתוח מעמיק:</strong> כפי שיושם בארכיטקטורת SWARD, הכרטיס מצביע ל-Descriptor Table. ביטול הגישה נעשה על ידי ניתוק המצביע בטבלה, וכך כל ה-Capabilities המפוזרים הופכים לחסרי תועלת מיידית.</p>
+                            <p><strong>שורה תחתונה:</strong> אינדיירקציה פותרת את בעיית הביטול במודל Capabilities באמצעות ביטול מרוכז של רשומת התיווך.</p>
+                        </div>
+                    </details>
+                </div>
+
+            </div>
+        </div>

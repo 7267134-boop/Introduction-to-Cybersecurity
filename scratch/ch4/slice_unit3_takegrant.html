@@ -1,0 +1,256 @@
+        <!-- ==================== UNIT 3: tab-takegrant ==================== -->
+        <div id="questions-tab-takegrant">
+            <div class="open-questions-list space-y-4">
+                <!-- Q 4.3.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.3.1: מבנה גרף ההרשאות וארבע הזכויות במודל Take-Grant</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד מיוצגים קשרים והרשאות בגרף המכוון, ומה מייחד את זכויות הלקיחה (t) וההענקה (g)?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> מודל Take-Grant מייצג מערכות הגנה כגרף מכוון, שבו מעבר זכויות נבחן באמצעות שכתוב קשתות.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>קודקודים:</strong> מייצגים נושאים (משתמשים/תהליכים) ועצמים (קבצים/התקנים).<br>
+                        2. <strong>קשתות מכוונות:</strong> קשת מ-A ל-B עם תווית $\alpha$ מסמנת של-A יש את הזכויות ב-$\\{r, w, t, g\\}$ על B.<br>
+                        3. <strong>זכויות רגילות מול אדמיניסטרטיביות:</strong> בעוד ש-$r$ ו-$w$ הן זכויות פסיביות לקריאה וכתיבה, הזכויות $t$ (Take) ו-$g$ (Grant) הן זכויות מבניות המשנות את מבנה הגרף: מי שמחזיק ב-$t$ יכול למשוך זכויות, ומי שמחזיק ב-$g$ יכול להעניק זכויות.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> קשת מ-A ל-B משמעה 'ל-A יש זכות על B', ולא להפך. כיוון הקשת קריטי להבנת זרימת הכוח.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: הגרף מתאר מצב זכויות רגעי, וזכויות $t$ ו-$g$ מאפשרות לשכתב את הקשתות ולהעביר הרשאות במערכת.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.3.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.3.2: ארבע פעולות שכתוב הגרף: Take, Grant, Create, Revoke</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד מתבצע שכתוב הגרף בפועל בכל אחת מארבע הפעולות הבסיסיות של המודל?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> כל פעולה במודל מוגדרת ככלל שכתוב גרפים (Graph Rewriting Rule) פורמלי.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>פעולת Take:</strong> אם ל-S1 יש זכות $t$ על S2, ול-S2 יש זכות $\alpha$ על O, אזי S1 רשאי להוסיף קשת ישירה מ-S1 ל-O עם הזכות $\alpha$.<br>
+                        2. <strong>פעולת Grant:</strong> אם ל-S1 יש זכות $g$ על S2, ול-S1 יש זכות $\alpha$ על O, אזי S1 רשאי להעניק ל-S2 קשת ישירה ל-O עם הזכות $\alpha$.<br>
+                        3. <strong>פעולת Create:</strong> נושא S רשאי ליצור קודקוד חדש N בגרף, ולקבל קשת מ-S ל-N עם כל תת-קבוצה של זכויות שירצה (כולל $\\{t, g\\}$).<br>
+                        4. <strong>פעולת Revoke:</strong> נושא S רשאי להסיר זכויות מקשת קיימת שיוצאת ממנו לעצם O.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> שימו לב שפעולת Create יוצרת קודקוד חדש, בעוד ש-Take ו-Grant רק מוסיפות קשתות בין קודקודים קיימים.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: ארבע הפעולות מפרקות כל תנועת הרשאות ליצירת קודקודים, משיכת זכויות, הענקתן או ביטולן.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.3.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.3.3: ניתוח תרחיש שרשרת הפריצה F-H במודל Take-Grant</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד סדרת פעולות חוקיות לחלוטין מובילה למצב שבו F קורא את H בניגוד למראית עין של בטיחות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> תרחיש זה מדגים כיצד שיתוף פעולה או עצם ביניים מובילים לזליגת מידע בלתי צפויה.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        שלבי שרשרת הפריצה:<br>
+                        1. מצב התחלתי: למשתמש F אין שום גישה למסמך H של A.<br>
+                        2. B יוצר אובייקט ביניים חדש $O$ ומקבל עליו זכויות $\\{t, g\\}$.<br>
+                        3. משתמש C מבצע Take על זכות ה-$g$ של B על $O$ (בזכות קשת $t$ שיש לו על B). כעת ל-C יש זכות $g$ על $O$.<br>
+                        4. E מבצע Take על זכות הקריאה $r$ על H ומעניק אותה ל-C.<br>
+                        5. C מעניק (Grant) את זכות הקריאה על H לאובייקט $O$.<br>
+                        6. B לוקח (Take) את זכות הקריאה על H מתוך $O$, ומעניק אותה ישירות ל-F.<br>
+                        תוצאה: F השיג קריאה חוקית על H דרך שרשרת פעולות לגיטימיות!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> כל צעד בודד היה חוקי לפי כללי המודל, אך התוצאה המצטברת היא פריצה של מדיניות הסודיות המקורית.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: יצירת אובייקט גישור מאפשרת עקיפת חסימות והעברת זכויות בין משתמשים שלא היה ביניהם קשר ישיר.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.3.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.3.4: חסרונות מבניים של Take-Grant: סלקטיביות, התפשטות והיפוך זכויות</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מדוע מודל Take-Grant נחשב לבעייתי ליישום ישיר במערכות הפעלה מסחריות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> פשטותו האלגנטית של המודל גובה מחיר כבד ברמת השליטה והדיוק של ההרשאות.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>חוסר סלקטיביות:</strong> זכות $t$ היא גורפת. אם ל-A יש $t$ על B, הוא יכול לקחת כל זכות שיש ל-B, ללא יכולת להגביל אותו למשאב ספציפי.<br>
+                        2. <strong>היעדר בקרה על התפשטות:</strong> ברגע שמשתמש מקבל זכות $g$, אין שום מנגנון למנוע ממנו להעניק אותה הלאה לכל גורם עוין במערכת.<br>
+                        3. <strong>היפוך זכויות במתן הרשאות:</strong> משתמש תמים המבקש לתת שירות עלול לחשוף את עצמו להשתלטות על כל זכויותיו על ידי הצד השני.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> היעדר סלקטיביות הופך את המודל לקיצוני: או שאין לך כוח, או שיש לך כוח מוחלט לקחת הכל.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: Take-Grant מצטיין בניתוח תיאורטי של זליגות, אך נוקשותו וחוסר הסלקטיביות שבו מגבילים את יישומו המסחרי.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.3.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.3.5: שאלת שיתוף הזכויות של סניידר (Snyder's Can-Share) וסיבוכיות ליניארית</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מדוע מודל Take-Grant עדיף חישובית על פני מודל HRU בבדיקת בטיחות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> ההבדל בין אי-כריעות לבין אלגוריתם ליניארי הוא תהומי עבור מהנדסי אבטחה.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>שאלת Can-Share:</strong> בהינתן גרף $G$, נושא $p$, עצם $o$ וזכות $\alpha$, האם קיימת סדרת פעולות חוקיות שתוסיף קשת מ-$p$ ל-$o$ עם הזכות $\alpha$?<br>
+                        2. <strong>תוצאת סניידר (Snyder):</strong> סניידר הוכיח שניתן לענות על שאלת Can-Share באמצעות חיפוש מסלולים ייעודיים בגרף (מציאת איים מקושרים וקשתות גישור).<br>
+                        3. <strong>סיבוכיות:</strong> האלגוריתם רץ בזמן ליניארי ביחס לגודל הגרף: $O(|V| + |E|)$. זוהי עדיפות מוחלטת על פני HRU שבו הבטיחות אינה כריעה כלל.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הסיבוכיות הליניארית מתקיימת רק משום שחוקי שכתוב הגרף צומצמו לארבע פעולות ספציפיות ופשוטות.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: מודל Take-Grant מוכיח שעל ידי הגבלת חוקי השינוי ניתן לקבל בדיקת בטיחות מהירה ויעילה בזמן ליניארי.
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="mcq-questions-list space-y-6">
+                <!-- MCQ 4.3.1 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.3.1: מה מאפשרת זכות הלקיחה (Take - t) לנושא $S_1$ המחזיק בה כלפי $S_2$?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! פעולת Take מאפשרת לנושא \'למשוך\' כל זכות שיש לנושא היעד על כל עצם אחר בגרף.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">לקחת לעצמו כל זכות גישה שקיימת ל-$S_2$ על כל עצם $O$ בגרף, וליצור לעצמו קשת ישירה ל-$O$.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מחיקת משתמש אינה פעולת Take אלא שייכת למודלי ניהול אחרים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">למחוק את המשתמש $S_2$ לחלוטין ממערכת ההפעלה ולבטל את כל קבציו.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל עוסק בגרף זכויות ולא בהעברת סיסמאות מנהל.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">להעניק ל-$S_2$ את הסיסמה של מנהל המערכת ללא אישור מוקדם.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל אינו מנהל חסימות רשת.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">למנוע מ-$S_2$ לגשת לרשת האינטרנט עד להודעה חדשה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.3.2 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.3.2: מה מתרחש בגרף ההרשאות בעת הפעלת פעולת Create על ידי נושא $S$?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! פעולת Create מוסיפה קודקוד חדש לחלוטין לגרף ומעניקה ליוצר קשת ישירה אליו.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">נוצר קודקוד חדש $N$ בגרף, ונוצרת קשת מכוונת מ-$S$ ל-$N$ עם הזכויות שנבחרו על ידי היוצר.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. הפעולה אינה מאפסת את הגרף כולו.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">כל הקשתות בגרף מתאפסות והמערכת חוזרת למצב ברירת המחדל הראשוני.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. הפעולה אינה יוצרת קשתות מכל שאר המשתמשים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">נוצרת קשת חדשה מכל משתמשי המערכת אל הנושא $S$ עם זכויות כתיבה בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין קשר למדפסות פיזיות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">העצם הקיים נמחק ונשלח להדפסה במדפסת הארגונית.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.3.3 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.3.3: כיצד הצליח המשתמש F להשיג הרשאת קריאה על הקובץ H בתרחיש שרשרת הפריצה של Take-Grant?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! יצירת אובייקט גישור O וסדרת שכתובים חוקית אפשרה זליגה מלאה של זכות הקריאה אל F.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">באמצעות יצירת אובייקט ביניים חדש $O$ על ידי B, ושילוב חוקי של פעולות Take ו-Grant ברשת.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל עוסק בלוגיקת בקרת גישה ולא בניחוש סיסמאות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">באמצעות התקפת כוח גס (Brute-Force) על הסיסמה של בעל הקובץ.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין קשר לגלישות חוצץ בזיכרון.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">באמצעות ניצול פרצת גלישת חוצץ בשרת הקבצים המרכזי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין קשר להצפנה א-סימטרית.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">באמצעות גניבת מפתח RSA הפרטי של שרת האימות הארגוני.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.3.4 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.3.4: מהו היתרון החישובי המרכזי של מודל Take-Grant על פני מודל HRU הכללי?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! סניידר הוכיח שאלגוריתם Can-Share רץ בזמן ליניארי על הגרף, לעומת אי-הכריעות של HRU.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">שאלת הבטיחות ושיתוף הזכויות ניתנת להכרעה (Decidable) באלגוריתם ליניארי יעיל: $O(|V|+|E|)$.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל מתמטי ואינו קשור לנפחי אחסון פיזיים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">הוא מאפשר לאחסן כמות בלתי מוגבלת של קבצים ללא שימוש בנפח דיסק.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המודל מדגים שזליגת מידע מתרחשת בקלות אם יש מסלול בגרף.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">הוא מונע לחלוטין כל אפשרות של זליגת מידע בארגון ללא צורך בבדיקות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אימות משתמשים תמיד נדרש לפני בקרת גישה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">הוא מייתר לחלוטין את הצורך באימות משתמשים ובסיסמאות כניסה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.3.5 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.3.5: איזו מבין הפעולות הבאות במודל Take-Grant מוסיפה קודקוד חדש לחלוטין לגרף ההרשאות?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! פעולת Create מוסיפה קודקוד חדש N ומקצה ליוצר קשת ישירה עם זכויות נבחרות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">פעולת Create.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. Take מוסיפה קשת חדשה בין קודקודים קיימים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">פעולת Take.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. Grant מוסיפה קשת חדשה בין קודקודים קיימים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">פעולת Grant.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. Revoke מוחקת או מפחיתה זכויות מקשתות קיימות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">פעולת Revoke.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+            </div>
+        </div>

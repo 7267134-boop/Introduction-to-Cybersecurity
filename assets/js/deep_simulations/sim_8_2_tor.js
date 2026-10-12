@@ -9,25 +9,25 @@ const TorSimConfig = {
 };
 
 const INLINE_STYLES_TOR = `
-    .tor-root { font-family: 'Heebo', sans-serif; direction: rtl; color: #e2e8f0; background: #0f172a; min-height: 600px; }
+    .tor-root { font-family: 'Heebo', sans-serif; direction: rtl; color: #e2e8f0; background: #0f172a; min-height: 0; height: 460px; }
     
-    .tor-net { display: flex; align-items: center; justify-content: space-between; position: relative; padding: 2rem 4rem; background: rgba(15,23,42,0.8); border: 1px solid #334155; border-radius: 1rem; margin-top: 2rem; height: 300px; }
+    .tor-net { display: flex; align-items: center; justify-content: space-between; position: relative; padding: 1rem 2rem; background: rgba(15,23,42,0.8); border: 1px solid #334155; border-radius: 1rem; margin-top: 0.5rem; height: 220px; }
     
     .tor-node { display: flex; flex-direction: column; align-items: center; z-index: 10; position: absolute; }
-    .tor-icon { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 3px solid; background: #1e293b; box-shadow: 0 0 10px rgba(0,0,0,0.5); position: relative; }
+    .tor-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; border: 2.5px solid; background: #1e293b; box-shadow: 0 0 10px rgba(0,0,0,0.5); position: relative; }
     
-    #node-user { left: 10%; top: 50%; transform: translateY(-50%); }
-    #node-guard { left: 30%; top: 20%; }
-    #node-middle { left: 50%; top: 80%; }
-    #node-exit { left: 70%; top: 30%; }
-    #node-target { left: 90%; top: 50%; transform: translateY(-50%); }
+    #node-user { left: 8%; top: 50%; transform: translateY(-50%); }
+    #node-guard { left: 28%; top: 15%; }
+    #node-middle { left: 50%; top: 75%; }
+    #node-exit { left: 72%; top: 25%; }
+    #node-target { left: 92%; top: 50%; transform: translateY(-50%); }
     
     .i-user { border-color: #3b82f6; color: #3b82f6; }
     .i-relay { border-color: #8b5cf6; color: #8b5cf6; }
     .i-exit { border-color: #f59e0b; color: #f59e0b; }
     .i-target { border-color: #10b981; color: #10b981; }
 
-    .tor-isp { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); color: #ef4444; font-size: 1.5rem; }
+    .tor-isp { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); color: #ef4444; font-size: 1rem; }
     
     .tor-path { position: absolute; border: 2px dashed #475569; z-index: 5; opacity: 0; transition: opacity 0.5s; }
 
@@ -36,12 +36,12 @@ const INLINE_STYLES_TOR = `
     .onion-layer { border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid; }
     
     /* Colors representing public keys / encryption layers */
-    .enc-guard { border-color: #a78bfa; background: rgba(167, 139, 250, 0.2); padding: 6px; }
-    .enc-middle { border-color: #818cf8; background: rgba(129, 140, 248, 0.2); padding: 6px; }
-    .enc-exit { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); padding: 6px; }
-    .enc-data { background: #10b981; color: white; padding: 4px; font-size: 0.5rem; font-weight: bold; border-radius: 4px; border: none; }
+    .enc-guard { border-color: #a78bfa; background: rgba(167, 139, 250, 0.2); padding: 5px; }
+    .enc-middle { border-color: #818cf8; background: rgba(129, 140, 248, 0.2); padding: 5px; }
+    .enc-exit { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); padding: 5px; }
+    .enc-data { background: #10b981; color: white; padding: 3px; font-size: 0.5rem; font-weight: bold; border-radius: 4px; border: none; }
 
-    .tor-log-container { background: #020617; border: 1px solid #334155; padding: 1rem; border-radius: 0.5rem; height: 150px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; }
+    .tor-log-container { background: #020617; border: 1px solid #334155; padding: 0.5rem 0.75rem; border-radius: 0.5rem; height: 85px; overflow-y: auto; font-family: monospace; font-size: 0.75rem; }
 `;
 
 class DeepTorSimulator {
@@ -67,10 +67,10 @@ class DeepTorSimulator {
 
     renderBaseLayout() {
         this.container.innerHTML = `
-            <div class="tor-root rounded-3xl shadow-2xl border border-slate-700 p-6 flex flex-col">
+            <div class="tor-root rounded-2xl shadow-2xl border border-slate-700 p-3.5 md:p-4 flex flex-col">
                 
-                <h2 class="text-3xl font-black text-white mb-2"><i class="fas fa-layer-group text-purple-500"></i> ניתוב בצל (Tor - The Onion Router)</h2>
-                <p class="text-slate-400 mb-6 text-sm">המטרה: אנונימיות ברשת. המידע עטוף במספר שכבות הצפנה ועובר דרך סדרת נתבים (Relays). כל נתב מקלף שכבה אחת, כך שאף גורם בדרך לא יודע גם מי השולח וגם מי היעד.</p>
+                <h2 class="text-base md:text-lg font-bold text-white mb-1"><i class="fas fa-layer-group text-purple-500"></i> ניתוב בצל (Tor - The Onion Router)</h2>
+                <p class="text-slate-400 mb-2 text-xs">המטרה: אנונימיות ברשת. המידע עטוף במספר שכבות הצפנה ועובר דרך סדרת נתבים (Relays). כל נתב מקלף שכבה אחת, כך שאף גורם בדרך לא יודע גם מי השולח וגם מי היעד.</p>
 
                 <div class="tor-net" id="tor-arena">
                     
@@ -79,38 +79,38 @@ class DeepTorSimulator {
                     <!-- Nodes -->
                     <div class="tor-node" id="node-user">
                         <div class="tor-icon i-user"><i class="fas fa-desktop"></i></div>
-                        <span class="text-xs font-bold text-blue-400 mt-2">Alice (Tor Client)</span>
+                        <span class="text-[10px] font-bold text-blue-400 mt-1">Alice (Tor Client)</span>
                         <div class="tor-isp"><i class="fas fa-eye"></i> ISP</div>
                     </div>
 
                     <div class="tor-node" id="node-guard">
                         <div class="tor-icon i-relay"><i class="fas fa-server"></i></div>
-                        <span class="text-xs font-bold text-purple-400 mt-2">Guard Node</span>
+                        <span class="text-[10px] font-bold text-purple-400 mt-1">Guard Node</span>
                     </div>
 
                     <div class="tor-node" id="node-middle">
                         <div class="tor-icon i-relay"><i class="fas fa-server"></i></div>
-                        <span class="text-xs font-bold text-indigo-400 mt-2">Middle Node</span>
+                        <span class="text-[10px] font-bold text-indigo-400 mt-1">Middle Node</span>
                     </div>
 
                     <div class="tor-node" id="node-exit">
                         <div class="tor-icon i-exit"><i class="fas fa-door-open"></i></div>
-                        <span class="text-xs font-bold text-amber-500 mt-2">Exit Node</span>
+                        <span class="text-[10px] font-bold text-amber-500 mt-1">Exit Node</span>
                     </div>
 
                     <div class="tor-node" id="node-target">
                         <div class="tor-icon i-target"><i class="fas fa-globe"></i></div>
-                        <span class="text-xs font-bold text-emerald-400 mt-2">Website</span>
+                        <span class="text-[10px] font-bold text-emerald-400 mt-1">Website</span>
                     </div>
 
                     <div id="tor-msg-container" class="absolute inset-0 pointer-events-none z-20"></div>
                 </div>
 
                 <!-- Controls -->
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="mt-2.5 grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div class="col-span-1">
-                        <button class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-4 rounded-xl shadow-lg" id="btn-tor-send">
-                            <i class="fas fa-paper-plane"></i> שלח מידע דרך Tor
+                        <button class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 rounded-xl shadow-md text-xs cursor-pointer" id="btn-tor-send">
+                            <i class="fas fa-paper-plane mr-1"></i> שלח מידע דרך Tor
                         </button>
                     </div>
                     

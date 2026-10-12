@@ -1,0 +1,683 @@
+<div id="questions-repo" class="hidden">
+    <!-- ========================================================================= -->
+    <!-- SUB-CHAPTER 1.1: tab-cia (עקרונות ואבני יסוד) -->
+    <!-- ========================================================================= -->
+    <div id="questions-tab-cia">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו נועדו לחבר בין העקרונות התיאורטיים של משולש ה-CIA, אילוצי הזמינות, 10 עקרונות ה-OECD והקונפליקטים המובנים במערכות.
+            </div>
+
+            <!-- Q 1.1.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.1.1: מדוע זמינות (Availability) אינה נמדדת רק במונחי "האם השרת באוויר", ואילו שישה אילוצים מרכזיים מגדירים זמינות מלאה של מערכת מחשוב?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> שרת בנקאי מגיב לפקודת Ping בתוך 2 מילי-שניות, אך כאשר לקוח מנסה לבצע העברה כספית, המערכת נתקעת במשך 40 דקות עקב נעילת רשומות הדדית (Deadlock). מנהל התשתיות טוען: "זמינות השרת היא 100% כי הוא לא קרס". מדוע טענה זו שגויה מיסודה לפי הסילבוס?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> זמינות אינה קיומו הפיזי של המחשב, אלא יכולתו של המשתמש המורשה לקבל את השירות המבוקש במועד סביר. שרת ש"חי" אך אינו מעניק שירות שקול מבחינת המשתמש לשרת מושבת לחלוטין.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח ששת אילוצי הזמינות המחייבים:</strong>
+                        1. <strong>זמן תגובה סביר (Response Time):</strong> שירות שזמן התגובה שלו מתארך עד אין קץ אינו זמין פונקציונלית.<br>
+                        2. <strong>הקצאת משאבים הוגנת (Fair Allocation):</strong> מניעת מצב שבו תהליך יחיד מרעיב (Starvation) תהליכים אחרים.<br>
+                        3. <strong>שרידות מול כשלים (Fault Tolerance):</strong> יכולת המערכת להמשיך לתפקד גם בעת נפילת חומרה או קו תקשורת.<br>
+                        4. <strong>מניעת מניעת שירות (DoS Prevention):</strong> חסימת ניסיונות יזומים להצפת משאבי המערכת.<br>
+                        5. <strong>בקרת משתמשים במקביל (Concurrency Control):</strong> מניעת התנגשויות ושיבושים בגישה סימולטנית לאותו משאב.<br>
+                        6. <strong>מניעת קיפאון (Deadlock Prevention):</strong> מניעת מצב שבו תהליכים ממתינים זה לזה במעגל סגור.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: זמינות היא מדד איכותי ושירותי הכולל תגובה הוגנת, סבירה ורציפה, ולא רק הישרדות חומרתית.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.1.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.1.2: מה ההבדל בין אימות (Authenticity) לאחריותיות (Accountability), וכיצד הם מייצרים יחד אי-התכחשות (Non-Repudiation)?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> חברה שולחת הוראת העברה בנקאית של מיליון דולר. הבנק מוודא שההודעה הגיעה עם חתימה אלקטרונית תקינה. יום למחרת, החברה טוענת: "לא אנחנו שלחנו את ההוראה, מישהו זייף אותה או שהייתה תקלה". כיצד אימות ואחריותיות מונעים טענה זו בבית משפט?
+                    </div>
+                    <p>
+                        <strong>💡 רקע וניתוח מושגי:</strong><br>
+                        • <strong>אימות (Authenticity):</strong> וידוא מקור המידע או זהות הישות הפועלת (האם המסמך הגיע באמת מחשבונה של החברה?).<br>
+                        • <strong>אחריותיות (Accountability):</strong> יכולת לייחס באופן חד-ערכי ובלתי-ניתן להפרכה פעולה מסוימת לישות ספציפית באמצעות יומני מעקב וחתימות דיגיטליות.<br>
+                        • <strong>אי-התכחשות (Non-Repudiation):</strong> התוצאה המשפטית והטכנולוגית של שילוב השניים – הישות אינה יכולה להכחיש כי היא זו שביצעה את הפעולה או חתמה על המסמך.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: אימות מוכיח "מי מדבר כעת", אחריותיות מוכיחה "מי ביצע מה ומתי", ושתיהן יחד יוצרות אי-התכחשות מחייבת.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.1.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.1.3: נתחו את הקונפליקטים המובנים: נוחות מול אבטחה, פונקציונליות מול אבטחה, ומערכת פתוחה מול סגורה. כיצד הם באים לידי ביטוי במסחר אלקטרוני?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אתר קניות מקוון דורש מכל לקוח סיסמה בת 16 תווים, אימות דו-שלבי ב-SMS, וזיהוי פנים לפני צפייה בקטלוג. 80% מהגולשים נוטשים את האתר מיד. איזה קונפליקט התממש כאן במלוא עוצמתו?
+                    </div>
+                    <p>
+                        <strong>💡 ניתוח שלושת הקונפליקטים:</strong><br>
+                        1. <strong>נוחות שימוש מול הגנה (Usability vs. Security):</strong> ככל שמנגנוני האבטחה מכבידים על המשתמש, חוויית השימוש נפגעת והמשתמשים מחפשים דרכים לעקוף אותם.<br>
+                        2. <strong>פונקציונליות מול הגנה (Functionality vs. Security):</strong> תכונות עשירות (שיתוף קבצים, הפעלת מאקרו, סקריפטים דינמיים) מגדילות דרמטית את שטח הפגיעה.<br>
+                        3. <strong>מערכת פתוחה מול סגורה (Openness vs. Security):</strong> האינטרנט תוכנן כרשת פתוחה לשיתוף פעולה. הוספת חומות אש וסינונים סותרת את אופיו המקורי.<br>
+                        • <strong>במסחר אלקטרוני:</strong> קיים מתח מתמיד בין הרצון של הלקוח באנונימיות (כמו קנייה במזומן בחנות רחוב) לבין דרישת המוכר לאימות, תיעוד ואי-התכחשות כדי למנוע הונאות אשראי.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: אבטחה מוצלחת לעולם אינה שואפת למקסימום חסימות, אלא לנקודת שיווי-משקל מאוזנת המאפשרת לעסק לתפקד ביעילות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ List -->
+        <div class="mcq-questions-list space-y-4 pt-4 border-t border-slate-200">
+            <!-- MCQ 1.1.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזה מהתרחישים הבאים מהווה פגיעה מובהקת בעקרון הזמינות (Availability), על אף שהשרת הפיזי ממשיך לפעול ללא קריסה?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תרחיש זה פוגע בסודיות (Confidentiality) ולא בזמינות המערכת.')" class="q-option-btn">
+                        <span>תוקף מעתיק קובץ המכיל נתוני שכר של עובדים ללא שינוי הקובץ.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'תשובה נכונה! אילוצי הזמינות כוללים זמן תגובה סביר ומניעת קיפאון (Deadlock). כאשר תהליכים תקועים ומשתמשים אינם מקבלים שירות, הזמינות נפגעה לחלוטין.')" class="q-option-btn">
+                        <span>שני תהליכים נכנסו למצב קיפאון (Deadlock) עקב נעילת משאבים הדדית, ומשתמשים אינם מקבלים מענה לבקשותיהם.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שינוי סכום בעסקה הוא פגיעה בשלמות (Integrity).')" class="q-option-btn">
+                        <span>תוקף משנה את סכום ההעברה בהוראת קבע בנקאית מחשבון של לקוח.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פגיעה באימות (Authenticity) ולא בזמינות.')" class="q-option-btn">
+                        <span>משתמש מתחזה למנהל המערכת באמצעות גניבת סיסמתו.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.1.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מהו עקרון המידתיות (Proportionality) מתוך 10 עקרונות ההגנה המשלימים (OECD ומדריך הלמידה)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הגנה על כל המערכות באותה מידה מנוגדת למידתיות ומובילה לבזבוז תקציבי.')" class="q-option-btn">
+                        <span>יש להקצות תקציב שווה לחלוטין להגנה על כל נכסי הארגון ללא תלות בסוג הנכס.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! עקרון המידתיות קובע שעלות ההגנה והבקרות חייבת לעמוד ביחס ישר לשווי הנכס ולרמת הנזק הפוטנציאלי במקרה של פגיעה.')" class="q-option-btn">
+                        <span>עלות אמצעי ההגנה והטרחה שהם גורמים חייבות לעמוד ביחס הולם לשווי הנכס המוגן ולרמת הסיכון הנשקפת לו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זהו עקרון ההערכה מחדש (Reassessment).')" class="q-option-btn">
+                        <span>יש לבחון מחדש את תוכנית האבטחה בכל רבעון באופן יזום.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זהו עקרון הרב-תחומיות (Multidisciplinary).')" class="q-option-btn">
+                        <span>יש לשלב אמצעים משפטיים וטכנולוגיים יחד.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.1.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע שימוש במפתח סימטרי יחיד המשותף לשני צדדים אינו מספק אי-התכחשות (Non-Repudiation)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'נכון מאוד! מכיוון ששני הצדדים מחזיקים בדיוק באותו מפתח סודי, המקבל יכול היה לייצר את המסר החתום בעצמו, ולכן אין הוכחה משפטית חד-משמעית שהשולח ייצר אותו.')" class="q-option-btn">
+                        <span>מכיוון ששני הצדדים מחזיקים באותו מפתח בדיוק, ולכן המקבל יכול היה לחשב את קוד האימות בעצמו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מפתחות סימטריים מהירים בהרבה ממפתחות א-סימטריים.')" class="q-option-btn">
+                        <span>משום שאלגוריתמים סימטריים איטיים מכדי לתעד חותמות זמן מהימנות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אלגוריתמים סימטריים כמו AES מספקים סודיות מעולה.')" class="q-option-btn">
+                        <span>משום שהצפנה סימטרית אינה מספקת סודיות אלא שלמות בלבד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אורך המפתח אינו פותר את בעיית הסימטריה המשותפת.')" class="q-option-btn">
+                        <span>רק אם אורך המפתח קצר מ-128 סיביות אי-ההתכחשות נשללת.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.1.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזו דילמה במסחר אלקטרוני ממחישה בצורה המובהקת ביותר את הקונפליקט בין פרטיות לאבטחה?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הצרכן מעוניין בקנייה אנונימית (כמו במזומן), אך המוכר זקוק לתיעוד ואימות כדי למנוע התכחשות לעסקה (Chargeback) והונאות.')" class="q-option-btn">
+                        <span>הרצון של לקוח לבצע רכישה אנונימית ברשת מול הצורך של בעל החנות באימות, תיעוד ואי-התכחשות לעסקה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זוהי דילמת חומרה ותשתיות, לא דילמת פרטיות מול אבטחה.')" class="q-option-btn">
+                        <span>הבחירה בין שרת פיזי בארגון לשרת ענן חיצוני.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זוהי דילמת מהירות וביצועים.')" class="q-option-btn">
+                        <span>התלבטות האם להשתמש בסיבים אופטיים או ברשת אלחוטית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שפות תכנות אינן נוגעות לקונפליקט המושגי הנדון.')" class="q-option-btn">
+                        <span>הבחירה בין פיתוח בשפת C לפיתוח ב-Python.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SUB-CHAPTER 1.2: tab-threats (סכנות ושיטות חדירה) -->
+    <!-- ========================================================================= -->
+    <div id="questions-tab-threats">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו מתמקדות בארבע הסכנות המרכזיות, שמונה שיטות החדירה, פרשת הדלת האחורית ב-DES, ומקרה הבוחן של Stuxnet.
+            </div>
+
+            <!-- Q 1.2.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.2.1: מהן ארבע הסכנות המרכזיות לנכסי מערכת, וכיצד מתקפות ה-DoS ההיסטוריות על Yahoo ו-CNN בשנת 2000 מדגימות את סכנת ההפרעה (Interruption)?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח ארבע הסכנות:</strong><br>
+                        1. <strong>גניבת משאבים וגישה לא חוקית:</strong> שימוש בלתי מורשה במעבדים, שטח אחסון או רוחב פס.<br>
+                        2. <strong>הפרעה (Interruption / DoS):</strong> מניעת זמינות של שירות, תקשורת או קבצים.<br>
+                        3. <strong>פגיעה בפרטיות (Privacy Violation / Disclosure):</strong> קריאה או ציתות למידע רגיש ללא הרשאה.<br>
+                        4. <strong>שינוי נתונים (Modification / Corruption):</strong> השחתה או עדכון זדוני של מידע במנוחה או בתנועה.<br>
+                        • <strong>מתקפות פברואר 2000 (Yahoo & CNN):</strong> נער המכונה MafiaBoy הפעיל רשת מחשבים מבוזרת כדי להציף אתרי ענק בבקשות שווא. האתרים לא נפרצו, שום קובץ לא שונה ושום מידע לא נגנב – אך השירות הושבת לחלוטין לשעות ארוכות, מה שהמחיש לעולם את עוצמתה ההרסנית של סכנת ההפרעה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: מתקפת מניעת שירות אינה זקוקה לחדירה למסד הנתונים כדי להסב נזק כלכלי כבד.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.2.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.2.2: מהי דלת אחורית (Backdoor / Trap Door), ומה היה הפולמוס ההיסטורי סביב תקן DES משנת 1977 וה-NSA כפי שמוזכר במדריך הלמידה?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח המונח והפולמוס ההיסטורי:</strong><br>
+                        • <strong>דלת אחורית (Trap Door / Backdoor):</strong> נתיב כניסה סודי העוקף את אמצעי האימות הרגילים. המונח המקורי מהמאמר של Brinkley 1995 היה Trap Door.<br>
+                        • <strong>פרשת תקן DES (1977):</strong> חברת IBM פיתחה במקור צופן עם מפתח של 64 סיביות. סוכנות הביטחון הלאומי האמריקאית (NSA) התערבה וקיצרה את אורך המפתח ל-56 סיביות בלבד (8 סיביות שימשו לביקורת זוגיות). הדבר עורר חשד עולמי כבד שה-NSA שמרה לעצמה "דלת אחורית" מתמטית שתאפשר לה לפצח את הצופן בכוח גס בעוד שאר העולם אינו מסוגל לעשות כן.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: דלת אחורית יכולה להיות שורת קוד נסתרת בתוכנה, או החלשה מתמטית מכוונת של אלגוריתם הצפנה.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.2.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.2.3: נתחו את מתקפת Stuxnet כמקרה בוחן כולל: כיצד נפרצה רשת Air-gapped, באילו רכיבים פגעה התולעת, וכיצד תפקד ה-Industrial Rootkit?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח שרשרת התקיפה של Stuxnet:</strong><br>
+                        1. <strong>חציית בידוד פיזי (Air-Gap):</strong> החדרת כונני USB נגועים למחשבי המתקן בנתנז.<br>
+                        2. <strong>ניצול 4 פרצות Zero-Day ב-Windows:</strong> התפשטות ברשת הפנימית ללא צורך באינטרנט.<br>
+                        3. <strong>השתלטות על SCADA ובקרי PLC:</strong> התולעת שינתה את תוכנת Siemens Step 7 ואת קוד הבקרה של בקרי Siemens S7-300/400.<br>
+                        4. <strong>הרס מכני פיזי:</strong> שינוי מהירות הצנטריפוגות לערכים קיצוניים עד להשמדתן הפיזית.<br>
+                        5. <strong>Industrial Rootkit:</strong> הקלטת נתוני שגרה מחיישנים ושידורם מחדש למסכי המפעילים, כך שנראה היה שהכל פועל כשורה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: Stuxnet המחישה שסייבר מסוגל להשמיד מתקנים פיזיים ולשבש בו-זמנית סודיות, שלמות וזמינות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ List -->
+        <div class="mcq-questions-list space-y-4 pt-4 border-t border-slate-200">
+            <!-- MCQ 1.2.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה היה החשד ההיסטורי לגבי "דלת אחורית" (Trap Door) בתקן ההצפנה DES משנת 1977?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח לא הוארך אלא קוצר, וסוכנות ה-NSA היא שהתערבה.')" class="q-option-btn">
+                        <span>חברת IBM האריכה את המפתח ל-128 סיביות כדי למנוע פענוח על ידי ה-FBI.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! קיצור המפתח מ-64 ל-56 סיביות עורר חשד שה-NSA שמרה לעצמה יכולת לפצח את ההצפנה בכוח חישוב ייעודי.')" class="q-option-btn">
+                        <span>סוכנות ה-NSA יזמה את קיצור המפתח מ-64 ל-56 סיביות כדי לשמר יכולת פיצוח בלעדית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DES הוא צופן סימטרי ולא א-סימטרי.')" class="q-option-btn">
+                        <span>הוטמעה סיסמת מאסטר סודית בקוד הפענוח הא-סימטרי של האלגוריתם.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוכנות ריגול לא היו קשורות לפרשת DES ב-1977.')" class="q-option-btn">
+                        <span>התקן חייב התקנת תוכנת ריגול בכל שרת ממשלתי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.2.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע קבצים זמניים של מעבדי תמלילים (כגון קובצי טיוטה של Word) מהווים חולשת אבטחה בשיטת שתילת תוכניות ויירוט קבצים?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'נכון מאוד! קבצים זמניים נוצרים לעתים בתיקיות זמניות ללא הרשאות הגישה הקפדניות וההצפנה המוחלות על הקובץ הראשי, וכך תוקף יכול לחלץ מהם את המידע.')" class="q-option-btn">
+                        <span>משום שהם נשמרים לעתים בתיקיות זמניות ללא אותה רמת הרשאות והצפנה המגנה על הקובץ המקורי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קבצים זמניים מכילים טקסט אמיתי מטיוטת המשתמש.')" class="q-option-btn">
+                        <span>משום שהם מכילים רק קוד בינארי אקראי שאינו בר-קריאה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אנטי-וירוס בודק גם קבצים זמניים, אך מדובר בחולשת הרשאות ולא בווירוס.')" class="q-option-btn">
+                        <span>משום שתוכנות אנטי-וירוס אינן מסוגלות לסרוק קבצים זמניים עקב מגבלת מערכת הפעלה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקבצים אינם נשלחים אוטומטית החוצה.')" class="q-option-btn">
+                        <span>משום שהם נשלחים אוטומטית בדואר אלקטרוני לכל אנשי הקשר במחשב.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.2.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד תפקד רכיב ה-Rootkit התעשייתי (Industrial Rootkit) בתולעת Stuxnet?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המסכים לא כובו, אלא להפך - הציגו נתונים תקינים כוזבים!')" class="q-option-btn">
+                        <span>הוא כיבה את כל מסכי המחשב במתקן כדי שהמהנדסים לא יראו את התקלה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! ה-Rootkit הקליט נתוני פעילות תקינה והציג אותם למפעילי הבקרה בזמן שהצנטריפוגות ספגו נזק פיזי, וכך מנע תגובה מוקדמת.')" class="q-option-btn">
+                        <span>הוא שידר נתוני חיישנים תקינים כוזבים (שהוקלטו מראש) למסכי המפעילים בזמן שהצנטריפוגות נהרסו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Stuxnet לא דרשה תשלום כופר מעולם.')" class="q-option-btn">
+                        <span>הוא הצפין את כל הקבצים ודרש כופר במטבעות ביטקוין.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: רשת המתקן הייתה מנותקת לחלוטין מהאינטרנט (Air-gapped).')" class="q-option-btn">
+                        <span>הוא שלח את נתוני הצנטריפוגות בזמן אמת לשרת ענן ציבורי באינטרנט.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.2.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">תוקף מריץ סדרת שאילתות סטטיסטיות חוקיות על מסד נתונים רפואי ומסיק מהן את מחלתו של אדם ספציפי. באיזו שיטת חדירה מדובר?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'תשובה מדויקת! זוהי שיטת חיטוט והסקה (Inference), שבה שילוב נתונים מצרפיים מותרים מאפשר להסיק מידע סודי על פרט בודד.')" class="q-option-btn">
+                        <span>חיטוט והסקה (Browsing, Inference & Deduction).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא בוצע עקוף של בקרות חומרה או אתחול מ-USB.')" class="q-option-btn">
+                        <span>עקיפת מנגנוני הגנה (Bypassing Controls).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא הושתל קוד זדוני במסד הנתונים.')" class="q-option-btn">
+                        <span>שתילת תוכניות (Planting Programs).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא נעשה שימוש בדלת אחורית בקוד.')" class="q-option-btn">
+                        <span>דלת אחורית (Backdoor).</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SUB-CHAPTER 1.3: tab-standards (ניהול אבטחה והערכת סיכונים) -->
+    <!-- ========================================================================= -->
+    <div id="questions-tab-standards">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו מתמקדות בדוח Verizon 2008, בארבע הגישות להערכת סיכונים, בטבלאות חברת הכרייה, ובמנגנוני Logging ו-SIEM.
+            </div>
+
+            <!-- Q 1.3.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.1: מהם ממצאיו המרכזיים של דוח Verizon משנת 2008 לגבי מקורות הפריצה, פער זמני הגילוי (Discovery Gap) ומניעת הפריצות?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח נתוני הדוח:</strong><br>
+                        1. <strong>מקורות הפריצה והנזק:</strong> 73% מהפריצות בוצעו ע"י גורמים חיצוניים, 18% ע"י גורמי פנים (וכמחציתם מתוכם אנשי IT ואבטחה!), ו-39% ע"י שותפים עסקיים. למרות שגורמי הפנים היו מיעוט במקרי הפריצה, הנזק החמור ביותר נגרם מהם.<br>
+                        2. <strong>פער זמני הגילוי:</strong> פריצות התרחשו בתוך שעות או ימים ספורים, אך הגילוי ארך חודשים ארוכים (ולרוב בוצע ע"י צד ג' כגון משטרה או לקוחות).<br>
+                        3. <strong>מניעה:</strong> 87% מהפריצות יכלו להימנע בקלות באמצעות בקרות בסיסיות וסבירות.<br>
+                        4. <strong>תיקון:</strong> רק 10% מהארגונים תיקנו את הפרצה ביום גילויה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: האיום הפנימי מסב את הנזק החמור ביותר, ופער הגילוי הוא הכשל הארגוני הקריטי ביותר.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.2: השוו בין ארבע הגישות לקביעת הגנות והערכת סיכונים (Baseline, Informal, Formal, Combined). מדוע הגישה המשולבת היא המומלצת?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 השוואת 4 הגישות:</strong><br>
+                        • <strong>Baseline:</strong> החלת בקרות צ'ק-ליסט אחידות ומקובלות בתעשייה. זולה ומהירה, אך אינה מותאמת לאיומים ייחודיים.<br>
+                        • <strong>Informal:</strong> הסתמכות על אינטואיציה ומומחיות של מנהל האבטחה. מהירה, אך סובייקטיבית ותלויה באדם בודד.<br>
+                        • <strong>Formal:</strong> תהליך סדור בן 8 שלבים הכולל כימות הסתברויות, נזק וניתוח עלות-תועלת כמותי. מדויקת ביותר אך יקרה וממושכת.<br>
+                        • <strong>Combined (המומלצת בסילבוס):</strong> שילוב אופטימלי – יישום Baseline על מרבית המערכות השגרתיות לחיסכון במשאבים, וביצוע הערכה פורמלית מעמיקה על הנכסים הקריטיים של הארגון.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: הגישה המשולבת ממקסמת את ההגנה על נכסי הליבה מבלי לבזבז משאבים מיותרים על מערכות שוליות.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.3.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.3.3: כיצד מבטיחים את שלמות קובצי הלוג (Auditing) מפני תוקף בעל הרשאות מנהל, ומה ההבדל בין SIEM מבוסס סוכנים לנטול סוכנים?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח הגנת יומנים ו-SIEM:</strong><br>
+                        • <strong>הגנת לוגים:</strong> הרשאות Append-Only (הוספה בלבד), שידור מיידי ומוצפן לשרת Syslog נפרד ומבודד, כתיבה למדיה בלתי ניתנת למחיקה (WORM) או הדפסה פיזית בזמן אמת.<br>
+                        • <strong>SIEM מבוסס סוכנים (Agent-based):</strong> תוכנה ייעודית מותקנת בכל שרת. מאפשרת סינון וקריפטוגרפיה מקומית, אך דורשת תחזוקה וגוזלת משאבים מקומיים.<br>
+                        • <strong>SIEM נטול סוכנים (Agentless):</strong> איסוף מרחוק דרך פרוטוקולים מובנים (SNMP, SSH). התקנה מהירה וקלה, אך מגדילה את עומס התעבורה ברשת.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: תוקף עם הרשאות מנהל ימחק לוגים מקומיים; רק שידור מרוחק ומדיה חד-פעמית (WORM) מונעים השמדת ראיות.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ List -->
+        <div class="mcq-questions-list space-y-4 pt-4 border-t border-slate-200">
+            <!-- MCQ 1.3.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">על פי דוח הפריצות של חברת Verizon (2008), מה נכון לגבי מקורות הפריצה והנזק שנגרם לארגונים?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק לחלוטין! רוב הפריצות מקורן בגורמים חיצוניים (73%), אך הנזק המשמעותי והחמור ביותר נגרם מגורמים פנימיים (18%) ומשותפים עסקיים (39%).')" class="q-option-btn">
+                        <span>רוב הפריצות בוצעו ע"י גורמים חיצוניים (73%), אך רוב הנזק החמור נגרם מגורמים פנימיים ומשותפים עסקיים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 73% היו חיצוניים ולא פנימיים.')" class="q-option-btn">
+                        <span>90% מכלל הפריצות בוצעו על ידי עובדים פנימיים ממורמרים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שותפים עסקיים היו מעורבים ב-39% מהמקרים.')" class="q-option-btn">
+                        <span>שותפים עסקיים מעולם לא היו מעורבים בפריצות שנחקרו בדוח.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: כמעט מחצית מגורמי הפנים היו אנשי IT ואבטחה בעלי הרשאות גבוהות.')" class="q-option-btn">
+                        <span>אנשי IT ואבטחה פנימיים מעולם לא ביצעו עבירות על פי ממצאי הדוח.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.3.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באיזה תנאי בקרה מוצעת בטבלאות חברת הכרייה (טבלה 1.2) נחשבת לכדאית מבחינה כלכלית?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אם עלות הבקרה עולה על הפחתת הסיכון, מדובר בהפסד כספי לארגון.')" class="q-option-btn">
+                        <span>כאשר עלות הבקרה גבוהה מהסיכון השיורי של המערכת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'תשובה מדויקת! בקרה כדאית כלכלית כאשר הפחתת הנזק השנתי הצפוי (החיסכון בסיכון) גדולה מעלות הבקרה השנתית.')" class="q-option-btn">
+                        <span>כאשר הפחתת הסיכון השנתית כתוצאה מהבקרה עולה על עלות רכישת ותחזוקת הבקרה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אין בקרה בעולם שמפחיתה סיכון ל-0 מוחלט.')" class="q-option-btn">
+                        <span>רק אם הבקרה מפחיתה את הסיכון לאפס מוחלט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: כדאיות אינה מותנית ברכישת ביטוח.')" class="q-option-btn">
+                        <span>כאשר הבקרה מגובה בפוליסת ביטוח סייבר חיצונית.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.3.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע הגישה המשולבת (Combined Approach) להערכת סיכונים נחשבת לגישה המומלצת ביותר בסילבוס הקורס?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! היא מיישמת בקרות בסיס (Baseline) על מערכות שגרתיות וחוסכת משאבים, וממקדת ניתוח פורמלי מעמיק בנכסים הקריטיים ביותר.')" class="q-option-btn">
+                        <span>משום שהיא מאזנת עלות ותועלת: החלת בקרות Baseline על מערכות שגרתיות וניתוח Formal על נכסים קריטיים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הגישה המשולבת דורשת מומחיות לחלק הפורמלי שלה.')" class="q-option-btn">
+                        <span>משום שהיא אינה דורשת ידע באבטחת מידע כלל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הגישה הפורמלית היא שבודקת כל רכיב בנפרד, לא המשולבת.')" class="q-option-btn">
+                        <span>משום שהיא מבצעת ניתוח פורמלי מלא על כל עט ומחשבון בארגון.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זוהי הגדרת הגישה הבלתי-פורמלית.')" class="q-option-btn">
+                        <span>משום שהיא מתבססת בלעדית על אינטואיציה ללא שום נתונים כמותיים.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.3.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מה היתרון המרכזי של כתיבת קובצי יומן (Logs) על גבי מדיה מסוג WORM (Write Once, Read Many)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'נכון מאוד! חומרה מסוג WORM מונעת פיזית כל ניסיון שינוי או מחיקה של רשומות עבר, גם אם התוקף השיג הרשאות מנהל מערכת.')" class="q-option-btn">
+                        <span>המדיה מונעת פיזית מחיקה או עריכה של רשומות קיימות, ובכך מסכלת ניסיונות טשטוש עקבות מצד תוקף בעל הרשאות מנהל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: WORM אינו מכווץ נתונים אוטומטית.')" class="q-option-btn">
+                        <span>המדיה דוחסת את הקבצים ביחס של 1:100 וחוסכת מקום דיסק.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זוהי פונקציה של מערכות SIEM ולא של מדיום האחסון הפיזי.')" class="q-option-btn">
+                        <span>היא מאפשרת חיפוש טקסטואלי מהיר פי 10 מכונן SSD רגיל.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: WORM אינו מייתר יומני אירועים.')" class="q-option-btn">
+                        <span>היא מייתרת את הצורך ברישום פעולות משתמשים במערכת.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SUB-CHAPTER 1.4: tab-privacy (היבטים חוקיים, פרטיות ואתיקה) -->
+    <!-- ========================================================================= -->
+    <div id="questions-tab-privacy">
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו מתמקדות בדיני קניין רוחני (IP), חמשת עקרונות חוק הפרטיות האמריקאי של 1974, כלי פרטיות ברשת (Tor, Crowds), ומקרה הבוחן האתי של בעיה 19.9.
+            </div>
+
+            <!-- Q 1.4.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.1: מה ההבדל המהותי בין פטנטים (Patents) לזכויות יוצרים (Copyrights) בתחום התוכנה, ומדוע זכויות יוצרים אינן מגנות על אלגוריתם?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח דיני קניין רוחני בתוכנה:</strong><br>
+                        • <strong>פטנט (Patent):</strong> מגן על <em>הרעיון או ההמצאה הטכנולוגית</em> (כולל תהליכים ואלגוריתמים יישומיים חדשניים) לתקופה של 20 שנה. מעניק מונופול מסחרי מלא – אף אחד אינו רשאי לממש את הרעיון ללא רישיון, גם אם כתב את הקוד בעצמו מחדש.<br>
+                        • <strong>זכויות יוצרים (Copyright):</strong> מגנות אך ורק על <em>הביטוי הקונקרטי של היצירה</em> (שורות הקוד הספציפיות, הבינארי, העיצוב) למשך חיי היוצר + 70 שנה.<br>
+                        • <strong>ההשלכה הקריטית:</strong> זכויות יוצרים <strong>אינן מגנות על הרעיון שמאחורי הקוד</strong>! אם מפתח ראה אלגוריתם מבריק המוגן בזכויות יוצרים בלבד, הוא רשאי לחלוטין לכתוב מאפס קוד משלו המממש בדיוק את אותו אלגוריתם, מבלי להפר זכויות יוצרים כלל.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: פטנט מגן על הרעיון/האלגוריתם (ל-20 שנה); זכויות יוצרים מגינות רק על הטקסט הקונקרטי של הקוד (לכל החיים + 70).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.2: פרטו את חמשת עקרונות הברזל של חוק הפרטיות האמריקאי של 1974 (US Privacy Act), והסבירו את עיקרון "צמידות המטרה".</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 חמשת עקרונות הברזל של החוק:</strong><br>
+                        1. <strong>איסור מאגרי מידע סודיים:</strong> חל איסור מוחלט על החזקת מאגר מידע אישי סודי שהציבור אינו מודע לקיומו.<br>
+                        2. <strong>זכות העיון:</strong> לכל אזרח עומדת הזכות לדעת איזה מידע אישי נאסף אודותיו וכיצד נעשה בו שימוש.<br>
+                        3. <strong>זכות התיקון:</strong> זכותו של אדם לבדוק את מהימנות המידע ולדרוש תיקון שגיאות או מחיקה.<br>
+                        4. <strong>צמידות מטרה (Purpose Specification):</strong> מידע שנאסף עבור מטרה מוגדרת אחת אינו יכול לשמש למטרה אחרת ללא הסכמה מפורשת מראש של נושא המידע.<br>
+                        5. <strong>נהלי הגנה נאותים:</strong> חובה על מנהלי המאגר לנקוט אמצעי אבטחה סבירים להגנת המידע מפני שימוש לרעה או זליגה.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: עקרונות אלו מהווים את הבסיס לחקיקת הפרטיות המודרנית בעולם, כולל תקנות ה-GDPR.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 1.4.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 1.4.3: נתחו את הדילמה האתית של מנהל המערכת בבעיה 19.9 בספר הקורס: מדוע פיצוח סיסמאות עובדים ללא היתר הוא מעשה פסול, ומה היה עליו לעשות?</span>
+                    <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <p>
+                        <strong>🔬 ניתוח מקרה בוחן אתי (בעיה 19.9):</strong><br>
+                        • <strong>המעשה:</strong> מנהל מערכת הוריד כלי לפיצוח סיסמאות ופיצח את קובץ סיסמאות עובדי החברה ללא אישור, כדי "להוכיח להנהלה שהסיסמאות חלשות".<br>
+                        • <strong>מדוע המעשה פסול לפי קוד האתיקה של ACM/IEEE?</strong><br>
+                        1. <em>חריגה מסמכות והפרת אמון:</em> לאיש מחשבים אסור לגשת למשאבים, לפענח מידע או לבצע בדיקות חדירות ללא הרשאה מפורשת בכתב מההנהלה.<br>
+                        2. <em>פגיעה בפרטיות:</em> סיסמאות העובדים עשויות לשמש אותם גם לחשבונותיהם האישיים; חשיפתן בפני מנהל המערכת מהווה חדירה בוטה לפרטיות.<br>
+                        3. <em>כוונות טובות אינן תחליף לחוק:</em> "רצון לשפר אבטחה" אינו מכשיר עבירה פלילית ומקצועית.<br>
+                        • <strong>הפתרון הראוי:</strong> היה עליו לפנות להנהלה בצינורות המקובלים ולהציע הטמעת <strong>מדיניות אכיפת סיסמאות טכנולוגית (Password Policy)</strong> במערכת ההפעלה, החוסמת מראש בחירת סיסמאות חלשות.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-emerald-100/60 text-emerald-950 text-xs font-semibold">
+                        🎯 שורה תחתונה: מנהל אבטחה מחויב לפעול לפי נהלים והרשאות כתובות; בדיקות חדירות פנימיות ללא אישור מהוות עבירה אתית חמורה.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- MCQ List -->
+        <div class="mcq-questions-list space-y-4 pt-4 border-t border-slate-200">
+            <!-- MCQ 1.4.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">חברה א' כתבה תוכנה המממשת אלגוריתם חדשני ורשמה עליה זכויות יוצרים (Copyright). חברה ב' כתבה קוד חדש לחלוטין מאפס המממש את אותו אלגוריתם בדיוק. האם חברה ב' הפרה זכויות יוצרים?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'תשובה מדויקת! זכויות יוצרים מגינות רק על הביטוי הקונקרטי של הקוד, ולא על הרעיון או האלגוריתם שמאחוריו. אם חברה ב\' לא העתיקה שורות קוד, לא בוצעה הפרת זכויות יוצרים (הגנה על אלגוריתם אפשרית רק באמצעות פטנט).')" class="q-option-btn">
+                        <span>לא, משום שזכויות יוצרים מגינות על ביטוי הקוד ולא על הרעיון או האלגוריתם עצמו.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכויות יוצרים אינן מעניקות מונופול על האלגוריתם, בניגוד לפטנט.')" class="q-option-btn">
+                        <span>כן, משום שזכויות יוצרים מעניקות מונופול מוחלט על האלגוריתם למשך 70 שנה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שפת התכנות אינה משנה את העיקרון המשפטי.')" class="q-option-btn">
+                        <span>רק אם חברה ב\' כתבה את הקוד באותה שפת תכנות שבה נכתבה התוכנה המקורית.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכויות יוצרים חלות אוטומטית עם יצירת הקוד.')" class="q-option-btn">
+                        <span>כן, בתנאי שחברה א\' רשמה את התוכנה ברשם הפטנטים הממשלתי.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.4.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">חנות מקוונת אספה מספרי טלפון של לקוחות לצורך תיאום משלוחי חבילות, והעבירה אותם ללא ידיעתם לחברת ביטוח למטרות שיווק. איזה עיקרון מחוק הפרטיות האמריקאי (1974) הופר כאן?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכות העיון עוסקת באפשרות הלקוח לצפות במידע שנאסף עליו.')" class="q-option-btn">
+                        <span>זכות העיון במידע.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! עקרון צמידות המטרה (Purpose Specification) אוסר על שימוש במידע שנאסף למטרה מסוימת עבור מטרה אחרת ללא הסכמה מפורשת.')" class="q-option-btn">
+                        <span>צמידות מטרה (Purpose Specification).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: איסור מאגרים סודיים חל על עצם קיומו הנסתר של המאגר.')" class="q-option-btn">
+                        <span>איסור על מאגרי מידע סודיים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכות התיקון נוגעת לתיקון שגיאות בנתונים.')" class="q-option-btn">
+                        <span>זכות התיקון והמחיקה.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.4.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">כיצד מונעת רשת Tor מצומת היציאה (Exit Node) לדעת מי שלח את הודעת הגלישה?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! צומת היציאה מתקשר ישירות רק עם צומת הביניים (Middle Node) שממנו קיבל את המידע, ואינו חשוף כלל לכתובת ה-IP של המחשב השולח.')" class="q-option-btn">
+                        <span>צומת היציאה רואה רק את כתובת צומת הביניים (Middle Relay) שממנו הגיעה ההודעה, ואינו יודע מיהו מחשב המקור.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: צומת היציאה חייב לפענח את השכבה האחרונה כדי לפנות לאתר היעד.')" class="q-option-btn">
+                        <span>משום שצומת היציאה אינו מפענח שום שכבת הצפנה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אתר היעד אינו יודע את זהות המקור.')" class="q-option-btn">
+                        <span>משום שאתר היעד הוא זה שמפענח את כל השכבות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Tor אינה שולחת הודעות מפוברקות אלא משתמשת בניתוב רב-שכבתי.')" class="q-option-btn">
+                        <span>משום שהשולח שולח מיליון הודעות פיקטיביות במקביל.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+
+            <!-- MCQ 1.4.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע מעשהו של מנהל המערכת בבעיה 19.9 (פיצוח סיסמאות העובדים) פסול לפי קוד האתיקה של ACM ו-IEEE?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מקור הכלי אינו הבעיה האתית המרכזית, אלא עצם הפעולה הבלתי מורשית.')" class="q-option-btn">
+                        <span>רק משום שהכלי הורד מהאינטרנט ולא נרכש מספק מורשה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'נכון מאוד! קוד האתיקה אוסר מפורשות על חריגה מסמכות, פגיעה בפרטיות העובדים וגישה בלתי מורשית למשאבים רגישים ללא אישור בכתב מההנהלה, גם כאשר הכוונות טובות.')" class="q-option-btn">
+                        <span>משום שמדובר בחריגה חמורה מסמכות ופגיעה בפרטיות העובדים ללא היתר מפורש בכתב, כאשר כוונות טובות אינן מצדיקות הפרת נהלים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המעשה פסול לחלוטין, לא רק אם התגלו סיסמאות.')" class="q-option-btn">
+                        <span>המעשה היה לגיטימי לחלוטין אם כל הסיסמאות שפוענחו היו חלשות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פיצוח סיסמאות ללא אישור הוא חמור בכל מחלקה.')" class="q-option-btn">
+                        <span>המעשה פסול רק אם מדובר בסיסמאות של חברי הנהלה בכירים.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+            </div>
+        </div>
+    </div>
+</div>

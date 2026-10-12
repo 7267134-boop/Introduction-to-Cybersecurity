@@ -1,0 +1,393 @@
+﻿
+        <!-- Open Questions List -->
+        <div class="open-questions-list space-y-4">
+            <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl mb-4 text-xs md:text-sm text-blue-900 leading-relaxed">
+                <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בקריפטוגרפיה א-סימטרית: אלגוריתם RSA, פרוטוקול חלוקת מפתחות דיפי-הלמן (וסיכון MitM), עקומות אליפטיות (ECC), והצפנה היברידית.
+            </div>
+
+            <!-- Q 2.5.1 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.5.1: כיצד פועל אלגוריתם RSA על בסיס משפט אוילר, מהו תפקידה של פונקציית אוילר $\phi(n)$, ומדוע RSA ללא ריפוד אקראי (Textbook RSA) פגיע למתקפות כפליות?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מפתח תוכנה מיישם RSA פשוט שבו הוא מצפין מספרים ישירות באמצעות הנוסחה $c = m^e \bmod n$. תוקף יירט שני טקסטים מוצפנים: $c_1$ (הצפנה של סכום העברה 1,000 ש"ח) ו-$c_2$ (הצפנה של המכפיל 10). התוקף מכפיל את שני הטקסטים המוצפנים: $c_3 = c_1 \cdot c_2 \bmod n$ ושולח לבנק. מדוע הבנק יפענח את $c_3$ כהעברה של 10,000 ש"ח, ואיזו תכונה אפשרה זאת?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> RSA נשען על "פונקציית מלכודת חד-כיוונית": קל מאוד להכפיל שני מספרים ראשוניים ענקיים, אך קשה מנשוא לפרק את המכפלה בחזרה לגורמיה ללא "דלת הסתרים" של הגורמים הראשוניים. אולם אם מפעילים את המתמטיקה בצורה גולמית, פעולת הכפל נשמרת ויוצרת פרצה.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>יצירת המפתחות באלגוריתם RSA:</strong>
+                        - בוחרים שני מספרים ראשוניים גדולים $p, q$.
+                        - מחשבים את המודולוס: $n = p \cdot q$.
+                        - מחשבים את פונקציית אוילר: $\phi(n) = (p-1)(q-1)$.
+                        - בוחרים מעריך פומבי $e$ כך ש-$1 < e < \phi(n)$ ו-$\gcd(e, \phi(n)) = 1$ (לרוב $e = 65537$).
+                        - מחשבים את המפתח הפרטי $d$ באמצעות אלגוריתם אוקלידס המורחב:
+                        $$d \equiv e^{-1} \pmod{\phi(n)} \iff d \cdot e \equiv 1 \pmod{\phi(n)}$$
+                        - <em>המפתח הפומבי:</em> $(e, n)$, <em>המפתח הפרטי:</em> $d$.
+                        2. <strong>הצפנה ופענוח:</strong>
+                        $$c = m^e \bmod n, \quad m = c^d \bmod n$$
+                        נכונות הפענוח נובעת ממשפט אוילר: היות ו-$e \cdot d = 1 + k \cdot \phi(n)$, הרי ש-$m^{ed} = m^{1 + k\phi(n)} = m \cdot (m^{\phi(n)})^k \equiv m \cdot 1^k \equiv m \pmod n$.
+                        3. <strong>חולשת Textbook RSA (הומומורפיזם כפלי):</strong>
+                        $$c_1 \cdot c_2 \equiv (m_1^e) \cdot (m_2^e) \equiv (m_1 \cdot m_2)^e \pmod n$$
+                        הצופן הוא Malleable (ניתן לעיוות): תוקף מסוגל לשנות את תוכן ההודעה המפוענחת מבלי לדעת את המפתח הפרטי!
+                        - <em>הפתרון:</em> ריפוד אופטימלי OAEP (Optimal Asymmetric Encryption Padding) המערבב את הטקסט הגלוי עם מחרוזת אקראית ופונקציית גיבוב לפני ההעלאה בחזקה, ובכך שובר את המבנה האלגברי הכפלי ומבטיח עמידות IND-CCA2.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        ביטחון RSA אינו מבוסס על סודיות $n$, אלא על הקושי החישובי של פירוק $n$ לגורמיו הראשוניים ($p, q$). אם מחשב קוונטי יריץ את אלגוריתם שור (Shor's Algorithm), $n$ יפורק בזמן פולינומיאלי ו-RSA יקרוס לחלוטין.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: RSA נשען על קושי הפירוק לגורמים ($n=pq$). שימוש ב-Textbook RSA אסור עקב הומומורפיזם כפלי; חובה להשתמש בריפוד תקני RSA-OAEP.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.5.2 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.5.2: כיצד פותר פרוטוקול דיפי-הלמן (Diffie-Hellman) את בעיית הפצת המפתחות מעל ערוץ פומבי, ועל איזו בעיה מתמטית קשה נשען ביטחונו?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אליס ובוב מעולם לא נפגשו, ומעוניינים לתאם מפתח סודי משותף מעל קו אינטרנט שבו יושב האקר ומקליט כל ביט וביט העובר ברשת. כיצד יכולים השניים להגיע לאותו מספר סודי משותף, כאשר האקר שומע את כל השיחה מתחילתה ועד סופה, אך אינו מסוגל לחשב את המפתח?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> משל הצבעים המפורסם: אליס ובוב מסכימים בפומבי על צבע בסיס צהוב. אליס בוחרת צבע סודי אדום ומערבבת (יוצא כתום). בוב בוחר צבע סודי כחול ומערבב (יוצא ירוק). הם מחליפים ביניהם את הצבעים המעורבבים (כתום וירוק) לעיני כולם. כעת אליס מוסיפה את הצבע הסודי שלה (אדום) לתערובת של בוב, ובוב מוסיף את הצבע הסודי שלו (כחול) לתערובת של אליס – שניהם מקבלים חום זהה! האקר שראה רק צהוב, כתום וירוק אינו יכול להפריד את הצבעים כדי לגלות את הסוד.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>פרמטרים פומביים:</strong>
+                        ראשוני גדול $p$ ויוצר (Generator) $g$ של החבורה הכפלית $\mathbb{Z}_p^*$.
+                        2. <strong>מהלך הפרוטוקול:</strong>
+                        - אליס מגרילה מפתח פרטי $a \in [2, p-2]$, מחשבת מפתח פומבי $A = g^a \bmod p$, ושולחת את $A$ לבוב.
+                        - בוב מגריל מפתח פרטי $b \in [2, p-2]$, מחשב מפתח פומבי $B = g^b \bmod p$, ושולח את $B$ לאליס.
+                        - אליס מחשבת את המפתח המשותף:
+                        $$K = B^a \bmod p = (g^b)^a \equiv g^{ab} \pmod p$$
+                        - בוב מחשב את המפתח המשותף:
+                        $$K = A^b \bmod p = (g^a)^b \equiv g^{ab} \pmod p$$
+                        התוצאה זהה לחלוטין!
+                        3. <strong>הבסיס המתמטי: בעיית הלוגריתם הבדיד (Discrete Logarithm Problem - DLP):</strong>
+                        התוקף רואה את $(p, g, A, B)$. כדי לחלץ את $K = g^{ab}$, עליו לפתור את בעיית Computational Diffie-Hellman (CDH):
+                        בהינתן $g, g^a, g^b$, מצא את $g^{ab}$.
+                        הדרך הידועה לכך היא לחלץ את $a$ מתוך $A = g^a \bmod p$, כלומר לפתור את הלוגריתם הבדיד:
+                        $$a = \log_g(A) \pmod p$$
+                        עבור מספר ראשוני $p$ באורך 2048 סיביות ומעלה, אלגוריתם ה-General Number Field Sieve (GNFS) דורש זמן מעריכי תת-פולינומיאלי שאינו בר-ביצוע במחשבים קלאסיים.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        דיפי-הלמן הבסיסי <strong>אינו אלגוריתם הצפנה</strong> ואינו מאפשר שליחת הודעות, אלא אך ורק שיתוף מפתח (Key Agreement).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: דיפי-הלמן מאפשר יצירת סוד משותף ($g^{ab} \bmod p$) מעל ערוץ גלוי על בסיס הקושי החישובי של בעיית הלוגריתם הבדיד (DLP).
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.5.3 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.5.3: מדוע פרוטוקול דיפי-הלמן הבסיסי פגיע לחלוטין למתקפת אדם-באמצע (Man-in-the-Middle), וכיצד תעודות דיגיטליות וחתימות פותרות כשל זה?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> אליס ובוב מתקשרים ב-Diffie-Hellman כדי לקבוע מפתח סודי. איב יושבת בנתב שביניהם כמאזינה אקטיבית. בסיום התהליך, אליס שולחת הודעה מוצפנת, ובוב מקבל אותה ומפענח אותה. שניהם בטוחים שהם מדברים בסודיות מוחלטת, אך איב קוראת ומשנה כל מילה. כיצד ביצעה איב את המתקפה ומדוע הפרוטוקול כשל?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> דיפי-הלמן מבטיח שיצרת סוד עם מי שנמצא בצד השני של החוט, אך הוא אינו מסוגל לומר לך <em>מי</em> נמצא שם! אם מתחזה יושב באמצע, אתה יוצר מפתח סודי איתו, והוא יוצר מפתח סודי עם היעד.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>שלבי מתקפת Man-in-the-Middle (MitM):</strong>
+                        - אליס שולחת את $A = g^a \bmod p$ המיועד לבוב.
+                        - איב מיירטת את $A$, חוסמת אותו, מגרילה מפתח סודי משלה $e$, ומייצרת $E = g^e \bmod p$.
+                        - איב שולחת את $E$ לבוב (בוב חושב שזה המפתח של אליס).
+                        - בוב שולח את $B = g^b \bmod p$ המיועד לאליס.
+                        - איב מיירטת את $B$, חוסמת אותו, ושולחת לאליס את $E$ (אליס חושבת שזה המפתח של בוב).
+                        2. <strong>פיצול המפתחות:</strong>
+                        - אליס מחשבת: $K_{AE} = E^a = (g^e)^a = g^{ae} \bmod p$.
+                        - בוב מחשב: $K_{BE} = E^b = (g^e)^b = g^{be} \bmod p$.
+                        - איב מחשבת את <strong>שני המפתחות</strong>:
+                        $$K_{AE} = A^e = g^{ae} \bmod p, \quad K_{BE} = B^e = g^{be} \bmod p$$
+                        כאשר אליס שולחת הודעה מוצפנת ב-$K_{AE}$, איב מפענחת אותה, קוראת אותה, עורכת אותה כרצונה, מצפינה ב-$K_{BE}$ ושולחת לבוב!
+                        3. <strong>שורש הכשל והפתרון:</strong>
+                        דיפי-הלמן מספק סודיות אך נעדר <strong>אימות ישויות (Entity Authentication)</strong>.
+                        - <em>הפתרון:</em> שילוב חתימה דיגיטלית (כגון RSA או ECDSA). אליס ובוב חותמים על המפתחות הפומביים שלהם ומציגים תעודת X.509 חתומה על ידי רשות אישורים (CA). איב אינה יכולה לזייף את החתימה, והמתקפה נבלמת.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        פרוטוקול Anonymous Diffie-Hellman קיים ב-TLS, אך דפדפנים מודרניים חוסמים אותו לחלוטין משום שהוא פגיע ל-MitM כברירת מחדל.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: דיפי-הלמן ללא אימות פגיע מובנית ל-MitM. ביטחון שלם מחייב אימות של המפתחות הפומביים באמצעות חתימות דיגיטליות ותשתיות PKI.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.5.4 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.5.4: מהו הבסיס האלגברי של קריפטוגרפיית עקומות אליפטיות (ECC), וכיצד היא משיגה רמת ביטחון זהה ל-RSA עם מפתחות קצרים משמעותית?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס מערכות IoT נדרש להטמיע מנגנון חתימה דיגיטלית ברכיב רפואי מושתל (Pacemaker) בעל מעבד חלש וסוללה שאמורה להחזיק 10 שנים. שימוש במפתח RSA באורך 3072 סיביות גוזל זיכרון רב ומרוקן את הסוללה במהירות עקב חישובי חזקות כבדים. איזה יתרון מציע מעבר ל-ECC-256?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לחפש מחטים בערימת שחת ענקית של מספרים שלמים (RSA), עקומות אליפטיות מייצרות "משחק ביליארד גיאומטרי": מותחים קו בין שתי נקודות על עקומה, פוגעים בעקומה בנקודה שלישית, ומשקפים אותה. קל לקפוץ קדימה $k$ פעמים, אך בלתי אפשרי להבין מאיפה התחלת.
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. <strong>משוואת ויירשטראס (Weierstrass Form):</strong>
+                        עקומה אליפטית מעל שדה סופי $\mathbb{F}_p$ (כאשר $p > 3$ ראשוני) מוגדרת על ידי המשוואה:
+                        $$y^2 \equiv x^3 + ax + b \pmod p$$
+                        יחד עם "נקודת האפס" (נקודה באינסוף $\mathcal{O}$), בתנאי שהדיסקרימיננטה $4a^3 + 27b^2 \not\equiv 0 \pmod p$ (העקומה חלקה ללא סינגולריות).
+                        2. <strong>חבורת הנקודות וכפל סקלרי:</strong>
+                        קבוצת הנקודות על העקומה מהווה חבורה אבלית:
+                        - <em>חיבור נקודות ($P + Q = R$):</em> העברת ישר דרך $P$ ו-$Q$, מציאת נקודת החיתוך השלישית והיפוך סימן ציר ה-$y$.
+                        - <em>הכפלת נקודה ($2P$):</em> העברת משיק לעקומה בנקודה $P$.
+                        - <em>כפל סקלרי:</em> חישוב $Q = k \cdot P = P + P + \dots + P$ ($k$ פעמים) באמצעות אלגוריתם Double-and-Add בזמן לוגריתמי $\mathcal{O}(\log k)$.
+                        3. <strong>בעיית הלוגריתם הבדיד בעקומות אליפטיות (ECDLP):</strong>
+                        בהינתן הנקודה הבסיסית $P$ והנקודה $Q = kP$, מצא את הסקלר $k$.
+                        בעוד שב-RSA וב-DH רגיל קיימים אלגוריתמים תת-מעריכיים (Index Calculus, GNFS), עבור עקומות אליפטיות כלליות <strong>לא קיים אלגוריתם תת-מעריכי</strong>! האלגוריתם הידוע הטוב ביותר (Pollard's rho) דורש זמן מעריכי מלא של $\mathcal{O}(\sqrt{n})$.
+                        4. <strong>השוואת אורכי מפתחות:</strong>
+                        - RSA-1024 $\approx$ ECC-160 סיביות (שניהם חלשים כיום).
+                        - RSA-2048 $\approx$ ECC-224 סיביות (רמת ביטחון 112 סיביות).
+                        - RSA-3072 $\approx$ ECC-256 סיביות (רמת ביטחון 128 סיביות תקנית).
+                        - RSA-15360 $\approx$ ECC-512 סיביות (רמת ביטחון 256 סיביות).
+                        מפתח ECC-256 קצר פי 12 מ-RSA-3072, מה שמביא לחיסכון של פי 10 עד 20 בצריכת זרם ובזמני חישוב!
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        יש להשתמש אך ורק בעקומות סטנדרטיות שנבדקו בקפידה (כמו Curve25519 או NIST P-256). עקומות לא תקניות עלולות להיות בעלות סדר חלש החשוף למתקפות Smart או MOV.
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: היעדר אלגוריתם תת-מעריכי לפיצוח ECDLP מאפשר ל-ECC להשיג ביטחון של 128 סיביות בעזרת מפתח של 256 סיביות בלבד (לעומת 3072 ב-RSA), והופך אותה לפתרון האופטימלי ל-IoT ומובייל.
+                    </div>
+                </div>
+            </details>
+
+            <!-- Q 2.5.5 -->
+            <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                    <span>שאלה 2.5.5: כיצד ארכיטקטורת הצפנה היברידית (Hybrid Encryption) ממזגת את יתרונות ההצפנה הא-סימטרית והסימטרית בפרוטוקולי תקשורת מודרניים (TLS, PGP)?</span>
+                    <span class="text-blue-500 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                </summary>
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                    <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                        <strong>🎯 שאלת הרקע והדילמה:</strong> מפתח המעוניין להעביר קובץ גיבוי של 10 ג'יגה-בייט משרת אחד למשנהו מחליט להצפין את כל הקובץ ישירות באמצעות המפתח הפומבי של RSA-4096. תהליך ההצפנה זוחל וקופא, והמערכת קורסת תחת עומס מעבד. מה שגוי בגישה זו, וכיצד מיושמת הצפנה היברידית כפתרון תעשייתי סטנדרטי?
+                    </div>
+                    <p>
+                        <strong>💡 רקע והסבר אינטואיטיבי:</strong> הצפנה א-סימטרית (RSA) היא כמו שילוח מסמכים בכספת יצוקה מפלדה: היא מאובטחת להפליא, אך כבדה מאוד ויקרה לשינוע. הצפנה סימטרית (AES) היא כמו רכבת משא מהירה. בהצפנה היברידית שולחים את הרכבת המהירה עם כל המטען הכבד (AES), ורק את המפתח הקטנטן של קרון הרכבת שולחים בתוך כספת הפלדה (RSA).
+                    </p>
+                    <p>
+                        <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        השוואת מאפייני שתי המשפחות:
+                        - <em>הצפנה א-סימטרית:</em> פותרת באופן מושלם את בעיית חלוקת המפתחות (אין צורך בסוד מוקדם), אך אטית פי 1,000 עד 10,000 מהצפנה סימטרית, ומוגבלת בהצפנת הודעות קצרות מגודל המפתח.
+                        - <em>הצפנה סימטרית:</em> מהירה להפליא (מגיעה לגיגה-בייטים בשנייה באמצעות פקודות AES-NI בחומרה), אך סובלת מבעיית הפצת המפתחות ($N(N-1)/2$ מפתחות ברשת של $N$ משתמשים).
+                        <br><strong>ארכיטקטורת הצפנה היברידית (Hybrid Encryption Scheme):</strong>
+                        1. <strong>הפקת מפתח סשן ארעי (Ephemeral Session Key):</strong>
+                        השולח מגריל מפתח סימטרי אקראי חד-פעמי $K_{\text{session}}$ (למשל מפתח AES-256).
+                        2. <strong>הצפנת הנתונים (Data Encapsulation Mechanism - DEM):</strong>
+                        הקובץ הגדול או תעבורת הנתונים מוצפנים במלואם באמצעות $K_{\text{session}}$ בצופן סימטרי יעיל (כגון AES-GCM):
+                        $$C = \text{AES-GCM}_{K_{\text{session}}}(Payload)$$
+                        3. <strong>הצפנת המפתח (Key Encapsulation Mechanism - KEM):</strong>
+                        מפתח הסשן הקצרצר $K_{\text{session}}$ מוצפן בעזרת המפתח הפומבי של המקבל:
+                        $$C_{\text{key}} = \text{RSA-OAEP}_{PK_{\text{receiver}}}(K_{\text{session}}) \quad \text{או דרך ECDH}$$
+                        4. <strong>שילוח ופענוח:</strong>
+                        החבילה המשודרת מכילה את $(C_{\text{key}}, C)$. המקבל מפענח תחילה את $C_{\text{key}}$ באמצעות המפתח הפרטי שלו $SK$, מחלץ את $K_{\text{session}}$, ואז מפענח את כל הקובץ הענק במהירות שיא.
+                    </p>
+                    <p>
+                        <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                        בפרוטוקול TLS 1.3 בוטלה האפשרות להצפין ישירות את מפתח הסשן עם מפתח ה-RSA הסטטי של השרת, משום שתרחיש כזה אינו מספק <strong>Forward Secrecy</strong> (אם המפתח הפרטי של השרת ייגנב בעתיד, ניתן יהיה לפענח את כל תעבורת העבר שהוקלטה). ב-TLS 1.3 ההחלפה מתבצעת תמיד דרך ECDHE (Diffie-Hellman ארעי).
+                    </p>
+                    <div class="p-2.5 rounded-xl bg-blue-100/60 text-blue-900 text-xs font-semibold">
+                        🎯 שורה תחתונה ומסקנה טכנית: הצפנה היברידית משתמשת בהצפנה א-סימטרית להחלפת מפתח סשן קצרצר, ובהצפנה סימטרית מאומתת (AES-GCM) להצפנת גוף המידע במהירות מקסימלית.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Multiple Choice Questions List -->
+        <div class="mcq-questions-list space-y-4">
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בחישובי RSA, מודל דיפי-הלמן, עקומות אליפטיות והצפנה היברידית.
+            </div>
+
+            <!-- MCQ 2.5.1 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                    <strong class="text-xs md:text-sm text-slate-900">באלגוריתם RSA נבחרו המספרים הראשוניים $p = 7, q = 11$, והמעריך הפומבי $e = 7$. מהו ערכו של המפתח הפרטי $d$?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: נראה שחישבת מודולו n = 77 במקום מודולו phi(n) = 60.')" class="q-option-btn">
+                        <span>$d = 11$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! חישוב שלב-אחר-שלב: $n = 7 \times 11 = 77$. פונקציית אוילר: $\phi(n) = (7-1)(11-1) = 6 \times 10 = 60$. עלינו למצוא $d$ כך ש-$e \cdot d \equiv 1 \pmod{60}$, כלומר $7 \cdot d \equiv 1 \pmod{60}$. נבדוק: $7 \times 43 = 301 = 5 \times 60 + 1 \equiv 1 \pmod{60}$. לכן $d = 43$!')" class="q-option-btn">
+                        <span>$d = 43$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 7 כפול 23 = 161 = 2*60 + 41 ולא 1.')" class="q-option-btn">
+                        <span>$d = 23$</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 7 כפול 17 = 119 = 2*60 - 1 = 59 מודולו 60.')" class="q-option-btn">
+                        <span>$d = 17$</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> חישוב הופכי כפלי מודולרי: $e \cdot d \equiv 1 \pmod{\phi(n)}$.</p>
+                        <p><strong>ניתוח מעמיק:</strong> שגיאה נפוצה של סטודנטים היא חישוב מודולו $n$ במקום מודולו $\phi(n)$. דלת הסתרים קיימת רק למי שמכיר את $\phi(n)$.</p>
+                        <p><strong>שורה תחתונה:</strong> $d$ הוא ההופכי הכפלי של $e$ מודולו $\phi(n) = (p-1)(q-1)$.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.5.2 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע פרוטוקול חלוקת מפתחות דיפי-הלמן (Diffie-Hellman) בגרסתו הבסיסית פגיע למתקפת Man-in-the-Middle?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המספרים הראשוניים אינם סודיים, ופתיחותם אינה גורמת למתקפה.')" class="q-option-btn">
+                        <span>משום שהמספרים הראשוניים $p$ ו-$g$ מועברים בטקסט גלוי בערוץ התקשורת.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הפרוטוקול הבסיסי נעדר מנגנון אימות (No Authentication). תוקף אקטיבי יכול להתחזות לאליס מול בוב ולהתחזות לבוב מול אליס, לקיים שתי החלפות מפתחות נפרדות ($g^{ae}$ ו-$g^{be}$) ולפענח את כל התעבורה מבלי שאיש מהם ירגיש!')" class="q-option-btn">
+                        <span>משום שהפרוטוקול אינו מאמת את זהות הצדדים (חוסר Authentication), ומאפשר לתוקף בתווך להחליף מפתחות בנפרד מול כל צד.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פעולת החזקה המודולרית הפיכה רק אם פותרים את הלוגריתם הבדיד, דבר שאינו מעשי.')" class="q-option-btn">
+                        <span>בשל העובדה שפעולת ההעלאה בחזקה מודולרית הפיכה בקלות על ידי כל מחשב.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: דיפי-הלמן מייצר מפתח באורך מלא ואינו קשור ל-Padding.')" class="q-option-btn">
+                        <span>משום שהפרוטוקול אינו משתמש בריפוד מסוג OAEP.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> ההבחנה בין הסכמת מפתח (Key Agreement) לאימות ישויות (Entity Authentication).</p>
+                        <p><strong>ניתוח מעמיק:</strong> דיפי-הלמן אנונימי יוצר מפתח סודי עם התוקף. חובה לשלב חתימות דיגיטליות (כגון (EC)DHE חתום ב-TLS).</p>
+                        <p><strong>שורה תחתונה:</strong> היעדר אימות זהות חושף את דיפי-הלמן למתקפת Man-in-the-Middle.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.5.3 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזו תכונה מתמטית של Textbook RSA (ללא ריפוד אקראי) מאפשרת לתוקף לבצע מניפולציה על הטקסט המוצפן מבלי לדעת את המפתח הפרטי?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, true, 'מדויק! Textbook RSA מקיים הומומורפיזם כפלי (Multiplicative Homomorphism): $c_1 \cdot c_2 \equiv m_1^e \cdot m_2^e \equiv (m_1 \cdot m_2)^e \pmod n$. תכונה זו מאפשרת לתוקף לייצר טקסט מוצפן המפוענח למכפלת ההודעות המקוריות (Malleability)!')" class="q-option-btn">
+                        <span>הומומורפיזם כפלי (Multiplicative Homomorphism): כפל הטקסטים המוצפנים שקול להצפנת מכפלת הטקסטים הגלויים ($E(m_1) \cdot E(m_2) = E(m_1 \cdot m_2)$).</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: RSA אינו מקיים תכונה ליניארית חיבורית (חיבור טקסטים מוצפנים אינו מניב חיבור של הגלויים).')" class="q-option-btn">
+                        <span>הומומורפיזם חיבורי מלא: חיבור של שני טקסטים מוצפנים מפוענח לסכום הטקסטים הגלויים.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: XOR אינו חלק מנוסחת RSA הבסיסית.')" class="q-option-btn">
+                        <span>אי-השתנות של פעולת ה-XOR תחת מודולוס פרימיטיבי.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תכונת הבלבול ב-S-Box שייכת לצופני בלוקים סימטריים ולא ל-RSA.')" class="q-option-btn">
+                        <span>התבדרות מהירה של תיבות ההחלפה (S-Boxes) ב-RSA.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> עיוותיות (Malleability) ב-Textbook RSA.</p>
+                        <p><strong>ניתוח מעמיק:</strong> ריפוד OAEP שובר את המבנה הכפלי ומבטיח שכל שינוי בטקסט המוצפן יהרוס את הריפוד ויפסול את הפענוח.</p>
+                        <p><strong>שורה תחתונה:</strong> הומומורפיזם כפלי ב-RSA ללא ריפוד מאפשר עיוות של טקסטים מוצפנים.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.5.4 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                    <strong class="text-xs md:text-sm text-slate-900">איזה יחס שקילות בקירוב מתקיים בין אורך מפתח של עקומה אליפטית (ECC) לאורך מפתח של RSA עבור רמת ביטחון סימטרית תקנית של 128 סיביות (המקבילה ל-AES-128)?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 128 ביט ב-ECC שווה ערך לכ-704 ביט ב-RSA ונחשב חלש מדי כיום.')" class="q-option-btn">
+                        <span>ECC של 128 סיביות שווה בעוצמתו ל-RSA של 1024 סיביות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! על פי תקני NIST, מפתח ECC באורך 256 סיביות מספק רמת ביטחון שוות ערך ל-RSA באורך 3072 סיביות (שניהם שקולים לביטחון של 128 סיביות סימטריות)!')" class="q-option-btn">
+                        <span>ECC של 256 סיביות שווה בעוצמתו ל-RSA של 3072 סיביות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ECC דורש מפתחות קצרים בהרבה מ-RSA, ולא ארוכים יותר.')" class="q-option-btn">
+                        <span>ECC של 512 סיביות שווה בעוצמתו ל-RSA של 512 סיביות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 2048 ביט ב-RSA מספקים רק 112 ביט של ביטחון סימטרי (שקול ל-ECC-224).')" class="q-option-btn">
+                        <span>ECC של 64 סיביות שווה בעוצמתו ל-RSA של 2048 סיביות.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> פער אורכי המפתחות בין ECC ל-RSA.</p>
+                        <p><strong>ניתוח מעמיק:</strong> מפתח ECC-256 קצר פי 12 מ-RSA-3072, מה שמאיץ דרמטית חישובי חתימה והצפנה במעבדים מוטבעים.</p>
+                        <p><strong>שורה תחתונה:</strong> ECC-256 שקול בביטחונו ל-RSA-3072.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ 2.5.5 -->
+            <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                <div class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                    <strong class="text-xs md:text-sm text-slate-900">מדוע פרוטוקולי תקשורת מאובטחת כגון TLS 1.3 ו-PGP משתמשים בהצפנה היברידית (Hybrid Encryption) ולא בהצפנה א-סימטרית בלבד עבור כל המידע?</strong>
+                </div>
+                <div class="space-y-2 pt-1">
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הצפנה א-סימטרית אינה מקצרת את אורך המידע אלא מרחיבה אותו במעט.')" class="q-option-btn">
+                        <span>משום שהצפנה א-סימטרית מכווצת את המידע ופוגעת באיכות קובצי המולטימדיה.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, true, 'מדויק! הצפנה א-סימטרית (כגון RSA או ECC) אטית פי אלפים מהצפנה סימטרית ומוגבלת בגודל הקלט. לכן משתמשים בהצפנה א-סימטרית אך ורק כדי להחליף מפתח סשן סימטרי קצרצר, ואת כל שאר נפח המידע מצפינים במהירות שיא בעזרת צופן סימטרי (כגון AES)!')" class="q-option-btn">
+                        <span>משום שהצפנה א-סימטרית דורשת חישובים כבדים במיוחד ואטית פי אלפים מצופן סימטרי, ואינה מעשית להצפנת כמויות מידע גדולות.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הצפנה א-סימטרית עמידה ברשתות בדיוק כמו צפנים סימטריים.')" class="q-option-btn">
+                        <span>בשל העובדה שהצפנה א-סימטרית אינה יכולה לעבור דרך נתבים וחומות אש באינטרנט.</span>
+                    </button>
+                    <button onclick="handleOptionClick(this, false, 'מסיח שגוי: חוק קרקהופס מחייב פתיחות האלגוריתם בשתי המשפחות.')" class="q-option-btn">
+                        <span>משום שחוקי זכויות יוצרים בינלאומיים אוסרים על שימוש ב-RSA עבור יותר מ-1MB של נתונים.</span>
+                    </button>
+                </div>
+                <div class="q-feedback-box hidden"></div>
+                <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                    <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+                        <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                        <span class="text-xs">▼</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                        <p><strong>הרעיון המנחה:</strong> פער הביצועים התהומי בין הצפנה סימטרית לא-סימטרית.</p>
+                        <p><strong>ניתוח מעמיק:</strong> הצפנה היברידית היא הפשרה ההנדסית האופטימלית: א-סימטרי לפתרון בעיית המפתח, וסימטרי להעברה מסיבית של נתונים.</p>
+                        <p><strong>שורה תחתונה:</strong> הצפנה היברידית משלבת נוחות חלוקת מפתחות של א-סימטרי עם מהירות של סימטרי.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    

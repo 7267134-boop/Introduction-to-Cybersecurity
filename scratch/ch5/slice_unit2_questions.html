@@ -1,0 +1,278 @@
+        <!-- ==================== UNIT 2: tab-linux ==================== -->
+        <div id="questions-tab-linux">
+            <!-- 5 OPEN QUESTIONS -->
+            <div class="open-questions-list space-y-4">
+                
+                <!-- Q2.1 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 1: מהם ההבדלים המהותיים בין הרשאות קריאה, כתיבה וביצוע על קובץ לבין אותן הרשאות על ספרייה ב-Unix?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> משתמש מגדיר קובץ רגיש עם הרשאות 000 (`---------`), אך הקובץ שוכן בספרייה שבה לכל המשתמשים יש הרשאת כתיבה (`w`). האם משתמש אחר מסוגל למחוק את הקובץ? הסבירו את משמעות ההרשאות r, w, x על ספרייה לעומת קובץ.</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> ספרייה היא בעצם קובץ מיוחד המכיל טבלת שמות של קבצים והמצביעים שלהם (i-nodes). כאשר יש לך הרשאת כתיבה בספרייה, אתה רשאי למחוק שורות מהטבלה הזו. מחיקת קובץ היא בסך הכל מחיקת השורה המפנה אליו מהספרייה, ולכן אינה דורשת שום הרשאה על הקובץ עצמו!</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> ב-Unix, משמעות ההרשאות נבדלת באופן מוחלט:
+                        <br>• <strong>קריאה (`r`):</strong> בקובץ = צפייה בתוכן; בספרייה = הפעלת הפקודה `ls` לצפייה ברשימת שמות הקבצים בלבד.
+                        <br>• <strong>כתיבה (`w`):</strong> בקובץ = עריכת הנתונים; בספרייה = יצירה ומחיקה של קבצים בתוכה! משתמש עם הרשאת `w` בספרייה יכול למחוק כל קובץ, גם אם לקובץ עצמו יש הרשאות 000 ואפילו אם הוא שייך למשתמש אחר!
+                        <br>• <strong>הרצה (`x`):</strong> בקובץ = הרצת קוד בינארי או סקריפט; בספרייה = מעבר דרכה (Traverse) וכניסה אליה באמצעות `cd`. ללא הרשאת `x` בספרייה, לא ניתן לגשת לקבצים שבתוכה גם אם הם פתוחים לקריאה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אם למשתמש יש הרשאת `r` על ספרייה אך אין לו הרשאת `x`, הוא יוכל לראות את שמות הקבצים באמצעות `ls`, אך לא יוכל לקרוא את גודלם, מאפייניהם או את תוכנם, שכן קריאת ה-i-node מחייבת הרשאת מעבר (`x`).</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מחיקת קובץ היא פעולה על הספרייה המכילה אותו (דורשת `w` על הספרייה), ואינה דורשת שום הרשאה על הקובץ הנמחק.</p>
+                    </div>
+                </details>
+
+                <!-- Q2.2 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 2: כיצד פועל מנגנון ה-SetUID (הגברת זכויות) ומדוע הוא נדרש בפקודות כמו passwd?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד פותרת מערכת Unix את הצורך של משתמשים לעדכן את סיסמתם בקובץ הסיסמאות המוגן, מבלי להעניק להם הרשאת כתיבה ישירה לקובץ זה?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו קלפי הצבעה נעולה. אינכם מורשים לפתוח את הקלפי, אך אתם רשאים להשתמש בחריץ הייעודי כדי לשלשל מעטפה. פקודת SUID היא כמו החריץ המפוקח: היא מאפשרת פעולה מוגדרת בדיוק תחת סמכות המנהל, מבלי לפתוח את הקלפי כולה.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> לקובץ הסיסמאות `/etc/shadow` יש הרשאות כתיבה ל-root בלבד. הפקודה `/usr/bin/passwd` היא קובץ בינארי בבעלות root, שעליו מודלק ביט ה-Set-UID (`-rwsr-xr-x`). כאשר משתמש רגיל (למשל עם UID=1001) מריץ את התוכנית, מערכת ההפעלה שומרת את ה-UID שלו כ-Real UID, אך מגדירה את ה-<strong>Effective UID כ-0 (root)</strong>. בעת פתיחת קובץ הסיסמאות לכתיבה, הקרנל בודק את ה-Effective UID, מזהה שמדובר ב-root, ומאשר את העדכון. כאשר התוכנית מסתיימת, הזכויות המוגברות מתפוגגות מיידית.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אם מתכנת כותב תוכנית SUID המאפשרת למשתמש להפעיל shell (כגון קריאה ל-`system("/bin/sh")`), המשתמש יקבל Shell של root ויהפוך לשליט מוחלט במחשב. תוכניות SUID חייבות להיות מצומצמות ומאובטחות במיוחד.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> SUID מאפשר הרצת תוכנית בזהות בעל הקובץ (Effective UID) כדי לבצע משימה מוגדרת תחת פיקוח הדוק.</p>
+                    </div>
+                </details>
+
+                <!-- Q2.3 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 3: כיצד מתבצעת התקפת סוס טרויאני באמצעות משתנה ה-PATH סביב פקודת su וכיצד מונעים אותה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד עלול תוקף להשתמש בסקריפט מתחזה בשם `su` כדי לגנוב את סיסמת מנהל המערכת, וכיצד נמנעת מתקפה זו הלכה למעשה?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם מישהו הניח קופסה הדומה לכספומט לפני הכספומט האמיתי, לקוח שלא בודק את הכתובת יקליד את הקוד הסודי לתוך הקופסה המזויפת. הקופסה תרשום את הקוד, תציג "שגיאה", ותפנה את הלקוח לכספומט האמיתי.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> אם במשתנה הסביבה `PATH` של המנהל הספרייה הנוכחית (`.`) מופיעה לפני `/usr/bin`, הקלדת `su` תפעיל קובץ מקומי ולא את תוכנית המערכת. התוקף שותל סקריפט המכבה הדהוד מקלדת (`stty -echo`), מדפיס בקשת סיסמה, שומר את הסיסמה ומשגר אותה בדואר לתוקף, מציג הודעת שגיאה פיקטיבית (`Sorry.`), ומוחק את עצמו (`rm su`). המנהל משוכנע ששגה בהקלדה, מקליד `su` שוב (הפעם מופעל ה-`su` האמיתי), והמתקפה הושלמה ללא כל חשד. ההגנה מחייבת: שימוש בנתיב מוחלט `/usr/bin/su`, הסרת הספרייה הנוכחית מה-PATH, ומעבר למנגנון `sudo` המנוהל בקובץ `/etc/sudoers` ומגביל פקודות מדויקות.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> תוקף יכול לקרוא לסקריפט המזויף בשמות של פקודות נפוצות אחרות עם שגיאות הקלדה טיפוסיות (כגון `sl` במקום `ls`), מתוך הנחה שמנהל יטעה בהקלדה ויריץ את הסקריפט.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> סוס טרויאני מנצל נתיבי PATH מקומיים; הגנה מחייבת שימוש בנתיב מוחלט ובמנגנון הרשאות פרטני מבוסס sudo.</p>
+                    </div>
+                </details>
+
+                <!-- Q2.4 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 4: מה ההבדל בין getuid ל-geteuid, ומדוע פונקציית access() קריטית לאבטחת תוכניות SUID?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד תוכנית C בעלת הרשאת SUID יכולה לוודא שהיא אינה מנוצלת על ידי משתמש זדוני לקריאת קבצים שאסורים עליו?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> תארו לעצמכם עורך דין המוסמך לפתוח כספות בשם לקוחותיו. לפני שהוא פותח כספת ספציפית, הוא בודק בתעודת הזהות של הלקוח האם ללקוח עצמו יש זכות לגשת לאותה כספת, ואינו משתמש בסמכותו העיוורת.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> בעת ריצת תוכנית SUID, מתקיימת הבחנה קריטית:
+                        <br>• <code class="font-mono">getuid()</code>: מחזיר את ה-Real UID (המזהה של המשתמש האמיתי שהפעיל את הפקודה).
+                        <br>• <code class="font-mono">geteuid()</code>: מחזיר את ה-Effective UID (המזהה המיוחס לפיו נבדקות הרשאות המערכת, למשל root).
+                        <br>• <code class="font-mono">access(path, mode)</code>: פונקציה מיוחדת הבודקת האם למשתמש האמיתי (Real UID) יש הרשאה לגשת לקובץ, ולא לפי ה-Effective UID! שימוש ב-access() לפני פתיחת קובץ מבטיח שתוכנית SUID לא תסכים לפתוח קובץ שהמשתמש אינו מורשה לגשת אליו עצמאית.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הסתמכות עיוורת על ה-Effective UID בתוכניות C חושפת את המערכת לניצול לרעה. שימוש ב-access() פותר את הבעיה, אם כי יש להיזהר מבעיות תזמון מסוג TOCTTOU בין בדיקת access() לפתיחת open().</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> getuid מזהה את המפעיל האמיתי, geteuid את ההרשאה הפעילה, ו-access בודקת הרשאות על בסיס ה-Real UID למניעת ניצול SUID.</p>
+                    </div>
+                </details>
+
+                <!-- Q2.5 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 5: מהו תפקידו של ה-Sticky Bit בספריות ציבוריות וכיצד הוא מונע מחיקה זדונית של קבצים?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> בספריות משותפות כגון `/tmp`, כל המשתמשים חייבים לקבל הרשאת כתיבה (`w`) כדי ליצור קבצים זמניים. כיצד מונעת המערכת מצב שבו משתמש זדוני מוחק קבצים זמניים של משתמשים אחרים?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על לוח מודעות ציבורי בעיר. לכל אזרח מותר לתלות מודעה, אך אסור לו לתלוש מודעות שנתלו על ידי אחרים. ה-Sticky Bit הוא התקנה האוסרת תלישת מודעות של הזולת.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> כפי שראינו, הרשאת כתיבה (`w`) בספרייה מעניקה כברירת מחדל זכות למחוק כל קובץ בתוכה. בספריית `/tmp` (בעלת הרשאות `777`), כל משתמש יכול היה למחוק קבצים של חבריו. הפתרון הוא הפעלת <strong>הביט הדביק (Sticky Bit)</strong>, המסומן כ-`t` בהרשאות הספרייה (`drwxrwxrwt`). כאשר ה-Sticky Bit מופעל, הקרנל מוסיף תנאי מחמיר: <strong>קובץ בתוך הספרייה ניתן למחיקה או לשינוי שם אך ורק על ידי בעל הקובץ המקורי, בעל הספרייה, או ה-Superuser (root)!</strong></p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> ה-Sticky Bit מגן אך ורק על מחיקה ושינוי שם של הקובץ; הוא אינו מונע עריכה או כתיבה לתוכן הקובץ אם לקובץ עצמו הוגדרו הרשאות כתיבה לכולם.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> Sticky Bit בספרייה מבטל את זכות המחיקה הגורפת של הרשאת `w`, ומגביל מחיקה לבעל הקובץ בלבד.</p>
+                    </div>
+                </details>
+
+            </div>
+
+            <!-- 5 MULTIPLE CHOICE QUESTIONS (MCQ) -->
+            <div class="mcq-questions-list space-y-6 hidden">
+                
+                <!-- MCQ 2.1 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 1: מהי המשמעות המדויקת של הרשאת כתיבה (w) כאשר היא מוגדרת על ספרייה ב-Unix?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הרשאת כתיבה בספרייה אינה משנה את שם הספרייה, אלא משפיעה על הקבצים שבתוכה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>הרשאה לשנות את שמה של הספרייה עצמה ואת מיקומה בדיסק.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'מדויק לחלוטין! הרשאת כתיבה בספרייה מאפשרת הוספת ומחיקת רשומות בטבלת הספרייה, כלומר יצירה ומחיקה של קבצים בתוכה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>הרשאה ליצור קבצים חדשים ולמחוק קבצים קיימים בתוך הספרייה.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הרשאה לצפות בשמות הקבצים היא הרשאת קריאה (r) באמצעות הפקודה ls.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>הרשאה לצפות ברשימת שמות הקבצים המצויים בספרייה באמצעות ls.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כניסה ומעבר דרך ספרייה עם cd היא הרשאת הרצה (x).')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>הרשאה להיכנס לספרייה באמצעות פקודת cd ולבצע חיפוש בתוכה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> ספרייה היא קובץ מיפוי שמות; כתיבה אליה משמעה הוספה או גריעה של שמות קבצים.</p>
+                            <p><strong>ניתוח מעמיק:</strong> לכן משתמש בעל הרשאת `w` בספרייה יכול למחוק קבצים שאינם שלו, כל עוד לא מופעל ה-Sticky Bit.</p>
+                            <p><strong>שורה תחתונה:</strong> `w` בספרייה = יצירה ומחיקה של קבצים בתוכה.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.2 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 2: תחת איזה מזהה משתמש (UID) רץ תהליך המופעל מקובץ שהוגדר עם ביט Set-UID (SUID)?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. זהו המצב הרגיל ללא SUID. ב-SUID התהליך מאמץ את זהות בעל הקובץ.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>תחת ה-UID של המשתמש שהפעיל את התוכנית בפועל.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'נכון מאוד! SUID קובע כי ה-Effective UID של התהליך יהיה זה של בעל הקובץ (Owner) ולא של המשתמש המריץ.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>תחת ה-UID האפקטיבי (Effective UID) של בעל הקובץ שיצר את התוכנית.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. SUID רץ כ-root רק אם בעל הקובץ הוא root, אך אם בעל הקובץ הוא משתמש אחר, התהליך ירוץ תחת אותו משתמש.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>התהליך רץ תמיד בזהות משתמש root ללא תלות בזהות בעל הקובץ.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. SUID אינו מבטל את זהות המשתמש, אלא מגדיר Effective UID מיוחס.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>התהליך רץ ללא שיוך ל-UID כלל כדי למנוע מעקב בלוגים.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> הגברת זכויות מבוקרת (Rights Amplification) ב-Unix.</p>
+                            <p><strong>ניתוח מעמיק:</strong> ה-Real UID נשאר המשתמש המפעיל (לצורכי ביקורת), אך ה-Effective UID הוא הבעלים של הקובץ הבינארי, ולפיו מוכרעות בדיקות הגישה.</p>
+                            <p><strong>שורה תחתונה:</strong> SUID מעניק לתהליך את ה-Effective UID של בעל הקובץ.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.3 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 3: מדוע הצליחה מתקפת הסוס הטרויאני סביב הפקודה su, ואיזו פעולה מונעת אותה?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. תוכנת su המקורית אינה מכילה באג הצפנה; המתקפה התבססה על התחזות לפקודה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>המתקפה הצליחה בגלל באג בפיצוח הצפנת הסיסמה של פקודת su המקורית.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה נכונה! הספרייה הנוכחית הופיעה בראש משתנה ה-PATH של המנהל, והפתרון הוא שימוש בנתיב המלא /usr/bin/su.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>הספרייה הנוכחית קדמה לספריית המערכת במשתנה ה-PATH, וההגנה מחייבת הרצת הנתיב המלא /usr/bin/su.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הפקודה stty היא פקודה לגיטימית לשליטה במאפייני הטרמינל, ואינה ניתנת לביטול.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>המתקפה הצליחה כי הפקודה stty הופעלה, וההגנה היא מחיקת הפקודה stty ממערכת ההפעלה.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. המתקפה מתבצעת ללא צורך בהרשאות root, ומטרתה היא דווקא להשיג אותן.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>המתקפה הצליחה כי לתוקף כבר היו הרשאות root מלאות בעת שתילת הסקריפט.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> חטיפת נתיב חיפוש (PATH Hijacking) והתחזות לפקודה מיוחסת.</p>
+                            <p><strong>ניתוח מעמיק:</strong> אם המשתנה PATH כולל את `.` לפני `/usr/bin`, פקודות מקומיות עוקפות את פקודות המערכת.</p>
+                            <p><strong>שורה תחתונה:</strong> הקלדת נתיב מוחלט (`/usr/bin/su`) מסכלת כליל את הסוס הטרויאני.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.4 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 4: מהי ההגנה שמספק ה-Sticky Bit כאשר הוא מוגדר על ספריית /tmp?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כולם רשאים לקרוא קבצים ב-/tmp אם הרשאות הקובץ מתירות זאת.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>מניעת קריאה של קבצים בספרייה על ידי משתמשים שאינם root.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. קבצים אינם נמחקים אוטומטית ביציאה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>מחיקה אוטומטית של כל הקבצים הזמניים ברגע שהמשתמש מתנתק מהמערכת.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה מדויקת! ה-Sticky Bit מונע ממשתמש למחוק קבצים של משתמש אחר, גם אם יש לו הרשאת כתיבה מלאה בספרייה המשותפת.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>הגבלת מחיקה ושינוי שם של קובץ לבעל הקובץ המקורי (או ל-root) בלבד.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. ה-Sticky Bit אינו מצפין קבצים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>הצפנה של כל הקבצים הנוצרים בספרייה באמצעות מפתח אסימטרי.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> ביטול זכות המחיקה ההדדית בספריות שיתופיות פתוחות (`777`).</p>
+                            <p><strong>ניתוח מעמיק:</strong> ללא Sticky Bit, כל משתמש היה יכול למחוק קבצי נעילה או קבצי עבודה של תהליכים שכנים.</p>
+                            <p><strong>שורה תחתונה:</strong> Sticky Bit מגן על קבצים מפני מחיקה על ידי זרים בספרייה משותפת.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.5 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 5: מה היתרון של שימוש בפונקציה access() בתוכנית C בעלת הרשאות SUID?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. access אינה מעלה הרשאות, אלא בודקת הרשאות קיימות.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>היא מעלה את הרשאות התוכנית ל-root באופן אוטומטי ללא תלות ב-SUID.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'נכון מאוד! הפונקציה בודקת האם למשתמש האמיתי (Real UID) יש הרשאה לבצע את הפעולה, ומונעת מתוכנית ה-SUID לפתוח קבצים שאסורים עליו.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>היא בודקת הרשאות לפי ה-Real UID של המשתמש, ומונעת ניצול של ה-Effective UID לפתיחת קבצים אסורים.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הפונקציה אינה מצפינה סיסמאות.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>היא מבצעת גיבוב של סיסמת המשתמש לפני פתיחת קובץ.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. access פועלת על כל סוגי הקבצים ולא רק על טבלאות זיכרון.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>היא מחליפה את מפתח ההגנה של התהליך בארכיטקטורת IBM-360.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> אימות זכויות המשתמש האמיתי לפני ניצול סמכות מיוחסת.</p>
+                            <p><strong>ניתוח מעמיק:</strong> קריאת open() בודקת לפי ה-Effective UID (root), ולכן תצליח תמיד. קריאת access() מוודאת שגם ה-Real UID מורשה לבצע את הפעולה.</p>
+                            <p><strong>שורה תחתונה:</strong> access() מונעת שימוש ב-SUID כקרדום לפריצה לקבצים פרטיים.</p>
+                        </div>
+                    </details>
+                </div>
+
+            </div>
+        </div>

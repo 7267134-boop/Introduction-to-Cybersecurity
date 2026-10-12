@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-hashing-container');
     if (!container) return;
 
@@ -43,73 +43,73 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[500px] flex flex-col">
+            <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl shadow-xl border border-slate-700 text-slate-700 font-medium font-sans p-3.5 md:p-4 overflow-hidden relative min-h-0 flex flex-col">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .hash-char { display: inline-block; transition: all 0.2s; }
                     .hash-diff { color: #f43f5e; font-weight: bold; transform: scale(1.1); text-shadow: 0 0 5px rgba(244, 63, 94, 0.8); }
                     .hash-same { color: #10b981; }
                 </style>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-fingerprint text-purple-500"></i> פונקציות גיבוב (Hashing) ואפקט המפולת
+                <div class="flex justify-between items-center mb-2 border-b border-slate-700 pb-1.5 shrink-0">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-fingerprint text-purple-500 text-sm"></i> פונקציות גיבוב (Hashing) ואפקט המפולת
                     </h3>
                 </div>
 
-                <div class="flex-1 flex flex-col gap-6">
+                <div class="flex-1 flex flex-col gap-2.5">
                     
-                    <div class="text-sm text-slate-400 mb-2">
-                        הקלד טקסט בשני השדות ושים לב מה קורה כשאתה משנה אפילו <span class="text-rose-400 font-bold">אות אחת בלבד</span>. פונקציית גיבוב אמיתית מייצרת פלט שונה לחלוטין (אפקט המפולת - Avalanche Effect).
+                    <div class="text-xs text-slate-600 mb-0.5">
+                        הקלד טקסט בשני השדות ושים לב מה קורה כשאתה משנה אפילו <span class="text-rose-400 font-bold">אות אחת בלבד</span> (אפקט המפולת - Avalanche Effect).
                     </div>
 
                     <!-- Compare Section -->
-                    <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="flex flex-col lg:flex-row gap-3">
                         
                         <!-- Box 1 -->
-                        <div class="flex-1 glass-panel rounded-xl p-6 border-teal-500/30 flex flex-col">
-                            <h4 class="font-bold text-teal-400 mb-4 border-b border-teal-900/50 pb-2"><i class="fas fa-file-alt mr-2"></i> קובץ / הודעה 1</h4>
+                        <div class="flex-1 glass-panel rounded-xl p-3 border-teal-500/30 flex flex-col">
+                            <h4 class="font-bold text-teal-900 font-bold mb-1.5 border-b border-teal-900/50 pb-1 text-xs"><i class="fas fa-file-alt mr-1"></i> קובץ / הודעה 1</h4>
                             
-                            <textarea id="hash-input-1" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-white font-mono text-sm resize-none focus:border-teal-500 outline-none mb-4">Hello World</textarea>
+                            <textarea id="hash-input-1" class="w-full h-14 bg-black border border-slate-600 rounded p-2 text-white font-mono text-xs resize-none focus:border-teal-500 outline-none mb-2">Hello World</textarea>
                             
                             <div class="mt-auto">
-                                <div class="text-xs text-slate-400 mb-1">פלט הגיבוב (SHA-256 Simulation):</div>
-                                <div id="hash-output-1" class="w-full min-h-[60px] bg-black border border-slate-700 rounded p-3 font-mono text-xs text-emerald-400 break-all leading-relaxed"></div>
+                                <div class="text-[10px] text-slate-600 mb-0.5">פלט הגיבוב (SHA-256 Simulation):</div>
+                                <div id="hash-output-1" class="w-full min-h-[38px] bg-black border border-slate-700 rounded p-2 font-mono text-[11px] text-emerald-900 font-bold break-all leading-tight"></div>
                             </div>
                         </div>
                         
                         <!-- Box 2 -->
-                        <div class="flex-1 glass-panel rounded-xl p-6 border-rose-900/50 flex flex-col">
-                            <h4 class="font-bold text-rose-400 mb-4 border-b border-rose-900/50 pb-2"><i class="fas fa-file-alt mr-2"></i> קובץ / הודעה 2</h4>
+                        <div class="flex-1 glass-panel rounded-xl p-3 border-rose-900/50 flex flex-col">
+                            <h4 class="font-bold text-rose-400 mb-1.5 border-b border-rose-900/50 pb-1 text-xs"><i class="fas fa-file-alt mr-1"></i> קובץ / הודעה 2</h4>
                             
-                            <textarea id="hash-input-2" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-white font-mono text-sm resize-none focus:border-rose-500 outline-none mb-4">hello World</textarea>
+                            <textarea id="hash-input-2" class="w-full h-14 bg-black border border-slate-600 rounded p-2 text-white font-mono text-xs resize-none focus:border-rose-500 outline-none mb-2">hello World</textarea>
                             
                             <div class="mt-auto">
-                                <div class="text-xs text-slate-400 mb-1 flex justify-between">
+                                <div class="text-[10px] text-slate-600 mb-0.5 flex justify-between">
                                     <span>פלט הגיבוב:</span>
-                                    <span id="hash-diff-counter" class="text-amber-400 font-bold bg-amber-900/30 px-2 rounded hidden">שינוי ב-X תווים</span>
+                                    <span id="hash-diff-counter" class="text-amber-900 font-bold font-bold bg-amber-900/30 px-1.5 py-0.5 rounded text-[10px] hidden">שינוי ב-X תווים</span>
                                 </div>
-                                <div id="hash-output-2" class="w-full min-h-[60px] bg-black border border-slate-700 rounded p-3 font-mono text-xs text-emerald-400 break-all leading-relaxed"></div>
+                                <div id="hash-output-2" class="w-full min-h-[38px] bg-black border border-slate-700 rounded p-2 font-mono text-[11px] text-emerald-900 font-bold break-all leading-tight"></div>
                             </div>
                         </div>
 
                     </div>
                     
                     <!-- Properties Theory -->
-                    <div class="glass-panel rounded-xl p-4 bg-slate-800 border-slate-600 mt-4">
-                        <h4 class="font-bold text-amber-400 mb-2 border-b border-slate-700 pb-1 text-sm">תכונות חובה של פונקציית גיבוב קריפטוגרפית (One-Way Hash):</h4>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300 mt-3">
-                            <div class="bg-black/30 p-3 rounded">
-                                <span class="text-teal-400 font-bold block mb-1">1. חד-כיווניות (One-Way)</span>
+                    <div class="glass-panel rounded-xl p-2.5 bg-slate-100 text-slate-800 border border-slate-200 border-slate-600 mt-1">
+                        <h4 class="font-bold text-amber-900 font-bold mb-1 border-b border-slate-700 pb-0.5 text-xs">תכונות חובה של פונקציית גיבוב קריפטוגרפית (One-Way Hash):</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-slate-700 font-medium mt-1.5">
+                            <div class="bg-black/30 p-2 rounded">
+                                <span class="text-teal-900 font-bold font-bold block mb-0.5">1. חד-כיווניות (One-Way)</span>
                                 בלתי אפשרי מעשית לשחזר את הטקסט המקורי מתוך ה-Hash.
                             </div>
-                            <div class="bg-black/30 p-3 rounded">
-                                <span class="text-rose-400 font-bold block mb-1">2. עמידות להתנגשויות</span>
+                            <div class="bg-black/30 p-2 rounded">
+                                <span class="text-rose-400 font-bold block mb-0.5">2. עמידות להתנגשויות</span>
                                 קשה מאוד למצוא שתי הודעות שונות לגמרי שייתנו את אותו ה-Hash.
                             </div>
-                            <div class="bg-black/30 p-3 rounded">
-                                <span class="text-emerald-400 font-bold block mb-1">3. אורך קבוע</span>
-                                לא משנה מה אורך הקלט (מילה אחת או סרט של 4GB), הפלט תמיד באותו אורך (למשל 256 ביט).
+                            <div class="bg-black/30 p-2 rounded">
+                                <span class="text-emerald-900 font-bold font-bold block mb-0.5">3. אורך קבוע</span>
+                                לא משנה מה אורך הקלט, הפלט תמיד באותו אורך (למשל 256 ביט).
                             </div>
                         </div>
                     </div>

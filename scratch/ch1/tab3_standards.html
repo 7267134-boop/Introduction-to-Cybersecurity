@@ -1,0 +1,989 @@
+﻿<section id="tab-standards" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3 border border-emerald-200">
+                            <span>📋</span>
+                            <span>יחידת לימוד 1.3</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">ניהול אבטחה, הערכת סיכונים ומעקב ארגוני</h2>
+                        <p class="text-slate-600 text-base">אבטחת מידע אינה רק אלגוריתמים – היא מתודולוגיה ניהולית שלמה: נתוני פריצות אמפיריים (Verizon), ארבע גישות להערכת סיכונים, תוכנית אבטחה סדורה ומנגנוני ניטור ומעקב (Logging & SIEM).</p>
+                    </header>
+
+                    <section class="space-y-10 text-lg text-slate-700 leading-relaxed">
+
+                        <!-- GUIDING PRINCIPLE & MENTAL MODEL FOR TAB 3 -->
+                        <div class="bg-emerald-50/80 border-r-4 border-emerald-500 p-6 rounded-l-2xl shadow-sm mb-8">
+                            <h3 class="font-bold text-emerald-950 mb-2 text-xl flex items-center gap-2">
+                                <span>🧠</span> עיקרון מנחה ומודל מנטלי לניהול סיכונים
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-3">
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block mb-1">עיקרון מנחה (עלות מול תועלת):</strong>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        אבטחת מידע אינה יעד טכנולוגי בפני עצמו, אלא כלי ניהולי לאיזון בין רמת הסיכון לגובה ההשקעה. בקרה כדאית אך ורק אם העלות שלה נמוכה מהפחתת הנזק הצפוי שהיא מספקת ($Risk Reduction > Control Cost$).
+                                    </p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block mb-1">מודל מנטלי – מיגון מבנה מסחרי:</strong>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        אף בעל עסק שפוי לא ישקיע מיליון דולר במנעולים משוריינים כדי להגן על מחסן המכיל ציוד בשווי אלף דולר בלבד. אנו ממפים את הנכסים, מעריכים את ההסתברות לפריצה ואת שווי הנזק הכספי, ומשקיעים בדיוק במידה הנכונה.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        
+                        <!-- 1. VERIZON 2008 REPORT -->
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">1</span>
+                                <span>ניתוח אמפירי: דוח הפריצות של Verizon (Data Breach Report)</span>
+                            </h3>
+                            <p class="mb-6">
+                                דוח החקירות המכונן של חברת Verizon (דוח 2008 Data Breach Investigations Report) מספק לנו בסיס עובדתי אמפירי להבנת מפת האיומים האמיתית בעולם העסקי:
+                            </p>
+
+                            <!-- CONCEPT BOX WITH MODAL LAUNCHER BUTTON -->
+                            <div class="concept-box relative bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl p-7 mb-8 shadow-sm">
+                                <!-- CIRCULAR LAUNCH BUTTON -->
+                                <button onclick="openSingleSim('sim-wrapper-sources', 'מעבדה אינטראקטיבית: מקורות איומים ופער הזמנים (Verizon 2008)')"
+                                    class="absolute top-5 left-5 w-12 h-12 bg-white hover:bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                    title="פתח מעבדה אינטראקטיבית: מקורות איומים">
+                                    <span class="text-2xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                                </button>
+
+                                <div class="pr-2">
+                                    <h4 class="text-xl font-bold text-emerald-950 mb-2 flex items-center gap-2">
+                                        <span>📊</span> מעבדת חקר: פער זמני הגילוי ומקורות האיום
+                                    </h4>
+                                    <p class="text-emerald-900 text-sm leading-relaxed max-w-3xl">
+                                        הדוח חושף פער תהומי המכונה <strong>The Discovery Gap</strong>: בעוד שהפריצה עצמה נמשכת שעות ספורות, גילויה לוקח לארגונים חודשים ארוכים! לחצו על כפתור הג'ויסטיק <strong>🕹️</strong> משמאל כדי לבחון בסימולציה את התפלגות מקורות האיום ואת חשיבות הקיצור של זמני התגובה.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 4 KEY METRICS FROM VERIZON REPORT -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-white p-5 rounded-2xl border-2 border-emerald-100 shadow-sm text-center">
+                                    <span class="text-3xl font-black text-emerald-700 block mb-1">73% מול 18%</span>
+                                    <span class="text-xs font-bold text-slate-800 block mb-1">חיצוניים מול פנימיים</span>
+                                    <p class="text-[11px] text-slate-500 leading-tight">
+                                        73% מהפריצות בוצעו ע"י גורמים חיצוניים, 18% ע"י פנימיים (כמחציתם אנשי IT ואבטחה!), ו-39% ע"י שותפים עסקיים. הנזק הכבד ביותר נגרם מהגורמים הפנימיים.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-2xl border-2 border-emerald-100 shadow-sm text-center">
+                                    <span class="text-3xl font-black text-emerald-700 block mb-1">שעות ⟷ חודשים</span>
+                                    <span class="text-xs font-bold text-slate-800 block mb-1">פער הזיהוי (Discovery Gap)</span>
+                                    <p class="text-[11px] text-slate-500 leading-tight">
+                                        מרבית הפריצות ארכו דקות, שעות או ימים ספורים בלבד, אך הגילוי ארך חודשים רבים. ברוב המקרים הגילוי נעשה ע"י צד שלישי (משטרה, לקוחות, חברות אשראי).
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-2xl border-2 border-emerald-100 shadow-sm text-center">
+                                    <span class="text-3xl font-black text-emerald-700 block mb-1">87%</span>
+                                    <span class="text-xs font-bold text-slate-800 block mb-1">ניתנות למניעה בסיסית</span>
+                                    <p class="text-[11px] text-slate-500 leading-tight">
+                                        87% מכלל הפריצות שנחקרו יכלו להימנע בקלות באמצעות יישום בקרות אבטחה בסיסיות, סבירות וזולות שלא דרשו טכנולוגיה מורכבת.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-2xl border-2 border-emerald-100 shadow-sm text-center">
+                                    <span class="text-3xl font-black text-emerald-700 block mb-1">10% בלבד</span>
+                                    <span class="text-xs font-bold text-slate-800 block mb-1">תיקון באותו היום</span>
+                                    <p class="text-[11px] text-slate-500 leading-tight">
+                                        רק 10% מהארגונים הצליחו לתקן ולאטום את הפרצה באותו יום שבו נודע להם עליה, מה שמעיד על היעדר תוכנית תגובה סדורה לאירועים (IR).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. FOUR RISK ASSESSMENT APPROACHES -->
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">2</span>
+                                <span>ארבע הגישות לקביעת הגנות והערכת סיכונים (Risk Assessment)</span>
+                            </h3>
+                            <p class="mb-6">
+                                כיצד ארגון מחליט באילו מנגנוני הגנה להשקיע את תקציבו המוגבל? אנו מבחינים בארבע מתודולוגיות מובחנות להערכת סיכונים:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                                <!-- Approach 1 -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">1</span>
+                                            <span>גישת הבסיס (Baseline Approach)</span>
+                                        </h4>
+                                        <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">הסטנדרט המקובל</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        יישום רשימת צ'ק-ליסט אחידה של בקרות מומלצות המקובלות בתעשייה (Best Practices) עבור כל מערכת מאותו סוג, ללא ניתוח סיכונים פרטני.
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                        <div class="bg-emerald-50 text-emerald-800 p-2 rounded-lg"><strong>יתרונות:</strong> זולה, מהירה ליישום, אינה דורשת מומחי אבטחה ייחודיים.</div>
+                                        <div class="bg-rose-50 text-rose-800 p-2 rounded-lg"><strong>חסרונות:</strong> אינה מותאמת לאיומים ייחודיים; עלולה לייצר הגנת-יתר או הגנת-חסר מסוכנת.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Approach 2 -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">2</span>
+                                            <span>הגישה הבלתי-פורמלית (Informal Approach)</span>
+                                        </h4>
+                                        <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">אינטואיציה ומומחיות</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        קביעת הבקרות מתבססת על שיקול דעתו, ניסיונו והערכתו הסובייקטיבית של מנהל האבטחה או יועץ חיצוני, ללא מתודולוגיה שיטתית ומדידה.
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                        <div class="bg-emerald-50 text-emerald-800 p-2 rounded-lg"><strong>יתרונות:</strong> גמישה, מותאמת אישית, מהירה יחסית בארגונים קטנים.</div>
+                                        <div class="bg-rose-50 text-rose-800 p-2 rounded-lg"><strong>חסרונות:</strong> תלויה לחלוטין באדם יחיד, אינה ניתנת לשחזור, וקשה להצדיק את העלויות להנהלה.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Approach 3 -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-all">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">3</span>
+                                            <span>הגישה הפורמלית (Formal Approach)</span>
+                                        </h4>
+                                        <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">מתודולוגיה כמותית</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                        תהליך סדור בן 8 שלבים: זיהוי נכסים, מיפוי איומים, איתור חולשות, הערכת הסתברויות, חישוב נזק כספי, חישוב סיכון משוקלל, ובחירת בקרות לפי ניתוח עלות-תועלת (Cost-Benefit).
+                                    </p>
+                                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                        <div class="bg-emerald-50 text-emerald-800 p-2 rounded-lg"><strong>יתרונות:</strong> יסודית, מדויקת, מבוססת נתונים כמותיים, קלה להצדקה עסקית.</div>
+                                        <div class="bg-rose-50 text-rose-800 p-2 rounded-lg"><strong>חסרונות:</strong> יקרה מאוד, ממושכת, ודורשת מומחיות ואיסוף נתונים נרחב.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Approach 4 -->
+                                <div class="bg-white p-5 rounded-2xl border-2 border-emerald-400 shadow-md bg-gradient-to-br from-emerald-50/40 to-white">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-emerald-950 text-base flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">★</span>
+                                            <span>הגישה המשולבת (Combined Approach)</span>
+                                        </h4>
+                                        <span class="text-[11px] bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">הגישה המומלצת בסילבוס</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                                        שילוב אופטימלי: יישום בקרות בסיס (Baseline) על מרבית המערכות השגרתיות והכלליות בארגון, וביצוע הערכת סיכונים פורמלית (Formal) מלאה על המערכות והנכסים הקריטיים ובעלי הסיכון הגבוה.
+                                    </p>
+                                    <div class="bg-emerald-100/70 text-emerald-900 p-2.5 rounded-lg text-[11px] font-medium leading-relaxed">
+                                        <strong>מדוע זו הבחירה המנצחת?</strong> משיגה איזון מושלם בין עלות לביצוע: חוסכת זמן וכסף על מערכות פשוטות, תוך מתן הגנה עמוקה, מותאמת ומחושבת לנכסי הליבה של הארגון.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                                                <!-- VISUAL AID 1.3a: VERIZON 2008 & 4 RISK ASSESSMENT APPROACHES -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center text-xl font-bold">1.3א</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">עזר חזותי 1.3א • תרשים אינטגרטיבי</span>
+                                        <h4 class="text-2xl font-black text-white">מפת הערכת הסיכונים: ממצאי Verizon 2008 וארבע המתודולוגיות</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                                    מתודולוגיה ניהולית ועובדות שטח
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                הערכת סיכונים אינה ניחוש אלא מדע ניהולי מדויק. שילוב ממצאי דוח Verizon עם ארבע הגישות מאפשר לארגון לתעדף השקעות בבקרות אבטחה בסיסיות ולצמצם את פער הזיהוי (Discovery Gap):
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 940 450" class="w-full max-w-[900px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-app-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-app-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-app-3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-app-4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <filter id="f-card" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity="0.25"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: VERIZON EMPIRICAL DISCOVERY GAP -->
+                                    <g transform="translate(30, 30)" filter="url(#f-card)">
+                                        <rect width="380" height="390" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                                        <rect width="380" height="38" rx="16" fill="#1e293b"/>
+                                        <rect y="22" width="380" height="16" fill="#1e293b"/>
+                                        <text x="190" y="25" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">📊 ממצאי דוח הפריצות של Verizon (2008)</text>
+
+                                        <!-- Discovery Gap Bar Comparison -->
+                                        <g transform="translate(25, 60)">
+                                            <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="bold">פער זמני הגילוי (Discovery Gap):</text>
+                                            
+                                            <!-- Breach Duration -->
+                                            <text x="0" y="42" fill="#ef4444" font-size="10">משך הפריצה:</text>
+                                            <rect x="90" y="30" width="80" height="16" rx="4" fill="#ef4444"/>
+                                            <text x="180" y="42" fill="#fca5a5" font-size="10">דקות עד שעות בודדות</text>
+
+                                            <!-- Discovery Time -->
+                                            <text x="0" y="72" fill="#f59e0b" font-size="10">זמן עד הגילוי:</text>
+                                            <rect x="90" y="60" width="230" height="16" rx="4" fill="#f59e0b"/>
+                                            <text x="210" y="72" fill="#fff" font-size="9" font-weight="bold">חודשים רבים / צד ג'</text>
+                                        </g>
+
+                                        <!-- Sources Pie/Stat Bars -->
+                                        <g transform="translate(25, 170)">
+                                            <text x="0" y="15" fill="#cbd5e1" font-size="11" font-weight="bold">מקורות האיום ומאפייני הנזק:</text>
+                                            
+                                            <rect x="0" y="30" width="220" height="24" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+                                            <text x="10" y="46" fill="#38bdf8" font-size="10" font-weight="bold">73% מקור חיצוני (Outsider)</text>
+
+                                            <rect x="0" y="62" width="180" height="24" rx="6" fill="#1e293b" stroke="#f43f5e"/>
+                                            <text x="10" y="78" fill="#fb7185" font-size="10" font-weight="bold">18% מקור פנימי (Insider - הנזק הכבד!)</text>
+
+                                            <rect x="0" y="94" width="200" height="24" rx="6" fill="#1e293b" stroke="#10b981"/>
+                                            <text x="10" y="110" fill="#34d399" font-size="10" font-weight="bold">87% ניתנות למניעה בסיסית וזולה</text>
+
+                                            <rect x="0" y="126" width="160" height="24" rx="6" fill="#1e293b" stroke="#a855f7"/>
+                                            <text x="10" y="142" fill="#c084fc" font-size="10" font-weight="bold">רק 10% תיקנו באותו יום</text>
+                                        </g>
+
+                                        <!-- Bottom Note -->
+                                        <rect x="25" y="340" width="330" height="32" rx="8" fill="#1e293b"/>
+                                        <text x="190" y="360" fill="#94a3b8" font-size="9" text-anchor="middle">💡 רוב הפריצות מתגלות ע"י משטרה או לקוחות, לא ע"י הארגון עצמו!</text>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: 4 RISK ASSESSMENT APPROACHES -->
+                                    <g transform="translate(440, 30)" filter="url(#f-card)">
+                                        <rect width="470" height="390" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="470" height="38" rx="16" fill="url(#g-app-4)"/>
+                                        <rect y="22" width="470" height="16" fill="url(#g-app-4)"/>
+                                        <text x="235" y="25" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">⚖️ 4 הגישות להערכת סיכונים וקביעת הגנות</text>
+
+                                        <!-- Approach 1: Baseline -->
+                                        <g transform="translate(20, 55)">
+                                            <rect width="205" height="145" rx="10" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+                                            <rect width="205" height="26" rx="10" fill="url(#g-app-1)"/>
+                                            <rect y="16" width="205" height="10" fill="url(#g-app-1)"/>
+                                            <text x="102" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1. גישת הבסיס (Baseline)</text>
+                                            <text x="12" y="44" fill="#93c5fd" font-size="9" font-weight="bold">רשימת תיוג ונהלים אחידים</text>
+                                            <text x="12" y="62" fill="#cbd5e1" font-size="9">יישום בקרות סטנדרטיות (ISO/NIST)</text>
+                                            <text x="12" y="78" fill="#cbd5e1" font-size="9">זולה, מהירה ופשוטה להטמעה</text>
+                                            <text x="12" y="98" fill="#f87171" font-size="9" font-weight="bold">חיסרון: חוסר התאמה אישית</text>
+                                            <text x="12" y="114" fill="#94a3b8" font-size="8">הגנת יתר לקלים / תת-הגנה לקריטיים</text>
+                                        </g>
+
+                                        <!-- Approach 2: Informal -->
+                                        <g transform="translate(245, 55)">
+                                            <rect width="205" height="145" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                            <rect width="205" height="26" rx="10" fill="url(#g-app-2)"/>
+                                            <rect y="16" width="205" height="10" fill="url(#g-app-2)"/>
+                                            <text x="102" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">2. גישה לא פורמלית (Informal)</text>
+                                            <text x="12" y="44" fill="#fcd34d" font-size="9" font-weight="bold">שיקול דעת ומומחיות סובייקטיבית</text>
+                                            <text x="12" y="62" fill="#cbd5e1" font-size="9">ראיונות והערכות של יועצי אבטחה</text>
+                                            <text x="12" y="78" fill="#cbd5e1" font-size="9">מהירה וללא חישובים מתמטיים</text>
+                                            <text x="12" y="98" fill="#f87171" font-size="9" font-weight="bold">חיסרון: תלות מלאה במומחה</text>
+                                            <text x="12" y="114" fill="#94a3b8" font-size="8">קשה להצדיק תקציבית מול ההנהלה</text>
+                                        </g>
+
+                                        <!-- Approach 3: Detailed -->
+                                        <g transform="translate(20, 215)">
+                                            <rect width="205" height="155" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+                                            <rect width="205" height="26" rx="10" fill="url(#g-app-3)"/>
+                                            <rect y="16" width="205" height="10" fill="url(#g-app-3)"/>
+                                            <text x="102" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3. ניתוח מפורט (Detailed)</text>
+                                            <text x="12" y="44" fill="#fca5a5" font-size="9" font-weight="bold">טופס 6 עמודות כמותי מלא</text>
+                                            <text x="12" y="62" fill="#cbd5e1" font-size="9">הערכת הסתברות P ועלות נזק L</text>
+                                            <text x="12" y="78" fill="#fbbf24" font-size="9" font-weight="bold">Risk = P x Damage</text>
+                                            <text x="12" y="96" fill="#cbd5e1" font-size="9">מודל חברת הכרייה: 200K -> 50K</text>
+                                            <text x="12" y="114" fill="#f87171" font-size="9" font-weight="bold">חיסרון: יקרה מאוד ואיטית</text>
+                                            <text x="12" y="130" fill="#94a3b8" font-size="8">דורשת מומחיות וזמן רב</text>
+                                        </g>
+
+                                        <!-- Approach 4: Combined -->
+                                        <g transform="translate(245, 215)">
+                                            <rect width="205" height="155" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+                                            <rect width="205" height="26" rx="10" fill="url(#g-app-4)"/>
+                                            <rect y="16" width="205" height="10" fill="url(#g-app-4)"/>
+                                            <text x="102" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">4. גישה משולבת (Combined)</text>
+                                            <text x="12" y="44" fill="#6ee7b7" font-size="9" font-weight="bold">⭐ הגישה המומלצת והכלכלית ביותר</text>
+                                            <text x="12" y="62" fill="#cbd5e1" font-size="9">שלב א': Baseline מהיר על כלל הארגון</text>
+                                            <text x="12" y="80" fill="#cbd5e1" font-size="9">שלב ב': Detailed רק לנכסים קריטיים</text>
+                                            <text x="12" y="100" fill="#34d399" font-size="9" font-weight="bold">איזון אופטימלי: עלות מול תועלת</text>
+                                            <text x="12" y="118" fill="#94a3b8" font-size="8">הגנה מירבית בתקציב שפוי</text>
+                                            <text x="12" y="134" fill="#a7f3d0" font-size="8">המתודולוגיה השלטת בארגוני סייבר</text>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-4 p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 text-xs text-slate-300 flex items-start gap-3">
+                                <span class="text-xl">💡</span>
+                                <div>
+                                    <strong class="text-emerald-300 block mb-1">העיקרון הכלכלי של ניתוח סיכונים:</strong>
+                                    <span>
+                                        בניתוח המפורט של חברת הכרייה ראינו כיצד השקעה של 15,000 ₪ בגיבויים ואמצעי מניעה הפחיתה את תוחלת הנזק מ-200,000 ₪ ל-50,000 ₪. חיסכון צפוי של 150,000 ₪ מול עלות של 15,000 ₪ מהווה הוכחת כדאיות כלכלית מובהקת להנהלה!
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- 3. MINING COMPANY TABLES (TABLES 1.1 & 1.2) -->
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">3</span>
+                                <span>ניתוח סיכונים מעשי: מקרה חברת הכרייה (טבלאות 1.1 ו-1.2)</span>
+                            </h3>
+                            <p class="mb-6">
+                                לפנינו דוגמה קלאסית ומאלפת של חברת כרייה להמחשת ניתוח סיכונים פורמלי וחישוב כדאיות כלכלית של בקרות אבטחה:
+                            </p>
+
+                            <!-- CONCEPT BOX WITH MODAL LAUNCHER BUTTON -->
+                            <div class="concept-box relative bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl p-7 mb-8 shadow-sm">
+                                <!-- CIRCULAR LAUNCH BUTTON -->
+                                <button onclick="openSingleSim('sim-wrapper-risk', 'מעבדה אינטראקטיבית: מודל ניהול סיכונים ובקרות')"
+                                    class="absolute top-5 left-5 w-12 h-12 bg-white hover:bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                    title="פתח מעבדה אינטראקטיבית: ניהול סיכונים">
+                                    <span class="text-2xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                                </button>
+
+                                <div class="pr-2">
+                                    <h4 class="text-xl font-bold text-emerald-950 mb-2 flex items-center gap-2">
+                                        <span>💰</span> מעבדת חקר: חישוב כדאיות כלכלית של בקרות (Cost-Benefit)
+                                    </h4>
+                                    <p class="text-emerald-900 text-sm leading-relaxed max-w-3xl">
+                                        כל בקרה עולה כסף, אך היא מקטינה את ההסתברות או את גובה הנזק. בקרה כדאית רק אם הפחתת הנזק הצפוי ($Risk Reduction$) גבוהה מעלות הבקרה ($Control Cost$). לחצו על הג'ויסטיק <strong>🕹️</strong> משמאל כדי לתרגל בניית תוכנית בקרות תקציבית.
+                                    </p>
+                                </div>
+                            </div>
+
+                                                        <!-- GENERIC 6-COLUMN RISK ANALYSIS FORM (טופס ניתוח סיכונים כללי) -->
+                            <div class="mb-8 bg-slate-50 p-6 rounded-2xl border-2 border-slate-200 shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">טופס סטנדרטי</span>
+                                    <h4 class="font-bold text-slate-800 text-lg">טופס ניתוח סיכונים כללי (Generic Risk Analysis Form - 6 עמודות היסוד)</h4>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                    זהו המבנה התקני והגנרי של טופס ניתוח סיכונים כמותי. כל שורת סיכון בארגון מנותחת לפי ששת השדות המחייבים הבאים:
+                                </p>
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-xs bg-white">
+                                    <table class="w-full text-right text-xs">
+                                        <thead class="bg-slate-800 text-white font-bold">
+                                            <tr>
+                                                <th class="p-3 w-12 text-center">מס'</th>
+                                                <th class="p-3">1. תיאור הסיכון (Risk Description)</th>
+                                                <th class="p-3">2. השפעה פוטנציאלית (Potential Impact)</th>
+                                                <th class="p-3">3. עלות נזק כספית (Damage Cost)</th>
+                                                <th class="p-3">4. הסתברות (Probability - P)</th>
+                                                <th class="p-3">5. פעולת מניעה ובקרה (Preventive Control)</th>
+                                                <th class="p-3">6. עלות המניעה (Control Cost)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="p-3 text-center font-bold text-slate-500">1</td>
+                                                <td class="p-3 font-semibold text-slate-900">גניבת מחשב נייד המכיל נתוני לקוחות</td>
+                                                <td class="p-3">חשיפת נתונים רגישים, הפרת חוק הגנת הפרטיות וקנסות כבדים</td>
+                                                <td class="p-3 font-bold text-rose-700">100,000 ₪</td>
+                                                <td class="p-3 font-bold text-amber-700">0.20 (20%)</td>
+                                                <td class="p-3">הצפנת דיסק מלאה (BitLocker) ואימות ביומטרי רב-גורמי</td>
+                                                <td class="p-3 font-bold text-emerald-700">5,000 ₪</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="p-3 text-center font-bold text-slate-500">2</td>
+                                                <td class="p-3 font-semibold text-slate-900">שינוי נתונים זדוני ע"י עובד ממורמר</td>
+                                                <td class="p-3">פגיעה בשלמות המידע, שיבוש דוחות כספיים ועיכוב עבודה שוטפת</td>
+                                                <td class="p-3 font-bold text-rose-700">250,000 ₪</td>
+                                                <td class="p-3 font-bold text-amber-700">0.10 (10%)</td>
+                                                <td class="p-3">הפרדת סמכויות (SoD), בקרת לוגים קפדנית ונוהל עזיבה מיידי</td>
+                                                <td class="p-3 font-bold text-emerald-700">12,000 ₪</td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="p-3 text-center font-bold text-slate-500">3</td>
+                                                <td class="p-3 font-semibold text-slate-900">קריסת שרת מרכזי בעקבות שריפה בחדר השרתים</td>
+                                                <td class="p-3">השבתת פעילות עסקית מוחלטת, אובדן הכנסות מיידי ונזק תדמיתי</td>
+                                                <td class="p-3 font-bold text-rose-700">500,000 ₪</td>
+                                                <td class="p-3 font-bold text-amber-700">0.02 (2%)</td>
+                                                <td class="p-3">מערכת כיבוי גז אוטומטית ואתר גיבוי חם בענן (DRP)</td>
+                                                <td class="p-3 font-bold text-emerald-700">35,000 ₪</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-2">
+                                    💡 <strong>עיקרון ההחלטה הכלכלי:</strong> הנזק הצפוי (Expected Loss) הוא מכפלת עלות הנזק בהסתברות ($L = \text{Cost} \times P$). לדוגמה בסיכון 1: $100,000 \times 0.20 = 20,000$ ₪. מאחר שעלות המניעה היא רק 5,000 ₪, ההשקעה בבקרה כדאית ורווחית במובהק!
+                                </p>
+                            </div>
+
+
+<!-- TABLE 1.1 -->
+                            <div class="mb-8">
+                                <h4 class="font-bold text-slate-800 text-base mb-2">טבלה 1.1: ניתוח סיכונים לחברת הכרייה (Mining Company Risk Analysis)</h4>
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                                    <table class="w-full text-right text-xs">
+                                        <thead class="bg-slate-800 text-white font-bold">
+                                            <tr>
+                                                <th class="p-3">נכס (Asset)</th>
+                                                <th class="p-3">איום (Threat)</th>
+                                                <th class="p-3">חולשה (Vulnerability)</th>
+                                                <th class="p-3">הסתברות שנתית (P)</th>
+                                                <th class="p-3">נזק מוערך (Impact)</th>
+                                                <th class="p-3">סיכון משוקלל (P × I)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100 bg-white">
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">מערכת בקרה גיאולוגית</td>
+                                                <td class="p-3 text-slate-600">מתקפת סייבר חיצונית / וירוס</td>
+                                                <td class="p-3 text-slate-600">מערכת הפעלה ללא עדכונים</td>
+                                                <td class="p-3 text-slate-700">בינונית (0.4)</td>
+                                                <td class="p-3 text-slate-700">$500,000</td>
+                                                <td class="p-3 font-bold text-rose-600">$200,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">נתוני סקר קידוחים</td>
+                                                <td class="p-3 text-slate-600">גניבת סודות מסחריים ע"י מתחרה</td>
+                                                <td class="p-3 text-slate-600">היעדר הצפנה בכוננים ניידים</td>
+                                                <td class="p-3 text-slate-700">נמוכה (0.1)</td>
+                                                <td class="p-3 text-slate-700">$1,500,000</td>
+                                                <td class="p-3 font-bold text-rose-600">$150,000</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">שרת שכר וכוח אדם</td>
+                                                <td class="p-3 text-slate-600">הדלפת נתוני עובדים ע"י גורם פנים</td>
+                                                <td class="p-3 text-slate-600">הרשאות יתר לעובדים זוטרים</td>
+                                                <td class="p-3 text-slate-700">גבוהה (0.6)</td>
+                                                <td class="p-3 text-slate-700">$80,000</td>
+                                                <td class="p-3 font-bold text-rose-600">$48,000</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- TABLE 1.2 -->
+                            <div class="mb-4">
+                                <h4 class="font-bold text-slate-800 text-base mb-2">טבלה 1.2: תוכנית בקרות וכדאיות כלכלית (Controls Plan & Cost-Benefit)</h4>
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                                    <table class="w-full text-right text-xs">
+                                        <thead class="bg-emerald-900 text-white font-bold">
+                                            <tr>
+                                                <th class="p-3">סיכון מטופל</th>
+                                                <th class="p-3">בקרה מוצעת (Safeguard)</th>
+                                                <th class="p-3">עלות הבקרה (Cost)</th>
+                                                <th class="p-3">סיכון שיורי (Residual Risk)</th>
+                                                <th class="p-3">הפחתת סיכון שנתית</th>
+                                                <th class="p-3">כדאיות כלכלית נטו (חיסכון)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100 bg-white">
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">השבתת מערכת גיאולוגית</td>
+                                                <td class="p-3 text-slate-600">חומת אש ייעודית + ניהול עדכונים שבועי</td>
+                                                <td class="p-3 text-slate-700">$30,000</td>
+                                                <td class="p-3 text-slate-700">$40,000</td>
+                                                <td class="p-3 text-emerald-700 font-bold">$160,000</td>
+                                                <td class="p-3 font-black text-emerald-700 bg-emerald-50">+$130,000 (כדאי מאוד!)</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">גניבת נתוני קידוחים</td>
+                                                <td class="p-3 text-slate-600">הצפנת כוננים מלאה (FDE) ואכיפת MFA</td>
+                                                <td class="p-3 text-slate-700">$15,000</td>
+                                                <td class="p-3 text-slate-700">$30,000</td>
+                                                <td class="p-3 text-emerald-700 font-bold">$120,000</td>
+                                                <td class="p-3 font-black text-emerald-700 bg-emerald-50">+$105,000 (כדאי מאוד!)</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-3 font-semibold text-slate-800">הדלפת שכר עובדים</td>
+                                                <td class="p-3 text-slate-600">הפרדת הרשאות (RBAC) ומערכת ניטור לוגים</td>
+                                                <td class="p-3 text-slate-700">$10,000</td>
+                                                <td class="p-3 text-slate-700">$12,000</td>
+                                                <td class="p-3 text-emerald-700 font-bold">$36,000</td>
+                                                <td class="p-3 font-black text-emerald-700 bg-emerald-50">+$26,000 (כדאי!)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. THE 6 SECURITY PLAN COMPONENTS -->
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">4</span>
+                                <span>ששת מרכיבי תוכנית האבטחה הארגונית (Security Plan Components)</span>
+                            </h3>
+                            <p class="mb-6">
+                                תוכנית אבטחה ארגונית מקיפה אינה אוסף של פעולות מזדמנות, אלא מסמך אסטרטגי מחייב המורכב משישה שלבים עיקריים:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>📜</span> 1. מדיניות אבטחה (Policy)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        הצהרת ההנהלה על מחויבות הארגון לאבטחה, הגדרת מטרות-על, יעדים, תחומי אחריות וכללי התנהגות מחייבים לכלל העובדים.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>🔍</span> 2. ניתוח המצב הנוכחי (Current State)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        מיפוי יסודי של המצב הקיים בארגון: נכסים קיימים, בקרות המיושמות בפועל, פערים אבטחתיים וחולשות ידועות.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>💲</span> 3. דרישות ועלויות (Requirements & Costs)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        הגדרת הדרישות הפונקציונליות והחוקיות, תקצוב הולם, והקצאת משאבי כוח אדם וזמן הנדרשים לביצוע.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>🛡️</span> 4. שיטות הגנה ובקרות (Safeguards)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        בחירת הבקרות המעשיות: בקרות ניהוליות (נהלים), בקרות טכנולוגיות (חומות אש, הצפנה), ובקרות פיזיות (דלתות, מצלמות).
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>📅</span> 5. לוח זמנים להטמעה (Schedule)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        תוכנית עבודה מפורטת לפריסת הבקרות, אבני דרך (Milestones), חלוקת תפקידים וניהול סיכוני פרויקט.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-sm">
+                                        <span>🔄</span> 6. ביצוע, מעקב ופיקוח (Monitoring)
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        בקרה שוטפת, ביקורת תקופתית (Auditing), הערכה מחדש של איומים ועדכון התוכנית בהתאם לשינויים בארגון ובטכנולוגיה.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                                                <!-- מעגל ההגנה הראשון: אבטחה פיזית -->
+                        <div class="mb-8 bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm">
+                            <div class="flex items-center gap-2 mb-4 border-b border-slate-200 pb-3">
+                                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">מעגל ההגנה הראשון</span>
+                                <h3 class="text-2xl font-black text-slate-800">אבטחה פיזית (Physical Security)</h3>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                אבטחה פיזית מהווה את מעגל ההגנה הראשון על נכסי המידע והמחשוב בארגון. אנו מחלקים את האיומים הפיזיים לשלוש קטגוריות מרכזיות:
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-4">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1.5 flex items-center gap-1.5">
+                                        <span>🌪️</span> 1. איום סביבתי
+                                    </strong>
+                                    <p class="text-slate-600 leading-relaxed mb-2">
+                                        כוחות טבע, סופות, רעידות אדמה, הצפות, שריפות ותנאי אקלים קיצוניים.
+                                    </p>
+                                    <div class="p-2 rounded bg-emerald-50 text-emerald-800 font-semibold">
+                                        🛡️ המענה: גלאי עשן, מערכות כיבוי גז, בקרת אקלים.
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1.5 flex items-center gap-1.5">
+                                        <span>⚡</span> 2. איום טכני
+                                    </strong>
+                                    <p class="text-slate-600 leading-relaxed mb-2">
+                                        זרם חשמל גבוה/נמוך, נפילות מתח, נחשולי מתח וקרינה אלקטרומגנטית.
+                                    </p>
+                                    <div class="p-2 rounded bg-emerald-50 text-emerald-800 font-semibold">
+                                        🛡️ המענה: מייצבי כוח (UPS), מסננים וממסכים.
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1.5 flex items-center gap-1.5">
+                                        <span>🚪</span> 3. איום אנושי
+                                    </strong>
+                                    <p class="text-slate-600 leading-relaxed mb-2">
+                                        חדירה פיזית לא מורשית למתקן, חבלה מכוונת, גניבת חומרה וציוד.
+                                    </p>
+                                    <div class="p-2 rounded bg-emerald-50 text-emerald-800 font-semibold">
+                                        🛡️ המענה: שומרים, מצלמות אבטחה, מחסומים ומנעולים.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
+                                <strong>💡 משפט מפתח מחייב:</strong> כדי להתאושש מנזקים של איומים אלו, נדרש מנגנון התאוששות מאסון. השיטה היעילה ביותר לכך היא שימוש בגיבויים (Backups).
+                            </div>
+                        </div>
+
+
+                        <!-- 5. IT VS PHYSICAL SECURITY (FORR06) -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="text-xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span>🏢</span> אבטחת IT דיגיטלית מול אבטחה פיזית (מחקר FORR06)
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                מחקר Forrester משנת 2006 (FORR06) מצביע על דיכוטומיה מסורתית בעייתית בין שתי מחלקות בארגון:
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-4">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <strong class="text-emerald-800 block text-sm mb-1">אבטחת מערכות מידע (IT Security)</strong>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        מנוהלת ע"י אנשי מחשבים. מתמקדת בנתונים לוגיים, הצפנה, חומות אש, בקרת הרשאות וקובצי לוג. מטרתה הגנה על סודיות ושלמות המידע.
+                                    </p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                    <strong class="text-slate-800 block text-sm mb-1">אבטחה פיזית (Physical Security)</strong>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        מנוהלת ע"י קב"טים או שוטרים לשעבר. מתמקדת בשומרים, גדרות, שערים, מנעולים ומצלמות במעגל סגור. מטרתה הגנה על חיי אדם ומתקנים פיזיים.
+                                    </p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200 font-medium leading-relaxed">
+                                <strong>מסקנת המחקר והקורס (Convergence):</strong> ההפרדה היא אשליה מסוכנת! פריצה פיזית לחוות שרתים עוקפת את כל חומות האש הדיגיטליות, ומנגד – השתלטות סייבר על מערכת בקרת מבנה מאפשרת פתיחת דלתות חשמליות. חובה לאחד (Converge) את ניהול שתי המחלקות תחת הנהלת אבטחה אחודה.
+                            </p>
+                        </div>
+
+                                                <!-- HUMAN FACTORS & THE BLOG CASE STUDY -->
+                        <div class="mb-12">
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">5</span>
+                                <span>פקטורים אנושיים: מודעות, הדרכה וניהול עובדים</span>
+                            </h3>
+                            <p class="mb-6 text-slate-700">
+                                אמצעי ההגנה הטכנולוגיים היקרים ביותר יקרסו אם העובד ירשום את סיסמתו על פתק או ילחץ על קישור זדוני. ניהול משאבי האנוש כולל מספר פקטורים קריטיים:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 text-sm">
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <strong class="text-emerald-900 block mb-2 text-base">1. מודעות והדרכה</strong>
+                                    <p class="text-slate-600 leading-relaxed">הפגשת כל עובד (ללא קשר לתפקידו) עם המושגים איום, פגיעות, תוצאות ואחריות, החל משלב הקבלה לעבודה ועד לתדרוכים תקופתיים.</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <strong class="text-emerald-900 block mb-2 text-base">2. מדיניות אבטחה</strong>
+                                    <p class="text-slate-600 leading-relaxed">פירוט הנהלים ואמצעי הבקרה שהארגון דורש, כדי להוות בסיס פרשני לפתרון בעיות וקונפליקטים עתידיים.</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <strong class="text-emerald-900 block mb-2 text-base">3. מעקב אחר התנהגות (Least Privilege)</strong>
+                                    <p class="text-slate-600 leading-relaxed">מתן גישה רק למשאבים הדרושים לעובד, הפרדת סמכויות, ונטילת כל ההרשאות באופן מיידי בעת עזיבת עובד.</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <strong class="text-emerald-900 block mb-2 text-base">4. שימוש בדוא"ל ובאינטרנט</strong>
+                                    <p class="text-slate-600 leading-relaxed">קביעת כללי התנהגות למניעת הטרדת אחרים, מניעת גרימת נזק תדמיתי לחברה, וצמצום חדירת תוכנות זדוניות (וירוסים) לרשת הארגונית.</p>
+                                </div>
+                            </div>
+
+                            <!-- The Blog Case Study -->
+                            <div class="bg-blue-50 border-2 border-blue-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-blue-900 text-lg mb-2 flex items-center gap-2">
+                                    <span>📝</span> מקרה בוחן ניהולי: ניהול בלוג ארגוני/פרטי ע"י עובד
+                                </h4>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    <strong>הבעיה:</strong> כיצד ארגון צריך להתייחס לניהול בלוג ע"י עובדיו, ומה לעשות אם עובד הוסיף לבלוג שלו לינק הפוגע בחברה?
+                                </p>
+                                <div class="bg-white p-4 rounded-xl border border-blue-100 text-sm text-slate-700 leading-relaxed">
+                                    <strong>הפתרון הארגוני:</strong> ארגון נדרש להחתים את עובדיו על הסכם שלפיו עליהם ליידע על ניהול בלוג, להתחייב שלא לדון בענייני העבודה, ולאפשר לאנשי האבטחה לעקוב אחר התכנים כדי לוודא עמידה בדרישות. פעולת הבלוג תאושר ע"י גורם מוסמך.<br><br>
+                                    <strong>במקרה של לינק פוגע:</strong> על מנהלי האבטחה לדרוש את הסרת הלינק המדובר (או וריאציות שלו). מומלץ לשוחח עם העובד כדי להבין את מניעיו (אולי מדובר בחוסר בשלות), ולהצמיד לו חונך או דמות חיובית שתוכל ללוות ולהשפיע עליו מקצועית.
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- 6. AUDITING, LOGGING & SIEM -->
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-800 mb-4 flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">6</span>
+                                <span>ניהול מעקב, יומנים ומערכות SIEM (Auditing & Logging)</span>
+                            </h3>
+                            <p class="mb-4">
+                                היכולת לחקור פריצה, להוכיח אחריותיות (Accountability) ולעמוד בדרישות החוק מותנית בקיומם של יומני אירועים (Logs) מוגנים ומהימנים:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <h4 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                        <span>🔒</span> שיטות להגנת קובצי לוג מפני תוקפים
+                                    </h4>
+                                    <p class="text-slate-600 leading-relaxed mb-3">
+                                        הפעולה הראשונה של תוקף מתוחכם לאחר השגת הרשאות מנהל היא מחיקת עקבותיו ביומני המערכת. כדי להגן על הלוגים מיישמים:
+                                    </p>
+                                    <ul class="space-y-1.5 list-disc list-inside text-slate-700">
+                                        <li><strong>הרשאות Append-Only:</strong> הגדרת מערכת הקבצים כך שניתן רק להוסיף רשומות לוג אך לא לערוך או למחוק רשומות קיימות.</li>
+                                        <li><strong>שרת לוגים ייעודי ומרוחק:</strong> שידור מיידי ומוצפן של כל רשומת לוג (למשל בפרוטוקול Syslog מאובטח) לשרת נפרד שאין לתוקף גישה אליו.</li>
+                                        <li><strong>מדיה בלתי ניתנת לשינוי (WORM):</strong> צריבה על גבי כוננים פיזיים שאינם ניתנים למחיקה (Write Once, Read Many) או הדפסה ישירה על מדפסת נייר בזמן אמת.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <h4 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                        <span>🖥️</span> ארכיטקטורת מערכות SIEM: סוכנים מול נטול-סוכנים
+                                    </h4>
+                                    <p class="text-slate-600 leading-relaxed mb-3">
+                                        מערכות SIEM (Security Information & Event Management) מרכזות ומנתחות לוגים מכלל רכיבי הרשת. קיימות שתי תצורות איסוף:
+                                    </p>
+                                    <div class="space-y-2">
+                                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                                            <strong class="text-slate-800">מבוסס סוכנים (Agent-based):</strong> תוכנה ייעודית מותקנת בכל שרת ותחנה. מאפשרת איסוף עמוק, סינון מקומי וקריפטוגרפיה, אך דורשת תחזוקה וגוזלת משאבי מחשוב מקומיים.
+                                        </div>
+                                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                                            <strong class="text-slate-800">נטול סוכנים (Agentless):</strong> שרת ה-SIEM שואב נתונים מרחוק דרך פרוטוקולים מובנים (SNMP, WMI, SSH). התקנה מהירה ופשוטה, אך מייצרת עומס תעבורה ברשת ומוגבלת ביכולת הסינון המקומית.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                                            <!-- VISUAL AID 1.3b: SECURITY PLAN LIFECYCLE & TAMPER-PROOF AUDIT LOGGING -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center text-xl font-bold">1.3ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">עזר חזותי 1.3ב • ארכיטקטורת ניהול וביקורת</span>
+                                        <h4 class="text-2xl font-black text-white">מחזור חיי תוכנית האבטחה וארכיטקטורת יומנים חסינת שיבוש</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                                    6 השלבים + WORM & SIEM
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                תוכנית אבטחה ארגונית מורכבת מ-6 שלבים מחזוריים, הנסמכים על מערך ניטור ויומני ביקורת חסיני מחיקה (Append-Only ו-WORM) כדי לאפשר שחזור עובדתי מלא של כל תקרית:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 940 460" class="w-full max-w-[900px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-step-sec" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-pipe-log" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+                                        </linearGradient>
+                                        <filter id="f-glow-log" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                        <marker id="arr-flow-log" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+                                        </marker>
+                                        <marker id="arr-blue-log" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- TOP HALF: 6 PHASES OF THE SECURITY PLAN -->
+                                    <g transform="translate(20, 20)">
+                                        <text x="450" y="15" fill="#34d399" font-size="13" font-weight="bold" text-anchor="middle">🔄 ששת שלבי מחזור החיים של תוכנית האבטחה הארגונית</text>
+
+                                        <!-- Phase 1 -->
+                                        <g transform="translate(10, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">1. הגדרת יעדים</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Objectives & Scope</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">מיקוד בנכסי ליבה</text>
+                                        </g>
+
+                                        <!-- Phase 2 -->
+                                        <g transform="translate(160, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">2. מיפוי נכסים</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Asset Identification</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">חומרה, מידע ואנשים</text>
+                                        </g>
+
+                                        <!-- Phase 3 -->
+                                        <g transform="translate(310, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">3. הערכת סיכונים</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Risk Assessment</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">מידול איומים ופגיעויות</text>
+                                        </g>
+
+                                        <!-- Phase 4 -->
+                                        <g transform="translate(460, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">4. זיהוי בקרות</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Controls Selection</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">טכנולוגיות ונהלים</text>
+                                        </g>
+
+                                        <!-- Phase 5 -->
+                                        <g transform="translate(610, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">5. יישום והטמעה</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Implementation</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">הדרכות משתמשים ו-Rollout</text>
+                                        </g>
+
+                                        <!-- Phase 6 -->
+                                        <g transform="translate(760, 30)" filter="url(#f-glow-log)">
+                                            <rect width="135" height="80" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="135" height="24" rx="10" fill="url(#g-step-sec)"/>
+                                            <rect y="14" width="135" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="67" y="17" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">6. ניטור ובקרה</text>
+                                            <text x="67" y="44" fill="#a7f3d0" font-size="9" text-anchor="middle">Audit & Monitoring</text>
+                                            <text x="67" y="62" fill="#cbd5e1" font-size="8" text-anchor="middle">יומנים, SIEM ומשוב</text>
+                                        </g>
+
+                                        <!-- Flow connecting arrows -->
+                                        <path d="M 145 70 L 160 70" stroke="#10b981" stroke-width="2" marker-end="url(#arr-flow-log)"/>
+                                        <path d="M 295 70 L 310 70" stroke="#10b981" stroke-width="2" marker-end="url(#arr-flow-log)"/>
+                                        <path d="M 445 70 L 460 70" stroke="#10b981" stroke-width="2" marker-end="url(#arr-flow-log)"/>
+                                        <path d="M 595 70 L 610 70" stroke="#10b981" stroke-width="2" marker-end="url(#arr-flow-log)"/>
+                                        <path d="M 745 70 L 760 70" stroke="#10b981" stroke-width="2" marker-end="url(#arr-flow-log)"/>
+                                    </g>
+
+                                    <!-- DIVIDER LINE -->
+                                    <line x1="40" y1="160" x2="900" y2="160" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+                                    <!-- BOTTOM HALF: TAMPER-PROOF AUDIT LOGGING ARCHITECTURE -->
+                                    <g transform="translate(30, 180)">
+                                        <text x="440" y="20" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">🛡️ ארכיטקטורת יומני אירועים חסינת שיבוש (Tamper-Proof Audit Architecture)</text>
+
+                                        <!-- Node 1: Endpoints -->
+                                        <g transform="translate(20, 45)" filter="url(#f-glow-log)">
+                                            <rect width="180" height="180" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+                                            <rect width="180" height="28" rx="12" fill="url(#g-pipe-log)"/>
+                                            <rect y="18" width="180" height="10" fill="url(#g-pipe-log)"/>
+                                            <text x="90" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1. שרתי קצה ותחנות</text>
+                                            <text x="90" y="55" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">Local Endpoints</text>
+                                            <text x="90" y="78" fill="#cbd5e1" font-size="9" text-anchor="middle">הרשאות Append-Only</text>
+                                            <text x="90" y="98" fill="#94a3b8" font-size="8" text-anchor="middle">אין הרשאת עריכה למשתמש</text>
+                                            <rect x="15" y="115" width="150" height="40" rx="6" fill="#1e293b"/>
+                                            <text x="90" y="132" fill="#f87171" font-size="8" font-weight="bold" text-anchor="middle">⚠️ סכנה: תוקף משיג root</text>
+                                            <text x="90" y="146" fill="#fca5a5" font-size="8" text-anchor="middle">ומנסה למחוק לוגים מקומיים</text>
+                                        </g>
+
+                                        <!-- ARROW 1 -> 2 -->
+                                        <path d="M 200 135 L 250 135" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-blue-log)"/>
+                                        <text x="225" y="125" fill="#38bdf8" font-size="8" text-anchor="middle">TLS Syslog</text>
+
+                                        <!-- Node 2: Dedicated Syslog Forwarder -->
+                                        <g transform="translate(250, 45)" filter="url(#f-glow-log)">
+                                            <rect width="190" height="180" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="190" height="28" rx="12" fill="url(#g-step-sec)"/>
+                                            <rect y="18" width="190" height="10" fill="url(#g-step-sec)"/>
+                                            <text x="95" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">2. שידור מיידי מרוחק</text>
+                                            <text x="95" y="55" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">Remote Syslog Server</text>
+                                            <text x="95" y="78" fill="#cbd5e1" font-size="9" text-anchor="middle">העברה מוצפנת מיידית (Zero Lag)</text>
+                                            <text x="95" y="98" fill="#cbd5e1" font-size="9" text-anchor="middle">שרת נפרד ללא גישת משתמשים</text>
+                                            <rect x="15" y="115" width="160" height="40" rx="6" fill="#1e293b"/>
+                                            <text x="95" y="132" fill="#34d399" font-size="8" font-weight="bold" text-anchor="middle">🛡️ יתרון הגנה קריטי:</text>
+                                            <text x="95" y="146" fill="#a7f3d0" font-size="8" text-anchor="middle">הלוג כבר שודר לפני המחיקה!</text>
+                                        </g>
+
+                                        <!-- ARROW 2 -> 3 -->
+                                        <path d="M 440 135 L 490 135" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-blue-log)"/>
+
+                                        <!-- Node 3: WORM Immutable Storage -->
+                                        <g transform="translate(490, 45)" filter="url(#f-glow-log)">
+                                            <rect width="180" height="180" rx="12" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+                                            <rect width="180" height="28" rx="12" fill="#6b21a8"/>
+                                            <rect y="18" width="180" height="10" fill="#6b21a8"/>
+                                            <text x="90" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3. מדיה בלתי ניתנת לשינוי</text>
+                                            <text x="90" y="55" fill="#c084fc" font-size="10" font-weight="bold" text-anchor="middle">WORM Storage</text>
+                                            <text x="90" y="78" fill="#cbd5e1" font-size="9" text-anchor="middle">Write Once, Read Many</text>
+                                            <text x="90" y="98" fill="#cbd5e1" font-size="9" text-anchor="middle">כוננים אופטיים / נעילה בחומרה</text>
+                                            <rect x="15" y="115" width="150" height="40" rx="6" fill="#1e293b"/>
+                                            <text x="90" y="132" fill="#c084fc" font-size="8" font-weight="bold" text-anchor="middle">🔒 קבילות משפטית מוחלטת:</text>
+                                            <text x="90" y="146" fill="#e9d5ff" font-size="8" text-anchor="middle">אי-הכחשה (Non-Repudiation)</text>
+                                        </g>
+
+                                        <!-- ARROW 3 -> 4 -->
+                                        <path d="M 670 135 L 710 135" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-blue-log)"/>
+
+                                        <!-- Node 4: SIEM Engine -->
+                                        <g transform="translate(710, 45)" filter="url(#f-glow-log)">
+                                            <rect width="160" height="180" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                                            <rect width="160" height="28" rx="12" fill="#b45309"/>
+                                            <rect y="18" width="160" height="10" fill="#b45309"/>
+                                            <text x="80" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">4. מנוע SIEM & SOC</text>
+                                            <text x="80" y="55" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Correlation Engine</text>
+                                            <text x="80" y="78" fill="#cbd5e1" font-size="9" text-anchor="middle">הצלבת אירועים בזמן אמת</text>
+                                            <text x="80" y="98" fill="#cbd5e1" font-size="9" text-anchor="middle">התראות אוטומטיות ל-SOC</text>
+                                            <rect x="10" y="115" width="140" height="40" rx="6" fill="#1e293b"/>
+                                            <text x="80" y="132" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">⚡ זיהוי חריגות מהיר:</text>
+                                            <text x="80" y="146" fill="#fde68a" font-size="8" text-anchor="middle">קיצור ה-Discovery Gap</text>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-4 p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 text-xs text-slate-300 flex items-start gap-3">
+                                <span class="text-xl">📜</span>
+                                <div>
+                                    <strong class="text-emerald-300 block mb-1">משולש שלמות היומנים:</strong>
+                                    <span>
+                                        כדי שיומן אירועים ישמש ראיה משפטית קבילה, עליו לעמוד בשלושה תנאים: שלמות טכנולוגית (WORM), שרשרת משמורת מאומתת (Syslog מוצפן בלתי-תלוי), ואחריותיות מוחלטת (אי-הכחשה של המשתמש שביצע את הפעולה).
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </section>
+                </div>
+
+                        <!-- Summary Takeaway & Narrative Bridge to Tab 1.4 -->
+                        <div class="mt-8 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-6 rounded-l-2xl shadow-xs">
+                            <h4 class="font-black text-emerald-950 text-base mb-2 flex items-center gap-2">
+                                <span>🎯</span>
+                                <span>סיכום היחידה והגשר לסעיף 1.4 (חקיקה, אתיקה ופרטיות)</span>
+                            </h4>
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                למדנו לחשב את הכדאיות הכלכלית של כל בקרת אבטחה ולמדוד סיכונים באופן כמותי. אך האבטחה אינה פועלת בוואקום טכנולוגי וכלכלי: היא כפופה לחוקי המדינה, לזכויות האזרח ולסטנדרטים אתיים. בסעיף הבא (1.4) נבחן את המסגרת המשפטית, חוק הפרטיות 1974, קניין רוחני, ואת הטכנולוגיות המאפשרות שמירה על אנונימיות הגולשים ברשת (Tor ו-Crowds).
+                            </p>
+                        </div>
+
+<div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-threats')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" onclick="showTab('tab-privacy')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+
+            <!-- TAB: PRIVACY (היבטים חוקיים, הגנת הפרטיות ואתיקה מקצועית) -->
+            

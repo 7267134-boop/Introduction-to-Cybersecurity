@@ -1,0 +1,343 @@
+            <!-- ========================================================================= -->
+            <!-- TAB 1: INTRODUCTION, FOUNDATIONAL DEFINITIONS & POLICY CLASSIFICATION -->
+            <!-- ========================================================================= -->
+            <section id="tab-intro" class="tab-content active animate-fade-in">
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-12 pb-12 pt-8 rounded-3xl shadow-xl border border-slate-200">
+
+                    <!-- HEADER -->
+                    <header class="mb-10 border-b-2 border-emerald-100 pb-6 text-center">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3 shadow-xs">
+                            <span>🛡️</span>
+                            <span>חטיבת מבוא: יסודות בקרת הגישה ומדיניות האבטחה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">4.1 מבוא, הגדרות יסוד וסיווג מדיניות הגנה</h2>
+                        <p class="text-slate-600 text-base max-w-3xl mx-auto leading-relaxed">
+                            לאחר שבפרק הקודם אימתנו את זהות המשתמש (Authentication), אנו עוברים לקו ההגנה השני והמכריע: <strong>בקרת גישה (Access Control)</strong> &mdash; קביעה מדויקת, עקבית ונאכפת של הפעולות והמשאבים המותרים למשתמש במערכת בהתאם למדיניות הארגון.
+                        </p>
+                    </header>
+
+                    <!-- מודל מנטלי ועיקרון מנחה מרכזי -->
+                    <div class="mb-10 p-6 md:p-8 bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl shadow-xl border border-emerald-500/30 space-y-4 relative overflow-hidden">
+                        <div class="absolute -left-10 -bottom-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🧠</span>
+                            <h3 class="text-xl md:text-2xl font-black text-emerald-300">מודל מנטלי ועיקרון מנחה: מאימות זהות לבקרת גישה – מניסוח מילולי לאכיפה לוגית</h3>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+                            ההבחנה בין <strong>אימות (Authentication)</strong> לבין <strong>בקרת גישה (Authorization / Access Control)</strong> היא כמו ההבדל בין הצגת תעודת זהות בכניסה לבניין משרדים, לבין היכולת לפתוח דלת של משרד ספציפי בקומה 4:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-2">
+                                <strong class="text-emerald-300 block font-bold text-sm">1. מדיניות (Policy) &mdash; החוק המילולי</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    מסמך ההנחיות של הארגון. כתוב בשפה טבעית (עברית/אנגלית). מגדיר "מי רשאי לעשות מה, מתי ובאילו תנאים". הוא עלול להכיל דו-משמעויות ולדרוש פרשנות אנושית.
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-2">
+                                <strong class="text-teal-300 block font-bold text-sm">2. מודל (Model) &mdash; הגשר המתמטי הפורמלי</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    אבסטרקציה מתמטית ללא עמימות. מתרגם את המדיניות המילולית למושגים מדויקים (נושאים, עצמים, יחסי סדר, גרפים או מטריצות) ומאפשר להוכיח האם המערכת בטוחה מזליגת מידע.
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-2">
+                                <strong class="text-cyan-300 block font-bold text-sm">3. מנגנון (Mechanism) &mdash; זרוע האכיפה</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    רכיבי התוכנה והחומרה שאוכפים את ההחלטות בפועל בכל קריאת מערכת (כגון מודול בקרת גישה בליבת מערכת ההפעלה, מנגנוני סגמנטציה בחומרה, או מנגנוני הרשאות בבסיס נתונים).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 1. THE THREE CORE CONCEPTS -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">1</span>
+                            <span>שלושת מושגי היסוד: מדיניות, מנגנון ומודל הגנה</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            בכל מערכת מחשוב מאובטחת, אנו פועלים בשלוש רמות הפשטה שונות הנשענות זו על גבי זו:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <!-- CARD A: POLICY -->
+                            <div class="p-6 rounded-2xl bg-slate-50 border-2 border-emerald-200/80 shadow-xs space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                    📜
+                                </div>
+                                <h4 class="text-lg font-black text-slate-800">מדיניות הגנה (Security Policy)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    אוסף של כללים, נהלים וקווים מנחים מוגדרים ועקביים לגבי הגנה על מידע, הנובעים מצורכי הארגון, ממגבלות חוקיות (רגולציה) ומצורכי המשתמשים.
+                                </p>
+                                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-950 text-xs">
+                                    <strong>דוגמה מעשית:</strong> מדיניות בית חולים הקובעת כי <em>"שחרור תיק רפואי ייעשה רק בעבור חולה החותם על מסמכים מתאימים"</em>, או <em>"מתן טיפול בהקרנה רדיואקטיבית יתאפשר רק אם שני רופאים שונים מאשרים את רמת הקרינה"</em>.
+                                </div>
+                            </div>
+
+                            <!-- CARD B: MECHANISM -->
+                            <div class="p-6 rounded-2xl bg-slate-50 border-2 border-teal-200/80 shadow-xs space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                    ⚙️
+                                </div>
+                                <h4 class="text-lg font-black text-slate-800">מנגנון הגנה (Mechanism)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    אוסף פונקציות ברמת המערכת, בחומרה או בתוכנה, המיועד לממש ולאכוף בפועל את מדיניות ההגנה שנקבעה לארגון.
+                                </p>
+                                <div class="p-3 bg-teal-50 rounded-xl border border-teal-200 text-teal-950 text-xs">
+                                    <strong>דוגמה מעשית:</strong> מנגנון הגנה על זיכרון באמצעות סגמנטים בחומרה, מודול בדיקת זכויות בליבת מערכת ההפעלה (Reference Monitor), או מנגנון הרשאות פקודות SQL בשרת בסיס נתונים.
+                                </div>
+                            </div>
+
+                            <!-- CARD C: MODEL -->
+                            <div class="p-6 rounded-2xl bg-slate-50 border-2 border-indigo-200/80 shadow-xs space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                                    📐
+                                </div>
+                                <h4 class="text-lg font-black text-slate-800">מודל הגנה (Security Model)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מודל אבסטרקטי או מתמטי המיועד לתמוך במדיניות הגנה מסוימת. המודל מנסח את המדיניות בצורה פורמלית, ומאפשר להבין את השלכותיה ולהוכיח תכונות בטיחות.
+                                </p>
+                                <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-indigo-950 text-xs">
+                                    <strong>דוגמה מעשית:</strong> מודל מטריצת הגישה (Graham-Denning), מודל HRU, מודל Bell-LaPadula לסודיות, מודל Biba לשלמות, ומודל החומה הסינית.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DUAL STRUCTURE OF COMPUTER SECURITY POLICY -->
+                        <div class="p-6 bg-slate-900 text-white rounded-3xl shadow-lg border border-slate-700 space-y-3 mb-6">
+                            <h4 class="text-lg font-black text-emerald-400 flex items-center gap-2">
+                                <span>🏢</span> מבנה מדיניות אבטחת מחשבים בארגון
+                            </h4>
+                            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                                מדיניות אבטחת המחשוב בארגון אינה עומדת בפני עצמה, אלא מורכבת מחיבור של שני חלקים משלימים:
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs">
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-1.5">
+                                    <strong class="text-emerald-300 block font-bold text-sm">חלק 1: תרגום ואוטומציה חלקית של מדיניות הארגון הכוללת</strong>
+                                    <p class="text-slate-300 leading-relaxed">
+                                        תרגום חוקי העסק המילוליים לחוקים ממוחשבים. לדוגמה: תוכנה בנקאית האוכפת את הכלל שרק מנהל סניף רשאי לאשר העברה כספית מעל חצי מיליון ש"ח.
+                                    </p>
+                                </div>
+                                <div class="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-1.5">
+                                    <strong class="text-teal-300 block font-bold text-sm">חלק 2: מדיניות לגבי אבטחת מחשבים באופן כללי</strong>
+                                    <p class="text-slate-300 leading-relaxed">
+                                        כללים טכנולוגיים שאינם נובעים ישירות ממהות העסק אלא מהגנת תשתית ה-IT מפני איומי סייבר. לדוגמה: דרישה להחלפת סיסמה בכל 30 יום, התקנת אנטי-וירוס, או חסימת התקני USB חיצוניים.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONCEPT BOX WITH MODAL LAUNCHER BUTTON -->
+                    <div class="concept-box relative bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl p-7 mb-10 shadow-sm">
+                        <!-- CIRCULAR LAUNCH BUTTON -->
+                        <button onclick="openSingleSim('sim-policy-classifier', 'מעבדה אינטראקטיבית: פרופיל וסיווג מדיניות ארגונית (7 הקטגוריות)')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-white hover:bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדת סיווג מדיניות: 7 הקטגוריות">
+                            <span class="text-2xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="pr-2">
+                            <h4 class="text-xl font-bold text-emerald-950 mb-2 flex items-center gap-2">
+                                <span>🏛️</span> מעבדת חקר: פרופיל וסיווג מדיניות אבטחה ב-7 קטגוריות
+                            </h4>
+                            <p class="text-emerald-900 text-sm leading-relaxed max-w-3xl mb-3">
+                                התנסו באפיון מדיניות אבטחה של ארגונים שונים (צבא, בית חולים, בנק, ענן, אוניברסיטה) לאורך 7 צירֵי הסיווג הפורמליים. בחנו בזמן אמת כיצד בחירה במדיניות סגורה מול פתוחה, מנדטורית מול דיסקרטית, ומבוססת תפקיד מול תוכן/הקשר, משפיעה על רמת הבטיחות מול גמישות התפעול.
+                            </p>
+                            <p class="text-emerald-800 text-xs leading-relaxed max-w-3xl">
+                                💡 <em>לחצו על כפתור הג'ויסטיק משמאל להפעלת המעבדה בחלון מודאלי ממוקד.</em>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. THE 7 CLASSIFICATION CATEGORIES OF SECURITY POLICIES -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">2</span>
+                            <span>שבע הקטגוריות לסיווג מדיניות הגנה</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            כל מדיניות הגנה בארגון ניתנת לאפיון וסיווג לפי שבעה צירים מהותיים. הבנת הצירים מאפשרת להתאים את המודל הנכון לצורכי הארגון:
+                        </p>
+
+                        <!-- COMPARISON TABLE -->
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm mb-6">
+                            <table class="w-full text-right text-xs md:text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">
+                                        <th class="p-3.5 border-b border-slate-700 w-1/4">קטגוריית סיווג</th>
+                                        <th class="p-3.5 border-b border-slate-700 w-3/8 text-emerald-300">חלופה א'</th>
+                                        <th class="p-3.5 border-b border-slate-700 w-3/8 text-teal-300">חלופה ב'</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 text-slate-700">
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">1. מנדטורית מול דיסקרטית</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">מחייבת / מנדטורית (Mandatory):</strong>
+                                            הגישה נקבעת מרכזית על פי מחלקות או סיווגי ביטחון קשיחים. לאדם יש מנדט לגשת לכל העצמים במחלקה, ללא תלות בשיקול דעת אישי. נפוץ בצבא (סודי ביותר, סודי, שמור).
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">מבחינה / דיסקרטית (Discretionary):</strong>
+                                            מבוססת על עקרון <em>"הצורך לדעת" (Need-to-Know)</em>. בעל העצם הוא זה שמגדיר פרטנית, על פי שיקול דעתו הבלעדי, למי מותר לגשת לכל קובץ. נפוץ במערכות מסחריות.
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">2. בעלות מול אדמיניסטרטור נפרד</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">מבוססת בעלות (Owner-Managed):</strong>
+                                            היוצר או הבעלים של העצם הוא זה שמנהל את ההרשאות עליו ומחליט מי יקרא או יכתוב בו (נפוץ במערכות הפעלה כגון Linux/Windows).
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">אדמיניסטרטור נפרד (Administrator-Managed):</strong>
+                                            קיימת פונקציה ניהולית נפרדת ומרכזית שרק היא מוסמכת להקצות הרשאות, ללא תלות במי שיצר את הרשומה (אופייני למסדי נתונים ארגוניים).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">3. ניהול מרכזי מול מבוזר</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">ניהול מרכזי (Centralized):</strong>
+                                            כל פעולות ההרשאה מבוצעות אך ורק על ידי גוף אחד או מנהל מערכת בודד.
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">ניהול מבוזר והאצלת סמכויות (Delegation):</strong>
+                                            אדם אחד יכול להאציל לאחרים את הזכות לנהל הרשאות על חלק מהנתונים (למשל פקודת `GRANT ... WITH GRANT OPTION` ב-SQL).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">4. סגורה מול פתוחה</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">מערכת סגורה (Closed / Default Deny):</strong>
+                                            ברירת המחדל היא <em>איסור מוחלט</em>. למשתמש אסור לגשת לאף עצם, אלא אם ניתנה לו הרשאה מפורשת. בטוח בהרבה.
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">מערכת פתוחה (Open / Default Allow):</strong>
+                                            ברירת המחדל היא <em>היתר</em>. מותר לגשת לכל עצם, אלא אם הגישה נשללה במפורש. שימוש שגוי (כמו הרשאת 755 פתוחה ביוניקס) הופך מערכות סגורות לפתוחות בפועל!
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">5. תלותיות ההגנה</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">תלוית שם (Name Dependent):</strong>
+                                            ההרשאה ניתנת על פי שמו או מזההו של הקובץ/משאב במערכת, ללא קשר לתוכן הנמצא בתוכו (הגישה הנפוצה במערכות קבצים).
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">תלוית תוכן או סביבה (Content / Context Dependent):</strong>
+                                            הגישה נקבעת על פי ערכי הנתונים עצמם (למשל מנגנון מבטים - Views בבסיסי נתונים החושף רק משכורות מתחת לרף מסוים) או לפי הקשר הסביבה (שעות עבודה, כתובת IP).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">6. בסיס המדיניות</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">מבוססת יחידים או קבוצות:</strong>
+                                            ההרשאות מוצמדות ישירות למזהה המשתמש הספציפי, או לקבוצת משתמשים שהחברות בה מגדירה את סך ההרשאות.
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">מבוססת תפקידים (Role-Based - RBAC):</strong>
+                                            ההרשאות מוצמדות לתפקידים פונקציונליים בארגון (רופא, אחות, רואה חשבון). משתמשים משויכים לתפקידים, ויחיד יכול להחזיק בכמה תפקידים במקביל.
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">7. בקרת זרימת מידע</td>
+                                        <td class="p-3.5">
+                                            <strong class="text-emerald-700 block mb-1">מדיניות ללא בקרת זרימה (DAC רגיל):</strong>
+                                            מרגע שלמשתמש יש הרשאת קריאה, אין כל שליטה על לאן הוא מעתיק את המידע. פגיע באופן אינהרנטי לפעולת סוס טרויאני!
+                                        </td>
+                                        <td class="p-3.5">
+                                            <strong class="text-teal-700 block mb-1">בקרת זרימת מידע (Information Flow):</strong>
+                                            אכיפה מתמטית המונעת זליגה של מידע מסווג לרמות נמוכות (עקרון No-Write-Down ב-BLP), או מניעת זרימה בין חלקים מתחרים בארגון (מודל החומה הסינית).
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 3. GUIDING PRINCIPLES IN EVERY SECURITY POLICY -->
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">3</span>
+                            <span>עקרונות היסוד להקפדה בכל מדיניות הגנה</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <!-- PRINCIPLE 1: LEAST PRIVILEGE -->
+                            <div class="p-6 bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl space-y-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-2xl">🎯</span>
+                                    <h4 class="text-lg font-black text-emerald-950">זכות מינימלית (Least Privilege)</h4>
+                                </div>
+                                <p class="text-xs text-emerald-900 leading-relaxed">
+                                    משתמשים ותהליכים צריכים לקבל הרשאה <strong>אך ורק למשאבים הנחוצים להם</strong> לצורך ביצוע משימתם, <strong>ורק לפרק הזמן הנדרש</strong> לכך. מניעת הרשאות עודפות מקטינה את רדיוס הפגיעה במקרה של פריצה או שגיאת אנוש.
+                                </p>
+                            </div>
+
+                            <!-- PRINCIPLE 2: SEPARATION OF DUTIES -->
+                            <div class="p-6 bg-teal-50/70 border-2 border-teal-200 rounded-3xl space-y-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-2xl">⚖️</span>
+                                    <h4 class="text-lg font-black text-teal-950">הפרדת תפקידים (Separation of Duty)</h4>
+                                </div>
+                                <p class="text-xs text-teal-900 leading-relaxed">
+                                    פונקציות רגישות במערכת חייבות להיות מופרדות בין בעלי תפקידים שונים. הרשאות אינן ניתנות לאדם בודד לביצוע פעולה קריטית מקצה לקצה.
+                                </p>
+                                <div class="p-2.5 bg-white/80 rounded-xl border border-teal-200 text-teal-950 text-xs">
+                                    <strong>לדוגמה:</strong> חתימה על המחאה בסכום גבוה בבנק דורשת מעורבות של שני מורשי חתימה שונים ממחלקות נפרדות בארגון.
+                                </div>
+                            </div>
+
+                            <!-- PRINCIPLE 3: AUDITING & ACCOUNTABILITY -->
+                            <div class="p-6 bg-cyan-50/70 border-2 border-cyan-200 rounded-3xl space-y-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-2xl">📋</span>
+                                    <h4 class="text-lg font-black text-cyan-950">מעקב ורישום (Auditing & Accountability)</h4>
+                                </div>
+                                <p class="text-xs text-cyan-900 leading-relaxed">
+                                    חובה לקיים מעקב שוטף ורישום ביומן אירועים (Log) של כל התנועות והפעולות במערכת, בייחוד תנועות כספיות ושינויי הרשאות.
+                                </p>
+                                <div class="p-2.5 bg-white/80 rounded-xl border border-cyan-200 text-cyan-950 text-xs">
+                                    <strong>מטרה:</strong> הבטחת עקרון <strong>האחריותיות (Accountability)</strong> &mdash; במקרה של חדירה או מעילה, היומן מאפשר לזהות את האחראי ולהענישו.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ADDITIONAL PRINCIPLES AND TRUSTED SYSTEM INSIGHT -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-xs">
+                            <div class="p-4 bg-slate-100 rounded-2xl border border-slate-300 space-y-1">
+                                <strong class="text-slate-800 block font-bold text-sm">👤 אחריות אישית (Personal Accountability)</strong>
+                                <p class="text-slate-600 leading-relaxed">כל פעולה במערכת חייבת להיות מיוחסת למשתמש אנושי ספציפי, ללא חשבונות שיתופיים גנריים.</p>
+                            </div>
+                            <div class="p-4 bg-slate-100 rounded-2xl border border-slate-300 space-y-1">
+                                <strong class="text-slate-800 block font-bold text-sm">✍️ הרשאות מפורשות (Explicit Authorization)</strong>
+                                <p class="text-slate-600 leading-relaxed">הענקת הרשאות חייבת להיעשות בצורה מתועדת ומפורשת ולא בהסקה משתמעת או הנחות עבודה סמויות.</p>
+                            </div>
+                            <div class="p-4 bg-slate-100 rounded-2xl border border-slate-300 space-y-1">
+                                <strong class="text-slate-800 block font-bold text-sm">🔄 יתירות (Redundancy)</strong>
+                                <p class="text-slate-600 leading-relaxed">שילוב מספר מנגנוני ביקורת ובקרה בלתי תלויים, כך שכשל בבקר בודד אינו קורס את הגנת המערכת כולה.</p>
+                            </div>
+                        </div>
+
+                        <!-- THEORETICAL VS TRUSTED SYSTEM (THE BIG PICTURE) -->
+                        <div class="p-6 md:p-8 bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl space-y-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">💡</span>
+                                <h4 class="text-lg md:text-xl font-black text-amber-950">האבחנה המכרעת: מערכת מוגנת תיאורטית מול מערכת שניתן לתת בה אמון (Trusted System)</h4>
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-800 leading-relaxed">
+                                במדעי המחשב התיאורטיים קיים שאיפה להוכיח מתמטית שמערכת היא "מוגנת לחלוטין". אולם במציאות, <strong>ברוב המקרים אין שום אפשרות להוכיח תיאורטית שהמערכת מוגנת</strong> (כפי שנראה בהמשך בהוכחת אי-הכריעות במודל HRU).
+                            </p>
+                            <div class="p-4 bg-white/90 rounded-2xl border border-amber-200 text-xs md:text-sm text-amber-950 leading-relaxed">
+                                <strong>לפיכך, אבטחת מידע נשענת תמיד על אלמנט של אמון (Trust):</strong> אמון אינו אמונה עיוורת, אלא ביטחון המבוסס על <strong>תכנון נכון (Design)</strong> של המערכת, עמידה בעקרונות הנדסיים מבוססים, ובקרת סיכונים מתמדת.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NAVIGATION BAR: NEXT SUB-CHAPTER -->
+                    <div class="mt-12 pt-8 border-t border-slate-200 flex justify-end">
+                        <button onclick="showTab('tab-matrix')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-3 group cursor-pointer">
+                            <span>המשך לתת-פרק 4.2: מודל מטריצת הגישה ו-HRU</span>
+                            <span class="text-base group-hover:-translate-x-1 transition-transform">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

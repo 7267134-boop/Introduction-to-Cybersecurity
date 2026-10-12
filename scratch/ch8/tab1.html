@@ -1,0 +1,332 @@
+            <!-- TAB 1: 8.1 סכנות ברשת, פגיעויות וסוגי הצפנה -->
+            <section id="tab-threats" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.1</span>
+                            <span>מיפוי איומים ופילוסופיית ההצפנה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-2">סכנות ברשת, פגיעויות והצפנת קו מול קצה-לקצה</h2>
+                        <p class="text-slate-600 text-lg">ששת הגורמים המבניים לסיכון, סיווג התקפות ייחודיות (Sniffing, Spoofing, DNS), טבלת הפגיעויות המלאה (8.1) והשוואה קריפטוגרפית (טבלה 8.2).</p>
+                    </header>
+
+                    <!-- Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 border-2 border-emerald-400/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-300">
+                                מודל מנטלי ועיקרון מנחה: מרוץ ההגנה בסביבה חסרת גבולות
+                            </h3>
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-3">
+                            <strong>העיקרון המנחה:</strong> מחשב עצמאי ומבודד מתמודד אך ורק עם גישה פיזית ישירה. ברגע שהמחשב מחובר לרשת האינטרנט, מרחב התקיפה מתרחב לאינסוף. התוקף אינו זקוק למגע עם החומרה, והמידע נע דרך צמתים בלתי מהימנים שאינם בשליטתנו.
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>האנלוגיה המוחשית: כביש אגרה בינלאומי מול מעטפה נעולה.</strong>
+                            האם אנחנו סומכים על שוטרי המכס בכל מדינה בדרך שישמרו על סודיות המטען (הצפנת קו - Link Encryption), או שאנו נועלים את המטען בכספת שרק הנמען הסופי מחזיק במפתח עבורה (הצפנת קצה-לקצה - End-to-End Encryption)? הבחירה בין שני המודלים מגדירה היכן המידע חשוף, מי מנהל את המפתחות, ומה רמת האנונימיות של התעבורה.
+                        </p>
+                    </div>
+
+                    <!-- Section 1: The 6 Reasons for Network Danger -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-rose-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">1. ששת הגורמים המבניים לריבוי הסכנות ברשת</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            ריבוי הסכנות לבטיחות הרשת אינו מקרי, אלא נובע ממאפיינים תשתיתיים הטבועים בארכיטקטורת האינטרנט:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                            <!-- Reason 1 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-rose-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center font-black text-lg mb-3">🎭</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">אנונימיות (Anonymity)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    התוקף יכול להוציא לפועל התקפה קטלנית בעודו מרוחק אלפי קילומטרים ממקום הפגיעה, ללא מגע ישיר עם המערכת או האנשים המעורבים. הוא מוגן מאחורי "מסך אלקטרוני" ומנצל רשתות מחשבים נגועים (Botnets). שיטות אימות מקור אינן מיושמות תמיד או ממומשות באופן שגוי.
+                                </p>
+                            </div>
+                            <!-- Reason 2 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-amber-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-black text-lg mb-3">📍</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">ריבוי נקודות תקיפה (מקור ויעד)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    כאשר קובץ נשלח משרת מרוחק למשתמש, הוא עובר דרך שרתים, נתבים ומתגים רבים. די בכך שרמת ההגנה באחד מצמתי המעבר תהיה רופפת מעט כדי שהתוקף יוכל ליירט את המידע, לשנותו או להזריק פקודות זדוניות.
+                                </p>
+                            </div>
+                            <!-- Reason 3 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-teal-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-black text-lg mb-3">🤝</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">שיתוף משאבים (Resource Sharing)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ברשת מחשבים קיימת גישה פוטנציאלית של משתמשים רבים ומגוונים לאותם משאבי אחסון, עיבוד וערוצי תקשורת, מה שמגביר דרמטית את הסיכון לגישה בלתי מורשית ולהסלמת הרשאות.
+                                </p>
+                            </div>
+                            <!-- Reason 4 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-indigo-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-black text-lg mb-3">🧩</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">מורכבות המערכת (Complexity)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    המערכת מורכבת משילוב של מערכות הפעלה מגוונות (Windows, Linux, שרתי קבצים, נתבי חומרה). קשה ביותר לוודא שכל רכיב מבצע אך ורק פעולות מורשות ואינו מכיל פרצות תאימות.
+                                </p>
+                            </div>
+                            <!-- Reason 5 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-emerald-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-lg mb-3">🚧</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">טווח הגנה בלתי מוגדר</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מהו גבול הרשת הארגונית? שרת יכול להשתייך בו-זמנית לשתי רשתות (למשל רשת פנימית ואינטרנט ציבורי). בכל רשת נאכפים חוקי אבטחה שונים, וקשה להגדיר אילו חוקים חלים על השרת המגשר.
+                                </p>
+                            </div>
+                            <!-- Reason 6 -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs hover:border-cyan-300 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-black text-lg mb-3">🔀</div>
+                                <h4 class="font-black text-slate-900 text-base mb-2">מסלול בלתי מוגדר (Dynamic Routing)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    בין צומת מקור לצומת יעד קיימים מסלולים רבים ברחבי האינטרנט. בכל מסלול עשויים לחול חוקי אבטחה שונים, וחבילות נתונות למעבר דרך מדינות ותשתיות עוינות ללא ידיעת השולח.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Unique Network Attacks -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">2. סוגי התקפות ייחודיות לרשת האינטרנט</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            ברשת מתפתחות צורות תקיפה ייעודיות המנצלות את המבנה השיתופי והפתוח של הפרוטוקולים:
+                        </p>
+
+                        <div class="space-y-4 mb-8">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">👃 רחרוח (Sniffing):</strong>
+                                    <span class="text-xs text-slate-600">תקיפה שבה התוקף מאזין לרשת ומתעד פקטות במעברן. מבוצעת לרוב לצורכי איסוף מודיעין, מיפוי כתובות וסיור מקדים לקראת תקיפה עתידית.</span>
+                                </div>
+                                <span class="text-xs bg-slate-200 text-slate-700 font-mono px-2.5 py-1 rounded-full self-start md:self-auto">סיור פסיבי</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">🎭 התחזות וזיוף כתובת (IP Spoofing):</strong>
+                                    <span class="text-xs text-slate-600">זיוף כתובת ה-IP של השולח בחבילה כדי לעקוף מנגנוני בקרת כניסה המסתמכים על כתובות מקור, או כדי להסוות את זהות התוקף בעת הצפה.</span>
+                                </div>
+                                <span class="text-xs bg-rose-100 text-rose-800 font-mono px-2.5 py-1 rounded-full self-start md:self-auto">זיוף מקור</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">💉 הרעלת שמות מתחם (DNS Poisoning / Attack):</strong>
+                                    <span class="text-xs text-slate-600">שינוי או זיוף רשומות בשרת שמות המתחם (DNS), כך שכתובת של אתר לגיטימי תפנה את המשתמשים התמימים לכתובת IP של שרת זדוני הנשלט ע"י התוקף.</span>
+                                </div>
+                                <span class="text-xs bg-amber-100 text-amber-800 font-mono px-2.5 py-1 rounded-full self-start md:self-auto">שיבוש ניתוב</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">🧲 ציתות לקו (Wiretapping):</strong>
+                                    <span class="text-xs text-slate-600">האזנה לתווך הפיזי שבו מתבצעת התקשורת. יכול להתבצע בצורה אקטיבית או פסיבית (כגון ע"י מדידת השראות אלקטרומגנטיות סביב כבלי נחושת ללא חיתוך הכבל).</span>
+                                </div>
+                                <span class="text-xs bg-indigo-100 text-indigo-800 font-mono px-2.5 py-1 rounded-full self-start md:self-auto">שכבה פיזית</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block">🔍 סריקת עוגנים (Port Scanning):</strong>
+                                    <span class="text-xs text-slate-600">משלוח בקשות שיטתיות לכלל הפורטים בשרת היעד כדי למפות אילו שירותים פתוחים ומאזינים (למשל שרת Web על פורט 80, SSH על פורט 22), ולאתר גרסאות פגיעות לתקיפה.</span>
+                                </div>
+                                <span class="text-xs bg-cyan-100 text-cyan-800 font-mono px-2.5 py-1 rounded-full self-start md:self-auto">מיפוי שירותים</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Table 8.1 - Complete Vulnerabilities -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-teal-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">3. ריכוז פגיעויות הרשת (טבלה 8.1 המלאה)</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                            טבלה זו מרכזת את כלל הפגיעויות ברשתות לפי קטגוריות הסיכון המרכזיות בעולם אבטחת המידע:
+                        </p>
+
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200/90 shadow-xs mb-8">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-100 text-slate-800 font-black border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3.5 w-1/4">קטגוריית יעד (Target)</th>
+                                        <th class="p-3.5 w-3/4">דפוסי פגיעות ותקיפה (Vulnerabilities & Attacks)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">שלב מקדים לתקיפה (Precursors)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            סריקת עוגנים (Port scan), הנדסה חברתית (Social engineering), סיור מקדים (Reconnaissance / scouting), זיהוי מערכת הפעלה ואפליקציות (OS and application fingerprinting).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">כשלי אימות (Authentication failures)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            התחזות (Impersonation), ניחוש סיסמאות (Guessing), האזנה (Eavesdropping), זיוף זהות (Spoofing), חטיפת שיחה (Session hijacking), מתקפת אדם-באמצע (Man-in-the-middle attack).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">פגמי תכנות (Programming flaws)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            גלישת חוצץ (Buffer overflow), שגיאות כתובת בזיכרון, שינוי פרמטרים וזמני שימוש (TOCTOU errors), Server-side include, עוגיות (Cookies), קוד פעיל זדוני (JavaScript, ActiveX), נוזקות (וירוס, תולעת, סוס טרויאני).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">איומי סודיות (Confidentiality)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            פגמים בפרוטוקול, האזנה (Eavesdropping), ציתות פסיבי (Passive wiretap), מסירה שגויה של פקטות (Misdelivery), חשיפה בתוך צמתי הרשת, ניתוח זרימת תעבורה (Traffic flow analysis), מעקב עוגיות.
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">איומי שלמות (Integrity)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            פגמים בפרוטוקול, ציתות אקטיבי (Active wiretap), התחזות (Impersonation), שינוי וזיוף הודעות (Falsification), רעש בקו, השחתת אתרי Web, מתקפת שמות מתחם (DNS attack).
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">איומי זמינות (Availability)</td>
+                                        <td class="p-3.5 text-slate-700 leading-relaxed">
+                                            כשל בציוד או בשידור, הצפת חיבורים (Connection flooding: Ping of death, Smurf, SYN flood, echo-chargen), מתקפת DNS, ניתוב מחדש של תעבורה (Traffic redirection), מתקפת מניעת שירות מבוזרת (DDoS).
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Link Encryption vs End-to-End Encryption & CONTEXTUAL SIMULATION LAUNCHER -->
+                    <div class="mb-10 relative bg-gradient-to-br from-slate-50 via-indigo-50/25 to-blue-50/20 border-2 border-indigo-300/80 rounded-3xl p-6 md:p-8 shadow-xs">
+                        <!-- Contextual Launch Button (Computational Models / Chapter 7 Paradigm) -->
+                        <button onclick="openSingleSim('sim-wrapper-crypto', 'מעבדה 8.1: הצפנת קו (Link) מול הצפנת קצה-לקצה (End-to-End)')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-full flex items-center justify-center shadow-md border border-indigo-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: הדמיית טופולוגיית רשת ומסלול הנתונים">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="max-w-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold text-indigo-800 uppercase tracking-wider bg-indigo-100 px-2.5 py-0.5 rounded-full border border-indigo-300">מעבדה מקושרת</span>
+                                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-indigo-950 mb-3">4. הצפנת קו (Link Encryption) מול הצפנת קצה-לקצה (End-to-End Encryption)</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            הפתרון העיקרי למרבית איומי הסודיות, השלמות והאימות הוא <strong>הצפנה</strong>. ברשתות מחשבים קיימים שני מודלים עקרוניים להצפנה, המתאימים לרמות שונות במודל השכבות:
+                        </p>
+
+                        <!-- Narrative Comparison -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="p-5 rounded-2xl bg-white border-2 border-slate-200/90 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span>🔗</span>
+                                    הצפנת קו (Link Encryption)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    ההצפנה מתבצעת ברמה הפיזית/קו הנתונים בין כל שני צמתים סמוכים (מחשב לנתב, נתב לנתב). כל חבילה שעולה על הקו הפיזי מוצפנת, ומפוענחת מיד עם קבלתה בצד השני.
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                    <li><strong>יתרון:</strong> פשוטה, מהירה, מיושמת בחומרה ושקופה לחלוטין למשתמשי הקצה. מסתירה את כותרות הניתוב ומונעת ניתוח תעבורה.</li>
+                                    <li><strong>חיסרון מרכזי:</strong> המידע גלוי בטקסט פשוט (Plaintext) בתוך הזיכרון של כל נתב וצומת מעבר ברשת! פריצה לנתב חושפת את כלל המידע.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-white border-2 border-slate-200/90 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span>🎯</span>
+                                    הצפנת קצה-לקצה (End-to-End Encryption)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    ההצפנה מתבצעת ברמת התהליך והאפליקציה בין שני משתמשי הקצה הסופיים (Client to Server או User to User). המידע מוצפן במחשב השולח ונשאר מוצפן לכל אורך הדרך!
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                    <li><strong>יתרון:</strong> הגנה הרמטית; המידע מוגן גם בתוך כל שרתי ונתבי הביניים ברשת.</li>
+                                    <li><strong>חסרונות:</strong> דורשת מודעות של המשתמש, משאירה את כותרות ה-IP גלויות (מאפשרת ניתוח תעבורה), ומעוררת את <strong>בעיית הפצת המפתחות הקשה</strong> (דרוש מפתח לכל זוג משתמשים).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Table 8.2: Link vs End-to-End Comparison -->
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200/90 shadow-xs mb-6">
+                            <div class="bg-slate-100 p-3.5 border-b border-slate-200 font-black text-slate-900 text-sm">
+                                טבלה 8.2: השוואה מעמיקה בין הצפנת קו (Link) להצפנת קצה-לקצה (End-to-End)
+                            </div>
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 w-1/4">קריטריון להשוואה</th>
+                                        <th class="p-3 w-3/8 text-emerald-950 font-black">הצפנת קו (Link Encryption)</th>
+                                        <th class="p-3 w-3/8 text-indigo-950 font-black">הצפנת קצה-לקצה (End-to-End Encryption)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">חשיפה במחשב השולח</td>
+                                        <td class="p-3">המידע חשוף בזיכרון המחשב השולח (Data exposed in sending host)</td>
+                                        <td class="p-3">המידע מוצפן כבר בתהליך השולח (Data encrypted in sending host)</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">חשיפה בצמתי ביניים</td>
+                                        <td class="p-3 text-rose-700 font-bold">חשוף בטקסט גלוי בכל צומת ביניים! (Exposed in intermediate nodes)</td>
+                                        <td class="p-3 text-emerald-700 font-bold">מוצפן ומוגן לאורך כל צמתי המעבר (Encrypted in intermediate nodes)</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">תפקיד המשתמש</td>
+                                        <td class="p-3">בלתי נראה ושקוף למשתמש; מופעל ע"י המארח (Invisible to user)</td>
+                                        <td class="p-3">המשתמש או התהליך מיישמים את ההצפנה ובוחרים את האלגוריתם</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">אופן המימוש</td>
+                                        <td class="p-3">מיושם לרוב בחומרה ייעודית (Typically done in hardware)</td>
+                                        <td class="p-3">מיושם בתוכנה או בחומרה ברמת האפליקציה (Software or hardware)</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">היקף ההצפנה</td>
+                                        <td class="p-3">הכול מוצפן – כל חבילה על הקו ללא הבחנה (All or no data encrypted)</td>
+                                        <td class="p-3">המשתמש בוחר להצפין פריטי מידע ספציפיים לפי צורך (Selective)</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">ניהול מפתחות</td>
+                                        <td class="p-3">דרוש מפתח אחד לכל זוג מארחים סמוכים (Requires one key per host pair)</td>
+                                        <td class="p-3 text-amber-800 font-bold">דרוש מפתח לכל זוג משתמשים – סיבוכיות הפצה גבוהה!</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">אימות זהות</td>
+                                        <td class="p-3">מספקת אימות צומת בלבד (Node authentication)</td>
+                                        <td class="p-3">מספקת אימות משתמש קצה (User authentication)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                    <!-- Summary Takeaway Box -->
+                    <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-5 rounded-l-2xl mb-8">
+                        <h4 class="font-black text-emerald-950 text-base mb-1">🎯 סיכום היחידה ומעבר למתקפות DoS</h4>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            הבנו את ששת הגורמים המבניים לסיכון, את סוגי התקיפה הייחודיים ואת הטרייד-אוף העמוק בין הצפנת קו להצפנת קצה-לקצה. ביחידה הבאה נצלול לאחד האיומים ההרסניים והאסימטריים ביותר ברשת – מתקפות מניעת שירות (DoS/DDoS) המנצלות את חולשות פרוטוקול ה-TCP/IP.
+                        </p>
+                    </div>
+
+                    <!-- Navigation Footer (Matching Chapter 7 Standard) -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+                        <button onclick="showTab('tab-intro')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+                            <span class="font-mono">→</span>
+                            <span>לסעיף הקודם: 8.0 מבוא לרשתות ותווכים</span>
+                        </button>
+                        <button onclick="showTab('tab-dos')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+                            <span>לסעיף הבא: 8.2 מתקפות מניעת שירות (DoS)</span>
+                            <span class="font-mono">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

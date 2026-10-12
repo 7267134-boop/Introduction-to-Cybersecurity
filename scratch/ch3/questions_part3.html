@@ -1,0 +1,555 @@
+﻿        <!-- ============================================== -->
+        <!-- REPO 5: questions-tab-entropy-information (3.6 אנטרופיה ומידע) -->
+        <!-- ============================================== -->
+        <div id="questions-tab-entropy-information">
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> יחידה זו עוסקת בתורת שאנון (1948), נוסחת האנטרופיה, שפת 6 הסמלים, קידוד הופמן, אנטרופיה מותנית ותרגיל הוואי.
+                </div>
+
+                <!-- Q 3.6.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.6.1: כיצד מוגדרת האנטרופיה לפי שאנון, ומדוע עבור שפת 6 הסמלים נדרשים 1.8416 ביטים בלבד לעומת 3 ביטים בקידוד אחיד?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> שפה המכילה 6 סמלים דורשת לכאורה 3 ביטים לכל תו ($\lceil\log_2(6)\rceil = 3$). מדוע כאשר ההתפלגות אינה אחידה קיימת יתירות, וכיצד שאנון מכמת את החיסכון?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אותיות שנפוצות מאוד (כמו האות 'e' באנגלית או סמל שמופיע ב-50% מהמקרים) צריכות לקבל קידוד קצר ביותר, בעוד סמלים נדירים יכולים לקבל קידוד ארוך.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> נוסחת שאנון מגדירה: $H(L) = \sum p(\sigma) \log_2\left(\frac{1}{p(\sigma)}\right)$. בהצבת הסתברויות שפת 6 הסמלים: $p(a_1)=0.5, p(a_2)=0.25, p(a_3)=0.125, p(a_4)=0.0625, p(a_5)=p(a_6)=0.03125$, נקבל:
+                        $$H = \frac{1}{2}\log_2(2) + \frac{1}{4}\log_2(4) + \frac{1}{8}\log_2(8) + \frac{1}{16}\log_2(16) + 2 \times \frac{1}{32}\log_2(32) = 1.8416 \text{ bits}$$
+                        המשמעות: כמות המידע האמיתית הטמונה בכל סמל היא 1.8416 ביטים בלבד. קידוד ב-3 ביטים מבזבז מעל 38% מרוחב הפס כיתירות לא נחוצה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> מספר שאינו שלם (1.8416) אינו מציין חלקיק ביט פיזי באות בודדת, אלא את הממוצע המשוקלל בטקסט ארוך.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> האנטרופיה מגדירה את החסם התחתון התיאורטי למספר הביטים הממוצע הנדרש לייצוג כל תו ללא אובדן מידע.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.6.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.6.2: כיצד קידוד הופמן משיג אופטימליות מלאה בשפת 6 הסמלים, וכיצד מוכח שאורך הקוד הממוצע שווה בדיוק לאנטרופיה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד ניתן לתכנן קידוד באורך משתנה (Variable-Length Code) שיהיה גם קריא וחד-משמעי לפענוח וגם יגיע בדיוק לחסם שאנון?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> קוד תחיליות מבטיח שאף מילת קוד אינה מתחילה במילת קוד אחרת, וכך הקורא יכול לפענח את הרצף משמאל לימין ללא צורך ברווחים מפרידים.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> נגדיר את הקוד: $a_1=0$ (אורך 1), $a_2=10$ (אורך 2), $a_3=110$ (אורך 3), $a_4=1110$ (אורך 4), $a_5=11110$ (אורך 5), $a_6=11111$ (אורך 5). זהו קוד תחיליות חד-משמעי. נחשב את תוחלת אורך הקוד הממוצע:
+                        $$L_{avg} = \sum p(\sigma) l(\sigma) = \frac{1}{2}(1) + \frac{1}{4}(2) + \frac{1}{8}(3) + \frac{1}{16}(4) + 2 \times \frac{1}{32}(5) = 1.8416$$
+                        התוצאה זהה בדיוק ל-$H(L)$! התלכדות מושלמת זו מתרחשת מכיוון שכל ההסתברויות הן חזקות שליליות מדויקות של 2 ($2^{-k}$), ולכן אורך מילת הקוד האופטימלי הוא $\log_2(1/p) = k$ ביטים שלמים.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אם ההסתברויות אינן חזקות של 2, אורך הקוד הממוצע של הופמן יהיה מעט גבוה יותר מהאנטרופיה (אך תמיד קטן מ-$H+1$).</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> קידוד הופמן משיג דחיסה אופטימלית ומשתווה בדיוק לאנטרופיה כאשר ההסתברויות הן חזקות של 2.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.6.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.6.3: כיצד מחושבת האנטרופיה המותנית $H(X|Y)$ בדוגמת חיזוי מזג האוויר בבחירות מהמדריך?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר תוצאות הבחירות ($X$) מושפעות מתנאי מזג האוויר ($Y$), כיצד משקללים את אי-הוודאות הצפויה של המערכת ביום הבחירות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לחשב מספר אחד קשיח, מחשבים את אי-הוודאות תחת כל תרחיש מזג אוויר ומשקללים לפי הסיכוי שהתרחיש אכן יתרחש.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> הנוסחה המשוקללת: $H(X|Y) = \sum p(y_j) H(X|y_j)$. הנתונים:
+                        1. יום בהיר (50%): התפלגות השפה המקורית &larr; $H = 1.8416$.
+                        2. יום מעונן (30%): מועמד בולט עם 90% ושאר 5 המועמדים עם 2% &larr; $H = 0.7012$.
+                        3. יום גשום (20%): הגשם מבטל את התחזיות וקיים שוויון מוחלט (מקסימום אי-ודאות) &larr; $H = \log_2(6) = 2.585$.
+                        השקלול הכולל:
+                        $$H(X|Y) = 0.5 \times 1.8416 + 0.3 \times 0.7012 + 0.2 \times 2.585 = 1.64816 \text{ bits}$$</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אסור לסכום את ערכי האנטרופיה ישירות ללא הכפלה בהסתברות ההתרחשות של כל מצב מזג אוויר.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> אנטרופיה מותנית מייצגת את ממוצע אי-הוודאות השיורית של המערכת בהינתן משתנה מסייע.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.6.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.6.4: תרגיל הבחירות בהוואי (Summers, 1998): כיצד מחושב רווח האינפורמציה $I(H;W) = 0.012$ ביטים?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> נתון כי 75% מהנשים דמוקרטיות ו-25% רפובליקניות. 80% מהרפובליקניות נשואות לדמוקרטים. 70% מכלל הבעלים דמוקרטים. כמה אינפורמציה על מפלגת הבעל אנו מרוויחים מידיעת מפלגת האישה?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם שני משתנים כמעט בלתי תלויים, ידיעת המשתנה האחד מורידה מעט מאוד מאי-הוודאות לגבי המשתנה השני.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. טבלת הסתברויות משותפת:
+                        - אישה רפובליקנית (25%): 80% מתוכן נשואות לדמוקרטים &larr; 20% מהזוגות הם (D בעל, R אישה), ו-5% הם (R בעל, R אישה).
+                        - סך הכל בעלים דמוקרטים הוא 70%, לכן נותרו 50% שהם (D בעל, D אישה). סך הכל בעלים רפובליקנים הוא 30%, לכן נותרו 25% שהם (R בעל, D אישה).
+                        2. אנטרופיות מותנות:
+                        - בהינתן אישה רפובליקנית: יחס $P(D)=0.8, P(R)=0.2 \implies H(H|W=R) = 0.722$.
+                        - בהינתן אישה דמוקרטית: יחס $50\%:25\% = 2:1 \implies P(D)=2/3, P(R)=1/3 \implies H(H|W=D) = 0.918$.
+                        3. שקלול מותנה: $H(H|W) = 0.75(0.918) + 0.25(0.722) = 0.869$.
+                        4. אנטרופיה שולית של הבעל: ללא ידע על האישה, 70% דמוקרטים ו-30% רפובליקנים $\implies H(H) = 0.7\log_2(1/0.7) + 0.3\log_2(1/0.3) = 0.881$.
+                        5. רווח המידע: $I(H;W) = H(H) - H(H|W) = 0.881 - 0.869 = 0.012 \text{ bits}$!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> חישוב שגוי של היחס בין הבעלים הדמוקרטים לרפובליקנים בקרב הנשים הדמוקרטיות (חובה לנרמל ל-2:1, כלומר $2/3$ ו-$1/3$).</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> ידיעת מפלגת האישה מפחיתה את אי-הוודאות לגבי הבעל ב-0.012 ביטים בלבד – תלות סטטיסטית זניחה.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.6.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.6.5: מתי האנטרופיה מקסימלית ומתי היא אפס, וכיצד הדבר מתקשר לחוזק סיסמאות?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד מדד האנטרופיה מסביר באופן מתמטי את ההבדל בין סיסמה אקראית לחלוטין לבין סיסמה צפויה?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם תוצאת הגרלה ידועה מראש, אין בה שום הפתעה ואי-הוודאות היא אפס. אם לכל כדור יש סיכוי שווה בדיוק, אי-הוודאות מרבית.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> האנטרופיה מקסימלית כאשר כל $N$ האפשרויות במערכת בעלות הסתברות שווה ($p = 1/N$), ובמקרה זה היא שווה בדיוק ל-$\log_2(N)$. עבור סיסמה בת 8 תווים מתוך 95 תווים אפשריים בהתפלגות אחידה, האנטרופיה מקסימלית: $8 \times \log_2(95) \approx 52.56$ ביטים. מנגד, אם יש ודאות מוחלטת לגבי ערך אחד ($p=1$), האנטרופיה היא $1 \times \log_2(1) = 0$. כאשר משתמשים בוחרים סיסמאות בעלות תבניות צפויות ומילים נפוצות, ההסתברויות אינן אחידות כלל, והאנטרופיה צונחת לכ-15 ביטים, דבר שמאפשר לתוקף לנחש אותן בקלות.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אורך הסיסמה לבדו אינו מעיד על אנטרופיה אם הבחירה אינה אקראית.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> חוזק סיסמה אינו רק אורכה, אלא האנטרופיה שלה – מידת אי-הוודאות שלה בעיני התוקף.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List (5 MCQs, strictly 4 options each) -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-950 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בתורת שאנון וחישובי אנטרופיה. לכל שאלה 4 מסיחים מנומקים.
+                </div>
+
+                <!-- MCQ 3.6.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהי האנטרופיה של שפת 6 הסמלים $\{a_1 \dots a_6\}$ שבה ההסתברויות הן $0.5, 0.25, 0.125, 0.0625, 0.03125, 0.03125$?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 3 ביטים נדרשים בקידוד אחיד נאיבי (log2(6) מעוגל מעלה), אך האנטרופיה חסכונית בהרבה.')" class="q-option-btn">
+                            <span>בדיוק 3.0 ביטים לכל סמל</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! הצבה בנוסחת שאנון H = sum p*log2(1/p) נותנת בדיוק 1.8416 ביטים לכל סמל.')" class="q-option-btn">
+                            <span>בדיוק 1.8416 ביטים לכל סמל</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 2.585 ביטים היא האנטרופיה של 6 סמלים בעלי סיכוי שווה בדיוק (log2(6)), ולא בהתפלגות זו.')" class="q-option-btn">
+                            <span>בדיוק 2.585 ביטים לכל סמל</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0.7012 ביטים מתקבלים במערכת שבה יש מועמד מוביל עם 90% מהקולות.')" class="q-option-btn">
+                            <span>בדיוק 0.7012 ביטים לכל סמל</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> נוסחת שאנון משקללת את ההסתברויות של כל סמל.</p>
+                            <p><strong>ניתוח מעמיק:</strong> $0.5(1) + 0.25(2) + 0.125(3) + 0.0625(4) + 2(0.03125 \times 5) = 1.8416$.</p>
+                            <p><strong>שורה תחתונה:</strong> אנטרופיית שפת 6 הסמלים היא 1.8416 ביטים.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.6.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע תוחלת אורך הקוד של הופמן בשפת 6 הסמלים לעיל ($L_{avg} = 1.8416$) שווה בדיוק לאנטרופיה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מספר האיטרציות של Unix DES אינו קשור לתורת האינפורמציה של שאנון.')" class="q-option-btn">
+                            <span>משום שהאלגוריתם מריץ 25 איטרציות של DES על כל מילת קוד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! כאשר כל ההסתברויות הן חזקות שליליות מדויקות של 2 (2^{-k}), אורך מילת הקוד האופטימלי log2(1/p) הוא מספר שלם מדויק, והקידוד משיג אופטימליות מוחלטת ללא יתירות.')" class="q-option-btn">
+                            <span>משום שכל הסתברויות הסמלים הן חזקות של 2, ולכן אורך מילת הקוד log2(1/p) הוא מספר שלם ללא שום יתירות</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הופמן הוא קוד תחיליות ללא אובדן מידע כלל.')" class="q-option-btn">
+                            <span>משום שקוד הופמן גורם לאובדן של 50% מהמידע בשפה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מסנן בלום אינו מייצר את מילות הקוד של הופמן.')" class="q-option-btn">
+                            <span>משום שמסנן בלום מדליק בדיוק 6 סיביות במערך הזיכרון</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> חזקות של 2 מאפשרות הקצאת אורכי ביטים שלמים התואמים במדויק לחסם שאנון.</p>
+                            <p><strong>ניתוח מעמיק:</strong> עבור כל $p = 1/2^k$, נקצה בדיוק $k$ ביטים, והסכום מתלכד עם $H$.</p>
+                            <p><strong>שורה תחתונה:</strong> הסתברויות של חזקות 2 מביאות לשוויון $L_{avg} = H$.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.6.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">בדוגמת הבחירות עם 6 מועמדים, מהי האנטרופיה כאשר לכל אחד מ-6 המועמדים יש סיכוי שווה בדיוק לנצח?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0 ביטים מייצגים ודאות מוחלטת (מועמד עם 100% סיכוי) ולא שוויון מלא.')" class="q-option-btn">
+                            <span>0 ביטים (ודאות מוחלטת)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 1.0 ביט מייצג שוויון בין 2 מועמדים (log2(2)), לא 6 מועמדים.')" class="q-option-btn">
+                            <span>1.0 ביט בלבד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! כאשר הסיכויים שווים לחלוטין (1/6 לכל מועמד), אי-הוודאות מקסימלית ושווה ל-log2(6) = 2.585 ביטים.')" class="q-option-btn">
+                            <span>בדיוק 2.585 ביטים ($H = \log_2(6)$)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 6 ביטים אינם חישוב אנטרופיה אלא מספר המועמדים.')" class="q-option-btn">
+                            <span>6 ביטים בדיוק</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> התפלגות אחידה מניבה מקסימום אנטרופיה: $\log_2(N)$.</p>
+                            <p><strong>ניתוח מעמיק:</strong> $\log_2(6) = \frac{\ln(6)}{\ln(2)} \approx 2.585$ ביטים.</p>
+                            <p><strong>שורה תחתונה:</strong> עבור 6 מועמדים שווים, $H = 2.585$ ביטים.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.6.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">בתרגיל הבחירות בהוואי (Summers 1998), כמה אינפורמציה אנו מרוויחים על מפלגת הבעל כאשר ידועה מפלגת האישה ($I(H;W)$)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! רווח האינפורמציה הוא ההפרש המדויק: I(H;W) = H(H) - H(H|W) = 0.881 - 0.869 = 0.012 ביטים בלבד.')" class="q-option-btn">
+                            <span>בדיוק 0.012 ביטים של אינפורמציה ($I(H;W) = 0.881 - 0.869 = 0.012$)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0.881 ביטים היא האנטרופיה השולית של הבעל ללא כל ידע על האישה.')" class="q-option-btn">
+                            <span>0.881 ביטים של אינפורמציה מלאה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0.869 ביטים היא האנטרופיה המותנית המשוקללת H(H|W), לא רווח המידע.')" class="q-option-btn">
+                            <span>0.869 ביטים של אינפורמציה מותנית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0.5 ביטים אינו ערך הקשור לתרגיל זה.')" class="q-option-btn">
+                            <span>0.50 ביטים (חצי ביט)</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> רווח אינפורמציה (Information Gain) מוגדר כ-$H(X) - H(X|Y)$.</p>
+                            <p><strong>ניתוח מעמיק:</strong> $0.881 - 0.869 = 0.012$. תוצאה זו מוכיחה שהתלות בין המשתנים קטנה מאוד.</p>
+                            <p><strong>שורה תחתונה:</strong> רווח המידע בהוואי הוא 0.012 ביטים.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.6.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהי האנטרופיה המותנית $H(X|Y)$ בדוגמת מזג האוויר, כאשר ההסתברויות הן בהיר (50%, H=1.8416), מעונן (30%, H=0.7012) וגשום (20%, H=2.585)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 5.1278 הוא סכום האנטרופיות ללא שקלול ההסתברויות, ואינו נכון.')" class="q-option-btn">
+                            <span>5.1278 ביטים (סכום פשוט ללא שקלול)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! השקלול המשוקלל: 0.5*1.8416 + 0.3*0.7012 + 0.2*2.585 = 1.64816 ביטים.')" class="q-option-btn">
+                            <span>1.64816 ביטים ($0.5 \times 1.8416 + 0.3 \times 0.7012 + 0.2 \times 2.585$)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 1.709 הוא ממוצע חשבוני פשוט של שלושת הערכים, שאינו מתחשב בהסתברויות מזג האוויר השונות.')" class="q-option-btn">
+                            <span>1.7093 ביטים (ממוצע חשבוני חלקי 3)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 0 ביטים מייצגים ודאות מוחלטת ולא אנטרופיה מותנית במזג אוויר.')" class="q-option-btn">
+                            <span>0 ביטים</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> אנטרופיה מותנית משוקללת לפי הסתברות כל תנאי סביבתי.</p>
+                            <p><strong>ניתוח מעמיק:</strong> $0.9208 + 0.21036 + 0.517 = 1.64816$.</p>
+                            <p><strong>שורה תחתונה:</strong> $H(X|Y) = 1.64816$ ביטים.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- REPO 6: questions-tab-exercises (3.7 שאלות ותרגילים) -->
+        <!-- ============================================== -->
+        <div id="questions-tab-exercises">
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> יחידה זו מרכזת את תרגילי החזרה, חישובי אנטרופיה אנושית מול מחשב, מנגנוני CAPTCHA, ומעבדות תכנות.
+                </div>
+
+                <!-- Q 3.7.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.7.1: מהו חישוב האנטרופיה עבור סיסמה בת 8 תווים שנבחרה אקראית ע"י מחשב מול סיסמה שנבחרה ע"י אדם מתוך 95 תווים אפשריים?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> שתי הסיסמאות מכילות 8 תווים מתוך אותה מקלדת (אותיות, מספרים וסמלים). מדוע האחת חזקה פי מיליונים מהשנייה?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> המחשב מגריל כל תו באופן בלתי תלוי לחלוטין. האדם בוחר מילים, משפטים והחלפות תווים צפויות, וכך מצמצם את מרחב האפשרויות לאחוז אפסי.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. עבור מחשב (התפלגות אחידה): גודל המאגר הוא $S = 95$ תווים. האנטרופיה לכל תו היא $\log_2(95) \approx 6.57$ ביטים. עבור 8 תווים עצמאיים:
+                        $$H = 8 \times \log_2(95) = 8 \times 6.57 \approx 52.56 \text{ bits}$$
+                        (מרחב הניסיונות של התוקף הוא $95^8 \approx 6.6 \times 10^{15}$).
+                        2. עבור אדם (התפלגות לא אחידה): מחקרים מראים כי בני אדם בוחרים מילים מילוניות, שמות (כמו Samantha), תבניות מקלדת ("123456", "qwerty") וסיומות קבועות ("!", "1"). כתוצאה מכך, האנטרופיה המעשית של סיסמה אנושית בת 8 תווים צונחת לכ-15 עד 20 ביטים בלבד (מרחב של עשרות אלפי אפשרויות בודדות), והיא נפרצת תוך שבריר שנייה במתקפת מילון עם חוקי החלפה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הוספת תו מיוחד או ספרה בסוף מילה אינה מעלה את האנטרופיה ב-6.57 ביטים אלא בשבריר ביט בלבד עקב הצפיות שלה.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> אקראיות אמיתית מייצרת מעל 52 ביטים של אנטרופיה ל-8 תווים, בעוד בחירה אנושית מספקת פחות מ-20 ביטים.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.7.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.7.2: כיצד ניתן לממש אלגוריתם הבודק האם סיסמה מקיימת את עקרונות הבחירה הנדרשים?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהם שלבי הבדיקה שעל מודול רישום משתמשים להריץ כדי לאכוף סיסמה חזקה בזמן אמת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> האלגוריתם מתפקד כשער כניסה שבודק רשימת תיוג: אורך, גיוון תווים, והיעדר תבניות ידועות מראש.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. בדיקת אורך: אימות שאורך המחרוזת $\ge 12$ תווים.
+                        2. מגוון תווים: בדיקה שקיימים לפחות תו אחד מכל אחת מ-4 הקבוצות: אות גדולה, אות קטנה, ספרה, וסימן מיוחד.
+                        3. שלילת פרטים אישיים: אימות שהסיסמה אינה מכילה את שם המשתמש, כתובת הדוא"ל או חלקים מהם.
+                        4. סינון מילוני ומסנן בלום: בדיקת הסיסמה מול מסנן בלום המכיל מאגר סיסמאות נפוצות ודולפות. אם המסנן מזהה התאמה, הסיסמה נפסלת.
+                        5. מניעת רצפים: פסילת רצפי מקשים ("1234", "abcd", "qwerty").</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> דרישות מורכבות מדי ללא הסבר ברור למשתמש יובילו לתסכול ועקיפת נהלים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> בודק סיסמאות איכותי משלב בדיקת אורך, גיוון, שלילת תבניות ומסנן בלום כנגד סיסמאות דולפות.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.7.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.7.3: כיצד מתבצע מימוש קוד של שרשרת למפורט (Lamport) באמצעות פונקציית גיבוב כגון MD5 או SHA-256?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד שרת ולקוח מתאמים ביניהם את אתחול השרשרת ואימות ההתחברויות העוקבות ברמת הקוד?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> הלקוח מייצר את כל השרשרת קדימה ושומר אותה, אך שולח לשרת את האיברים בסדר הפוך, שלב אחר שלב.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. שלב האתחול (Setup): הלקוח בוחר $p$ ו-$n$ (למשל $n=1000$). הוא מחשב $P_0 = H^n(p)$ ושולח לשרת בערוץ מאובטח. השרת שומר ברשומת המשתמש: `current_token = P_0`, `remaining_logins = n`.
+                        2. התחברות $i$: הלקוח שולח את $P_i = H^{n-i}(p)$.
+                        3. אימות בשרת: השרת מחשב $H(P_i)$. אם $H(P_i) == \text{current\_token}$, האימות מאושר!
+                        4. עדכון מצב בשרת: השרת מעדכן `current_token = P_i` ומקטין את המונה `remaining_logins -= 1`.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אם החיבור נותק באמצע, ייתכן חוסר סנכרון בין מספר הצעד בלקוח למספר הצעד בשרת, דבר הדורש מנגנון סינכרון עדין.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> שרשרת למפורט מיושמת בקלות ע"י פונקציית Hash סטנדרטית, בדיקה בודדת ועדכון מצב עוקב.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.7.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.7.4: אילו שיטות קיימות למימוש CAPTCHA וכיצד התפתחה ההתמודדות מול כלי ראייה ממוחשבת?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> עם התפתחות רשתות נוירונים ובינה מלאכותית, כיצד שומרים על מנגנון המבחין בין משתמש אנושי לבוט אוטומטי?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> כאשר מחשבים לומדים לקרוא אותיות מעוותות, עוברים למשימות שדורשות הבנה הקשרית או התנהגות אנושית טבעית.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. טקסט מעוות (Text-based): אותיות מעוותות עם קווי רעש. שיטה זו הפכה פגיעה למודלי OCR ו-Deep Learning.
+                        2. זיהוי תמונות (Image-based): בחירת כל התמונות המכילות אלמנט מסוים (גשרים, רמזורים, מעברי חציה).
+                        3. שמע (Audio-based): הקראת מספרים מעוותים עם רעש רקע לטובת נגישות.
+                        4. אתגרים לוגיים וחידות: שאלות היגיון פשוטות ("כמה זה 2 ועוד 3?").
+                        5. CAPTCHA התנהגותית (Risk-based / Invisible): ניתוח מיקרו-תנועות עכבר, קצב הקלדה, משך שהייה וטביעת דפדפן (Browser Fingerprinting) המאפשרת לאשר משתמשים ללא כל אתגר ידני.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אתגרי תמונות מורכבים מדי פוגעים בשימושיות ומתסכלים משתמשים אנושיים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מנגנוני CAPTCHA התפתחו מאותיות מעוותות למודלים התנהגותיים מתקדמים.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.7.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.7.5: כיצד משפיעה התקפת "האיש שבאמצע" (MitM) על מנגנוני אימות שונים (HTTP Basic, Unix Shadow, Kerberos)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד ארכיטקטורת הפרוטוקול קובעת האם התוקף המאזין לתווך יכול לפרוץ למערכת או שהוא נחסם לחלוטין?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם שולחים גלויה פתוחה, כל דוור בדרך קורא אותה. אם מתקשרים בטלפון מאובטח עם זיהוי קולי כפול, הדוור אינו יכול להתערב.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong>
+                        1. HTTP Basic Auth: שולח את המחרוזת `username:password` בקידוד Base64 פשוט (שאינו הצפנה!). ללא שכבת TLS, תוקף MitM לוכד את הסיסמה בטקסט גלוי באופן מיידי.
+                        2. Unix Shadow: קובץ ה-shadow מגן אך ורק על האחסון המקומי בדיסק השרת. בעת התחברות מרוחקת ברשת (למשל בפרוטוקול Telnet ישן), הסיסמה שודרה בגלוי והייתה חשופה לחלוטין ל-MitM.
+                        3. Kerberos / Challenge-Response: מבוסס על אימות הדדי והצפנת תווך. סיסמת המשתמש לעולם אינה משודרת ברשת, והכרטיסים מוצפנים במפתחות שיחה חד-פעמיים עם חותמות זמן, דבר החוסם לחלוטין מתקפות MitM פסיביות ואקטיביות.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> שימוש ב-TLS חיוני בכל מקרה כדי למנוע חטיפת שיחה (Session Hijacking) לאחר סיום שלב האימות.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מנגנוני אימות מודרניים מחייבים אימות הדדי והצפנת ערוץ כדי להיות חסינים ממתקפות MitM.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List (5 MCQs, strictly 4 options each) -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-950 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בתרגילי הסילבוס. לכל שאלה 4 מסיחים מנומקים.
+                </div>
+
+                <!-- MCQ 3.7.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהי האנטרופיה המקורבת של סיסמה באורך 8 תווים הנבחרת אקראית לחלוטין ע\"י מחשב מתוך 95 תווים אפשריים?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 8 ביטים מייצגים בייט בודד (או תו בינארי יחיד), לא סיסמה של 8 תווים.')" class="q-option-btn">
+                            <span>8 ביטים בדיוק</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 15 עד 20 ביט היא האנטרופיה הנמוכה של סיסמה אנושית צפויה, לא של בחירה אקראית של מחשב.')" class="q-option-btn">
+                            <span>כ-15 עד 20 ביטים בלבד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! כל תו נבחר בהסתברות אחידה של 1/95, ולכן מספק log2(95) = 6.57 ביטים. עבור 8 תווים: 8 * 6.57 = 52.56 ביטים.')" class="q-option-btn">
+                            <span>כ-52.56 ביטים ($H = 8 \times \log_2(95)$)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 760 ביטים היא תוצאת הכפלה של 8 ב-95, שאינה נוסחת אנטרופיה.')" class="q-option-btn">
+                            <span>760 ביטים בדיוק</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> אנטרופיה של משתנים אקראיים בלתי תלויים נסכמת לינארית: $L \times \log_2(S)$.</p>
+                            <p><strong>ניתוח מעמיק:</strong> $8 \times 6.57 \approx 52.56$ ביטים. מרחב של $95^8 \approx 6.6 \times 10^{15}$.</p>
+                            <p><strong>שורה תחתונה:</strong> סיסמת מחשב בת 8 תווים = כ-52.56 ביט.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.7.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע אימות Web בסיסי (HTTP Basic Authentication) ללא ערוץ TLS מאובטח חשוף לחלוטין להתקפת \"האיש שבאמצע\" (MitM)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! ב-HTTP Basic Auth שם המשתמש והסיסמה משודרים בקידוד Base64 פשוט הניתן לפענוח מיידי, ללא כל הצפנה או הגנה מפני האזנה.')" class="q-option-btn">
+                            <span>משום שהסיסמה נשלחת בקידוד Base64 פשוט בטקסט גלוי הניתן לפענוח מיידי על ידי כל מאזין בתווך</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: HTTP Basic אינו משתמש ב-LM HASH של 14 תווים, אלא משדר את הסיסמה המקורית.')" class="q-option-btn">
+                            <span>משום שהשרת מקצץ את הסיסמה ל-7 תווים בלבד וממיר אותה לאותיות גדולות</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שרשרת למפורט משמשת למניעת Replay ואינה חלק מ-HTTP Basic Auth.')" class="q-option-btn">
+                            <span>משום ששרשרת למפורט נפרמת בכיוון ההפוך לחישוב ה-MD5</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הבעיה אינה במספר האיטרציות של DES אלא בחוסר הצפנת הערוץ.')" class="q-option-btn">
+                            <span>משום שדפדפנים מודרניים אינם תומכים ב-25 איטרציות של Unix DES</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> קידוד (Encoding) אינו הצפנה (Encryption) ואינו מספק שום סודיות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> Base64 הוא קידוד בינארי לטקסט שכל תוכנה מפענחת באלפית שנייה.</p>
+                            <p><strong>שורה תחתונה:</strong> HTTP Basic שולח Base64 גלוי וחשוף ל-MitM ללא TLS.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.7.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע סיסמה אנושית ממוצעת משיגה אנטרופיה נמוכה משמעותית מסיסמת מחשב בעלת אותו אורך תווים?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מקלדת מחשב מכילה את כל התווים, הבעיה אינה בחומרה אלא בהתנהגות האדם.')" class="q-option-btn">
+                            <span>משום שהמקלדת של המשתמש אינה מסוגלת לשדר יותר מ-15 ביטים בו-זמנית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! בני אדם מוגבלים בזיכרון ובוחרים מילים מילוניות, שמות ותבניות צפויות עם החלפות מוכרות (כמו Samantha ל-S@manthA1!), דבר שמפיל את האנטרופיה האמיתית לכ-15-20 ביט.')" class="q-option-btn">
+                            <span>משום שבני אדם בוחרים מילים מילוניות, שמות ותבניות צפויות עם החלפות ידועות המצמצמות את מרחב הניחוש המעשי</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Unix DES אינו מקצר סיסמאות אנושיות, אלא רק לוקח 8 תווים.')" class="q-option-btn">
+                            <span>משום ש-Unix DES מאפס את 7 הביטים הראשונים של כל תו בסיסמה אנושית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קידוד הופמן אינו פוגע באנטרופיה של סיסמאות.')" class="q-option-btn">
+                            <span>משום שקידוד הופמן מייצר התנגשויות סיביות בלתי נמנעות ב-RAM</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> הזיכרון האנושי מייצר הטיות קשות שמבטלות את ההתפלגות האחידה.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כפי שהודגם עם Samantha, מילון תקיפה מכסה את מרבית הבחירות תוך זמן קצר.</p>
+                            <p><strong>שורה תחתונה:</strong> הטיות אנושיות מפילות את האנטרופיה ל-15–20 ביט.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.7.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מהו היתרון המרכזי של מנגנון CAPTCHA התנהגותי (Invisible / Risk-based) על פני אותיות מעוותות?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAPTCHA אינו מגדיל את ה-Salt בקובץ הסיסמאות.')" class="q-option-btn">
+                            <span>הוא מגדיל את ה-Salt של המערכת ל-512 ביטים ומצפין את ה-RAM</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! CAPTCHA התנהגותי מנתח תנועות עכבר, קצב גלילה וטביעת דפדפן ברקע, וכך מזהה בוטים ללא צורך בהטרדת המשתמש בפתרון חידות מעוותות הפוגעות בשימושיות.')" class="q-option-btn">
+                            <span>הוא מנתח דפוסי תנועה והתנהגות טבעיים ברקע ומאמת משתמשים ללא פגיעה בשימושיות ובחוויית הגלישה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAPTCHA אינו מונע שידור חוזר ברשת כמו למפורט.')" class="q-option-btn">
+                            <span>הוא מאפשר פרימת שרשרת למפורט ב-25 איטרציות של DES</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: CAPTCHA אינו קשור למאגר ביומטרי ממשלתי.')" class="q-option-btn">
+                            <span>הוא מתחבר ישירות למאגר הביומטרי של משרד הפנים ומאמת את טביעת האצבע</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> שילוב אבטחה ושימושיות – הגנה שקופה ברקע ללא טרחה למשתמש.</p>
+                            <p><strong>ניתוח מעמיק:</strong> בוטים מפעילים תנועות ליניאריות מושלמות, בעוד בני אדם מציגים מיקרו-רעידות ושונות טבעית.</p>
+                            <p><strong>שורה תחתונה:</strong> CAPTCHA התנהגותי מגן מבוטים ללא חיכוך קוגניטיבי.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.7.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">במימוש מעבדת קוד של מסנן בלום (Bloom Filter) לבדיקת סיסמאות, מה קורה כאשר נבדקת סיסמה שלפחות ביט אחד מבין $k$ אינדקסי הגיבוב שלה שווה ל-0?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אם ביט אחד שווה ל-0, הסיסמה בוודאות לא הוכנסה למסנן! היא אינה יכולה להיות ברשימה.')" class="q-option-btn">
+                            <span>הסיסמה נמצאת בוודאות מוחלטת בתוך הרשימה השחורה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תיתכן התראת שווא רק כאשר כל הביטים שווים ל-1, לא כאשר ביט שווה ל-0.')" class="q-option-btn">
+                            <span>המערכת מדווחת על False Positive ומבקשת מהמשתמש לבחור סיסמה חדשה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! אם לפחות ביט אחד שווה ל-0, הסיסמה בוודאות מוחלטת אינה ברשימה השחורה (אפס שגיאות False Negative), והיא מאושרת לשימוש.')" class="q-option-btn">
+                            <span>הסיסמה בוודאות מוחלטת אינה שייכת לרשימה השחורה (אפס False Negatives), והיא מאושרת כחוקית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המערכת אינה נועלת את החשבון כאשר הסיסמה אינה ברשימה השחורה.')" class="q-option-btn">
+                            <span>המערכת מפעילה נעילת חשבון ומשהה את התגובה ב-25 איטרציות</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> חוק השלילה המוחלטת במסנן בלום: 0 בודד פוסל קיום בוודאות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> מכיוון שכל מילה ברשימה מדליקה את כל $k$ הביטים שלה, אם אחד כבוי – המילה מעולם לא הוכנסה.</p>
+                            <p><strong>שורה תחתונה:</strong> ביט כבוי = שלילה ודאית (No False Negatives).</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>

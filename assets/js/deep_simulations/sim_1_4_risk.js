@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-risk-container');
     if (!container) return;
 
@@ -34,9 +34,9 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[750px] flex flex-col">
+            <div class="bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/20 rounded-2xl shadow-sm border-2 border-emerald-200 text-slate-800 font-sans p-3.5 md:p-4 overflow-hidden relative min-h-0 h-[480px] flex flex-col">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); border-color: rgba(255,255,255,0.3); }
                     .profit-text { color: #10b981; }
                     .loss-text { color: #f43f5e; }
@@ -48,19 +48,19 @@
                 </style>
 
                 <!-- Header -->
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                <div class="flex justify-between items-center mb-2.5 border-b border-slate-200 pb-2 shrink-0">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fas fa-balance-scale text-emerald-500"></i> מנהל סיכונים (CISO)
                     </h3>
-                    <div class="flex gap-4 items-center">
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-teal-400 border border-teal-500/30">
-                            <i class="fas fa-calendar-alt mr-2"></i> שנת כספים <span id="risk-year">1</span>
+                    <div class="flex gap-2 items-center">
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-teal-400 border border-teal-500/30 text-xs">
+                            <i class="fas fa-calendar-alt mr-1"></i> שנה <span id="risk-year">1</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-emerald-400 border border-emerald-500/30">
-                            <i class="fas fa-wallet mr-2"></i> תקציב פנוי: ₪<span id="risk-budget">500,000</span>
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-emerald-400 border border-emerald-500/30 text-xs">
+                            <i class="fas fa-wallet mr-1"></i> תקציב: ₪<span id="risk-budget">500,000</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-amber-400 border border-amber-500/30">
-                            <i class="fas fa-star mr-2"></i> ציון CISO: <span id="risk-score">0</span>
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-amber-400 border border-amber-500/30 text-xs">
+                            <i class="fas fa-star mr-1"></i> ציון: <span id="risk-score">0</span>
                         </div>
                     </div>
                 </div>
@@ -69,29 +69,29 @@
                 <div class="flex-1 flex flex-col min-h-0">
                     
                     <!-- Top Section: Instructions & Actions -->
-                    <div class="glass-panel rounded-xl p-4 mb-4 flex justify-between items-center">
+                    <div class="glass-panel rounded-xl p-2.5 mb-2 flex justify-between items-center">
                         <div>
-                            <h4 class="font-bold text-white mb-1" id="risk-phase-title">שלב א': תכנון אסטרטגי</h4>
-                            <p class="text-xs text-slate-400" id="risk-phase-desc">חשב את תוחלת הנזק לכל תרחיש (הסתברות × נזק פוטנציאלי). רכוש הגנה רק אם העלות שלה נמוכה מתוחלת הנזק!</p>
+                            <h4 class="font-bold text-slate-900 mb-0.5 text-xs" id="risk-phase-title">שלב א': תכנון אסטרטגי</h4>
+                            <p class="text-[10px] text-slate-500" id="risk-phase-desc">חשב את תוחלת הנזק לכל תרחיש (הסתברות × נזק פוטנציאלי). רכוש הגנה רק אם העלות שלה נמוכה מתוחלת הנזק!</p>
                         </div>
-                        <button id="risk-btn-action" class="bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-lg font-bold transition-all shadow-[0_0_15px_rgba(16,185,129,0.4)] flex items-center gap-2">
-                            סיים תכנון והרץ שנת כספים <i class="fas fa-fast-forward"></i>
+                        <button id="risk-btn-action" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-bold transition-all shadow-md flex items-center gap-1.5 text-xs">
+                            הרץ שנת כספים <i class="fas fa-fast-forward"></i>
                         </button>
                     </div>
 
                     <!-- Risk Table (Planning Phase) -->
-                    <div id="risk-planning-view" class="flex-1 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden flex flex-col">
+                    <div id="risk-planning-view" class="flex-1 bg-slate-100 rounded-xl border border-slate-700 overflow-hidden flex flex-col">
                         <div class="overflow-x-auto flex-1 custom-scroll">
-                            <table class="w-full text-sm text-right">
-                                <thead class="bg-slate-900 text-slate-300 sticky top-0 z-10 border-b border-slate-700">
+                            <table class="w-full text-xs text-right">
+                                <thead class="bg-slate-900 text-slate-600 sticky top-0 z-10 border-b border-slate-200">
                                     <tr>
-                                        <th class="p-4 font-bold w-1/4">תרחיש וסיכון</th>
-                                        <th class="p-4 font-bold text-center">הסתברות (%)</th>
-                                        <th class="p-4 font-bold text-center">נזק פוטנציאלי</th>
-                                        <th class="p-4 font-bold text-center bg-slate-800/50 border-r border-l border-slate-700">תוחלת הנזק (מחשבון)</th>
-                                        <th class="p-4 font-bold w-1/4">פתרון ההגנה המוצע</th>
-                                        <th class="p-4 font-bold text-center">עלות הפתרון</th>
-                                        <th class="p-4 font-bold text-center">פעולה</th>
+                                        <th class="p-2 font-bold w-1/4">תרחיש וסיכון</th>
+                                        <th class="p-2 font-bold text-center">הסתברות (%)</th>
+                                        <th class="p-2 font-bold text-center">נזק פוטנציאלי</th>
+                                        <th class="p-2 font-bold text-center bg-slate-100/50 border-r border-l border-slate-700">תוחלת הנזק (מחשבון)</th>
+                                        <th class="p-2 font-bold w-1/4">פתרון ההגנה המוצע</th>
+                                        <th class="p-2 font-bold text-center">עלות הפתרון</th>
+                                        <th class="p-2 font-bold text-center">פעולה</th>
                                     </tr>
                                 </thead>
                                 <tbody id="risk-table-body" class="divide-y divide-slate-700/50">
@@ -102,7 +102,7 @@
                     </div>
 
                     <!-- Execution View (Roll Dice) -->
-                    <div id="risk-execution-view" class="flex-1 bg-slate-800 rounded-xl border border-slate-700 p-6 hidden flex-col items-center justify-center relative overflow-hidden">
+                    <div id="risk-execution-view" class="flex-1 bg-slate-100 rounded-xl border border-slate-700 p-6 hidden flex-col items-center justify-center relative overflow-hidden">
                         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-500 via-slate-900 to-black pointer-events-none"></div>
                         <h2 class="text-3xl font-black text-white mb-8 z-10">מריץ סימולציית שנת כספים...</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-5xl z-10" id="risk-execution-cards">
@@ -111,19 +111,19 @@
                     </div>
 
                     <!-- Review View (End of Year Summary) -->
-                    <div id="risk-review-view" class="flex-1 bg-slate-800 rounded-xl border border-slate-700 p-6 hidden flex-col relative overflow-hidden">
-                        <h2 class="text-2xl font-bold text-white mb-6 border-b border-slate-700 pb-4">סיכום שנת כספים <span id="risk-review-year">1</span></h2>
+                    <div id="risk-review-view" class="flex-1 bg-slate-100 rounded-xl border border-slate-700 p-6 hidden flex-col relative overflow-hidden">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-6 border-b border-slate-200 pb-4">סיכום שנת כספים <span id="risk-review-year">1</span></h2>
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
                             <div class="glass-panel p-5 rounded-xl flex flex-col">
                                 <h3 class="font-bold text-emerald-400 mb-4"><i class="fas fa-file-invoice-dollar mr-2"></i> דו"ח אירועים כלכלי</h3>
                                 <div class="flex-1 overflow-y-auto custom-scroll space-y-3" id="risk-review-events"></div>
                             </div>
                             <div class="glass-panel p-5 rounded-xl flex flex-col justify-center items-center">
-                                <h3 class="text-xl font-bold text-slate-300 mb-8">ביצועי CISO</h3>
+                                <h3 class="text-xl font-bold text-slate-600 mb-8">ביצועי CISO</h3>
                                 <div class="text-6xl font-black mb-4" id="risk-review-score">0</div>
-                                <p class="text-center text-slate-400 text-sm max-w-sm mb-8" id="risk-review-feedback"></p>
+                                <p class="text-center text-slate-500 text-sm max-w-sm mb-8" id="risk-review-feedback"></p>
                                 <div class="w-full bg-slate-900 p-4 rounded-lg border border-slate-700 text-center">
-                                    <div class="text-sm text-slate-400 mb-1">תקציב לשנה הבאה (לאחר קיזוז נזקים):</div>
+                                    <div class="text-sm text-slate-500 mb-1">תקציב לשנה הבאה (לאחר קיזוז נזקים):</div>
                                     <div class="text-2xl font-mono text-emerald-400 font-bold">₪<span id="risk-review-budget">0</span></div>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@
             </div>
             
             <!-- Tooltip -->
-            <div id="risk-tooltip" class="absolute bg-slate-900 border border-slate-600 text-slate-200 p-3 rounded shadow-xl text-xs max-w-xs hidden z-50 pointer-events-none"></div>
+            <div id="risk-tooltip" class="absolute bg-slate-900 border border-slate-600 text-slate-700 p-3 rounded shadow-xl text-xs max-w-xs hidden z-50 pointer-events-none"></div>
         `;
     }
 
@@ -202,46 +202,45 @@
             const expectedLoss = risk.prob * risk.damage;
             
             const tr = document.createElement('tr');
-            tr.className = `bg-slate-800 hover:bg-slate-700/50 transition-colors ${isPurchased ? 'bg-emerald-900/10' : ''}`;
+            tr.className = `bg-slate-100 hover:bg-slate-700/50 transition-colors ${isPurchased ? 'bg-emerald-900/10' : ''}`;
             
             let actionHtml = '';
             if (isPurchased) {
-                actionHtml = `<span class="px-3 py-1 bg-emerald-600/20 text-emerald-400 rounded border border-emerald-500/30 text-xs font-bold"><i class="fas fa-check"></i> נרכש</span>`;
+                actionHtml = `<span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 rounded border border-emerald-500/30 text-[10px] font-bold"><i class="fas fa-check"></i> נרכש</span>`;
             } else if (canAfford) {
-                actionHtml = `<button class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-bold transition-colors" onclick="buyProtection('${risk.id}')">רכוש הגנה</button>`;
+                actionHtml = `<button class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold transition-colors" onclick="buyProtection('${risk.id}')">רכוש</button>`;
             } else {
-                actionHtml = `<span class="text-xs text-rose-400">אין תקציב</span>`;
+                actionHtml = `<span class="text-[10px] text-rose-400">אין תקציב</span>`;
             }
             
             tr.innerHTML = `
-                <td class="p-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded bg-slate-900 flex items-center justify-center text-slate-400 border border-slate-700">
+                <td class="p-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded bg-slate-900 flex items-center justify-center text-slate-500 border border-slate-700 shrink-0 text-xs">
                             <i class="fas ${risk.icon}"></i>
                         </div>
                         <div class="text-left direction-rtl">
-                            <div class="font-bold text-slate-200 text-right">${risk.name}</div>
-                            <div class="text-[10px] text-slate-400 mt-1 max-w-[200px] text-right">${risk.desc}</div>
+                            <div class="font-bold text-slate-700 text-right text-xs">${risk.name}</div>
+                            <div class="text-[9px] text-slate-500 max-w-[180px] text-right truncate">${risk.desc}</div>
                         </div>
                     </div>
                 </td>
-                <td class="p-4 text-center font-mono text-amber-400 font-bold">${(risk.prob * 100).toFixed(0)}%</td>
-                <td class="p-4 text-center font-mono text-rose-400">₪${risk.damage.toLocaleString()}</td>
+                <td class="p-2 text-center font-mono text-amber-400 font-bold">${(risk.prob * 100).toFixed(0)}%</td>
+                <td class="p-2 text-center font-mono text-rose-400">₪${risk.damage.toLocaleString()}</td>
                 
                 <!-- Calculation Column (Interactive / Display) -->
-                <td class="p-4 text-center bg-slate-800/50 border-r border-l border-slate-700 relative group">
-                    <div class="font-mono text-white text-lg cursor-help border-b border-dashed border-slate-500 inline-block">
+                <td class="p-2 text-center bg-slate-100/50 border-r border-l border-slate-700 relative group">
+                    <div class="font-mono text-slate-900 text-xs cursor-help border-b border-dashed border-slate-500 inline-block font-bold">
                         ₪${expectedLoss.toLocaleString()}
                     </div>
                     <!-- tooltip hint -->
-                    <div class="absolute opacity-0 group-hover:opacity-100 transition-opacity bg-black text-xs p-2 rounded border border-slate-600 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-40 whitespace-normal">
-                        מחושב ע"י הסתברות × נזק
-                        (${risk.prob} × ${risk.damage})
+                    <div class="absolute opacity-0 group-hover:opacity-100 transition-opacity bg-black text-[10px] p-1.5 rounded border border-slate-600 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-36 whitespace-normal">
+                        הסתברות × נזק: (${risk.prob} × ${risk.damage})
                     </div>
                 </td>
                 
-                <td class="p-4 text-slate-300 text-xs text-right font-bold">${risk.protection}</td>
-                <td class="p-4 text-center font-mono text-slate-300 font-bold">₪${risk.cost.toLocaleString()}</td>
+                <td class="p-4 text-slate-600 text-xs text-right font-bold">${risk.protection}</td>
+                <td class="p-4 text-center font-mono text-slate-600 font-bold">₪${risk.cost.toLocaleString()}</td>
                 <td class="p-4 text-center">${actionHtml}</td>
             `;
             dom.tableBody.appendChild(tr);
@@ -316,9 +315,9 @@
                             <div class="w-16 h-16 rounded-full bg-emerald-900/50 text-emerald-500 flex items-center justify-center text-3xl mb-4 border border-emerald-500/50">
                                 <i class="fas fa-shield-alt"></i>
                             </div>
-                            <h4 class="font-bold text-white mb-2 text-center">התרחש אירוע!</h4>
+                            <h4 class="font-bold text-slate-900 mb-2 text-center">התרחש אירוע!</h4>
                             <p class="text-emerald-400 text-sm text-center font-bold">ההגנה חסמה את הנזק לחלוטין!</p>
-                            <p class="text-xs text-slate-400 mt-2 text-center">חסכת לארגון ₪${risk.damage.toLocaleString()}</p>
+                            <p class="text-xs text-slate-500 mt-2 text-center">חסכת לארגון ₪${risk.damage.toLocaleString()}</p>
                         `;
                         cardClass = 'border-emerald-500/50 bg-emerald-900/10 shadow-[0_0_20px_rgba(16,185,129,0.2)]';
                         state.score += 15; // Bonus for saving the day
@@ -328,7 +327,7 @@
                             <div class="w-16 h-16 rounded-full bg-rose-900/50 text-rose-500 flex items-center justify-center text-3xl mb-4 border border-rose-500/50 dice-roll">
                                 <i class="fas fa-skull-crossbones"></i>
                             </div>
-                            <h4 class="font-bold text-white mb-2 text-center">אסון התממש!</h4>
+                            <h4 class="font-bold text-slate-900 mb-2 text-center">אסון התממש!</h4>
                             <p class="text-rose-400 text-sm text-center font-bold">לא רכשת הגנה.</p>
                             <p class="text-xl font-mono text-rose-500 font-bold mt-2 text-center">-₪${risk.damage.toLocaleString()}</p>
                         `;
@@ -339,20 +338,20 @@
                     }
                 } else {
                     resultHtml = `
-                        <div class="w-16 h-16 rounded-full bg-slate-800 text-slate-500 flex items-center justify-center text-3xl mb-4 border border-slate-700">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-3xl mb-4 border border-slate-700">
                             <i class="fas fa-check"></i>
                         </div>
-                        <h4 class="font-bold text-slate-300 mb-2 text-center">שנה שקטה</h4>
-                        <p class="text-slate-400 text-sm text-center">האירוע לא התרחש.</p>
+                        <h4 class="font-bold text-slate-600 mb-2 text-center">שנה שקטה</h4>
+                        <p class="text-slate-500 text-sm text-center">האירוע לא התרחש.</p>
                     `;
-                    cardClass = 'border-slate-700 bg-slate-800/50';
+                    cardClass = 'border-slate-700 bg-slate-100/50';
                     damagesIncured.push({ risk, happened: false, protected: isProtected, amount: 0 });
                 }
 
                 card.className += ` ${cardClass}`;
                 card.innerHTML = `
                     <div class="absolute top-2 right-2 text-xs text-slate-500 font-mono">${(risk.prob*100).toFixed(0)}%</div>
-                    <div class="text-sm font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2 w-full text-center">${risk.name}</div>
+                    <div class="text-sm font-bold text-slate-600 mb-4 border-b border-slate-200 pb-2 w-full text-center">${risk.name}</div>
                     ${resultHtml}
                 `;
                 
@@ -402,12 +401,12 @@
             
             let status = '';
             if (!e.happened && e.protected) status = '<span class="text-amber-400">הגנה נרכשה אך האירוע לא התרחש (הימור סטטיסטי).</span>';
-            else if (!e.happened && !e.protected) status = '<span class="text-slate-400">לא קרה כלום השנה.</span>';
+            else if (!e.happened && !e.protected) status = '<span class="text-slate-500">לא קרה כלום השנה.</span>';
             else if (e.happened && e.protected) status = '<span class="text-emerald-400 font-bold"><i class="fas fa-shield-alt mr-1"></i> ההגנה מנעה אסון ענק!</span>';
             else if (e.happened && !e.protected) status = `<span class="text-rose-500 font-bold"><i class="fas fa-exclamation-triangle mr-1"></i> נגרם נזק של ₪${e.amount.toLocaleString()}</span>`;
             
             el.innerHTML = `
-                <div class="font-bold text-white mb-1">${e.risk.name}</div>
+                <div class="font-bold text-slate-900 mb-1">${e.risk.name}</div>
                 <div>${status}</div>
             `;
             dom.reviewEvents.appendChild(el);

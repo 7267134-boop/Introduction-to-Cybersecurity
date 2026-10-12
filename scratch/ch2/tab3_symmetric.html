@@ -1,0 +1,833 @@
+﻿            <!-- ========================================================================= -->
+            <!-- TAB 3: MODERN SYMMETRIC ENCRYPTION (DES, 3DES, AES) -->
+            <!-- ========================================================================= -->
+            <section id="tab-symmetric" class="tab-content animate-fade-in" hidden>
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-12 pb-12 pt-8 rounded-3xl shadow-xl border border-slate-200">
+                    
+                    <!-- HEADER -->
+                    <header class="mb-10 border-b-2 border-emerald-100 pb-6 text-center">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3 shadow-xs">
+                            <span>⚡</span>
+                            <span>חטיבת ליבה: הצפנה סימטרית מהירה ועמידה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הצפנה סימטרית מודרנית (Symmetric Ciphers)</h2>
+                        <p class="text-slate-600 text-base max-w-3xl mx-auto leading-relaxed">
+                            בהצפנה סימטרית, <strong>אותו מפתח סודי משמש הן להצפנה והן לפענוח</strong>. נבין את חמשת המרכיבים ההכרחיים, נבחן את שני תנאי הברזל, נבדיל בין צופני זרם לצופני גוש, ונחקור את ארכיטקטורת רשת פייסטל, DES, ו-AES.
+                        </p>
+                    </header>
+
+                    <!-- מודל מנטלי ועיקרון מנחה מרכזי -->
+                    <div class="mb-10 p-6 bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-3xl shadow-md border border-emerald-500/30 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-lg md:text-xl font-black text-emerald-300">מודל מנטלי ועיקרון מנחה: מהירות תעשייתית, רשת פייסטל והמעבר מ-DES ל-AES</h3>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+                            הצפנה סימטרית היא סוס העבודה המהיר של אבטחת המידע: מפתח יחיד משמש הן לנעילת המידע והן לפתיחתו. כדי להבטיח עמידות מול כוח מחשוב מתפתח, הנדסת הצפנים נשענת על שלושה עקרונות ברזל:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-emerald-300 block font-bold text-sm">1. הפיכות ללא פונקציה הפיכה (רשת פייסטל)</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    רשת פייסטל מפצלת בלוק לשני חצאים ($L, R$). הגאונות המבנית היא שהפונקציה הפנימית $F$ יכולה להיות חד-כיוונית לחלוטין! הפענוח מבוצע באותו מבנה בדיוק, רק בסדר מפתחות הפוך.
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-emerald-300 block font-bold text-sm">2. אורך מפתח מול חוק מור (DES אל מול 3DES)</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    צופן DES (56 ביט) היה חסין ב-1977 אך הפך לחדיר ב-1998 (EFF Deep Crack). הפתרון הזמני היה 3DES (שלושה מפתחות עצמאיים), עד להכתרת התקן המודרני בעל המפתח הארוך.
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-emerald-300 block font-bold text-sm">3. רשת החלפה-תמורה מודרנית (AES)</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    במקום פייסטל, צופן AES (Rijndael) מעבד את כל 128 הביטים במקביל ב-10 סבבים: SubBytes (בלבול לא-ליניארי), ShiftRows ו-MixColumns (פיזור ליניארי), ו-AddRoundKey (שילוב מפתח).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INTRO: WHAT IS SYMMETRIC ENCRYPTION (RESTORED FROM BACKUP) -->
+                    <div class="mb-10 bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm leading-relaxed">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg">💡</span>
+                            <span>מהי בעצם הצפנה סימטרית? בואו נבין לעומק</span>
+                        </h3>
+                        <div class="space-y-4 text-slate-700 text-sm md:text-base leading-relaxed">
+                            <p>
+                                כשאנחנו מדברים על <strong>הצפנה סימטרית</strong> (הידועה גם כ"הצפנה קונבנציונלית" או "הצפנת מפתח יחיד"), אנו מתייחסים לטכניקה המהירה והנפוצה ביותר בעולם לאספקת <strong>סודיות (Confidentiality)</strong>. 
+                                בין אם מדובר בנתונים במנוחה (קבצים מוצפנים בדיסק) ובין אם בנתונים בתנועה (הודעות ברשת), המטרה היא להבטיח שרק בעלי המפתח יוכלו לקרוא את התוכן.
+                            </p>
+                            <p>
+                                <strong>מדוע קוראים לה "סימטרית"?</strong> מהסיבה הפשוטה: <strong>אותו מפתח סודי בדיוק משמש הן לנעילת המידע (הצפנה) והן לפתיחתו (פענוח)</strong>, בדומה למפתח פיזי של דלת בית.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- GRAPHICAL AID 1: THE 5 COMPONENTS OF SYMMETRIC ENCRYPTION (RESTORED ORIGINAL FLOWCHART) -->
+                    <div class="mb-12">
+                        <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
+                            <h3 class="text-2xl md:text-3xl font-black text-slate-800 flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-black">⚙️</span>
+                                <span>חמשת המרכיבים של מערכת הצפנה סימטרית</span>
+                            </h3>
+                            <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full font-bold">
+                                מודל היסוד של סטלינגס
+                            </span>
+                        </div>
+
+                        <!-- FLOWCHART UI -->
+                        <div class="bg-slate-900 p-6 md:p-8 rounded-3xl border-2 border-indigo-500/40 text-white shadow-2xl overflow-x-auto no-scrollbar relative mb-8">
+                            <div class="min-w-[780px] flex flex-col items-center">
+                                <!-- Keys Row -->
+                                <div class="w-full flex justify-around mb-6 px-24">
+                                    <div class="flex flex-col items-center">
+                                        <div class="bg-amber-400 text-slate-950 px-5 py-2.5 rounded-xl shadow-lg font-bold flex items-center gap-2 z-10 text-xs md:text-sm">
+                                            <span>🔑</span> מפתח סודי ($K$) משותף
+                                        </div>
+                                        <div class="h-6 border-l-2 border-dashed border-amber-400"></div>
+                                        <span class="text-amber-400 text-xs">▼</span>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bg-amber-400 text-slate-950 px-5 py-2.5 rounded-xl shadow-lg font-bold flex items-center gap-2 z-10 text-xs md:text-sm">
+                                            <span>🔑</span> מפתח סודי ($K$) משותף
+                                        </div>
+                                        <div class="h-6 border-l-2 border-dashed border-amber-400"></div>
+                                        <span class="text-amber-400 text-xs">▼</span>
+                                    </div>
+                                </div>
+
+                                <!-- Process Row -->
+                                <div class="w-full flex items-center justify-between text-center relative z-20 gap-2">
+                                    <!-- 1. Plaintext In -->
+                                    <div class="flex-1">
+                                        <div class="bg-slate-800 border-2 border-slate-600 p-4 rounded-2xl shadow-md">
+                                            <span class="text-xs text-emerald-400 font-bold block mb-1">רכיב 1</span>
+                                            <h4 class="font-bold text-white text-base">טקסט גלוי ($X$)</h4>
+                                            <span class="text-[11px] text-slate-400 font-mono">Plaintext</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-indigo-400 text-xl font-bold">➜</div>
+
+                                    <!-- 2. Encryption Engine -->
+                                    <div class="flex-1">
+                                        <div class="bg-indigo-600 text-white p-4 rounded-2xl shadow-lg border-b-4 border-indigo-800">
+                                            <span class="text-xs text-indigo-200 font-bold block mb-1">רכיב 2</span>
+                                            <h4 class="font-bold text-base">מנוע הצפנה ($E$)</h4>
+                                            <span class="text-[11px] text-indigo-200 font-mono">$Y = E(K, X)$</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-indigo-400 text-xl font-bold">➜</div>
+
+                                    <!-- 4. Ciphertext (Channel) -->
+                                    <div class="flex-1">
+                                        <div class="bg-slate-800 border-2 border-rose-500/60 p-4 rounded-2xl shadow-md">
+                                            <span class="text-xs text-rose-400 font-bold block mb-1">רכיב 4</span>
+                                            <h4 class="font-bold text-white text-base">טקסט מוצפן ($Y$)</h4>
+                                            <span class="text-[11px] text-rose-300 font-mono">ערוץ לא מאובטח</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-indigo-400 text-xl font-bold">➜</div>
+
+                                    <!-- 5. Decryption Engine -->
+                                    <div class="flex-1">
+                                        <div class="bg-indigo-600 text-white p-4 rounded-2xl shadow-lg border-b-4 border-indigo-800">
+                                            <span class="text-xs text-indigo-200 font-bold block mb-1">רכיב 5</span>
+                                            <h4 class="font-bold text-base">מנוע פענוח ($D$)</h4>
+                                            <span class="text-[11px] text-indigo-200 font-mono">$X = D(K, Y)$</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-indigo-400 text-xl font-bold">➜</div>
+
+                                    <!-- Plaintext Out -->
+                                    <div class="flex-1">
+                                        <div class="bg-slate-800 border-2 border-emerald-500/60 p-4 rounded-2xl shadow-md">
+                                            <span class="text-xs text-emerald-400 font-bold block mb-1">פלט משוחזר</span>
+                                            <h4 class="font-bold text-white text-base">טקסט גלוי ($X$)</h4>
+                                            <span class="text-[11px] text-emerald-300 font-mono">שחזור מושלם</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 text-xs text-slate-400 text-center border-t border-slate-800 pt-3">
+                                <strong>שימו לב:</strong> המנועים המתמטיים $E$ ו-$D$ ידועים לכל העולם לפי עקרון קרקהופס; כל עוד $K$ שמור בסוד, התוקף בערוץ רואה ג'יבריש חסר פשר.
+                            </div>
+                        </div>
+
+                        <!-- 5 DETAILED ANATOMY CARDS -->
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                                <span class="font-bold text-slate-900 block mb-1">1. טקסט גלוי ($X$)</span>
+                                <p class="text-slate-600">ההודעה המקורית הקריאה לפני עיבוד.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                                <span class="font-bold text-indigo-900 block mb-1">2. מנוע הצפנה ($E$)</span>
+                                <p class="text-slate-600">אלגוריתם המבצע סבבי בלבול ופיזור.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-amber-300 shadow-xs bg-amber-50/30">
+                                <span class="font-bold text-amber-900 block mb-1">3. מפתח סודי ($K$)</span>
+                                <p class="text-slate-600">ערך בלתי תלוי בטקסט, המניע את ההצפנה.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                                <span class="font-bold text-rose-900 block mb-1">4. טקסט מוצפן ($Y$)</span>
+                                <p class="text-slate-600">פלט מעורבל המשודר בערוץ הפתוח.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                                <span class="font-bold text-teal-900 block mb-1">5. מנוע פענוח ($D$)</span>
+                                <p class="text-slate-600">מבצע פעולה הפוכה המשחזרת את $X$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRAPHICAL AID 2: THE 2 IRONCLAD CONDITIONS (RESTORED FROM BACKUP) -->
+                    <div class="mb-12 bg-gradient-to-br from-slate-900 to-slate-950 p-7 md:p-8 rounded-3xl border-2 border-slate-800 text-white shadow-xl">
+                        <h3 class="text-2xl md:text-3xl font-black text-amber-400 mb-3 flex items-center gap-3">
+                            <span>🛡️</span> שני תנאי הברזל לאבטחה סימטרית
+                        </h3>
+                        <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                            כדי שנוכל לסמוך על הצפנה סימטרית, חייבות להתקיים שתי דרישות קריטיות שבלעדיהן המערכת כולה קורסת:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-slate-800/90 p-6 rounded-2xl border-t-4 border-blue-500 shadow-lg">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center font-black text-lg mb-3">1</div>
+                                <h4 class="text-lg font-bold text-blue-300 mb-2">אלגוריתם הצפנה חזק מתמטית</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    לפי עקרון קרקהופס, התוקף מכיר את האלגוריתם במלואו. האלגוריתם חייב להיות כה חזק, שאפילו בהינתן טקסטים מוצפנים מרובים, התוקף לא יוכל להסיק את המפתח או לפענח את הטקסט מהר יותר מסריקה ממצה.
+                                </p>
+                            </div>
+                            <div class="bg-slate-800/90 p-6 rounded-2xl border-t-4 border-amber-500 shadow-lg">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg mb-3">2</div>
+                                <h4 class="text-lg font-bold text-amber-300 mb-2">הפצה ושמירה בטוחה של המפתח (עקב אכילס)</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    נקודת התורפה הגדולה מכולן: השולח והמקבל חייבים להחזיק באותו מפתח בדיוק ולהעבירו בערוץ מאובטח מראש. אם המפתח נחשף בעת השידור – כל האבטחה מתפוגגת כלא הייתה!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 1. STREAM CIPHERS VS BLOCK CIPHERS -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">1</span>
+                            <span>ההבחנה היסודית: צופן זרם מול צופן גוש</span>
+                        </h3>
+                        <p class="mb-6 text-slate-700 leading-relaxed text-base">
+                            ניתן למיין את כלל הצפנים הסימטריים המודרניים לשתי משפחות ארכיטקטוניות מרכזיות, בהתאם לאופן שבו הם מעבדים את הנתונים:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <!-- STREAM CIPHER -->
+                            <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                                    <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                        <span>🌊</span> צופן זרם (Stream Cipher)
+                                    </h4>
+                                    <span class="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 font-mono text-xs font-bold">עיבוד רציף</span>
+                                </div>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                    מצפין את ההודעה <strong>רכיב אחר רכיב</strong> (ביט אחר ביט או תו אחר תו) באמצעות מפתח ש"מתקדם" ומייצר זרם סיביות פסיאודו-רנדומלי (Key Stream). 
+                                    ההצפנה נעשית בדרך כלל באמצעות פעולת XOR פשוטה ומהירה בין זרם המפתח לזרם הטקסט.
+                                </p>
+                                <div class="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 space-y-1">
+                                    <div><strong>דוגמה בולטת בסילבוס:</strong> צופן <strong>RC4</strong> (שימש בעבר ב-SSL/TLS ו-WEP).</div>
+                                    <div><strong>יתרון מובהק:</strong> מהירות שיא, השהיה (Latency) אפסית, מתאים במיוחד לתקשורת שמע, וידאו ושידור רציף.</div>
+                                    <div><strong>חיסרון:</strong> רגיש מאוד לשגיאות סנכרון ואסור לחלוטין לעשות שימוש חוזר בזרם המפתח.</div>
+                                </div>
+                            </div>
+
+                            <!-- BLOCK CIPHER -->
+                            <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                                    <h4 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                        <span>🧱</span> צופן גוש (Block Cipher)
+                                    </h4>
+                                    <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">עיבוד בבלוקים</span>
+                                </div>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                    מפצל את ההודעה לבלוקים (גושים) בגודל קבוע (למשל 64 ביט ב-DES, או 128 ביט ב-AES), ומצפין <strong>כל גוש בשלמותו בבת אחת</strong> באמצעות מפתח המתאים לגודל הבלוק, לאורך סבבי עיבוד מורכבים.
+                                </p>
+                                <div class="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 space-y-1">
+                                    <div><strong>דוגמאות מובילות:</strong> <strong>DES</strong>, <strong>3DES</strong>, ו-<strong>AES</strong>.</div>
+                                    <div><strong>יתרון מובהק:</strong> רמת בטיחות ועמידות מתמטית גבוהה מאוד, ורסטיליות וגמישות (ניתן להפיכה לצופן זרם במודים מסוימים).</div>
+                                    <div><strong>חיסרון:</strong> דורש ריפוד (Padding) לבלוק האחרון ומנגנוני שרשור מורכבים (Modes of Operation).</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. FEISTEL NETWORK & CONCEPT LAUNCHER -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">2</span>
+                            <span>רשת פייסטל (Feistel Network)</span>
+                        </h3>
+
+                        <!-- CONCEPT BOX WITH SIMULATION LAUNCH BUTTON -->
+                        <div class="concept-box relative bg-emerald-50/70 border-2 border-emerald-200 rounded-3xl p-7 mb-6 shadow-sm">
+                            <!-- CIRCULAR LAUNCH BUTTON -->
+                            <button onclick="openSingleSim('sim-wrapper-symmetric', 'מעבדה אינטראקטיבית: הצפנה סימטרית - DES ו-AES')"
+                                class="absolute top-5 left-5 w-12 h-12 bg-white hover:bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                title="פתח מעבדה אינטראקטיבית: הצפנה סימטרית">
+                                <span class="text-2xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                            </button>
+
+                            <div class="pr-2">
+                                <h4 class="text-xl font-bold text-emerald-950 mb-2 flex items-center gap-2">
+                                    <span>⚙️</span> ארכיטקטורת הסבבים וההפיכות המובנית
+                                </h4>
+                                <p class="text-emerald-900 text-sm leading-relaxed max-w-3xl mb-3">
+                                    רוב צופני הבלוקים הקלאסיים (ובראשם DES) מבוססים על רשת פייסטל שפותחה ב-IBM. הבלוק נחלק לשני חצאים (שמאל $L$ וימין $R$), ובכל סבב מבוצעת שרשרת הצבות והמרות (Confusion ו-Diffusion) המשולבת בפעולת XOR עם מפתח הסבב.
+                                </p>
+                                <p class="text-emerald-800 text-xs leading-relaxed max-w-3xl">
+                                    🕹️ <em>לחצו על כפתור הג'ויסטיק כדי לחקור את מבנה הסבבים בסימולציה, לראות כיצד מופק כל מפתח סבב, ולהשוות בין תהליך ה-DES ל-AES.</em>
+                                </p>
+                            </div>
+                        </div>
+
+                                                <!-- VISUAL AID 2.3a: STREAM VS BLOCK & FEISTEL NETWORK ARCHITECTURE -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center text-xl font-bold">2.3א</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">עזר חזותי 2.3א • מבנה הצפנה סימטרית</span>
+                                        <h4 class="text-2xl font-black text-white">צופן זרם מול צופן גוש וארכיטקטורת רשת פייסטל (Feistel)</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                                    הפיכות מובנית וסבבי עיבוד
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                הצפנה סימטרית מתחלקת לשתי תפיסות עיבוד מרכזיות: <strong>צופן זרם</strong> (עיבוד רציף ב-XOR עם זרם מפתח) מול <strong>צופן גוש</strong> (עיבוד בלוקים קבועים). לב צופני הגוש הקלאסיים (DES) הוא <strong>רשת פייסטל</strong> המבטיחה הפיכות מתמטית מושלמת:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-stream" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-feistel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <filter id="f-f3" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: STREAM CIPHER VS BLOCK CIPHER -->
+                                    <g transform="translate(30, 25)" filter="url(#f-f3)">
+                                        <rect width="390" height="385" rx="16" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+                                        <rect width="390" height="36" rx="16" fill="url(#g-stream)"/>
+                                        <rect y="20" width="390" height="16" fill="url(#g-stream)"/>
+                                        <text x="195" y="24" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">🌊 צופן זרם (Stream) מול 🧱 צופן גוש (Block)</text>
+
+                                        <g transform="translate(18, 52)">
+                                            <!-- Stream box -->
+                                            <rect y="0" width="354" height="145" rx="10" fill="#1e293b" stroke="#0369a1" stroke-width="1.2"/>
+                                            <text x="15" y="22" fill="#38bdf8" font-size="11" font-weight="bold">1. צופן זרם (Stream Cipher &mdash; כגון RC4)</text>
+                                            <text x="15" y="40" fill="#cbd5e1" font-size="9">מייצר זרם סיביות פסאודו-רנדומלי רציף ($k_1, k_2, \dots$)</text>
+                                            
+                                            <!-- Stream diagram -->
+                                            <g transform="translate(15, 50)">
+                                                <rect width="100" height="32" rx="6" fill="#0f172a" stroke="#0284c7"/>
+                                                <text x="50" y="20" fill="#38bdf8" font-size="9" text-anchor="middle">Plaintext Bit $P_i$</text>
+                                                
+                                                <text x="120" y="21" fill="#f59e0b" font-size="14" font-weight="bold">⊕</text>
+                                                
+                                                <rect x="145" y="0" width="90" height="32" rx="6" fill="#0f172a" stroke="#f59e0b"/>
+                                                <text x="190" y="20" fill="#fcd34d" font-size="9" text-anchor="middle">Keystream $K_i$</text>
+                                                
+                                                <text x="250" y="21" fill="#38bdf8" font-size="14">➔</text>
+                                                
+                                                <rect x="270" y="0" width="55" height="32" rx="6" fill="#0369a1"/>
+                                                <text x="297" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">$C_i$</text>
+                                            </g>
+                                            <text x="15" y="105" fill="#a7f3d0" font-size="8.5">✓ יתרון: מהירות שיא, השהיה אפסית, מעולה לסטרימינג שמע/וידאו.</text>
+                                            <text x="15" y="122" fill="#fca5a5" font-size="8.5">⚠️ מגבלה: אסור בתכלית שימוש חוזר באותו זרם מפתח!</text>
+
+                                            <!-- Block box -->
+                                            <g transform="translate(0, 160)">
+                                                <rect width="354" height="150" rx="10" fill="#1e293b" stroke="#059669" stroke-width="1.2"/>
+                                                <text x="15" y="22" fill="#34d399" font-size="11" font-weight="bold">2. צופן גוש (Block Cipher &mdash; כגון DES, AES)</text>
+                                                <text x="15" y="40" fill="#cbd5e1" font-size="9">מפצל את ההודעה לבלוקים בני $b$ ביט ומעבד כל בלוק בסבבים.</text>
+                                                
+                                                <!-- Block diagram -->
+                                                <g transform="translate(15, 50)">
+                                                    <rect width="90" height="34" rx="6" fill="#0f172a" stroke="#10b981"/>
+                                                    <text x="45" y="15" fill="#a7f3d0" font-size="9" text-anchor="middle">בלוק קבוע</text>
+                                                    <text x="45" y="27" fill="#6ee7b7" font-size="8" text-anchor="middle">64 / 128 ביט</text>
+                                                    
+                                                    <text x="105" y="22" fill="#10b981" font-size="14">➔</text>
+                                                    
+                                                    <rect x="125" y="0" width="115" height="34" rx="6" fill="#064e3b" stroke="#34d399"/>
+                                                    <text x="182" y="15" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">סבבי עיבוד</text>
+                                                    <text x="182" y="27" fill="#a7f3d0" font-size="8" text-anchor="middle">בלבול ופיזור + K</text>
+                                                    
+                                                    <text x="255" y="22" fill="#10b981" font-size="14">➔</text>
+                                                    
+                                                    <rect x="275" y="0" width="50" height="34" rx="6" fill="#10b981"/>
+                                                    <text x="300" y="21" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">גוש $C$</text>
+                                                </g>
+                                                <text x="15" y="108" fill="#a7f3d0" font-size="8.5">✓ יתרון: עמידות מתמטית עילאית, ורסטיליות (ניתן להמרה לזרם במוד CFB).</text>
+                                                <text x="15" y="125" fill="#cbd5e1" font-size="8.5">📌 דורש: ריפוד (Padding) לבלוק האחרון ומצב פעולה (Mode).</text>
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: FEISTEL NETWORK ROUND STRUCTURE -->
+                                    <g transform="translate(450, 25)" filter="url(#f-f3)">
+                                        <rect width="440" height="385" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="440" height="36" rx="16" fill="url(#g-feistel)"/>
+                                        <rect y="20" width="440" height="16" fill="url(#g-feistel)"/>
+                                        <text x="220" y="24" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">⚙️ אנטומיית סבב ברשת פייסטל (Feistel Round Architecture)</text>
+
+                                        <g transform="translate(25, 48)">
+                                            <!-- Top split -->
+                                            <rect x="20" y="10" width="160" height="28" rx="6" fill="#1e293b" stroke="#3b82f6"/>
+                                            <text x="100" y="28" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">מחצית שמאל $L_{i-1}$</text>
+                                            
+                                            <rect x="210" y="10" width="160" height="28" rx="6" fill="#1e293b" stroke="#10b981"/>
+                                            <text x="290" y="28" fill="#6ee7b7" font-size="10" font-weight="bold" text-anchor="middle">מחצית ימין $R_{i-1}$</text>
+
+                                            <!-- Lines down -->
+                                            <line x1="100" y1="38" x2="100" y2="120" stroke="#3b82f6" stroke-width="2"/>
+                                            <line x1="290" y1="38" x2="290" y2="70" stroke="#10b981" stroke-width="2"/>
+                                            <line x1="290" y1="70" x2="290" y2="190" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,3"/>
+                                            <line x1="290" y1="70" x2="210" y2="70" stroke="#10b981" stroke-width="2"/>
+
+                                            <!-- F-Function Box -->
+                                            <rect x="150" y="55" width="60" height="30" rx="6" fill="#047857" stroke="#34d399"/>
+                                            <text x="180" y="74" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">F</text>
+
+                                            <!-- Round Key Input -->
+                                            <line x1="180" y1="105" x2="180" y2="85" stroke="#f59e0b" stroke-width="2"/>
+                                            <text x="180" y="120" fill="#fcd34d" font-size="9" font-weight="bold" text-anchor="middle">מפתח סבב $K_i$</text>
+
+                                            <!-- XOR circle -->
+                                            <circle cx="100" cy="70" r="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+                                            <text x="100" y="75" fill="#f59e0b" font-size="14" font-weight="bold" text-anchor="middle">⊕</text>
+                                            <line x1="150" y1="70" x2="112" y2="70" stroke="#34d399" stroke-width="2"/>
+
+                                            <!-- Cross over (Swap) -->
+                                            <path d="M 100 82 L 100 135 L 290 175 L 290 195" stroke="#f59e0b" stroke-width="2" fill="none"/>
+                                            <path d="M 290 70 L 290 135 L 100 175 L 100 195" stroke="#38bdf8" stroke-width="2" fill="none"/>
+
+                                            <!-- Bottom outputs -->
+                                            <rect x="20" y="195" width="160" height="28" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+                                            <text x="100" y="213" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">שמאל חדש: $L_i = R_{i-1}$</text>
+                                            
+                                            <rect x="210" y="195" width="160" height="28" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+                                            <text x="290" y="213" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">ימין חדש: $R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$</text>
+
+                                            <!-- Explanation Box -->
+                                            <rect x="10" y="235" width="370" height="85" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+                                            <text x="20" y="255" fill="#ffffff" font-size="10" font-weight="bold">🔑 סוד ההפיכות המובנית (Self-Invertibility):</text>
+                                            <text x="20" y="272" fill="#a7f3d0" font-size="8.5">• פונקציית הסבב $F$ אינה חייבת להיות הפיכה בעצמה!</text>
+                                            <text x="20" y="287" fill="#a7f3d0" font-size="8.5">• פענוח מבוצע באותו מעגל בדיוק, רק בסדר מפתחות הפוך ($K_{16} \to K_1$).</text>
+                                            <text x="20" y="303" fill="#fef08a" font-size="8.5" font-weight="bold">בזכות פעולת ה-XOR, השחזור מובטח: $(A \oplus B) \oplus B = A$.</text>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-emerald-950/70 border border-emerald-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">💡</span>
+                                <div>
+                                    <strong class="text-emerald-300 block text-sm mb-1">תובנת מפתח ארכיטקטונית לבחינה: מדוע הפונקציה הפנימית $F$ לא חייבת להיות הפיכה?</strong>
+                                    <span class="text-slate-300">
+                                        ברוב האלגוריתמים המתמטיים, כדי להפוך פעולה חייבים להפעיל את הפונקציה ההופכית שלה ($f^{-1}$). אך ברשת פייסטל, הפונקציה $F$ <strong>אינה פועלת ישירות על המידע המשוחזר אלא רק מייצרת מסכת ערבול</strong> שעוברת XOR עם המחצית השנייה. בפענוח, מזינים לאותה $F$ בדיוק את אותו קלט ($R_{i-1}$), מקבלים את אותה מסכה בדיוק, וה-XOR מבטל אותה מיידית! זהו היתרון ההנדסי הכביר של DES.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- FEISTEL CORE PROPERTIES -->
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm text-xs leading-relaxed">
+                            <strong class="text-slate-800 block text-sm mb-2">💡 התכונה הגאונית של רשת פייסטל:</strong>
+                            <p class="text-slate-700 mb-2">
+                                אלגוריתם הפענוח ברשת פייסטל <strong>זהה לחלוטין</strong> לאלגוריתם ההצפנה! כל מה שנדרש כדי לפענח את הטקסט הוא להריץ את אותן פעולות בדיוק, אך להזין את מפתחות הסבב בסדר הפוך ($K_{16}, K_{15}, \dots, K_1$).
+                            </p>
+                            <p class="text-emerald-900 font-bold bg-white p-2.5 rounded-xl border border-emerald-200">
+                                פונקציית הסבב הפנימית ($F$) אינה חייבת להיות הפיכה בעצמה! תכונת ה-XOR מבטיחה שחזור מושלם של המידע בכל סבב.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3. DES (DATA ENCRYPTION STANDARD) & 3DES -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">3</span>
+                            <span>תקן DES ומשולש DES (3DES)</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                                    <h4 class="text-lg font-bold text-slate-900">תקן DES (1976)</h4>
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs font-bold">IBM & NBS</span>
+                                </div>
+                                <ul class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                                    <li>• <strong>גודל בלוק:</strong> 64 ביט.</li>
+                                    <li>• <strong>אורך מפתח:</strong> מפתח קלט של 64 ביט, אך רק <strong>56 ביט אפקטיביים</strong> (8 ביטים משמשים לבדיקת זוגיות Parity ואינם מוסיפים אבטחה).</li>
+                                    <li>• <strong>מספר סבבים:</strong> 16 סבבי פייסטל הכוללים תיבות החלפה (S-Boxes) ותמורה.</li>
+                                    <li>• <strong>פולמוס ה-NSA:</strong> כבר בעת פרסומו טענו חוקרים כי מפתח של 56 ביט קצר מדי ונבחר בכוונה כדי לאפשר לסוכנות המודיעין האמריקאית לפרוץ אותו.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                                    <h4 class="text-lg font-bold text-slate-900">משולש DES (3DES)</h4>
+                                    <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-mono text-xs font-bold">פתרון ביניים מאובטח</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    בשנות ה-90, כשהתברר ש-56 ביט נשברים בקלות, פותח תקן 3DES המבצע הצפנה משולשת בעזרת שלושה מפתחות שונים ($K_1, K_2, K_3$):
+                                </p>
+                                <div class="p-2.5 bg-slate-50 rounded-xl font-mono text-center text-xs text-teal-900 font-bold mb-3 dir-ltr">
+                                    C = E(K₃, D(K₂, E(K₁, P)))
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    אורך המפתח האפקטיבי עלה ל-112 או 168 ביט, מה שהעניק חסינות מוחלטת בפני חיפוש ממצה, אך הפך את האלגוריתם לאיטי ומסורבל מאוד בחומרה מודרנית.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- EXHAUSTIVE SEARCH TIME TABLE 2.1 FROM STUDY GUIDE -->
+                        <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-md mb-8">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                                <div>
+                                    <h4 class="text-xl font-bold text-slate-900">טבלה 2.1: זמני חיפוש ממצה לאורכי מפתחות שונים</h4>
+                                    <p class="text-xs text-slate-500">מדוע 56 ביט הפכו לשבירים ומדוע נדרש מעבר ל-128 ביט ומעלה</p>
+                                </div>
+                                <span class="text-xs font-mono bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">זמני פריצה משוערים בחיפוש ממצה</span>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-center text-xs border-collapse" dir="ltr">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                                            <th class="p-3 font-bold text-left">Key Size (bits)</th>
+                                            <th class="p-3 font-bold">Number of Alternative Keys</th>
+                                            <th class="p-3 font-bold">Time Required at 1 Decryption/µs</th>
+                                            <th class="p-3 font-bold text-rose-700">Time Required at 10⁶ Decryptions/µs</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="p-3 text-left font-bold text-slate-900">32</td>
+                                            <td class="p-3 font-mono">$2^{32} = 4.3 \times 10^9$</td>
+                                            <td class="p-3">35.8 minutes</td>
+                                            <td class="p-3 font-bold text-slate-600">2.15 milliseconds</td>
+                                        </tr>
+                                        <tr class="hover:bg-rose-50/50 bg-rose-50/20">
+                                            <td class="p-3 text-left font-bold text-rose-700">56 (DES)</td>
+                                            <td class="p-3 font-mono text-rose-900">$2^{56} = 7.2 \times 10^{16}$</td>
+                                            <td class="p-3">1,142 years</td>
+                                            <td class="p-3 font-black text-rose-700 bg-rose-100/60 rounded">10 hours! (שביר!)</td>
+                                        </tr>
+                                        <tr class="hover:bg-emerald-50/50 bg-emerald-50/30">
+                                            <td class="p-3 text-left font-bold text-emerald-800">128 (AES)</td>
+                                            <td class="p-3 font-mono text-emerald-900">$2^{128} = 3.4 \times 10^{38}$</td>
+                                            <td class="p-3 text-emerald-900">$5.4 \times 10^{24}$ years</td>
+                                            <td class="p-3 font-black text-emerald-700">$5.4 \times 10^{18}$ years (בטוח לחלוטין)</td>
+                                        </tr>
+                                        <tr class="hover:bg-teal-50/50 bg-teal-50/20">
+                                            <td class="p-3 text-left font-bold text-teal-800">168 (3DES)</td>
+                                            <td class="p-3 font-mono text-teal-900">$2^{168} = 3.7 \times 10^{50}$</td>
+                                            <td class="p-3 text-teal-900">$5.9 \times 10^{36}$ years</td>
+                                            <td class="p-3 font-black text-teal-700">$5.9 \times 10^{30}$ years</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="p-3 text-left font-bold text-slate-900">26 chars (Permutation)</td>
+                                            <td class="p-3 font-mono">$26! = 4 \times 10^{26}$</td>
+                                            <td class="p-3">$6.4 \times 10^{12}$ years</td>
+                                            <td class="p-3 font-bold text-slate-700">$6.4 \times 10^6$ years</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- EFF DES CRACKER CASE STUDY -->
+                            <div class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                                <strong class="text-slate-900 block mb-1">💻 מקרה הבוחן ההיסטורי: EFF DES Cracker (1998)</strong>
+                                ארגון ה-EFF בנה מחשב ייעודי בעלות של פחות מ-$250,000 שפיצח מפתח DES מלא תוך <strong>56 שעות</strong> בלבד. כיום, באמצעות חומרת מחשוב מודרנית וביזור ענן, פיצוח DES אורך שעות בודדות – עובדה זו הוכיחה סופית כי מפתח של 56 ביט אינו מספק עוד כל הגנה, והאיצה את התחרות לתקן החדש.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. AES (ADVANCED ENCRYPTION STANDARD) -->
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base font-black">4</span>
+                            <span>תקן AES (Rijndael) ומבנה הסבבים</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                            בשנת 1997 הכריז ארגון התקנים האמריקאי (NIST) על תחרות עולמית לבחירת צופן תקני חדש. הצופן שנבחר הוא <strong>Rijndael</strong> (שפותח ע"י הקריפטוגרפים הבלגים ריימן ודאמן), והפך לתקן <strong>AES (Advanced Encryption Standard)</strong>.
+                        </p>
+
+                                                <!-- VISUAL AID 2.3b: AES RIJNDAEL 4-STAGE ARCHITECTURE -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 border-2 border-teal-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-teal-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center justify-center text-xl font-bold">2.3ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-teal-400 tracking-wider uppercase">עזר חזותי 2.3ב • ארכיטקטורת תקן AES</span>
+                                        <h4 class="text-2xl font-black text-white">תקן AES: מטריצת המצב (State), 4 פעולות הסבב וצנרת 10 הסבבים</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-bold">
+                                    SPN Architecture (Rijndael)
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                בניגוד ל-DES, תקן AES (Rijndael) אינו משתמש ברשת פייסטל אלא ברשת החלפה-תמורה (SPN). הבלוק בן 128 הסיביות מיוצג כ<strong>מטריצת מצב (State Matrix) בת $4 \times 4$ בתים</strong>, ועובר 10 סבבים עוקבים (בגרסת 128 ביט) המשלבים בלבול ופיזור:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-aes1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#115e59"/>
+                                        </linearGradient>
+                                        <filter id="f-aes" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- TOP FLOW: 10-ROUND PIPELINE -->
+                                    <g transform="translate(30, 20)">
+                                        <rect width="860" height="70" rx="14" fill="#0f172a" stroke="#0d9488" stroke-width="2"/>
+                                        <text x="430" y="24" fill="#5eead4" font-size="12" font-weight="bold" text-anchor="middle">צנרת 10 הסבבים המלאה של AES-128 (Pipeline)</text>
+                                        
+                                        <g transform="translate(30, 34)">
+                                            <!-- Box 1 -->
+                                            <rect width="140" height="26" rx="6" fill="#1e293b" stroke="#334155"/>
+                                            <text x="70" y="17" fill="#94a3b8" font-size="9" text-anchor="middle">קלט 128 ביט (State)</text>
+                                            
+                                            <text x="155" y="18" fill="#14b8a6" font-size="11">➜</text>
+
+                                            <!-- Box 2 -->
+                                            <rect x="175" width="160" height="26" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+                                            <text x="255" y="17" fill="#fcd34d" font-size="9" font-weight="bold" text-anchor="middle">AddRoundKey (K₀ מקדים)</text>
+
+                                            <text x="350" y="18" fill="#14b8a6" font-size="11">➜</text>
+
+                                            <!-- Box 3 -->
+                                            <rect x="370" width="230" height="26" rx="6" fill="#134e4a" stroke="#2dd4bf"/>
+                                            <text x="485" y="17" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">סבבים 1 עד 9 (4 פעולות מלאות)</text>
+
+                                            <text x="615" y="18" fill="#14b8a6" font-size="11">➜</text>
+
+                                            <!-- Box 4 -->
+                                            <rect x="635" width="165" height="26" rx="6" fill="#881337" stroke="#f43f5e"/>
+                                            <text x="717" y="17" fill="#fecdd3" font-size="9" font-weight="bold" text-anchor="middle">סבב 10: ללא MixColumns!</text>
+                                        </g>
+                                    </g>
+
+                                    <!-- BOTTOM: THE 4 TRANSFORMATIONS (GRID OF 4 CARDS) -->
+                                    <g transform="translate(30, 105)">
+                                        <!-- Card 1: SubBytes -->
+                                        <g transform="translate(0, 0)" filter="url(#f-aes)">
+                                            <rect width="205" height="295" rx="14" fill="#0f172a" stroke="#6366f1" stroke-width="1.8"/>
+                                            <rect width="205" height="30" rx="14" fill="#4f46e5"/>
+                                            <rect y="16" width="205" height="14" fill="#4f46e5"/>
+                                            <text x="102" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1. SubBytes (בלבול)</text>
+                                            
+                                            <!-- Content -->
+                                            <g transform="translate(12, 42)">
+                                                <text x="0" y="14" fill="#a5b4fc" font-size="10" font-weight="bold">Confusion לא-ליניארי</text>
+                                                <text x="0" y="32" fill="#cbd5e1" font-size="8.5">החלפת כל בית בנפרד לפי</text>
+                                                <text x="0" y="46" fill="#cbd5e1" font-size="8.5">טבלת החלפה קבועה (S-Box).</text>
+                                                
+                                                <!-- Visual matrix representation -->
+                                                <g transform="translate(25, 58)">
+                                                    <rect width="130" height="75" rx="6" fill="#1e293b" stroke="#4f46e5"/>
+                                                    <text x="65" y="24" fill="#fca5a5" font-size="9" font-family="monospace" text-anchor="middle">Byte [i, j]</text>
+                                                    <text x="65" y="44" fill="#818cf8" font-size="14" text-anchor="middle">↓ S-Box</text>
+                                                    <text x="65" y="64" fill="#34d399" font-size="9" font-family="monospace" text-anchor="middle">NewByte [i, j]</text>
+                                                </g>
+                                                
+                                                <rect y="148" width="180" height="85" rx="6" fill="#1e1b4b"/>
+                                                <text x="8" y="168" fill="#c7d2fe" font-size="8.5" font-weight="bold">תפקיד קריטי:</text>
+                                                <text x="8" y="184" fill="#94a3b8" font-size="8">שובר כל קשר אלגברי ליניארי</text>
+                                                <text x="8" y="198" fill="#94a3b8" font-size="8">בין הטקסט הגלוי למוצפן,</text>
+                                                <text x="8" y="212" fill="#94a3b8" font-size="8">ומנטרל ניתוח מתמטי ישיר.</text>
+                                            </g>
+                                        </g>
+
+                                        <!-- Card 2: ShiftRows -->
+                                        <g transform="translate(218, 0)" filter="url(#f-aes)">
+                                            <rect width="205" height="295" rx="14" fill="#0f172a" stroke="#06b6d4" stroke-width="1.8"/>
+                                            <rect width="205" height="30" rx="14" fill="#0891b2"/>
+                                            <rect y="16" width="205" height="14" fill="#0891b2"/>
+                                            <text x="102" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">2. ShiftRows (פיזור שורות)</text>
+                                            
+                                            <!-- Content -->
+                                            <g transform="translate(12, 42)">
+                                                <text x="0" y="14" fill="#67e8f9" font-size="10" font-weight="bold">Diffusion מעגלי רוחבי</text>
+                                                <text x="0" y="32" fill="#cbd5e1" font-size="8.5">הזזה מעגלית שמאלה של שורות</text>
+                                                <text x="0" y="46" fill="#cbd5e1" font-size="8.5">מטריצת המצב ($4 \times 4$):</text>
+                                                
+                                                <!-- Visual matrix shift -->
+                                                <g transform="translate(15, 58)">
+                                                    <rect width="150" height="75" rx="6" fill="#1e293b" stroke="#0891b2"/>
+                                                    <text x="10" y="18" fill="#cbd5e1" font-size="8" font-family="monospace">שורה 0: הזזה 0 (ללא שינוי)</text>
+                                                    <text x="10" y="34" fill="#38bdf8" font-size="8" font-family="monospace">שורה 1: הזזה 1 בית שמאלה</text>
+                                                    <text x="10" y="50" fill="#fcd34d" font-size="8" font-family="monospace">שורה 2: הזזה 2 בתים שמאלה</text>
+                                                    <text x="10" y="66" fill="#f87171" font-size="8" font-family="monospace">שורה 3: הזזה 3 בתים שמאלה</text>
+                                                </g>
+                                                
+                                                <rect y="148" width="180" height="85" rx="6" fill="#083344"/>
+                                                <text x="8" y="168" fill="#a5f3fc" font-size="8.5" font-weight="bold">תפקיד קריטי:</text>
+                                                <text x="8" y="184" fill="#94a3b8" font-size="8">מונע מצב שבו עמודות</text>
+                                                <text x="8" y="198" fill="#94a3b8" font-size="8">מעובדות בבידוד זו מזו,</text>
+                                                <text x="8" y="212" fill="#94a3b8" font-size="8">ומפזר בתים בין עמודות שונות.</text>
+                                            </g>
+                                        </g>
+
+                                        <!-- Card 3: MixColumns -->
+                                        <g transform="translate(436, 0)" filter="url(#f-aes)">
+                                            <rect width="205" height="295" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+                                            <rect width="205" height="30" rx="14" fill="#059669"/>
+                                            <rect y="16" width="205" height="14" fill="#059669"/>
+                                            <text x="102" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3. MixColumns (פיזור עמודות)</text>
+                                            
+                                            <!-- Content -->
+                                            <g transform="translate(12, 42)">
+                                                <text x="0" y="14" fill="#6ee7b7" font-size="10" font-weight="bold">Diffusion עמוק לעמודה</text>
+                                                <text x="0" y="32" fill="#cbd5e1" font-size="8.5">ערבוב 4 הבתים בכל עמודה</text>
+                                                <text x="0" y="46" fill="#cbd5e1" font-size="8.5">באמצעות כפל מטריציוני ליניארי.</text>
+                                                
+                                                <!-- Visual matrix mix -->
+                                                <g transform="translate(25, 58)">
+                                                    <rect width="130" height="75" rx="6" fill="#1e293b" stroke="#059669"/>
+                                                    <text x="65" y="22" fill="#6ee7b7" font-size="8.5" text-anchor="middle">4 בתים בעמודה אחת</text>
+                                                    <text x="65" y="40" fill="#34d399" font-size="12" text-anchor="middle">⟱ Mix ⟱</text>
+                                                    <text x="65" y="60" fill="#fef08a" font-size="8" text-anchor="middle">כל בית חדש תלוי בכולם!</text>
+                                                </g>
+                                                
+                                                <rect y="148" width="180" height="85" rx="6" fill="#064e3b"/>
+                                                <text x="8" y="168" fill="#fecdd3" font-size="8.5" font-weight="bold">⚠️ חריג סבב 10 לבחינה:</text>
+                                                <text x="8" y="184" fill="#fca5a5" font-size="8" font-weight="bold">בסבב 10 מדלגים על MixColumns!</text>
+                                                <text x="8" y="198" fill="#cbd5e1" font-size="8">הסיבה: התאמת מבנה ההצפנה</text>
+                                                <text x="8" y="212" fill="#cbd5e1" font-size="8">למבנה הפענוח לצורך יעילות חומרה.</text>
+                                            </g>
+                                        </g>
+
+                                        <!-- Card 4: AddRoundKey -->
+                                        <g transform="translate(654, 0)" filter="url(#f-aes)">
+                                            <rect width="205" height="295" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
+                                            <rect width="205" height="30" rx="14" fill="#d97706"/>
+                                            <rect y="16" width="205" height="14" fill="#d97706"/>
+                                            <text x="102" y="20" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">4. AddRoundKey (שילוב מפתח)</text>
+                                            
+                                            <!-- Content -->
+                                            <g transform="translate(12, 42)">
+                                                <text x="0" y="14" fill="#fde68a" font-size="10" font-weight="bold">חיבור מפתח הסבב (Key)</text>
+                                                <text x="0" y="32" fill="#cbd5e1" font-size="8.5">ביצוע XOR סיביות בין מטריצת</text>
+                                                <text x="0" y="46" fill="#cbd5e1" font-size="8.5">המצב לבין מפתח הסבב $K_i$.</text>
+                                                
+                                                <!-- Visual XOR -->
+                                                <g transform="translate(25, 58)">
+                                                    <rect width="130" height="75" rx="6" fill="#1e293b" stroke="#d97706"/>
+                                                    <text x="65" y="24" fill="#a7f3d0" font-size="9" font-family="monospace" text-anchor="middle">State Matrix</text>
+                                                    <text x="65" y="44" fill="#f59e0b" font-size="14" font-weight="bold" text-anchor="middle">⊕ Round Key $K_i$</text>
+                                                    <text x="65" y="64" fill="#38bdf8" font-size="9" font-family="monospace" text-anchor="middle">Updated State</text>
+                                                </g>
+                                                
+                                                <rect y="148" width="180" height="85" rx="6" fill="#451a03"/>
+                                                <text x="8" y="168" fill="#fed7aa" font-size="8.5" font-weight="bold">Key Schedule:</text>
+                                                <text x="8" y="184" fill="#cbd5e1" font-size="8">10 מפתחות הסבב נגזרים</text>
+                                                <text x="8" y="198" fill="#cbd5e1" font-size="8">מהמפתח הראשי בן 128 ביט</text>
+                                                <text x="8" y="212" fill="#cbd5e1" font-size="8">באמצעות הרחבת מפתח שיטתית.</text>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-teal-950/70 border border-teal-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">⚠️</span>
+                                <div>
+                                    <strong class="text-teal-300 block text-sm mb-1">מלכודת בחינה קלאסית: מדוע משמיטים את פעולת MixColumns בסבב העשירי והאחרון של AES?</strong>
+                                    <span class="text-slate-300">
+                                        <strong>תשובה:</strong> השמטת MixColumns בסבב 10 אינה פוגעת באבטחה (המידע כבר מעורבל לחלוטין מ-9 הסבבים הקודמים ומקבל AddRoundKey בסיום), אך היא הופכת את תהליך הפענוח לסימטרי ומאפשרת ליישם את ההצפנה והפענוח על אותו מעגל חומרה באותה צריכת זיכרון בדיוק!
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- AES 4 ROUND OPERATIONS (ZERO BLOAT) -->
+                        <div class="bg-gradient-to-br from-emerald-50 via-teal-50/40 to-white p-6 rounded-3xl border-2 border-emerald-200 shadow-sm mb-6">
+                            <h4 class="font-bold text-emerald-950 text-lg mb-3">ארבע הפעולות בכל סבב של AES</h4>
+                            <p class="text-xs text-slate-700 leading-relaxed mb-4">
+                                ב-AES גודל הבלוק קבוע תמיד על <strong>128 ביט</strong> (מיוצג כמטריצה של $4 \times 4$ בתים). עבור מפתח 128 ביט מבוצעים <strong>10 סבבים</strong>. כל סבב מורכב מארבע פעולות פשוטות יחסית:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1">1. SubBytes</strong>
+                                    <span class="text-[10px] text-indigo-700 font-bold block mb-1">Confusion (בלבול)</span>
+                                    <p class="text-slate-600 leading-relaxed">החלפת כל בית במטריצה בבית אחר לפי טבלת החלפה לא-ליניארית קבועה (S-Box).</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1">2. ShiftRows</strong>
+                                    <span class="text-[10px] text-teal-700 font-bold block mb-1">Diffusion (פיזור)</span>
+                                    <p class="text-slate-600 leading-relaxed">הזזה מעגלית של שורות המטריצה (שורה 0 לא זזה, שורה 1 מוזזת בית 1, שורה 2 מוזזת 2 בתים וכו').</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1">3. MixColumns</strong>
+                                    <span class="text-[10px] text-teal-700 font-bold block mb-1">Diffusion (פיזור עמוק)</span>
+                                    <p class="text-slate-600 leading-relaxed">ערבוב נתוני כל עמודה כך שכל בית בעמודה החדשה תלוי בכל ארבעת הבתים בעמודה המקורית.</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-xs">
+                                    <strong class="text-emerald-900 block text-sm mb-1">4. AddRoundKey</strong>
+                                    <span class="text-[10px] text-emerald-700 font-bold block mb-1">סודיות המפתח</span>
+                                    <p class="text-slate-600 leading-relaxed">ביצוע פעולת XOR פשוטה בין המטריצה לבין מפתח הסבב (Round Key) שנגזר מהמפתח הראשי.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KEY SCHEDULE IN AES (EXACT STUDY GUIDE REQUIREMENT) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-xs text-slate-700 leading-relaxed mb-6">
+                            <h4 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🔑</span> תהליך גזירת מפתחות הסבב (Key Schedule) ב-AES
+                            </h4>
+                            <p class="mb-3">
+                                מתוך המפתח הראשי נגזרים 10 מפתחות סבב שונים בתהליך אלגוריתמי שיטתי ומתוחכם:
+                            </p>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 font-mono text-[11px] text-slate-800 space-y-1">
+                                <div>1. לוקחים את העמודה האחרונה של המפתח הקודם.</div>
+                                <div>2. מזיזים מעגלית את הבתים שלה (RotWord - הבית הראשון עובר להיות האחרון).</div>
+                                <div>3. מבצעים עליה פעולת החלפה (SubBytes / Confusion).</div>
+                                <div>4. מבצעים XOR עם עמודה קבועה מראש (Rcon - Round Constant).</div>
+                                <div>5. מבצעים XOR עם העמודה הראשונה של המפתח הקודם &larr; <strong>זוהי העמודה הראשונה של מפתח הסבב החדש!</strong></div>
+                                <div>6. שאר העמודות מחושבות ע"י XOR פשוט בין העמודה המקבילה במפתח הישן לעמודה הקודמת במפתח החדש.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NAVIGATION FOOTER -->
+                    <div class="w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-classical')" class="px-6 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>←</span>
+                            <span>חזרה ל-2.2: צפנים קלאסיים ו-OTP</span>
+                        </button>
+                        <button onclick="showTab('tab-modes')" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all shadow-md flex items-center gap-2 cursor-pointer">
+                            <span>המשך ל-2.4: מצבי פעולה של צופני גוש</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

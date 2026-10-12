@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-classical-container');
     if (!container) return;
 
@@ -22,59 +22,58 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[600px] flex flex-col">
+            <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl shadow-xl border border-slate-700 text-slate-700 font-medium font-sans p-3.5 md:p-4 overflow-hidden relative min-h-0 flex flex-col">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
-                    .letter-box { width: 40px; height: 50px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; margin: 2px; background: #1e293b; border: 1px solid #334155; border-radius: 4px; font-family: monospace; font-size: 18px; font-weight: bold; position: relative; }
-                    .letter-box.space { background: transparent; border: none; width: 20px; }
-                    .arrow-down { color: #60a5fa; font-size: 10px; margin-top: 2px; }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+                    .letter-box { width: 34px; height: 44px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; margin: 1px; background: #1e293b; border: 1px solid #334155; border-radius: 4px; font-family: monospace; font-size: 15px; font-weight: bold; position: relative; }
+                    .letter-box.space { background: transparent; border: none; width: 16px; }
+                    .arrow-down { color: #60a5fa; font-size: 9px; margin-top: 1px; }
                     .highlight-match { background: #10b981 !important; color: white !important; border-color: #34d399 !important; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
-                    .brute-row { display: flex; align-items: center; padding: 4px; border-bottom: 1px solid #334155; font-family: monospace; }
+                    .brute-row { display: flex; align-items: center; padding: 2px 4px; border-bottom: 1px solid #334155; font-family: monospace; font-size: 12px; }
                 </style>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-scroll text-emerald-400"></i> צופן קיסר (Caesar Cipher)
+                <div class="flex justify-between items-center mb-2.5 border-b border-slate-700 pb-2">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-scroll text-emerald-900 font-bold text-sm"></i> צופן קיסר (Caesar Cipher)
                     </h3>
-                    <div class="flex gap-2">
-                        <button id="cl-btn-enc" class="px-4 py-2 bg-emerald-600 text-white rounded font-bold shadow transition-colors">הצפנה</button>
-                        <button id="cl-btn-dec" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors">פענוח</button>
-                        <button id="cl-btn-brute" class="px-4 py-2 bg-rose-700 hover:bg-rose-600 text-white rounded transition-colors flex items-center gap-2"><i class="fas fa-hammer"></i> Brute Force</button>
+                    <div class="flex gap-1.5">
+                        <button id="cl-btn-enc" class="px-3 py-1.5 bg-emerald-600 text-white rounded font-bold shadow text-xs transition-colors">הצפנה</button>
+                        <button id="cl-btn-dec" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded text-xs transition-colors">פענוח</button>
+                        <button id="cl-btn-brute" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 text-white rounded text-xs transition-colors flex items-center gap-1.5"><i class="fas fa-hammer"></i> Brute Force</button>
                     </div>
                 </div>
 
-                <div class="flex-1 flex flex-col lg:flex-row gap-6">
+                <div class="flex-1 flex flex-col lg:flex-row gap-3">
                     
                     <!-- Left Side: Controls & Input -->
-                    <div class="lg:w-1/3 flex flex-col gap-4">
-                        <div class="glass-panel rounded-xl p-4">
-                            <label class="block text-xs text-slate-400 mb-1">הודעה (אנגלית בלבד):</label>
-                            <textarea id="cl-input" class="w-full h-24 bg-black border border-slate-600 rounded p-3 text-emerald-400 font-mono text-lg uppercase resize-none focus:border-emerald-500 outline-none" placeholder="Enter text here..."></textarea>
+                    <div class="lg:w-1/3 flex flex-col gap-2.5">
+                        <div class="glass-panel rounded-xl p-3">
+                            <label class="block text-xs text-slate-600 mb-1">הודעה (אנגלית בלבד):</label>
+                            <textarea id="cl-input" class="w-full h-16 bg-black border border-slate-600 rounded p-2 text-emerald-900 font-bold font-mono text-sm uppercase resize-none focus:border-emerald-500 outline-none" placeholder="Enter text here..."></textarea>
                             
-                            <div class="mt-4">
-                                <label class="block text-xs text-slate-400 mb-1">מפתח ההצפנה (הסטה): <span id="cl-shift-val" class="text-emerald-400 font-bold ml-1">3</span></label>
+                            <div class="mt-2">
+                                <label class="block text-xs text-slate-600 mb-0.5">מפתח ההצפנה (הסטה): <span id="cl-shift-val" class="text-emerald-900 font-bold font-bold ml-1">3</span></label>
                                 <input type="range" id="cl-shift-slider" min="1" max="25" value="3" class="w-full cursor-pointer accent-emerald-500">
-                                <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
                                     <span>1 (A &rarr; B)</span>
                                     <span>25 (A &rarr; Z)</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="glass-panel rounded-xl p-4 flex-1">
-                            <h4 class="font-bold text-slate-300 mb-2 border-b border-slate-700 pb-1 text-sm">הסבר תיאורטי</h4>
-                            <p class="text-xs text-slate-400 leading-relaxed">
-                                צופן קיסר הוא אחד מצפני ההחלפה הפשוטים ביותר. כל אות בטקסט המקורי מוחלפת באות שנמצאת במרחק קבוע (ההסטה) ממנה באלף-בית. 
-                                הבעיה הגדולה של הצופן היא שיש רק 25 מפתחות אפשריים, ולכן תוקף יכול לנסות את כולם תוך שניות (Brute Force).
+                        <div class="glass-panel rounded-xl p-3 flex-1">
+                            <h4 class="font-bold text-slate-700 font-medium mb-1.5 border-b border-slate-700 pb-1 text-xs">הסבר תיאורטי</h4>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                צופן קיסר הוא צופן החלפה פשוט. כל אות מוחלפת במרחק קבוע ($k$). ישנם רק 25 מפתחות אפשריים, ולכן תוקף סורק את כולם תוך שניות (Brute Force).
                             </p>
                         </div>
                     </div>
 
                     <!-- Right Side: Visualizer -->
-                    <div class="lg:w-2/3 glass-panel rounded-xl p-6 flex flex-col relative overflow-hidden" id="cl-visual-area">
+                    <div class="lg:w-2/3 glass-panel rounded-xl p-3.5 flex flex-col relative overflow-hidden" id="cl-visual-area">
                         
                         <div id="cl-view-normal" class="flex-1 flex flex-col">
-                            <h4 class="font-bold text-center text-slate-400 mb-8" id="cl-visual-title">תהליך הצפנה - Shift 3</h4>
+                            <h4 class="font-bold text-center text-slate-600 mb-3 text-xs md:text-sm" id="cl-visual-title">תהליך הצפנה - Shift 3</h4>
                             
                             <!-- Visualization Container -->
                             <div class="flex-1 overflow-auto custom-scroll flex flex-col items-center justify-center text-center">
@@ -83,16 +82,16 @@
                         </div>
 
                         <!-- Brute Force View (Hidden initially) -->
-                        <div id="cl-view-brute" class="absolute inset-0 bg-slate-900 z-10 hidden flex-col p-6">
-                            <h4 class="font-bold text-rose-400 mb-4 border-b border-slate-700 pb-2"><i class="fas fa-skull mr-2"></i> מתקפת כוח גס (Brute Force)</h4>
-                            <div class="text-xs text-slate-400 mb-4">המערכת מנסה את כל 25 המפתחות האפשריים על הטקסט המוצפן: <span id="cl-brute-target" class="font-mono text-white bg-black px-2 py-1 rounded"></span></div>
+                        <div id="cl-view-brute" class="absolute inset-0 bg-white border border-slate-200 text-slate-800 z-10 hidden flex-col p-3.5">
+                            <h4 class="font-bold text-rose-400 mb-2 border-b border-slate-700 pb-1.5 text-xs md:text-sm"><i class="fas fa-skull mr-1.5"></i> מתקפת כוח גס (Brute Force)</h4>
+                            <div class="text-xs text-slate-600 mb-2">המערכת מנסה את כל 25 המפתחות האפשריים על הטקסט המוצפן: <span id="cl-brute-target" class="font-mono text-white bg-black px-1.5 py-0.5 rounded text-xs"></span></div>
                             
                             <div id="cl-brute-logs" class="flex-1 overflow-y-auto custom-scroll bg-black rounded border border-slate-700 p-2">
                                 <!-- Logs -->
                             </div>
                             
-                            <div class="mt-4 flex justify-end">
-                                <button id="cl-btn-cancel-brute" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-sm">חזור</button>
+                            <div class="mt-2 flex justify-end">
+                                <button id="cl-btn-cancel-brute" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-xs">חזור</button>
                             </div>
                         </div>
 
@@ -197,7 +196,7 @@
             box.className = 'letter-box';
             
             const srcDiv = document.createElement('div');
-            srcDiv.className = 'text-slate-300';
+            srcDiv.className = 'text-slate-700 font-medium';
             srcDiv.innerText = char;
             
             const arrowDiv = document.createElement('div');
@@ -205,7 +204,7 @@
             arrowDiv.innerHTML = '<i class="fas fa-arrow-down"></i>';
             
             const tgtDiv = document.createElement('div');
-            tgtDiv.className = 'text-emerald-400 mt-1';
+            tgtDiv.className = 'text-emerald-900 font-bold mt-1';
             tgtDiv.innerText = targetChar;
             
             box.appendChild(srcDiv);
@@ -267,7 +266,7 @@
             }
 
             row.innerHTML = `
-                <div class="text-slate-400">KEY: ${keyAttempt.toString().padStart(2, '0')}</div>
+                <div class="text-slate-600">KEY: ${keyAttempt.toString().padStart(2, '0')}</div>
                 <div class="text-white flex-1 text-center mx-4">${attemptDecryption}</div>
                 <div>${status}</div>
             `;

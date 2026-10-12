@@ -1,0 +1,352 @@
+        <!-- SUB-CHAPTER 2.3: tab-symmetric -->
+        <div id="questions-tab-symmetric">
+            <!-- Open Questions List -->
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-teal-50/70 border border-teal-200 rounded-xl mb-4 text-xs md:text-sm text-teal-900 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> שאלות אלו עוסקות בהצפנה סימטרית מודרנית, רשת פייסטל (DES), צופן 3DES במבנה EDE, ארבע הטרנספורמציות ותהליך גזירת המפתחות ב-AES, וההבדל בין צופן גושים לצופן זרם.
+                </div>
+
+                <!-- Q 2.3.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.3.1: מהו ההבדל המבני ברשת פייסטל (Feistel Network), ומדוע פונקציית הסבב $F$ בפייסטל אינה נדרשת להיות הפיכה מתמטית?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס חומרה מתבקש לממש את צופן DES בשבב ייעודי. הוא מעוניין לחסוך מקום במעגל ולהשתמש באותו מודול חומרה הן להצפנה והן לפענוח. כיצד מבנה רשת פייסטל מאפשר זאת, ומדוע מתכנני פונקציית הסבב $F$ היו חופשיים להשתמש בכל פונקציה שהיא, אפילו לא הפיכה?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> ברשת פייסטל, הבלוק נחלק לשני חצאים (שמאל וימין). רק חצי אחד עובר שינוי בכל סבב בעזרת פונקציה מסובכת, והתוצאה מחוברת ב-XOR לחצי השני. מאחר שפעולת XOR מתבטלת על ידי XOR נוסף, הפענוח אינו דורש "להפוך" את הפונקציה המסובכת עצמה, אלא רק להפעיל אותה שוב על אותם קלטים בסדר מפתחות הפוך!
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>משוואות סבב פייסטל בהצפנה:</strong>
+                            $$L_i = R_{i-1}, \quad R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$$
+                            2. <strong>משוואות הפענוח (הוכחת הנכונות):</strong>
+                            בצד הפענוח, הקלטים הם $L_i, R_i$. שחזור החצי השמאלי הקודם $L_{i-1}$ מבוצע ישירות ע"י:
+                            $$L_{i-1} = R_i \oplus F(R_{i-1}, K_i) = R_i \oplus F(L_i, K_i)$$
+                            היות ו-$L_i = R_{i-1}$, הפונקציה $F$ מופעלת על <strong>בדיוק אותו הקלט</strong> שהיה לה בהצפנה! אין שום צורך לחשב $F^{-1}$.<br>
+                            3. <strong>יתרון הנדסי עצום:</strong>
+                            אותו מעגל חומרה בדיוק משמש להצפנה ולפענוח; ההבדל היחיד הוא סדר הזנת מפתחות הסבב ($K_1 \dots K_{16}$ בהצפנה לעומת $K_{16} \dots K_1$ בפענוח).
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            ברשת SPN (כמו AES), כל הבלוק עובר טרנספורמציה בכל סבב, ולכן כל טרנספורמציה בנפרד (כגון SubBytes, ShiftRows, MixColumns) חייבת להיות הפיכה מתמטית בעלת פעולה הופכית מוגדרת.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: רשת פייסטל מבטיחה הפיכות בזכות חיבור XOR של חצאי הבלוק, ללא תלות בהפיכותה של פונקציית הסבב $F$.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.3.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.3.2: מדוע פותח תקן Triple-DES (3DES), כיצד פועל מנגנון ה-EDE (Encrypt-Decrypt-Encrypt), ומהו היתרון המכריע בבחירת פעולת Decrypt בשלב האמצעי?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> בסוף שנות ה-90, מחשב ה-EFF DES Cracker הוכיח שניתן לפצח מפתח DES של 56 סיביות בתוך ימים בודדים. ארגונים פיננסיים נדרשו לשדרג מיליוני כספומטים ומערכות בנקאיות קיימות. מדוע נבחר תקן 3DES במודל EDE ולא שרשור של 3 הצפנות רגילות (EEE)?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום להחליף את כל החומרה היקרה בבנקים באלגוריתם חדש לחלוטין, המהנדסים לקחו את מנוע ה-DES הקיים והריצו אותו 3 פעמים ברצף עם מפתחות שונים. הבחירה לבצע הצפנה &larr; פענוח &larr; הצפנה אפשרה תאימות מושלמת לאחור: אם מגדירים את כל שלושת המפתחות כאותו מפתח, המערכת חוזרת לתפקד כ-DES רגיל!
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>נוסחת ההצפנה ב-3DES (EDE):</strong>
+                            $$C = E_{K_1}(D_{K_2}(E_{K_3}(P)))$$
+                            2. <strong>נוסחת הפענוח ב-3DES:</strong>
+                            $$P = D_{K_3}(E_{K_2}(D_{K_1}(C)))$$
+                            3. <strong>תאימות לאחור (Backward Compatibility):</strong>
+                            אם מערכת ישנה עובדת עם מפתח DES בודד $K$, מגדירים $K_1 = K_2 = K_3 = K$. כעת השלב הראשון מצפין, השלב השני מפענח ומחזיר את המקור, והשלב השלישי מצפין שוב:
+                            $$E_K(D_K(E_K(P))) = E_K(P)$$
+                            המערכת החדשה מתקשרת באופן שקוף לחלוטין עם מערכות ישנות ללא צורך בשדרוג חומרה מיידי!
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            אורך המפתח הכולל של 3DES הוא $3 \times 56 = 168$ סיביות. אולם, החיסרון המרכזי של 3DES הוא ביצועים: הוא אטי פי 3 מ-DES ואינו יעיל בתוכנה, ולכן הוחלף ע"י AES המהיר והמודרני.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: מבנה EDE ב-3DES מעניק ביטחון מפתח של 168 סיביות (או 112 סיביות בשני מפתחות), תוך הבטחת תאימות מלאה לאחור ל-DES כאשר $K_1 = K_2 = K_3$.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.3.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.3.3: מהן ארבע הטרנספורמציות המרכיבות סבב סטנדרטי ב-AES, מה תפקידה של כל אחת מהן, וכיצד פועל תהליך ה-Key Schedule?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> תקן AES (ריינדל) נבחר ב-2001 להחליף את DES. בניגוד ל-DES שמבוסס על רשת פייסטל, AES מבוסס על רשת SPN הפועלת על מטריצת מצב (State Matrix) בת 16 בתים (128 ביט). אילו ארבע פעולות מתבצעות בכל סבב וכיצד הן משיגות בלבול ופיזור מושלמים?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו קובייה הונגרית. בכל סיבוב אתה מחליף את הצבעים על המשבצות (SubBytes), מסיט שורות אופקית (ShiftRows), מערבב עמודות אנכית (MixColumns), ובסוף נועל עם קוד המפתח הסודי (AddRoundKey). חזרה על התהליך 10 פעמים הופכת את התוכן לכאוטי לחלוטין.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            ב-AES-128 יש 10 סבבים. בכל סבב מבוצעות 4 פעולות:<br>
+                            1. <strong>SubBytes (החלפת בתים):</strong> טרנספורמציה אי-ליניארית שבה כל בית מוחלף בעזרת S-Box קבוע. מספקת <strong>בלבול (Confusion)</strong> כנגד תקיפות ליניאריות.<br>
+                            2. <strong>ShiftRows (הזזת שורות):</strong> שורה 0 מוזזת 0 מקומות, שורה 1 מקום אחד שמאלה, שורה 2 שני מקומות, ושורה 3 שלושה מקומות. מבטיחה <strong>פיזור (Diffusion)</strong> אופקי.<br>
+                            3. <strong>MixColumns (ערבוב עמודות):</strong> כל עמודה מוכפלת במטריצה ליניארית קבועה. שינוי של בית בודד בעמודה מופץ לכל 4 הבתים באותה עמודה. מבטיחה פיזור אנכי עוצמתי.<br>
+                            <em>הערה: בסבב ה-10 והאחרון מושמט שלב ה-MixColumns לצורך סימטריה וייעול הפענוח.</em><br>
+                            4. <strong>AddRoundKey (חיבור מפתח סבב):</strong> ביצוע XOR פשוט בין מטריצת המצב למפתח הסבב הנוכחי בן 128 ביט.<br>
+                            5. <strong>תהליך ה-Key Schedule:</strong> מתוך מפתח הבסיס נגזרים 10 מפתחות סבב בתהליך הכולל הזזה מעגלית של עמודה (RotWord), החלפת בתים ב-S-Box (SubBytes), ו-XOR עם קבוע סבב (Rcon).
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            אם היינו מוותרים על SubBytes, כל שאר הפעולות (ShiftRows, MixColumns, AddRoundKey) היו ליניאריות לחלוטין, וכל הצופן היה נשבר בפתרון מערכת משוואות ליניאריות פשוטה!
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: ארבע הטרנספורמציות ב-AES מספקות שילוב הרמוני של אי-ליניאריות (SubBytes), פיזור רב-ממדי (ShiftRows + MixColumns), והזרקת מפתח סודי (AddRoundKey).
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.3.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.3.4: מה ההבדל המהותי בין צופן גושים (Block Cipher) לצופן זרם (Stream Cipher), ובאילו תרחישים עדיף השימוש בצופן זרם?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהנדס תקשורת מתכנן פרוטוקול להעברת שיחות קוליות מוצפנות (VoIP) בזמן אמת עם השהיה (Latency) מינימלית ביותר. מדוע שימוש בצופן גושים קלאסי (כגון AES בבלוקים של 128 ביט) עלול לייצר צוואר בקבוק, וכיצד צופן זרם פותר בעיה זו?
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> צופן גושים הוא כמו משאית משלוחים גדולה שיוצאת לדרך רק כשהיא מלאה לחלוטין (128 ביט) – אם יש לך רק חבילה קטנה אחת, עליך להמתין או למלא אותה בריפוד. צופן זרם הוא כמו צינור מים שזורם ללא הפסקה: כל טיפה (ביט או בית) מוצפנת מיידית ברגע שהיא נוצרת.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            1. <strong>צופן גושים (Block Cipher):</strong><br>
+                            מעבד נתונים ביחידות קבועות (בלוקים) של 64 או 128 סיביות (כגון DES, 3DES, AES). דורש מילוי וריפוד (Padding) כאשר ההודעה אינה כפולה של אורך הבלוק. מתאים לקבצים שלמים, מסדי נתונים ותעבורת רשת רגילה.<br>
+                            2. <strong>צופן זרם (Stream Cipher):</strong><br>
+                            מייצר זרם סיביות מפתח פסאודו-אקראי רציף (Keystream) ומבצע XOR סיבית-מול-סיבית עם הטקסט הגלוי:
+                            $$C_i = P_i \oplus K_i$$
+                            - <em>דוגמה קלאסית:</em> RC4.<br>
+                            - <em>יתרונות:</em> אפס השהיה, אין צורך בריפוד (Padding), מתאים לשידורי וידאו, שמע חי ותקשורת לווינית.<br>
+                            - <em>דרישה קריטית:</em> אסור לחזור על אותו זרם מפתחות פעמיים לעולם (שוב, אסון ה-Two-Time Pad).
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            ניתן להפוך צופן גושים לצופן זרם באמצעות מצבי פעולה כגון CFB או CTR, ובכך ליהנות מחוזק של צופן בלוקים תקני יחד עם היתרונות של צופן זרם.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: צופן גושים מצפין בלוקים שלמים ודורש ריפוד; צופן זרם מצפין סיבית-אחר-סיבית בזמן אמת ומספק השהיה אפסית.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 2.3.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 2.3.5: מהם זמני החיפוש הממצה לאורכי מפתחות שונים (32, 56, 128 סיביות), וכיצד טבלה 2.1 מסבירה את המעבר ההיסטורי מ-DES ל-AES?</span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> בעת תכנון DES בשנת 1977, גודל מפתח של 56 סיביות נחשב לבטוח למדי. אולם כעבור שני עשורים, התברר כי כוח המחשוב המודרני הופך מפתח זה לפגיע. נתחו את קצבי הסריקה של מפתחות והסבירו מדוע 128 סיביות מבטיחות חסינות מוחלטת.
+                        </div>
+                        <p>
+                            <strong>💡 רקע והסבר אינטואיטיבי:</strong> בכל פעם שמוסיפים סיבית אחת למפתח, מספר הצירופים מוכפל פי 2. לכן, הוספת 72 סיביות (המעבר מ-56 ל-128) אינה הופכת את הצופן ל"קצת יותר חזק", אלא חזק פי $4.7 \times 10^{21}$ &mdash; מספר בלתי נתפס שלעולם לא ייסרק בחיפוש ממצה.
+                        </p>
+                        <p>
+                            <strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                            ניתוח זמני פריצה בחיפוש ממצה (קצב סריקה של מיליארד $10^9$ בדיקות בשנייה):<br>
+                            1. <strong>32 סיביות ($2^{32} \approx 4.3 \times 10^9$ מפתחות):</strong> נסרק במלואו תוך <strong>4.3 שניות בלבד</strong>.<br>
+                            2. <strong>56 סיביות - DES ($2^{56} \approx 7.2 \times 10^{16}$ מפתחות):</strong> נסרק במלואו תוך כ-<strong>833 ימים</strong> במחשב בודד, או תוך <strong>שעות ספורות</strong> באמצעות מערך מחשוב מבוזר או שבבי ASIC ייעודיים (כגון ה-EFF DES Cracker משנת 1998 שפיצח תוך 56 שעות).<br>
+                            3. <strong>128 סיביות - AES ($2^{128} \approx 3.4 \times 10^{38}$ מפתחות):</strong> נסרק במלואו תוך מעל <strong>$10^{21}$ שנים</strong> &mdash; זמן העולה פי מיליארדים על גיל היקום כולו!<br>
+                            4. <strong>168 סיביות - 3DES ($2^{168} \approx 3.7 \times 10^{50}$ מפתחות):</strong> חסין לחלוטין מחיפוש ממצה, אך ננטש עקב איטיות תפעולית.
+                        </p>
+                        <p>
+                            <strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong>
+                            חולשת DES לא נבעה מפגם באלגוריתם עצמו (רשת פייסטל נותרה מודל מעולה), אלא אך ורק מרוחב המפתח הקצר (56 סיביות) שנבחר בשנות ה-70.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-teal-100/60 text-teal-900 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: המעבר מ-DES ל-AES נבע מקוצר המפתח של 56 סיביות מול התקדמות כוח המחשוב; 128 סיביות מבטיחות חסינות מוחלטת מחיפוש ממצה.
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-900 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות (4 מסיחים עם משוב מפורט והרחבה):</strong>
+                </div>
+
+                <!-- MCQ 2.3.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">כיצד מבוצע הפענוח ברשת פייסטל (כגון צופן DES)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! רשת פייסטל מתוכננת כך שהפענוח מריץ בדיוק את אותו אלגוריתם חומרה/תוכנה, כשההבדל היחיד הוא הזנת מפתחות הסבב בסדר הפוך (מ-K16 עד K1)!')" class="q-option-btn">
+                            <span>הפעלת אותו אלגוריתם בדיוק כפי שבוצע בהצפנה, כאשר מפתחות הסבב מוזנים בסדר הפוך ($K_{16} \dots K_1$).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: רשת פייסטל אינה דורשת פונקציה הופכית F^(-1) משום ש-L_i משוחזר ישירות בפעולת XOR!')" class="q-option-btn">
+                            <span>חישוב הפונקציה ההופכית $F^{-1}$ עבור כל סבב וסבב.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: החלפת חצאים אינה מספיקה; יש להריץ את כל הסבבים עם מפתחות הסבב בסדר הפוך.')" class="q-option-btn">
+                            <span>החלפה פשוטה בין החצי הימני לשמאלי ללא צורך בהפעלת מפתחות הסבב.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: רשת פייסטל היא צופן סימטרי ואינה משתמשת במפתח פרטי א-סימטרי.')" class="q-option-btn">
+                            <span>שימוש במפתח פרטי א-סימטרי המשחזר את הטקסט הגלוי בפעולה אחת.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 1</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> סימטריה מבנית ברשת פייסטל.</p>
+                            <p><strong>ניתוח מעמיק:</strong> היופי ברשת פייסטל הוא החיסכון בחומרה: אין צורך לבנות מעגל ייעודי לפענוח. אותו מעגל עצמו מבצע פענוח ברגע שהופכים את לוח הזמנים של המפתחות.</p>
+                            <p><strong>שורה תחתונה:</strong> פענוח בפייסטל = אותו אלגוריתם עם מפתחות בסדר הפוך.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.3.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע בתקן Triple-DES (3DES) מיושמת פעולת פענוח (Decrypt) בשלב האמצעי של מודל EDE ($C = E_{K_1}(D_{K_2}(E_{K_3}(P)))$)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! כאשר מגדירים K1 = K2 = K3, שלב הפענוח מבטל בדיוק את ההצפנה שקדמה לו (D_K(E_K(P)) = P), והשלב השלישי מצפין שוב, מה שמאפשר תאימות לאחור מושלמת למערכות DES יחיד!')" class="q-option-btn">
+                            <span>כדי לאפשר תאימות מלאה לאחור למערכות DES ישנות: אם קובעים $K_1 = K_2 = K_3$, מתקבלת הצפנת DES רגילה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שרשור שתי הצפנות אינו מבטל זו את זו אלא מעמיק את ההצפנה.')" class="q-option-btn">
+                            <span>משום שביצוע שתי פעולות הצפנה רצופות היה מבטל את ההצפנה ומחזיר טקסט גלוי.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: גודל המפתח ב-3DES הוא עדיין 168 סיביות (או 112 בשני מפתחות).')" class="q-option-btn">
+                            <span>כדי להקטין את גודל המפתח הכולל מ-168 סיביות ל-56 סיביות בלבד.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: בפייסטל פעולת ההצפנה והפענוח דורשות בדיוק אותו מספר מחזורי שעון.')" class="q-option-btn">
+                            <span>משום שפעולת פענוח מהירה פי שלושה מפעולת הצפנה בחומרת המחשב.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 2</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> תאימות לאחור (Backward Compatibility).</p>
+                            <p><strong>ניתוח מעמיק:</strong> $E_K(D_K(E_K(P))) = E_K(P)$. תכונה זו אפשרה ליצרני חומרה לייצר מכשירים חדשים שתומכים גם ב-3DES מאובטח וגם מדברים ישירות עם מסופי כספומט ישנים שהריצו DES רגיל.</p>
+                            <p><strong>שורה תחתונה:</strong> EDE נבחר אך ורק לצורך תאימות לאחור ל-DES בודד.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.3.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">באלגוריתם AES-128, מדוע מושמטת טרנספורמציית ה-MixColumns בסבב העשירי והאחרון של ההצפנה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! השמטת MixColumns בסבב האחרון מאפשרת למבנה הפענוח של AES להיראות סימטרי לחלוטין למבנה ההצפנה (Equal Structure for Decryption), מה שמייעל משמעותית את החומרה!')" class="q-option-btn">
+                            <span>כדי להפוך את מבנה הפענוח של האלגוריתם לסימטרי ומקביל למבנה ההצפנה, מה שמפשט ומייעל את מימוש החומרה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: MixColumns היא פעולה ליניארית מהירה ביותר ואינה גוזלת רוב מוחלט של זיכרון.')" class="q-option-btn">
+                            <span>משום ש-MixColumns גוזלת 90% מזיכרון ה-RAM ולא ניתן להריץ אותה פעמיים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פיזור מושג במלואו כבר בסבבים הראשונים של AES.')" class="q-option-btn">
+                            <span>משום ש-MixColumns מבטלת את הפיזור שהושג בסבבים הקודמים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AddRoundKey מתבצעת כרגיל גם בסבב העשירי.')" class="q-option-btn">
+                            <span>משום שבסבב העשירי אין שימוש במפתח סבב סודי (AddRoundKey).</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 3</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> סימטריה תכנונית בין הצפנה לפענוח ברשת SPN.</p>
+                            <p><strong>ניתוח מעמיק:</strong> בפענוח מפעילים את הפעולות ההופכיות: InvShiftRows, InvSubBytes, InvAddRoundKey, InvMixColumns. השמטת MixColumns בסבב האחרון מאפשרת לפענוח להתחיל ישירות ב-AddRoundKey ולאחר מכן באותו רצף פעולות.</p>
+                            <p><strong>שורה תחתונה:</strong> השמטת MixColumns בסבב 10 מייעלת את מבנה החומרה של הפענוח.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.3.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע צופן DES נפסל לשימוש מודרני והוחלף בתקן AES?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המבנה של רשת פייסטל מעולה ומאובטח; הבעיה הבלעדית הייתה אורך המפתח!')" class="q-option-btn">
+                            <span>משום שהתגלה כשל מתמטי יסודי במבנה רשת פייסטל המאפשר פיצוח ללא מפתח.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'מדויק! אורך המפתח של DES הוא 56 סיביות בלבד, מרחב קטן מדי שנסרק בתוך שעות בודדות באמצעות מחשוב מודרני (כגון ה-EFF DES Cracker)!')" class="q-option-btn">
+                            <span>משום שאורך המפתח שלו (56 סיביות בלבד) קצר מדי ופגיע לחלוטין לחיפוש ממצה (Brute Force) מודרני.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DES הוא צופן גושים מהיר מאוד בחומרה.')" class="q-option-btn">
+                            <span>משום ש-DES אינו מסוגל לעבוד על מחשבים בעלי מעבד 64 סיביות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DES ו-AES שניהם צפנים סימטריים מובהקים.')" class="q-option-btn">
+                            <span>משום ש-DES הוא צופן א-סימטרי הדורש תעודת PKI יקרה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 4</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> התיישנות אורך מפתח מול חוק מור וכוח מחשוב.</p>
+                            <p><strong>ניתוח מעמיק:</strong> 56 סיביות היו מספקות ב-1977. כיום, מרחב של $2^{56}$ נסרק בתוך זמן קצר. AES נבחר עם מפתח של 128, 192 או 256 סיביות כדי להבטיח עמידות לעשרות שנים קדימה.</p>
+                            <p><strong>שורה תחתונה:</strong> אורך המפתח של 56 סיביות הכריע את DES.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 2.3.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">איזה רכיב בצופן בלוקים מודרני מהווה את המקור הבלעדי לאי-ליניאריות (Non-linearity) ומגן מפני קריפטאנליזה ליניארית?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ShiftRows היא תמורה ליניארית המשנה מיקומי בתים בלבד.')" class="q-option-btn">
+                            <span>פעולת הזזת השורות (ShiftRows).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: MixColumns היא פעולת כפל מטריציוני ליניארי לצורכי פיזור.')" class="q-option-btn">
+                            <span>פעולת ערבוב העמודות (MixColumns).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'מדויק! תיבות ההחלפה (S-Boxes) בטרנספורמציית SubBytes הן הרכיב האי-ליניארי היחיד בצופן. ללא S-Boxes, כל הצופן היה הופך למערכת משוואות ליניארית שנפתרת בשניות!')" class="q-option-btn">
+                            <span>תיבות ההחלפה (S-Boxes בטרנספורמציית SubBytes), הממפות קלט לפלט בפונקציה אי-ליניארית מורכבת.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: AddRoundKey היא פעולת XOR ליניארית לחלוטין.')" class="q-option-btn">
+                            <span>פעולת חיבור מפתח הסבב (AddRoundKey).</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+                        <summary class="cursor-pointer font-bold text-teal-700 hover:text-teal-900 flex items-center justify-between">
+                            <span>📖 הרחבה והסבר מעמיק לשאלה 5</span>
+                            <span class="text-xs">▼</span>
+                        </summary>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+                            <p><strong>הרעיון המנחה:</strong> חשיבות האי-ליניאריות בקריפטוגרפיה.</p>
+                            <p><strong>ניתוח מעמיק:</strong> הרכבה של טרנספורמציות ליניאריות היא תמיד טרנספורמציה ליניארית יחידה. רק S-Boxes שוברות את הליניאריות ומונעות פתרון ישיר באמצעות אלגברה ליניארית.</p>
+                            <p><strong>שורה תחתונה:</strong> S-Boxes = הלב האי-ליניארי של צופן גושים.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>

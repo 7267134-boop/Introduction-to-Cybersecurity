@@ -1,0 +1,175 @@
+                        <!-- VISUAL AID 2.4b: ERROR PROPAGATION MATRIX ACROSS 4 MODES -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-rose-950 to-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rose-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 flex items-center justify-center text-xl font-bold">2.4ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-rose-400 tracking-wider uppercase">עזר חזותי 2.4ב • התפשטות שגיאות</span>
+                                        <h4 class="text-2xl font-black text-white">מטריצת התפשטות שגיאות (Error Propagation) בארבעת מצבי הפעולה</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-bold">
+                                    Transmission Fault Analysis
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                כאשר ביט בודד בטקסט המוצפן משתבש בערוץ השידור (Bit Flip בבלוק $C_1$), כל מצב פעולה מגיב בצורה שונה לחלוטין בעת הפענוח. התרשים הבא ממחיש את היקף ההרס ואת מנגנון ההתאוששות העצמית של כל מוד:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-err-row" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+                                        </linearGradient>
+                                        <filter id="f-ep" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- SCENARIO HEADER -->
+                                    <g transform="translate(30, 15)">
+                                        <rect width="860" height="42" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+                                        <text x="430" y="26" fill="#fecdd3" font-size="12" font-weight="bold" text-anchor="middle">⚡ תרחיש: שיבוש ביט בודד (1 Bit Flip) בערוץ השידור במהלך העברת הבלוק המוצפן הראשון $C_1$</text>
+                                    </g>
+
+                                    <!-- 4 HORIZONTAL ROWS: ONE FOR EACH MODE -->
+
+                                    <!-- ROW 1: ECB -->
+                                    <g transform="translate(30, 70)" filter="url(#f-ep)">
+                                        <rect width="860" height="75" rx="12" fill="url(#g-err-row)" stroke="#64748b" stroke-width="1.2"/>
+                                        
+                                        <!-- Mode Tag -->
+                                        <rect x="15" y="12" width="90" height="50" rx="8" fill="#1e293b" stroke="#ef4444"/>
+                                        <text x="60" y="32" fill="#f87171" font-size="12" font-weight="900" text-anchor="middle">ECB</text>
+                                        <text x="60" y="48" fill="#94a3b8" font-size="8" text-anchor="middle">מבודד לחלוטין</text>
+
+                                        <!-- Blocks status -->
+                                        <g transform="translate(130, 15)">
+                                            <!-- Block P1 -->
+                                            <rect width="170" height="45" rx="8" fill="#7f1d1d" stroke="#ef4444"/>
+                                            <text x="85" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₁</text>
+                                            <text x="85" y="34" fill="#fca5a5" font-size="8" text-anchor="middle">💥 נהרס לחלוטין (רעש שלם)</text>
+
+                                            <!-- Block P2 -->
+                                            <rect x="190" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="275" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₂</text>
+                                            <text x="275" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ תקין לחלוטין 100%</text>
+
+                                            <!-- Block P3 -->
+                                            <rect x="380" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="465" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₃ ואילך</text>
+                                            <text x="465" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ תקין לחלוטין 100%</text>
+                                        </g>
+
+                                        <!-- Summary tag -->
+                                        <text x="780" y="42" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">שגיאה מבודדת לבלוק בודד</text>
+                                    </g>
+
+                                    <!-- ROW 2: CBC -->
+                                    <g transform="translate(30, 155)" filter="url(#f-ep)">
+                                        <rect width="860" height="75" rx="12" fill="url(#g-err-row)" stroke="#10b981" stroke-width="1.5"/>
+                                        
+                                        <!-- Mode Tag -->
+                                        <rect x="15" y="12" width="90" height="50" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                        <text x="60" y="32" fill="#34d399" font-size="12" font-weight="900" text-anchor="middle">CBC</text>
+                                        <text x="60" y="48" fill="#a7f3d0" font-size="8" text-anchor="middle">התאוששות עצמית</text>
+
+                                        <!-- Blocks status -->
+                                        <g transform="translate(130, 15)">
+                                            <!-- Block P1 -->
+                                            <rect width="170" height="45" rx="8" fill="#7f1d1d" stroke="#ef4444"/>
+                                            <text x="85" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₁: $D_K(C_1) \oplus IV$</text>
+                                            <text x="85" y="34" fill="#fca5a5" font-size="8" text-anchor="middle">💥 נהרס לחלוטין (רעש שלם)</text>
+
+                                            <!-- Block P2 -->
+                                            <rect x="190" width="170" height="45" rx="8" fill="#451a03" stroke="#f59e0b"/>
+                                            <text x="275" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₂: $D_K(C_2) \oplus C_1$</text>
+                                            <text x="275" y="34" fill="#fcd34d" font-size="8" text-anchor="middle">⚠️ מתהפך בדיוק אותו ביט בודד!</text>
+
+                                            <!-- Block P3 -->
+                                            <rect x="380" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="465" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₃: $D_K(C_3) \oplus C_2$</text>
+                                            <text x="465" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ התאוששות מלאה (ללא שגיאה!)</text>
+                                        </g>
+
+                                        <!-- Summary tag -->
+                                        <text x="780" y="42" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">השפעה: בלוק 1 + ביט ב-2</text>
+                                    </g>
+
+                                    <!-- ROW 3: CFB -->
+                                    <g transform="translate(30, 240)" filter="url(#f-ep)">
+                                        <rect width="860" height="75" rx="12" fill="url(#g-err-row)" stroke="#06b6d4" stroke-width="1.2"/>
+                                        
+                                        <!-- Mode Tag -->
+                                        <rect x="15" y="12" width="90" height="50" rx="8" fill="#164e63" stroke="#06b6d4"/>
+                                        <text x="60" y="32" fill="#67e8f9" font-size="12" font-weight="900" text-anchor="middle">CFB</text>
+                                        <text x="60" y="48" fill="#a5f3fc" font-size="8" text-anchor="middle">גרירה באוגר הזזה</text>
+
+                                        <!-- Blocks status -->
+                                        <g transform="translate(130, 15)">
+                                            <!-- Block P1 -->
+                                            <rect width="170" height="45" rx="8" fill="#451a03" stroke="#f59e0b"/>
+                                            <text x="85" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">מקטע P₁</text>
+                                            <text x="85" y="34" fill="#fcd34d" font-size="8" text-anchor="middle">⚠️ מתהפך בדיוק אותו ביט בודד</text>
+
+                                            <!-- Next b/s segments -->
+                                            <rect x="190" width="170" height="45" rx="8" fill="#7f1d1d" stroke="#ef4444"/>
+                                            <text x="275" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">המשך $b/s$ מקטעים</text>
+                                            <text x="275" y="34" fill="#fca5a5" font-size="8" text-anchor="middle">💥 נהרסים עד לפליטת הביט הפגום</text>
+
+                                            <!-- Recovery -->
+                                            <rect x="380" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="465" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">לאחר $b/s$ סבבים</text>
+                                            <text x="465" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ האוגר מתנקה והסנכרון חוזר!</text>
+                                        </g>
+
+                                        <!-- Summary tag -->
+                                        <text x="780" y="42" fill="#67e8f9" font-size="9" font-weight="bold" text-anchor="middle">שגיאה נגררת לאורך b/s בתים</text>
+                                    </g>
+
+                                    <!-- ROW 4: CTR -->
+                                    <g transform="translate(30, 325)" filter="url(#f-ep)">
+                                        <rect width="860" height="75" rx="12" fill="url(#g-err-row)" stroke="#3b82f6" stroke-width="1.2"/>
+                                        
+                                        <!-- Mode Tag -->
+                                        <rect x="15" y="12" width="90" height="50" rx="8" fill="#1e3a8a" stroke="#3b82f6"/>
+                                        <text x="60" y="32" fill="#60a5fa" font-size="12" font-weight="900" text-anchor="middle">CTR</text>
+                                        <text x="60" y="48" fill="#bfdbfe" font-size="8" text-anchor="middle">אפס התפשטות</text>
+
+                                        <!-- Blocks status -->
+                                        <g transform="translate(130, 15)">
+                                            <!-- Block P1 -->
+                                            <rect width="170" height="45" rx="8" fill="#451a03" stroke="#f59e0b"/>
+                                            <text x="85" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₁</text>
+                                            <text x="85" y="34" fill="#fcd34d" font-size="8" text-anchor="middle">⚠️ מתהפך ביט בודד בדיוק</text>
+
+                                            <!-- Block P2 -->
+                                            <rect x="190" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="275" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₂</text>
+                                            <text x="275" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ תקין לחלוטין 100%</text>
+
+                                            <!-- Block P3 -->
+                                            <rect x="380" width="170" height="45" rx="8" fill="#064e3b" stroke="#10b981"/>
+                                            <text x="465" y="20" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">בלוק P₃ ואילך</text>
+                                            <text x="465" y="34" fill="#6ee7b7" font-size="8" text-anchor="middle">✓ תקין לחלוטין 100%</text>
+                                        </g>
+
+                                        <!-- Summary tag -->
+                                        <text x="780" y="42" fill="#60a5fa" font-size="9" font-weight="bold" text-anchor="middle">היפוך מקומי ללא התפשטות</text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-rose-950/70 border border-rose-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">⚠️</span>
+                                <div>
+                                    <strong class="text-rose-300 block text-sm mb-1">מלכודת מבחן קלאסית: מדוע ב-CBC השגיאה ב-$P_2$ היא של ביט בודד בלבד ולא הריסה שלמה?</strong>
+                                    <span class="text-slate-300">
+                                        <strong>הסבר מתמטי מדויק:</strong> בנוסחת הפענוח של CBC: $P_2 = D_K(C_2) \oplus C_1$. 
+                                        מאחר שהבלוק $C_2$ הגיע ללא שגיאה, הפלט של $D_K(C_2)$ תקין לחלוטין. ה-XOR מתבצע ישירות מול $C_1$ המשובש. פעולת ה-XOR אינה מפזרת שגיאות אלא פועלת ביט-מול-ביט, ולכן הביט המשובש ב-$C_1$ פשוט יהפוך את הביט המקביל ב-$P_2$. לעומת זאת, ב-$P_1 = D_K(C_1) \oplus IV$, $C_1$ הפגום הוזן <em>לתוך</em> מנוע הפענוח $D_K$, ואפקט המפולת של הצופן הרס את כל הבלוק $P_1$ לחלוטין! החל מ-$P_3 = D_K(C_3) \oplus C_2$, $C_1$ כבר אינו מעורב כלל, והפענוח תקין לחלוטין (התאוששות עצמית מלאה).
+                                    </span>
+                                </div>
+                            </div>
+                        </div>

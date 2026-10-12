@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-sources-container');
     if (!container) return;
 
@@ -79,12 +79,12 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[700px] flex flex-col">
+            <div class="bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/20 rounded-2xl shadow-sm border-2 border-emerald-200 text-slate-800 font-sans p-3.5 md:p-4 overflow-hidden relative min-h-0 h-[480px] flex flex-col">
                 <style>
                     .radar-container {
                         position: relative;
-                        width: 250px;
-                        height: 250px;
+                        width: 170px;
+                        height: 170px;
                         border-radius: 50%;
                         background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 50%, rgba(16, 185, 129, 0) 100%);
                         border: 2px solid rgba(16, 185, 129, 0.3);
@@ -95,8 +95,8 @@
                         position: absolute;
                         top: 50%;
                         left: 50%;
-                        width: 125px;
-                        height: 125px;
+                        width: 85px;
+                        height: 85px;
                         background: linear-gradient(45deg, rgba(16, 185, 129, 0.8) 0%, rgba(16, 185, 129, 0) 100%);
                         transform-origin: 0 0;
                         animation: sweep 4s infinite linear;
@@ -108,7 +108,7 @@
                         background-image: 
                             linear-gradient(rgba(16, 185, 129, 0.2) 1px, transparent 1px),
                             linear-gradient(90deg, rgba(16, 185, 129, 0.2) 1px, transparent 1px);
-                        background-size: 25px 25px;
+                        background-size: 20px 20px;
                         border-radius: 50%;
                     }
                     .radar-ring {
@@ -118,60 +118,60 @@
                         border: 1px solid rgba(16, 185, 129, 0.3);
                         border-radius: 50%;
                     }
-                    .radar-ring-1 { width: 80px; height: 80px; }
-                    .radar-ring-2 { width: 160px; height: 160px; }
+                    .radar-ring-1 { width: 55px; height: 55px; }
+                    .radar-ring-2 { width: 110px; height: 110px; }
                     
                     .threat-dot {
                         position: absolute;
-                        width: 10px; height: 10px;
+                        width: 8px; height: 8px;
                         background: #f43f5e;
                         border-radius: 50%;
                         transform: translate(-50%, -50%);
-                        box-shadow: 0 0 10px #f43f5e;
+                        box-shadow: 0 0 8px #f43f5e;
                         animation: pulse-dot 1s infinite;
                         cursor: pointer;
                         z-index: 10;
                     }
-                    .threat-dot.passive { background: #8b5cf6; box-shadow: 0 0 10px #8b5cf6; }
-                    .threat-dot.insider { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+                    .threat-dot.passive { background: #8b5cf6; box-shadow: 0 0 8px #8b5cf6; }
+                    .threat-dot.insider { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
                     
-                    @keyframes pulse-dot { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.5); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+                    @keyframes pulse-dot { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.4); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
                     
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .custom-scroll::-webkit-scrollbar { width: 6px; }
                     .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
                     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
                 </style>
 
                 <!-- Header -->
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                <div class="flex justify-between items-center mb-2.5 border-b border-slate-200 pb-2 shrink-0">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fas fa-satellite-dish text-emerald-500"></i> חדר בקרה: סיווג והתמודדות עם תוקפים
                     </h3>
-                    <div class="flex gap-4 items-center">
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-emerald-400 border border-emerald-500/30">
-                            <i class="fas fa-clock mr-2"></i> יום <span id="src-day">1</span> - <span id="src-hour">08:00</span>
+                    <div class="flex gap-2 items-center">
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-emerald-400 border border-emerald-500/30 text-xs">
+                            <i class="fas fa-clock mr-1"></i> יום <span id="src-day">1</span> - <span id="src-hour">08:00</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-amber-400 border border-amber-500/30">
-                            <i class="fas fa-dollar-sign mr-2"></i> תקציב: <span id="src-money">15,000</span>
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-amber-400 border border-amber-500/30 text-xs">
+                            <i class="fas fa-dollar-sign mr-1"></i> <span id="src-money">15,000</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-teal-400 border border-teal-500/30">
-                            <i class="fas fa-star mr-2"></i> מוניטין: <span id="src-rep">100</span>%
+                        <div class="bg-slate-100 px-2.5 py-1 rounded-lg font-mono text-teal-400 border border-teal-500/30 text-xs">
+                            <i class="fas fa-star mr-1"></i> <span id="src-rep">100</span>%
                         </div>
-                        <button id="src-btn-toggle" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg shadow-emerald-950/50">
-                            התחל משמרת <i class="fas fa-play ml-2"></i>
+                        <button id="src-btn-toggle" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1 rounded-lg font-bold text-xs transition-colors shadow-md">
+                            התחל משמרת <i class="fas fa-play ml-1"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
                     
                     <!-- Left: Radar & Detection -->
-                    <div class="lg:col-span-4 glass-panel rounded-xl p-5 flex flex-col items-center relative">
-                        <h4 class="font-bold text-white mb-4 w-full text-right border-b border-slate-700 pb-2"><i class="fas fa-radar text-emerald-400 ml-2"></i> רדאר איומים (IDS)</h4>
+                    <div class="lg:col-span-4 glass-panel rounded-xl p-3 flex flex-col items-center relative">
+                        <h4 class="font-bold text-slate-900 mb-1.5 w-full text-right border-b border-slate-200 pb-1 text-xs"><i class="fas fa-radar text-emerald-400 ml-1"></i> רדאר איומים (IDS)</h4>
                         
-                        <div class="radar-container my-4" id="src-radar">
+                        <div class="radar-container my-1.5" id="src-radar">
                             <div class="radar-grid"></div>
                             <div class="radar-ring radar-ring-1"></div>
                             <div class="radar-ring radar-ring-2"></div>
@@ -179,45 +179,44 @@
                             <!-- Threat dots injected here -->
                         </div>
                         
-                        <p class="text-xs text-slate-400 text-center px-4 mb-4">
-                            נקודות אדומות: חיצוני אקטיבי. נקודות סגולות: חיצוני פאסיבי. 
-                            נקודות כתומות: איום פנימי (Insider).
+                        <p class="text-[9px] text-slate-500 text-center px-2 mb-1.5 leading-tight">
+                            אדום: חיצוני אקטיבי. סגול: פאסיבי. כתום: פנימי (Insider).
                         </p>
                         
-                        <div class="w-full bg-slate-800 rounded-lg p-3 text-sm">
-                            <div class="flex justify-between mb-2">
-                                <span class="text-slate-400">יכולת זיהוי נוכחית:</span>
-                                <span class="text-emerald-400 font-bold" id="src-detection-power">רמה נמוכה</span>
+                        <div class="w-full bg-slate-100 rounded-lg p-2 text-xs">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-500 text-[10px]">יכולת זיהוי:</span>
+                                <span class="text-emerald-400 font-bold text-[10px]" id="src-detection-power">רמה נמוכה</span>
                             </div>
-                            <div class="text-[10px] text-slate-500">תקיפות פאסיביות כמעט ואינן נראות ברדאר ללא יכולות זיהוי מתקדמות. תקיפות פנימיות מתגלות רק על ידי בקרת גישה חכמה.</div>
+                            <div class="text-[9px] text-slate-500 leading-tight">תקיפות פאסיביות כמעט ואינן נראות ברדאר ללא זיהוי מתקדם.</div>
                         </div>
                     </div>
 
                     <!-- Middle: Defenses & Upgrades -->
-                    <div class="lg:col-span-4 glass-panel rounded-xl p-5 flex flex-col">
-                        <h4 class="font-bold text-white mb-4 border-b border-slate-700 pb-2"><i class="fas fa-shield-alt text-emerald-400 ml-2"></i> מערכי הגנה</h4>
-                        <div class="text-[10px] text-slate-400 mb-4">בחר את השכבות המתאימות כדי לחסום את 4 סוגי התקיפות: פנימי/חיצוני, אקטיבי/פאסיבי.</div>
+                    <div class="lg:col-span-4 glass-panel rounded-xl p-3 flex flex-col">
+                        <h4 class="font-bold text-slate-900 mb-1 border-b border-slate-200 pb-1 text-xs"><i class="fas fa-shield-alt text-emerald-400 ml-1"></i> מערכי הגנה</h4>
+                        <div class="text-[9px] text-slate-500 mb-2">בחר שכבות לחסימת 4 סוגי התקיפות: פנימי/חיצוני, אקטיבי/פאסיבי.</div>
                         
-                        <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-3" id="src-upgrades">
+                        <div class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-2" id="src-upgrades">
                             <!-- Injected by JS -->
                         </div>
                     </div>
 
                     <!-- Right: Active Incidents & Log -->
-                    <div class="lg:col-span-4 flex flex-col gap-4">
-                        <div class="glass-panel rounded-xl p-5 flex-1 flex flex-col min-h-0">
-                            <h4 class="font-bold text-rose-400 mb-2 border-b border-slate-700 pb-2"><i class="fas fa-exclamation-triangle ml-2"></i> אירועים פעילים</h4>
-                            <div id="src-incidents" class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-2">
-                                <div class="text-center text-slate-500 text-sm mt-4 italic">אין תקיפות גלויות כרגע.</div>
+                    <div class="lg:col-span-4 flex flex-col gap-2.5">
+                        <div class="glass-panel rounded-xl p-3 flex-1 flex flex-col min-h-0">
+                            <h4 class="font-bold text-rose-400 mb-1 border-b border-slate-200 pb-1 text-xs"><i class="fas fa-exclamation-triangle ml-1"></i> אירועים פעילים</h4>
+                            <div id="src-incidents" class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-1.5">
+                                <div class="text-center text-slate-500 text-xs mt-3 italic">אין תקיפות גלויות כרגע.</div>
                             </div>
                         </div>
                         
-                        <div class="bg-black rounded-xl border border-slate-700 p-4 h-48 flex flex-col font-mono text-[10px]">
-                            <div class="text-slate-500 mb-2 border-b border-slate-800 pb-1 flex justify-between">
+                        <div class="bg-black rounded-xl border border-slate-700 p-2.5 h-24 flex flex-col font-mono text-[10px]">
+                            <div class="text-slate-500 mb-1 border-b border-slate-800 pb-0.5 flex justify-between text-[9px]">
                                 <span>SOC Console /var/log</span>
                                 <i class="fas fa-terminal"></i>
                             </div>
-                            <div id="src-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-1 custom-scroll"></div>
+                            <div id="src-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-0.5 custom-scroll text-[10px]"></div>
                         </div>
                     </div>
 
@@ -226,13 +225,13 @@
             
             <!-- Modal for Threat Details -->
             <div id="src-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-                <div class="bg-slate-800 border border-slate-600 rounded-xl p-6 max-w-md w-full shadow-2xl transform scale-95 transition-transform duration-300" id="src-modal-content">
-                    <h3 class="text-xl font-bold text-white mb-2" id="src-modal-title">כותרת איום</h3>
+                <div class="bg-slate-100 border border-slate-600 rounded-xl p-6 max-w-md w-full shadow-2xl transform scale-95 transition-transform duration-300" id="src-modal-content">
+                    <h3 class="text-xl font-bold text-slate-900 mb-2" id="src-modal-title">כותרת איום</h3>
                     <div class="inline-block px-2 py-1 rounded text-[10px] font-bold mb-4" id="src-modal-badge">סוג איום</div>
-                    <p class="text-slate-300 text-sm mb-6 leading-relaxed" id="src-modal-desc">תיאור.</p>
+                    <p class="text-slate-600 text-sm mb-6 leading-relaxed" id="src-modal-desc">תיאור.</p>
                     
                     <div class="bg-slate-900 rounded p-4 mb-6 text-sm border border-slate-700">
-                        <div class="text-slate-400 mb-1">הגנה נדרשת:</div>
+                        <div class="text-slate-500 mb-1">הגנה נדרשת:</div>
                         <div class="font-bold text-emerald-400" id="src-modal-defense"><i class="fas fa-shield-alt ml-2"></i>שם ההגנה</div>
                     </div>
                     
@@ -273,21 +272,21 @@
             const canAfford = state.budget >= cost;
             const isMaxed = level >= 3;
             
-            const btnClass = isMaxed ? 'bg-slate-800 border-emerald-500/50 opacity-80' :
-                             canAfford ? 'bg-slate-800 border-slate-600 hover:border-emerald-400 cursor-pointer' :
-                             'bg-slate-800 border-rose-900/50 opacity-60';
+            const btnClass = isMaxed ? 'bg-slate-100 border-emerald-500/50 opacity-80' :
+                             canAfford ? 'bg-slate-100 border-slate-600 hover:border-emerald-400 cursor-pointer' :
+                             'bg-slate-100 border-rose-900/50 opacity-60';
 
             const el = document.createElement('div');
             el.className = `p-3 rounded-xl border transition-all ${btnClass}`;
             el.innerHTML = `
                 <div class="flex justify-between items-start">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded bg-slate-900 flex items-center justify-center text-slate-300 border border-slate-700">
+                        <div class="w-10 h-10 rounded bg-slate-900 flex items-center justify-center text-slate-600 border border-slate-700">
                             <i class="fas ${upg.icon}"></i>
                         </div>
                         <div>
-                            <div class="font-bold text-sm text-white">${upg.name} <span class="text-xs text-emerald-400 ml-1">רמה ${level}</span></div>
-                            <div class="text-[10px] text-slate-400 leading-tight mt-1 max-w-[200px]">${upg.desc}</div>
+                            <div class="font-bold text-sm text-slate-900">${upg.name} <span class="text-xs text-emerald-400 ml-1">רמה ${level}</span></div>
+                            <div class="text-[10px] text-slate-500 leading-tight mt-1 max-w-[200px]">${upg.desc}</div>
                         </div>
                     </div>
                     <div class="text-left flex flex-col justify-center h-full">
@@ -495,7 +494,7 @@
 
         visibleThreats.forEach(t => {
             const el = document.createElement('div');
-            el.className = 'bg-slate-800/80 border border-slate-600 rounded p-2 flex items-center justify-between text-xs cursor-pointer hover:bg-slate-700';
+            el.className = 'bg-slate-100/80 border border-slate-600 rounded p-2 flex items-center justify-between text-xs cursor-pointer hover:bg-slate-700';
             
             let color = 'text-rose-500';
             if (t.actor.type.includes('passive')) color = 'text-purple-500';
@@ -505,8 +504,8 @@
                 <div class="flex items-center gap-2">
                     <i class="fas ${t.actor.type.includes('passive') ? 'fa-eye' : 'fa-biohazard'} ${color}"></i>
                     <div>
-                        <div class="font-bold text-white">${t.actor.name}</div>
-                        <div class="text-[10px] text-slate-400">${getTypeLabel(t.actor.type)}</div>
+                        <div class="font-bold text-slate-900">${t.actor.name}</div>
+                        <div class="text-[10px] text-slate-500">${getTypeLabel(t.actor.type)}</div>
                     </div>
                 </div>
                 <div class="w-16 h-2 bg-slate-900 rounded-full overflow-hidden">
@@ -555,7 +554,7 @@
         const d = new Date();
         const timeStr = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
         
-        let color = 'text-slate-300';
+        let color = 'text-slate-600';
         if (type === 'error') color = 'text-rose-500 font-bold';
         if (type === 'success') color = 'text-emerald-400';
         if (type === 'warn') color = 'text-amber-400';

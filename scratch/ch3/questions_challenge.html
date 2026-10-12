@@ -1,0 +1,255 @@
+﻿<!-- REPO 2: questions-tab-challenge-response (3.3 אתגר-תגובה ו-OTP) -->
+        <div id="questions-tab-challenge-response">
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> יחידה זו עוסקת במניעת שידור חוזר, מנגנוני אתגר-מענה, ושרשרת הגיבוב החד-כיוונית של למפורט ($P_0 = f^n(p)$).
+                </div>
+
+                <!-- Q 3.3.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.3.1: מהו עקרון הפעולה המדויק של שרשרת למפורט (Lamport / S/KEY), ומדוע תוקף המיירט את הסיסמה הנוכחית אינו יכול לנחש את הסיסמה הבאה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד ניתן לאפשר התחברויות מרובות ומאובטחות מעל ערוץ רשת חשוף להאזנה, מבלי שלשרת וללקוח יהיה שעון מסונכרן ומבלי לחשוף את הסיסמה המקורית?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> שרשרת למפורט פועלת כמו פקעת חוטים שנפרמת בכיוון ההפוך ליצירתה: קל מאוד להתקדם בכיוון הפונקציה החד-כיוונית, אך בלתי אפשרי לחזור צעד אחד לאחור.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> המשתמש בוחר סיסמה $p$ ומספר איטרציות $n$. השרת שומר אך ורק את התוצאה הסופית: $P_0 = f^n(p)$. בהתחברות 1 המשתמש שולח $P_1 = f^{n-1}(p)$, והשרת בודק $f(P_1) = P_0$. אם שווה, המשתמש מאומת והשרת מעדכן את הרשומה ל-$P_1$. בהתחברות 2 המשתמש שולח $P_2 = f^{n-2}(p)$ והשרת בודק $f(P_2) = P_1$. חוסן השיטה נובע מכך שקל לחשב $P_{i-1}$ מתוך $P_i$ (הפעלת $f$), אך בלתי אפשרי לחשב את $P_{i+1}$ מתוך $P_i$ ללא ידיעת $p$ המקורי, כיוון ש-$f$ היא פונקציה חד-כיוונית בלתי הפיכה!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> לאחר $n$ התחברויות השרשרת מסתיימת, והמשתמש נדרש להגדיר סיסמה חדשה $p'$ ומספר $n'$ חדש מול השרת בערוץ מאובטח.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> שרשרת למפורט נעה בכיוון ההפוך לכיוון החישוב, ומנצלת את חד-כיווניות הפונקציה להשגת חסינות מלאה מ-Replay.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.3.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.3.2: מה ההבדל בין שיטת הגרעין האקראי המסונכרן לבין רכיב חומרה מסונכרן זמנים (אוניברסיטת בן-גוריון)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> אילו יתרונות וחסרונות קיימים בין שיטה הדורשת חילופי הודעות אתגר-מענה לבין שיטה שבה הטוקן מייצר קוד באופן עצמאי?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> בשיטת האתגר, המשתמש פסיבי וממתין לפקודת השרת. בשיטת סנכרון הזמנים, הזמן עצמו מהווה את האתגר המשותף.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> בשיטת הגרעין האקראי, השרת והלקוח מחזיקים ב-Seed משותף. השרת שולח אתגר $n$, והמשתמש מחשב את המספר ה-$n$-י בסדרה הפסאודו-אקראית. חסרונה: מחייבת שני שלבי תקשורת (השרת שולח $n$, המשתמש מחזיר תשובה). לעומת זאת, ברכיב החומרה המסונכרן זמנים (שפותח באב"ג), הרכיב והשרת מריצים אותו אלגוריתם ומחליפים מספר רנדומלי מדי דקה. יתרונה: המשתמש מזין ישירות את המספר המוצג ברכיב ללא צורך בהמתנה לשליחת אתגר מהשרת.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> ברכיב מבוסס זמן, סחיפת שעון (Clock Drift) עלולה לגרום לאי-התאמה אם השעון ברכיב מפגר או מקדים את שרת האימות.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> רכיב מבוסס זמן חוסך שלב תקשורת באתגר, אך תלוי בסנכרון שעונים אמין.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.3.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.3.3: כיצד מוגדר פרוטוקול קרברוס (Kerberos) בהקשר של אימות מול שרת מרוחק במערכות הפעלה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר תחנת עבודה בסביבת רשת ארגונית (כגון Windows NT) נדרשת לאמת משתמש מול מגוון שרתים מרוחקים, מדוע אין לשלוח את סיסמת המשתמש לכל שרת בנפרד?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במקום לחלק את מפתח הבית לכל נותן שירות, פונים לבורר מרכזי מוסמך שמנפיק שובר כניסה חד-פעמי ומוצפן.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> שיטות הזיהוי הנפוצות מול שרת מרוחק מבוססות על גזירת מפתח הצפנה מסיסמת המשתמש. השיטה הידועה ביותר (המשמשת גם ב-Windows-NT) היא פרוטוקול קרברוס. קרברוס מבוסס על שרת אימות מרכזי אמין (KDC) המנפיק כרטיסים מוצפנים (Tickets) עבור שירותים שונים ברשת, כך שסיסמת המשתמש אינה משודרת ברשת ואינה נחשפת לשרתי היעד.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> קרברוס דורש סנכרון זמנים הדוק בין כלל המחשבים ברשת כדי למנוע שידור חוזר של כרטיסים ישנים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> קרברוס מהווה את עמוד השדרה של אימות רשת מרכזי ומבוסס כרטיסי שירות מוצפנים.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.3.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.3.4: מה ההבדל המהותי בין אימות חד-כיווני לאימות הדדי (Mutual Authentication)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> המשתמש מוכיח את זהותו לשרת. אך כיצד המשתמש יודע שהשרת שאליו הוא מחובר אינו שרת מתחזה של תוקף?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> בדיוק כפי שהשוטר מבקש תעודת זהות מאזרח, גם האזרח זכאי לראות תעודת שוטר לפני שהוא מוסר מידע סודי.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> באימות חד-כיווני, רק הלקוח מוכיח את זהותו לשרת. במצב זה, תוקף יכול להקים שרת מתחזה (Rogue Server / Phishing) וללכוד את נתוני הלקוח. באימות הדדי (Mutual Authentication), מבוצע פרוטוקול דו-כיווני: הלקוח מוכיח את זהותו לשרת, והשרת מוכיח במקביל את זהותו ללקוח באמצעות מענה לאתגר קריפטוגרפי.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אימות חד-כיווני משאיר את הלקוח חשוף לחלוטין למתקפות MitM והתחזות לשרת.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> אימות הדדי הוא תנאי הכרחי להגנה מפני שרתים מתחזים ברשת פתוחה.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.3.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.3.5: מה היתרון של שימוש בסיסמאות חד-פעמיות (OTP) על פני סיסמאות קבועות מורכבות?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> גם אם משתמש יבחר סיסמה קבועה מורכבת בת 30 תווים, האם היא תגן עליו אם תוקף מקליט את התעבורה ברשת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> כרטיס נסיעה באוטובוס שנוקב כבר אינו תקף לנסיעה הבאה. גם אם גנב ירים את הכרטיס המשומש מהרצפה, הוא חסר ערך.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> סיסמה קבועה, מורכבת ככל שתהיה, שומרת על ערך זהה בכל שידור. ברגע שהוקלטה ברשת או נחשפה ע"י סוס טרויאני, התוקף יכול להשתמש בה שוב ושוב. לעומת זאת, ב-OTP תוקף הסיסמה מוגבל לשימוש בודד בלבד (או לדקה בודדת). גם אם התוקף מיירט את הסיסמה במלואה, היא פוקעת מיידית ואינה מעניקה שום גישה עתידית.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> OTP מגן משידור חוזר עתידי, אך אינו מגן מפני חטיפת השיחה בזמן אמת (Session Hijacking) לאחר שהאימות הסתיים.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> OTP מבטל כליל את ערך היירוט של הסיסמה עבור התקפות שידור חוזר עתידיות.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List (5 MCQs, strictly 4 options each) -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-950 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם במנגנוני אתגר-מענה ושרשרת למפורט. לכל שאלה 4 מסיחים מנומקים.
+                </div>
+
+                <!-- MCQ 3.3.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">בשרשרת הגיבוב של למפורט, השרת מאחסן $P_0 = f^n(p)$. מה שולח המשתמש בהתחברות הראשונה וכיצד השרת מאמת אותו?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המשתמש אינו שולח את p המקורי, שכן חשיפת p תאפשר לתוקף לחשב את כל הסיסמאות הבאות בשרשרת!')" class="q-option-btn">
+                            <span>המשתמש שולח את $p$ המקורי, והשרת מפעיל עליו את $f$ בדיוק $n$ פעמים כדי להשוות ל-$P_0$</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! המשתמש שולח את P_1 = f^{n-1}(p). השרת מפעיל את הפונקציה החד-כיוונית פעם אחת f(P_1) ומשווה ל-P_0. אם שווה, מאמת ומעדכן את הרשומה ל-P_1.')" class="q-option-btn">
+                            <span>המשתמש שולח את $P_1 = f^{n-1}(p)$, והשרת בודק האם $f(P_1) = P_0$ ומעדכן את הרשומה שלו ל-$P_1$</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: P_0 כבר שמור בשרת. שליחת P_0 חוזרת היא התקפת שידור חוזר שתסגיר את המערכת.')" class="q-option-btn">
+                            <span>המשתמש שולח את $P_0$, והשרת מפעיל את הפונקציה ההופכית $f^{-1}(P_0)$</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: f(p) היא הסיסמה האחרונה בשרשרת (P_{n-1}) ולא הראשונה.')" class="q-option-btn">
+                            <span>המשתמש שולח את $f(p)$, והשרת מכפיל אותו ב-$n$</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> שרשרת למפורט נעה אחורנית: מ-$P_1 = f^{n-1}(p)$ ועד $P_{n-1} = f(p)$.</p>
+                            <p><strong>ניתוח מעמיק:</strong> בדיקת השרת דורשת הפעלה בודדת של $f$: $f(P_1) = P_0$.</p>
+                            <p><strong>שורה תחתונה:</strong> בכניסה 1 נשלח $P_1$ ונבדק $f(P_1) = P_0$.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.3.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע תוקף שמיירט ברשת את הסיסמה $P_i$ בשרשרת למפורט אינו מסוגל להתחבר בעזרתה בהתחברות הבאה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המשתמש אינו צריך מפתח א-סימטרי לכל צעד. החוזק נשען על חד-כיווניות הפונקציה f.')" class="q-option-btn">
+                            <span>משום שהמשתמש מצפין את השרשרת באמצעות מפתח RSA פרטי המשתנה בכל דקה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! בהתחברות הבאה נדרשת הסיסמה P_{i+1} כך ש-f(P_{i+1}) = P_i. מכיוון ש-f היא פונקציה חד-כיוונית, בלתי אפשרי לחשב מקור מתוך תמונה מבלי לדעת את p.')" class="q-option-btn">
+                            <span>משום שבהתחברות הבאה נדרש לשלוח את $P_{i+1}$, ובלתי אפשרי לחשב את $P_{i+1}$ מתוך $P_i$ כיוון ש-$f$ היא חד-כיוונית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: השרת אינו מוחק את חשבון המשתמש, אלא מעדכן את ערך האימות לערך החדש שהתקבל.')" class="q-option-btn">
+                            <span>משום שהשרת נועל אוטומטית את החשבון מיד לאחר קבלת $P_i$</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוקף המשתמש ב-P_i ייכשל כי השרת כבר מחזיק ב-P_i ודורש קלט ש-f שלו שווה ל-P_i.')" class="q-option-btn">
+                            <span>משום שהתוקף אינו יודע את כתובת ה-IP של השרת המרכזי</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> פונקציה חד-כיוונית מאפשרת חישוב קל בכיוון אחד ($P_i \to P_{i-1}$) אך בלתי אפשרי בכיוון ההפוך ($P_i \to P_{i+1}$).</p>
+                            <p><strong>ניתוח מעמיק:</strong> השרת מצפה לאיבר הקודם בשרשרת שטרם נחשף ברשת.</p>
+                            <p><strong>שורה תחתונה:</strong> $P_{i+1}$ מוגן ע"י חד-כיווניות של $f$.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.3.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">כיצד פועלת שיטת אתגר-מענה המבוססת על גרעין אקראי מסונכרן (Synchronized Seed)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! למערכת ולמשתמש יש אותו גרעין. המחשב שולח מספר שלם n כאתגר, והמשתמש מחשב ומחזיר את המספר ה-n-י בסדרה.')" class="q-option-btn">
+                            <span>המחשב שולח מספר שלם $n$ כאתגר, והמשתמש מחשב ומחזיר את המספר ה-$n$-י בסדרה שנוצרה מהגרעין המשותף</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המשתמש אינו שולח את הגרעין (Seed) ברשת! שליחת הגרעין תחשוף את כל הסדרה לתוקף.')" class="q-option-btn">
+                            <span>המשתמש שולח את הגרעין הסודי $n$ פעמים ברשת והשרת משווה אותו לקובץ ה-shadow</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שיטה זו אינה דורשת כרטיס חכם עם סריקת רשתית, אלא מחולל פסאודו-אקראי תוכנתי או חומרתי.')" class="q-option-btn">
+                            <span>השרת סורק את קשתית העין של המשתמש וממיר אותה לגרעין מתמטי</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: חישוב n פקטוריאל אינו קשור למחולל מספרים פסאודו-אקראיים.')" class="q-option-btn">
+                            <span>השרת מחשב $n!$ ובודק האם המשתמש הצליח לפתור בעיית שלמות בסיבוכיות NP</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> מחולל פסאודו-אקראי זהה עם אותו Seed מפיק בדיוק את אותה סדרת מספרים בשני הצדדים.</p>
+                            <p><strong>ניתוח מעמיק:</strong> האתגר $n$ מגדיר איזה איבר לחשוף, ומכיוון ש-$n$ משתנה, התשובה לעולם אינה חוזרת על עצמה.</p>
+                            <p><strong>שורה תחתונה:</strong> השרת שולח אינדקס $n$, הלקוח מחזיר את האיבר ה-$n$.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.3.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מה מאפיין את רכיב החומרה שפותח באוניברסיטת בן-גוריון לייצור סיסמאות חד-פעמיות?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הרכיב אינו שומר את כל הסיסמאות בטבלה סטטית, אלא מחשב אותן דינמית.')" class="q-option-btn">
+                            <span>הרכיב מכיל טבלה סטטית של מיליון סיסמאות המודפסות מראש</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הרכיב אינו מחייב חיבור קווי או תקשורת לוויינית, אלא מבוסס שעון פנימי עצמאי.')" class="q-option-btn">
+                            <span>הרכיב מתחבר בלוויין לשרת הראשי בכל עשר שניות כדי לקבל את הסיסמה העדכנית</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! הרכיב והמחשב מריצים את אותו אלגוריתם מתמטי ומחליפים מספרים רנדומליים בכל דקה, כך שקיים ביניהם סנכרון זמנים מושלם ללא צורך בהעברת אתגר מוקדם.')" class="q-option-btn">
+                            <span>הרכיב והשרת מריצים אלגוריתם זהה ומחליפים מספרים רנדומליים בכל דקה, בסנכרון זמנים מלא</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הרכיב אינו דורש הזנת מלח בן 12 ביט ע\"י המשתמש בכל כניסה.')" class="q-option-btn">
+                            <span>הרכיב דורש מהמשתמש להזין מלח (Salt) ידני של 12 ביטים לפני כל התחברות</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> סנכרון זמן מובנה מבטל את הצורך בשליחת אתגר מהשרת ומאפשר אימות בצעד אחד.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כפי שמובא במדריך הלמידה, רכיב זה מחליף מפתחות רנדומליים מדי דקה בסנכרון מלא עם השרת.</p>
+                            <p><strong>שורה תחתונה:</strong> סנכרון זמנים והחלפת מפתח רנדומלי מדי דקה.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.3.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">על פי חומר הלימוד, מהו פרוטוקול קרברוס (Kerberos) ומה תפקידו המרכזי?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קרברוס אינו מנגנון דחיסת נתונים, אלא פרוטוקול אבטחה ואימות זהות.')" class="q-option-btn">
+                            <span>פרוטוקול לדחיסת קובצי סיסמאות בלינוקס באמצעות אלגוריתם הופמן</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! קרברוס הוא הפרוטוקול הידוע והנפוץ ביותר לאימות משתמש מול שרת מרוחק ברשת (המשמש גם ב-Windows-NT), המבוסס על גזירת מפתח קריפטוגרפי מסיסמת המשתמש.')" class="q-option-btn">
+                            <span>שיטת הזיהוי הידועה ביותר מול שרת מרוחק (המשמשת גם ב-Windows-NT), המבוססת על הצפנה וגזירת מפתח מסיסמת המשתמש</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קרברוס אינו מנגנון ביומטרי לסריקת טביעות אצבע.')" class="q-option-btn">
+                            <span>מערכת ביומטרית ממשלתית לסריקת תווי פנים המנוהלת ע\"י משרד הפנים</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קרברוס אינו מודל לחלוקת תפקידי רשת כמו Bell-LaPadula.')" class="q-option-btn">
+                            <span>אלגוריתם פנימי של פילטר בלום למחיקת סיסמאות מה-RAM</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> אימות רשת מרוחק ללא העברת סיסמאות גלויות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> קרברוס מאפשר אימות זהות מול שרת מרוחק בסביבות ארגוניות ע\"י שרת מרכזי אמין.</p>
+                            <p><strong>שורה תחתונה:</strong> אימות מול שרת מרוחק ב-Windows-NT מבוסס קרברוס.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>

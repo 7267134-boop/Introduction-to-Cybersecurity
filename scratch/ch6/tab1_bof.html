@@ -1,0 +1,355 @@
+            <!-- TAB 1: Buffer Overflow -->
+            <section id="tab-bof" class="tab-content active animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-600 mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 py-1 px-3 rounded-full">פרק 6 • יחידה 6.1</span>
+                            <span>אם כל הפגיעויות בעולם התוכנה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">גלישת חוצץ במחסנית (Stack Buffer Overflow) ומנגנוני הגנה</h2>
+                        <p class="text-slate-500 text-lg">אנטומיית מסגרת המחסנית (Stack Frame), מנגנון דריסת כתובת החזרה (Return Address), הזרקת Shellcode, חולשת Off-by-One ושילוש ההגנות המערכתיות.</p>
+                    </header>
+
+                    <!-- Mandatory Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 border-2 border-emerald-500/50 p-6 rounded-2xl mb-8 shadow-xl text-white relative overflow-hidden">
+                        <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl">🧠</div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-200">
+                                מודל מנטלי ועיקרון מנחה: זיכרון ללא גבולות וציות עיוור של המעבד
+                            </h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-4">
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                                <span class="font-bold text-emerald-300 block mb-1">💡 האנלוגיה המוחשית</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    דמיינו כוס מים שנמזגת ללא הפסקה: המים אינם נעלמים אלא גולשים על השולחן ומציפים את המסמכים החשובים שלצדה. בשפות ללא ניהול זיכרון (C/C++), קלט עודף ממשיך לזרום בכתובות הזיכרון ודורס את מצפני הניווט של המעבד!
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                                <span class="font-bold text-teal-300 block mb-1">⚖️ חוק הברזל הפדגוגי</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    המחסנית גדלה מכתובות גבוהות לנמוכות, אך פעולות כתיבת מחרוזת מתבצעות מכתובות נמוכות לגבוהות! ניגוד כיוונים מובנה זה מנתב קלט עודף ישירות לעבר כתובת החזרה של הפונקציה.
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                                <span class="font-bold text-amber-300 block mb-1">🛡️ שילוש ההגנות</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    בלימת גלישת מחסנית מחייבת הגנה רב-שכבתית: זיהוי דריסה לפני חזרה (Canary), חסימת הרצת קוד במחסנית (DEP/NX), פיזור כתובות אקראי (ASLR) ודפי הגנה מבודדים (Guard Pages).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Continuous Story Narrative: How we got here from Chapter 5 -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-base">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>1.</span> הסיפור הגדול: כיצד הגענו לכאן ממערכות ההפעלה?
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">המעבר מבידוד תהליכים אל הסדקים הלוגיים הפנימיים בקוד התוכנה</p>
+                        </div>
+
+                        <p>
+                            בפרק 5 למדנו כיצד מערכת ההפעלה משקיעה מאמצים כבירים כדי להגן על המערכת מפני תהליכים עוינים. ראינו כיצד מנגנון הזיכרון הווירטואלי מעניק לכל תהליך מרחב כתובות מבודד משלו, כיצד טבעות ההגנה של המעבד מפרידות בין מצב משתמש (Ring 3) למצב ליבה (Ring 0), וכיצד מנגנוני בקרת גישה (כמו DACL בווינדוס והרשאות קבצים בלינוקס) מונעים מתהליך זר לחטט בזיכרון שכנו. לכאורה, נוצר הרושם שמערכת ההפעלה היא מבצר בלתי חדיר שבו כל תהליך שמור בתאו.
+                        </p>
+                        <p>
+                            <strong>אך כאן בדיוק מתחיל הסיפור המרתק של פרק 6: מה קורה כאשר המבצר מוגן לחלוטין מבחוץ, אך החיילים שבתוכו מבצעים שגיאות פטאליות?</strong>
+                            כאשר מתכנתים כותבים תוכניות בשפות כמו C ו-C++ – שפות שנבנו במקור כדי להשיג מהירות ביצוע מרבית וגישה ישירה לחומרה – הן אינן כוללות מנגנון בדיקה אוטומטי של גבולות מערכים וללא איסוף זבל (Garbage Collection). התוכנית רצה בדיוק כפי שהיא קומפלה, והמעבד מבצע כל הוראה בציות עיוור. אם התוכנית אינה מוודאת בעצמה שגודל הקלט תואם את גודל המקום שהוקצה לו בזיכרון, הקלט העודף "יישפך" מעבר לגבולות החוצץ וידרוס נתונים שכנים.
+                        </p>
+                        <p>
+                            הסכנה המרכזית אינה סתם קריסה אקראית של התוכנית. תוקף מתוחכם אינו מסתפק בגרימת קריסה; הוא מבין לעומק את המבנה הפנימי של המחסנית ומעצב את הקלט העודף בדיוק מתמטי כך שהוא לא רק ישפוך נתונים, אלא ישתלט על זרימת הבקרה של המעבד (Control Flow Hijacking) ויאלץ אותו לבצע קוד זדוני עם מלוא ההרשאות של התהליך הנפגע.
+                        </p>
+
+                        <!-- Concept Section 2: Anatomy of Stack Frame -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>2.</span> אנטומיה של מסגרת מחסנית (Stack Frame) וניגוד הכיוונים המובנה
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">מדוע מבנה הקריאה לפונקציות ב-x86 הופך את המחסנית לפגיעה במיוחד?</p>
+                        </div>
+
+                        <p>
+                            כדי להבין כיצד התוקף משתלט על המעבד, עלינו לצלול תחילה אל המבנה הפנימי של קריאה לפונקציה בשפת C. בכל פעם שפונקציה נקראת, מוקצה עבורה אזור זיכרון זמני במחסנית המכונה <strong>מסגרת מחסנית (Stack Frame)</strong>. מסגרת זו מאחסנת את הארגומנטים שהועברו לפונקציה, את כתובת החזרה שממנה יש להמשיך לאחר סיום הפונקציה, את מצביע המסגרת הישן (Saved EBP), ואת המשתנים המקומיים והחוצצים שהוקצו בתוך הפונקציה.
+                        </p>
+                        <p>
+                            כאן טמון הפרדוקס ההנדסי הגדול של ארכיטקטורת x86 – <strong>ניגוד כיוונים מובנה שמזין את הפגיעות:</strong>
+                        </p>
+                        <ul class="list-disc list-inside space-y-2 pr-2 text-slate-700">
+                            <li><strong>צמיחת המחסנית:</strong> המחסנית של התהליך גדלה כלפי מטה – מכתובות זיכרון גבוהות (High Memory) לעבר כתובות זיכרון נמוכות (Low Memory). כאשר מוקצה חוצץ מקומי, הוא ממוקם בכתובת נמוכה יותר מכתובת החזרה שנשמרה קודם לכן.</li>
+                            <li><strong>כיוון כתיבת נתונים:</strong> לעומת זאת, כאשר פונקציית מחרוזת מעתיקה תווים לתוך החוצץ (Buffer), היא כותבת אותם תמיד מכתובות נמוכות לעבר כתובות גבוהות!</li>
+                        </ul>
+                        <p>
+                            תוצאת ניגוד זה היא בלתי נמנעת: אם כמות הנתונים המוזנת גדולה מנפח החוצץ, הבתים העודפים אינם נשפכים לכיוון הריק של המחסנית, אלא זורמים בדיוק במעלה המחסנית – היישר לעבר ה-Saved EBP ומיד לאחריו לעבר <strong>כתובת החזרה (Return Address)</strong>!
+                        </p>
+
+                        <!-- VISUAL AID 1: Deep Stack Frame Anatomy Diagram (Light, Soft Palette) -->
+                        <div class="my-8 p-6 md:p-8 bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/30 rounded-3xl border-2 border-emerald-200/90 shadow-sm text-slate-800">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-emerald-200/80 pb-4 mb-6 gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">עזר גרפי 6.1 א' • תרשים אנטומי מעמיק</div>
+                                    <h4 class="text-xl md:text-2xl font-black text-slate-900">אנטומיה של מסגרת מחסנית ומנגנון דריסת כתובת החזרה (Stack Frame Hijacking)</h4>
+                                </div>
+                                <span class="bg-emerald-100 text-emerald-800 text-xs px-3.5 py-1.5 rounded-full border border-emerald-300 font-bold self-start sm:self-auto shrink-0">
+                                    Stack Memory Layout
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- Normal Frame -->
+                                <div class="bg-white border-2 border-emerald-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-emerald-100 pb-2">
+                                            <h5 class="font-bold text-emerald-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>✅</span> מצב תקין (Normal Stack Execution)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs rounded-full font-bold border border-emerald-200">ביצוע שגרתי</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed">
+                                            המחסנית צומחת מכתובות גבוהות לנמוכות, בעוד נתוני המשתמש נכתבים מכתובות נמוכות לגבוהות:
+                                        </p>
+                                        <div class="space-y-2 font-mono text-xs md:text-sm">
+                                            <div class="p-2 bg-slate-100 text-slate-500 rounded-lg text-center text-xs font-semibold">כתובות זיכרון גבוהות (High Memory - 0xFFFF...)</div>
+                                            <div class="p-3 bg-sky-50 rounded-xl border border-sky-200 text-sky-950 flex justify-between items-center">
+                                                <span>[Parameters] ארגומנטים שהועברו לפונקציה</span>
+                                                <span class="text-sky-700 font-bold text-xs">EBP + 8</span>
+                                            </div>
+                                            <div class="p-3 bg-emerald-50 rounded-xl border-2 border-emerald-300 text-emerald-950 font-bold flex justify-between items-center shadow-xs">
+                                                <span>[Return Address] כתובת חזרה לפקודה הבאה בקוד</span>
+                                                <span class="text-emerald-700 font-black text-xs">EBP + 4</span>
+                                            </div>
+                                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 flex justify-between items-center">
+                                                <span>[Saved EBP] בסיס מסגרת הפונקציה הקוראת</span>
+                                                <span class="text-slate-500 text-xs">EBP + 0</span>
+                                            </div>
+                                            <div class="p-3 bg-teal-50 rounded-xl border border-teal-200 text-teal-950 flex justify-between items-center">
+                                                <span>[char buffer[16]] חוצץ מקומי מוקצה במחסנית</span>
+                                                <span class="text-teal-700 font-bold text-xs">ESP (Low)</span>
+                                            </div>
+                                            <div class="p-2 bg-slate-100 text-slate-500 rounded-lg text-center text-xs font-semibold">כתובות זיכרון נמוכות (Low Memory - 0x0000...)</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 text-xs md:text-sm text-emerald-950 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+                                        📌 <strong>סיום פונקציה תקין:</strong> המעבד מבצע פקודת <code>ret</code>, שולף את כתובת החזרה מ-<code>EBP + 4</code>, וממשיך בריצה התקינה של התוכנית הקוראת.
+                                    </div>
+                                </div>
+
+                                <!-- Exploited Frame -->
+                                <div class="bg-white border-2 border-rose-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-rose-100 pb-2">
+                                            <h5 class="font-bold text-rose-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>⚠️</span> מצב מותקף (Buffer Overflow Exploit)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-rose-50 text-rose-700 text-xs rounded-full font-bold border border-rose-200">דריסת בקרת זרימה</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed">
+                                            קלט באורך 28 תווים ללא בדיקת גבולות גולש במעלה המחסנית (Low &rarr; High) ודורס את המעבד:
+                                        </p>
+                                        <div class="space-y-2 font-mono text-xs md:text-sm">
+                                            <div class="p-2 bg-slate-100 text-slate-500 rounded-lg text-center text-xs font-semibold">כתובות זיכרון גבוהות (High Memory)</div>
+                                            <div class="p-3 bg-slate-50 text-slate-400 rounded-xl border border-slate-200 flex justify-between items-center">
+                                                <span>[Parameters] ארגומנטים מקוריים</span>
+                                                <span class="text-slate-400 text-xs">ללא שינוי</span>
+                                            </div>
+                                            <div class="p-3 bg-rose-50 rounded-xl border-2 border-rose-400 text-rose-950 font-black flex justify-between items-center shadow-xs animate-pulse">
+                                                <span>[כתובת חזרה דרוסה!] מצביעה ישירות ל-Shellcode</span>
+                                                <span class="text-rose-700 font-black text-xs">&amp;buffer</span>
+                                            </div>
+                                            <div class="p-3 bg-amber-50 rounded-xl border border-amber-300 text-amber-950 flex justify-between items-center">
+                                                <span>[Saved EBP דרוס] זבל מחושב של התוקף ("BBBB")</span>
+                                                <span class="text-amber-700 text-xs">EBP מוטה</span>
+                                            </div>
+                                            <div class="p-3 bg-rose-50/70 rounded-xl border border-rose-300 text-rose-950 font-semibold flex justify-between items-center">
+                                                <span>[Shellcode זדוני + Padding] 16 בתים של קוד מכונה</span>
+                                                <span class="text-rose-700 font-bold text-xs">מוזרק בחוצץ</span>
+                                            </div>
+                                            <div class="p-2 bg-slate-100 text-slate-500 rounded-lg text-center text-xs font-semibold">כתובות זיכרון נמוכות (Low Memory)</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 text-xs md:text-sm text-rose-950 bg-rose-50 p-3.5 rounded-xl border border-rose-200">
+                                        💥 <strong>התרחשות האסון:</strong> בעת ביצוע <code>ret</code>, המעבד שולף את הכתובת הדרוסה וקופץ ישירות להריץ את ה-Shellcode של התוקף במחסנית!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subsection 3: The Attack in Practice - Shellcode, SetUID, and HTTP Servers -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>3.</span> כיצד התקיפה פועלת בפועל: הזרקת קוד (Shellcode), הרשאות SetUID וסכנות רשת
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">מפונקציות לא-בטוחות ב-C ועד להשתלטות מוחלטת של משתמש עוין על שרת הארגון</p>
+                        </div>
+
+                        <p>
+                            גלישת חוצץ נובעת כמעט תמיד משימוש בפונקציות ספרייה סטנדרטיות ב-C שתוכננו בשנות ה-70 ללא מודעות לאבטחה. פונקציות כמו <code>gets(buffer)</code> קוראות נתונים ללא שום מגבלת אורך עד למפגש עם תו ירידת שורה, <code>strcpy(dest, src)</code> מעתיקה תו אחר תו בעיוורון עד למפגש עם בית Null (0) מבלי לדעת מהו גודלו של יעד ההעתקה, ו-<code>sprintf</code> מעצבת מחרוזות לתוך זיכרון ללא בדיקת נפח היעד. לעומתן, פונקציות מודרניות כגון <code>fgets(buffer, sizeof(buffer), stdin)</code> דורשות ציון מפורש של מספר הבתים המרבי המותר לכתיבה ובכך מונעות את הגלישה מיסודה.
+                        </p>
+                        <p>
+                            אך בואו נבין כיצד התוקף מנצל את אותן פונקציות לא-בטוחות כדי להגיע להשתלטות מלאה:
+                            התוקף מכין קלט מחושב הכולל <strong>Shellcode</strong> – רצף קצר של פקודות בשפת מכונה (Binary Machine Code), ששמו נגזר מייעודו הנפוץ ביותר: פתיחת ממשק שורת פקודה (Command Shell) המעניק לתוקף מסוף שליטה במחשב. התוקף משתיל את ה-Shellcode בתוך החוצץ עצמו, מוסיף ריפוד של תווים סתמיים כדי להגיע בדיוק עד לכתובת החזרה, ושם דורס את כתובת החזרה בכתובת המחסנית שבה מתחיל ה-Shellcode שלו!
+                        </p>
+                        <p>
+                            כדי שהתקיפה תצליח, על התוקף לפתור את <strong>אתגר מצביע המחסנית (Stack Pointer)</strong>: עליו לדעת מהי כתובת הזיכרון המדויקת שבה ממוקם החוצץ שלו במחסנית כדי לכוון אליה את כתובת החזרה הדרוסה. בארכיטקטורות מסורתיות ללא הגנות, כתובות המחסנית היו קבועות לחלוטין בכל הרצה, מה שהפך משימה זו לקלה במיוחד.
+                        </p>
+                        <p>
+                            התוצאות ההרסניות של מתקפה זו מומחשות בשני תרחישי ליבה:
+                        </p>
+                        <p>
+                            <strong>התרחיש הראשון הוא הסלמת הרשאות מקומית באמצעות SetUID Root:</strong>
+                            כפי שלמדנו בפרק 5, כאשר תוכנית בלינוקס מסומנת בדגל SetUID של משתמש root (כדוגמת תוכנית לשינוי סיסמה <code>passwd</code>), היא רצה עם מלוא הסמכויות של מנהל המערכת גם אם הופעלה על ידי משתמש פשוט. אם תוכנית כזו מכילה פגיעות גלישת חוצץ, משתמש זוטר יכול להזין לה קלט זדוני, לדרוס את כתובת החזרה ולהריץ Shellcode. היות והתהליך שייך ל-root, ה-Shell שייפתח לתוקף יפעל עם הרשאות מנהל-על, והתוקף יהפוך לאדון הבלעדי של השרת כולו!
+                        </p>
+                        <p>
+                            <strong>התרחיש השני הוא מתקפה מרוחקת דרך הרשת על שרתי Web (HTTP BOF):</strong>
+                            גלישת חוצץ אינה מוגבלת כלל לתוכניות מקומיות. שרתי אינטרנט רבים, כגון שרתי HTTP הכתובים בשפת C, מקבלים בקשות רשת ומנתחים את הפרמטרים שלהן בחוצצים זמניים. תוקף מרוחק היושב בצד השני של העולם יכול לשלוח בקשת HTTP הכוללת כותרת או כתובת URL ארוכה במיוחד. השרת מעתיק את הבקשה לחוצץ שלו ללא בדיקת אורך, החוצץ עולה על גדותיו, כתובת החזרה נדרסת, והשרת מריץ את קוד התוקף ישירות דרך חיבור הרשת, או לכל הפחות קורס לחלוטין בהתקפת מניעת שירות (DoS).
+                        </p>
+
+                        <!-- Subsection 4: Off-by-One Vulnerability Analysis -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>4.</span> חולשת גבולות Off-by-One: כיצד גלישה של בית בודד ממוטטת את המערכת?
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">מקרה קצה מתוחכם: כשל אינדקס בלולאה ודריסת הבית הנמוך של ה-EBP</p>
+                        </div>
+
+                        <p>
+                            לכאורה, ניתן היה לחשוב שכדי להשתלט על המעבד דרושה גלישה משמעותית שתדרוס בתים רבים עד להגעה לכתובת החזרה. אולם, ההיסטוריה של אבטחת המידע מוכיחה כי גם מתכנתים זהירים שנמנעו מפונקציות מסוכנות נפלו קורבן לחולשת קצה מתוחכמת המכונה <strong>Off-by-One</strong>.
+                        </p>
+                        <p>
+                            חולשה זו מתרחשת כאשר מתכנת מנסה לבצע העתקה בלולאה מבוקרת, אך שוגה בתנאי העצירה – למשל שימוש באופרטור <code>&lt;=</code> במקום <code>&lt;</code>, או חוסר התחשבות בתו הסיום Null (<code>\0</code>) של מחרוזות ב-C.
+                        </p>
+
+                        <!-- Code Box from Study Guide (Light & Elegant) -->
+                        <div class="my-6 p-5 bg-slate-50 rounded-2xl border border-slate-200 text-slate-800 font-mono text-xs md:text-sm shadow-xs">
+                            <div class="text-slate-600 font-bold mb-3 border-b border-slate-200 pb-2 flex items-center justify-between font-sans text-xs">
+                                <span>💻 דוגמת קוד קלאסית לחולשת Off-by-One (שפת C):</span>
+                                <span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-mono font-bold text-xs border border-amber-200">1-Byte Overwrite</span>
+                            </div>
+                            <pre class="text-slate-800 overflow-x-auto leading-relaxed"><code>char buf1[6] = "abcde"; // 5 תווים + תו null סיום (סך הכל 6 בתים)
+char buf2[5];           // הוקצו 5 תאים בלבד בזיכרון (אינדקסים 0 עד 4)
+int i;
+
+for (i = 0; i &lt;= 5; i++)
+    buf2[i] = buf1[i];  // שגיאה קריטית: כאשר i=5 מתבצעת כתיבה לאינדקס השישי שמעבר לגבולות buf2!</code></pre>
+                        </div>
+
+                        <p>
+                            במבט ראשון, נראה כי נכתב כאן בית אחד בלבד מעבר לגבולות המערך. הרי בית בודד אינו יכול להגיע עד לכתובת החזרה (הנמצאת במרחק 8 בתים מעל החוצץ)! כיצד בכל זאת התוקף משיג השתלטות מלאה?
+                        </p>
+                        <p>
+                            ההסבר נעוץ בשרשרת מסגרות המחסנית: מיד לאחר המשתנים המקומיים במחסנית שוכן ה-Saved EBP (מצביע בסיס המסגרת של הפונקציה הקוראת). אותו בית בודד שנשפך דורס בדיוק את <strong>הבית הפחות משמעותי (Least Significant Byte - LSB)</strong> של ה-Saved EBP!
+                        </p>
+                        <p>
+                            דריסה של הבית התחתון מסיטה את מצביע המסגרת EBP ומכוונת אותו להצביע לכתובת הנמצאת בתוך החוצץ של התוקף. כאשר הפונקציה הנוכחית מסתיימת, ה-EBP המוטה נטען למעבד. כעת, כאשר הפונקציה <em>הקוראת</em> תסיים את פעולתה ותנסה לשלוף את כתובת החזרה שלה, היא תחשב את מיקומה יחסית ל-EBP המוטה – ותשלוף כתובת חזרה מזויפת שהתוקף שתל מראש בתוך החוצץ שלו! כך, דריסה של בית אחד בלבד מספיקה כדי לערער את שרשרת הזיכרון כולה ולהוביל להרצת קוד זדוני.
+                        </p>
+
+                        <!-- Subsection 5: The Four System Defenses -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>5.</span> מרוץ החימוש: ארבעת מנגנוני ההגנה המערכתיים נגד Buffer Overflow
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">כיצד המהדר, מערכת ההפעלה והחומרה חברו יחד לבניית מערך הגנה רב-שכבתי?</p>
+                        </div>
+
+                        <p>
+                            כאשר ממדי הנזק של מתקפות Buffer Overflow הפכו לאיום קיומי על אמינות עולם התוכנה, הבינו מדעני המחשב שלא ניתן להסתמך עוד על כך שכל מתכנת בעולם יכתוב קוד נטול באגים. היה צורך דחוף בפיתוח מנגנוני הגנה מערכתיים שיגנו על התוכנית מלמטה – ברמת המהדר, החומרה ומערכת ההפעלה – גם אם הקוד עצמו מכיל פרצה.
+                        </p>
+                        <p>
+                            ארבעה מנגנוני הגנה מרכזיים פותחו, וכל אחד מהם מטפל בהיבט אחר של התקיפה:
+                        </p>
+
+                        <!-- Interactive Simulation Launch Box -->
+                        <div class="concept-box relative bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50 border-2 border-emerald-300 p-6 rounded-2xl my-6 shadow-sm">
+                            <button onclick="openSingleSim('sim-wrapper-6-1', '💥 מעבדת גלישת חוצץ במחסנית ושילוש ההגנות')"
+                                class="absolute top-4 left-4 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                title="פתח מעבדה אינטראקטיבית">
+                                <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                            </button>
+                            <h4 class="font-bold text-emerald-950 text-lg mb-2 flex items-center gap-2">
+                                <span>🛡️</span> ארבע חומות המגן של מרחב הזיכרון
+                            </h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-4 pl-14">
+                                לחצו על כפתור המעבדה כדי לצפות בהדמיה אינטראקטיבית חיה של גלישת המחסנית, לבחון כיצד ערך הקנרית מתריע על דריסה, כיצד דגל ה-NX בולם הרצת Shellcode וכיצד ASLR מבלבל את כתובות הזיכרון של התוקף בזמן אמת!
+                            </p>
+
+                            <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
+                                <div class="bg-white p-5 rounded-xl border border-emerald-200 shadow-xs">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-xl">🐤</span>
+                                        <h5 class="font-bold text-emerald-950 text-base">1. קנרית במחסנית (Stack Canary) – הגנת המהדר</h5>
+                                    </div>
+                                    <p class="mb-2">
+                                        הרעיון שאוב מכורי הפחם של פעם, שלקחו עמם ציפור קנרית למעמקי המכרה כדי שתתריע על גזים רעילים. ברמת המהדר (Compiler), מושתל ערך סודי קצר (בגודל מילה – 4 בתים) במחסנית בדיוק בין החוצצים המקומיים לבין ה-Saved EBP וכתובת החזרה. לפני שפונקציה מסיימת ומבצעת פקודת <code>ret</code>, הקוד בודק האם ערך הקנרית שונה. היות וכל גלישת מחסנית רציפה שמתחילה בחוצץ חייבת לחצות את הקנרית בדרכה לכתובת החזרה, הקנרית תירמס ראשונה!
+                                    </p>
+                                    <p class="mb-2">
+                                        אם הערך שונה, המערכת מזהה מתקפה מיד, מקריסה את התוכנית באופן יזום ובטוח (Fail-Stop), וקוטעת את זרימת הבקרה לפני שהמעבד מספיק לקפוץ לקוד התוקף.
+                                    </p>
+                                    <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200 text-xs text-emerald-900">
+                                        📌 <strong>דילמת קנרית האפס (Null Canary):</strong> קנרית בעלת הערך הקבוע 0 מועילה מאוד נגד פונקציות מחרוזת קלאסיות כמו <code>strcpy</code>, משום שפונקציות אלו עוצרות את ההעתקה במפגש עם בית 0 ולא יוכלו להמשיך לדרוס את כתובת החזרה שמעבר לקנרית. אולם, קנרית כזו חסרת תועלת לחלוטין מול פונקציות העתקה עיוורות כמו <code>memcpy</code>. לכן, הסטנדרט המודרני מחייב שימוש ב<strong>קנרית אקראית (Random Canary)</strong>, הנבחרת באקראי בכל הרצה ונשמרת במקום מוגן.
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-xl border border-teal-200 shadow-xs">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-xl">🚫</span>
+                                        <h5 class="font-bold text-teal-950 text-base">2. מניעת הרצת נתונים (DEP / NX) – הגנת החומרה ומערכת ההפעלה</h5>
+                                    </div>
+                                    <p class="mb-2">
+                                        מנגנון <strong>Data Execution Prevention (DEP)</strong>, המבוסס על ביט ה-<strong>NX (No-Execute)</strong> בחומרה, מיישם את עקרון היסוד <strong>$W \oplus X$ (Write XOR Execute)</strong>: דף זיכרון יכול להיות כתיב (כמו מחסנית או ערימה, שנועדו לאחסון נתונים) או בר-הרצה (כמו מקטע הקוד שבו שוכנות הוראות התוכנית), אך לעולם לא שניהם יחד!
+                                    </p>
+                                    <p>
+                                        ברגע שדפי המחסנית מסומנים כבלתי ניתנים להרצה, גם אם התוקף הצליח להזריק Shellcode מושלם ולדרוס את כתובת החזרה, ברגע שהמעבד שולף את כתובת המחסנית ומנסה לקרוא ממנה הוראת אסמבלי ראשונה, החומרה מייצרת חריגת גישה מיידית (General Protection Fault) והתהליך נבלם במקום.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-xl border border-indigo-200 shadow-xs">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-xl">🎲</span>
+                                        <h5 class="font-bold text-indigo-950 text-base">3. גיבוב מרחב כתובות אקראי (ASLR) – הגנת מערכת ההפעלה</h5>
+                                    </div>
+                                    <p class="mb-2">
+                                        מנגנון <strong>Address Space Layout Randomization (ASLR)</strong> דואג לכך שבכל הפעלה מחדש של התוכנית, מערכת ההפעלה תמקם את כתובות הבסיס של המחסנית, הערימה והספריות המשותפות במקומות אקראיים לחלוטין בזיכרון הווירטואלי.
+                                    </p>
+                                    <p>
+                                        היות והתוקף אינו יכול עוד לדעת מראש מהי כתובת המחסנית שבה שוכן החוצץ שלו, הוא אינו מסוגל לחזות איזה ערך עליו לשתול בכתובת החזרה. ניסיון לנחש כתובת בעיוורון יוביל כמעט בוודאות לקפיצה לכתובת זיכרון לא מוקצית, יפעיל חריגת Segmentation Fault ויפיל את התהליך.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-5 rounded-xl border border-slate-300 shadow-xs">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-xl">🛑</span>
+                                        <h5 class="font-bold text-slate-900 text-base">4. דפי הגנה (Guard Pages) – גבולות בידוד בזיכרון</h5>
+                                    </div>
+                                    <p>
+                                        דפי הגנה הם דפי זיכרון מיוחדים המוצבים על ידי מערכת ההפעלה בין מקטעי זיכרון שונים (למשל בקצה מרחב המחסנית). דפים אלו מוגדרים ללא שום הרשאות גישה (קריאה או כתיבה). כל ניסיון של תוכנית לגלוש בהיקף נרחב החוצה מגבולות המחסנית יפגע ישירות בדף ההגנה, יפעיל התראה מיידית למערכת ההפעלה ויעצור את התהליך לפני שייגרם נזק למקטעים שכנים.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Forward Narrative Bridge: Transition to 6.2 ROP -->
+                        <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 border-2 border-emerald-500/60 p-6 rounded-2xl my-8 text-white shadow-lg">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="text-2xl">⚡</span>
+                                <h4 class="text-xl font-black text-emerald-300">הגשר הנרטיבי: אם המחסנית אינה ניתנת להרצה – כיצד התוקפים עדיין מנצחים?</h4>
+                            </div>
+                            <p class="text-slate-200 text-sm leading-relaxed mb-3">
+                                שילוב מנגנוני ההגנה – ובפרט ה-DEP/NX שאסר על הרצת קוד במחסנית – גרם לרבים להאמין שמתקפות גלישת זיכרון הגיעו לקיצן. הרי אם אסור למעבד להריץ הוראות מתוך המחסנית, מה הטעם להזריק אליה Shellcode?
+                            </p>
+                            <p class="text-slate-200 text-sm leading-relaxed">
+                                אך אז התרחשה אחת מנקודות המפנה המבריקות בתולדות אבטחת המידע: התוקפים הבינו שאם מערכת ההפעלה אוסרת עליהם להביא <em>קוד חדש משלהם</em>, אין שום חוק שמונע מהם להשתמש מחדש ב<em>קוד לגיטימי שכבר קיים בזיכרון התוכנית</em>!
+                                תובנה זו הציתה את עידן <strong>השימוש החוזר בקוד (Code Reuse)</strong>, והובילה להמצאת אחת המתקפות המתוחכמות ביותר בעולם: <strong>Return-Oriented Programming (ROP)</strong>, שבה נצלול כעת ביחידה הבאה.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Tab Navigation Bar -->
+                    <div class="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-slate-400 text-xs font-semibold">סוף יחידה 6.1 • גלישת חוצץ במחסנית</span>
+                        <button onclick="showTab('tab-rop')" class="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>ליחידה הבאה: 6.2 תכנות מונחה-חזרה (ROP)</span>
+                            <span class="font-mono text-base">←</span>
+                        </button>
+                    </div>
+                </div>
+            </section>

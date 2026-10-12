@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 5: הגנה במערכות הפעלה</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981',
+                        'primary-dark': '#059669',
+                        accent: '#14b8a6',
+                        brandemerald: '#10b981',
+                        brandteal: '#14b8a6',
+                        brandmint: '#34d399',
+                        forest: '#064e3b',
+                        dark: '#0f172a',
+                        darker: '#06281e',
+                        codebg: '#0f172a',
+                        highlight: '#34d399'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Theme Manager -->
+    <script src="theme-manager.js"></script>
+    <!-- KaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script defer src="assets/js/math_render.js"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.05) 1px, transparent 0);
+            background-size: 28px 28px;
+            font-family: 'Heebo', sans-serif;
+        }
+
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Animations for Sidebar Mesh & Shimmer */
+        @keyframes silver-waves {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        .silver-waves-bg {
+            background: linear-gradient(105deg,
+                transparent 20%, rgba(255, 255, 255, 0.35) 25%, transparent 30%,
+                rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.35) 50%,
+                transparent 55%, rgba(255, 255, 255, 0.25) 70%, transparent 75%);
+            background-size: 200% 100%;
+            animation: silver-waves 3.5s linear infinite;
+        }
+
+        @keyframes green-ambient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .sidebar-animated-mesh {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 25%, #f7fee7 50%, #f0fdfa 75%, #ffffff 100%);
+            background-size: 250% 250%;
+            animation: green-ambient-shift 12s ease infinite;
+        }
+
+        /* Sidebar Toggle Flap */
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            width: 1.6rem;
+            height: 4.2rem;
+            background: linear-gradient(135deg, #f0fdf4, #d1fae5);
+            color: #047857;
+            border-radius: 0.6rem 0 0 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -3px 0 10px rgba(5, 150, 105, 0.18);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, color 0.2s;
+            border: 1px solid #6ee7b7;
+            border-right: none;
+        }
+
+        #sidebar-toggle-btn:hover {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #064e3b;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #6ee7b7; border-radius: 0.6rem 0 0 0.6rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+
+        /* Sidebar Transitions & Collapse */
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; border-left-width: 0 !important; }
+
+        /* Green custom scrollbar for sidebar */
+        .green-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .green-scroll::-webkit-scrollbar-track {
+            background: rgba(240, 253, 244, 0.5);
+        }
+
+        .green-scroll::-webkit-scrollbar-thumb {
+            background: #86efac;
+            border-radius: 10px;
+        }
+
+        .green-scroll::-webkit-scrollbar-thumb:hover {
+            background: #4ade80;
+        }
+
+        /* Navigation styling */
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1e293b;
+            background: transparent;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background: rgba(240, 253, 244, 0.9);
+            color: #047857;
+            border-color: rgba(167, 243, 208, 0.8);
+            transform: translateX(-2px);
+        }
+
+        .nav-btn.active-nav {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff !important;
+            font-weight: 800;
+            border-color: #34d399;
+            box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.4);
+            transform: translateX(-3px);
+        }
+
+        .q-btn-hint {
+            transition: all 0.2s ease;
+        }
+        .q-btn-hint:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Interactive American Questions in Modal */
+        .q-option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            width: 100%;
+            text-align: right;
+            padding: 0.85rem 1.1rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            background-color: #ffffff;
+            color: #1e293b;
+            font-size: 0.93rem;
+            line-height: 1.5;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .q-option-btn:hover:not(:disabled) {
+            border-color: #6ee7b7;
+            background-color: #f0fdf4;
+            transform: translateX(-2px);
+        }
+        .q-option-btn.correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #065f46 !important;
+            font-weight: 600;
+        }
+        .q-option-btn.incorrect {
+            border-color: #f43f5e !important;
+            background-color: #fff1f2 !important;
+            color: #9f1239 !important;
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        /* Compact modal simulation styling */
+        #single-sim-content-area {
+            padding: 0.5rem 0.75rem !important;
+            overflow-y: auto;
+        }
+        #single-sim-content-area > [id^="sim-wrapper-"],
+        #single-sim-content-area [id$="-container"] {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        #single-sim-content-area [id$="-container"] > div {
+            border-radius: 1rem !important;
+            min-height: 0 !important;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="פתיחה/סגירה של תפריט הניווט">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar with Ambient Mesh Animation -->
+    <aside class="sidebar-animated-mesh w-80 text-stone-700 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-emerald-200/80 relative overflow-hidden">
+        <!-- Ambient Mesh Overlay -->
+        <div class="absolute inset-0 silver-waves-bg opacity-30 pointer-events-none"></div>
+
+        <!-- Sidebar Header with Golden/Emerald Branding -->
+        <div class="relative z-10 p-5 border-b border-emerald-200/80 bg-white/40 backdrop-blur-md">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100/90 border border-emerald-300/80 text-[11px] font-bold text-emerald-900 mb-2 shadow-xs">
+                <span>🛡️</span>
+                <span>20904 · האוניברסיטה הפתוחה</span>
+            </div>
+            <h1 class="text-2xl font-black text-stone-900 tracking-tight leading-tight">
+                אבטחת<br><span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">המרחב המקוון</span>
+            </h1>
+            <p class="text-xs text-stone-600 mt-2 font-medium leading-relaxed">פרק 5: הגנה במערכות הפעלה</p>
+            <a href="index.html" class="mt-3.5 group relative overflow-hidden flex items-center justify-between px-3 py-2 bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/90 rounded-xl transition-all text-emerald-950 font-bold text-[11px] shadow-xs">
+                <span class="text-emerald-700 font-mono text-xs group-hover:-translate-x-1 transition-transform">←</span>
+                <span>חזרה לתפריט ראשי</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            </a>
+        </div>
+
+        <!-- Navigation Links List (5 TABS WITH ❓ HINT TRIGGERS) -->
+        <div class="relative z-10 flex-1 overflow-y-auto green-scroll p-3 space-y-1">
+            <div class="nav-group-title text-xs font-black text-emerald-900/60 uppercase tracking-wider px-2 py-1">נושאי הלימוד של הפרק</div>
+
+            <!-- Tab 1 -->
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-os-basics')" id="btn-tab-os-basics" class="nav-btn active-nav">
+                    <span class="truncate">⚙️ 5.1 מנגנוני הגנת יסוד ב-OS</span>
+                </button>
+                <button onclick="showQuestions('tab-os-basics', '5.1 מנגנוני הגנת יסוד ב-OS', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <!-- Tab 2 -->
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-linux')" id="btn-tab-linux" class="nav-btn">
+                    <span class="truncate">🐧 5.2 בקרת גישה ב-Linux/Unix</span>
+                </button>
+                <button onclick="showQuestions('tab-linux', '5.2 בקרת גישה ב-Linux/Unix', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <!-- Tab 3 -->
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-windows')" id="btn-tab-windows" class="nav-btn">
+                    <span class="truncate">🪟 5.3 בקרת גישה ב-Windows-NT</span>
+                </button>
+                <button onclick="showQuestions('tab-windows', '5.3 בקרת גישה ב-Windows-NT', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <!-- Tab 4 -->
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-matrix-caps')" id="btn-tab-matrix-caps" class="nav-btn">
+                    <span class="truncate">🗄️ 5.4 מטריצת הגישה ו-Capabilities</span>
+                </button>
+                <button onclick="showQuestions('tab-matrix-caps', '5.4 מטריצת הגישה ו-Capabilities', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+
+            <!-- Tab 5 -->
+            <div class="relative group/nav mb-1">
+                <button onclick="showTab('tab-trusted-hardening')" id="btn-tab-trusted-hardening" class="nav-btn">
+                    <span class="truncate">🛡️ 5.5 מערכות אמינות והקשחה</span>
+                </button>
+                <button onclick="showQuestions('tab-trusted-hardening', '5.5 מערכות אמינות והקשחה', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">❓</button>
+            </div>
+        </div>
+
+        <!-- Sidebar Navigation Buttons Bottom Bar (Chapters 4, 6 and Index) -->
+        <div class="relative z-10 p-2.5 border-t border-emerald-200/70 bg-white/50 backdrop-blur-md space-y-1.5 mt-auto">
+            <div class="grid grid-cols-2 gap-1.5">
+                <a href="chapter_4.html" class="relative overflow-hidden py-1.5 px-2 rounded-lg bg-gradient-to-r from-emerald-100 via-emerald-50 to-teal-100 hover:from-emerald-200 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center gap-1 group border border-emerald-300/80 text-center">
+                    <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                    <span class="relative z-10 transform group-hover:translate-x-0.5 transition-transform font-mono text-xs">→</span>
+                    <span class="relative z-10">לפרק הקודם</span>
+                </a>
+                <a href="chapter_6.html" class="relative overflow-hidden py-1.5 px-2 rounded-lg bg-gradient-to-r from-teal-100 via-emerald-50 to-emerald-100 hover:from-teal-200 hover:to-emerald-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center gap-1 group border border-emerald-300/80 text-center">
+                    <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                    <span class="relative z-10">לפרק הבא</span>
+                    <span class="relative z-10 transform group-hover:-translate-x-0.5 transition-transform font-mono text-xs">←</span>
+                </a>
+            </div>
+            <a href="index.html" class="relative overflow-hidden w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-emerald-50 via-white to-teal-50 hover:from-emerald-100 hover:to-teal-100 text-emerald-950 font-bold text-[11px] shadow-xs hover:shadow-emerald-400/20 transition-all flex items-center justify-center border border-emerald-300/80 text-center">
+                <div class="absolute inset-0 silver-waves-bg pointer-events-none opacity-40"></div>
+                <span class="relative z-10">בחזרה לתפריט הראשי</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main id="main-content" class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">

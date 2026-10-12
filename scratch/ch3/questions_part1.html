@@ -1,0 +1,262 @@
+﻿    <!-- ============================================== -->
+    <!-- HIDDEN QUESTIONS REPOSITORY (LOADED INTO MODAL) -->
+    <!-- ============================================== -->
+    <div id="questions-repository" class="hidden">
+
+        <!-- ============================================== -->
+        <!-- REPO 1: questions-tab-passwords (3.1 מבוא וסיסמאות) -->
+        <!-- ============================================== -->
+        <div id="questions-tab-passwords">
+            <div class="open-questions-list space-y-4">
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl mb-4 text-xs md:text-sm text-emerald-950 leading-relaxed">
+                    <strong>💡 שאלות מנחות לחידוד והעמקה:</strong> יחידה זו עוסקת באלגוריתם Unix DES, תוחלת פריצה הסתברותית, מנגנון ה-Salt, חולשות LM/NTLM, ומסנן בלום.
+                </div>
+
+                <!-- Q 3.1.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.1.1: מדוע ביצע אלגוריתם Unix DES המקורי 25 איטרציות של הצפנה, וכיצד הדבר מאט את התוקף מבלי לפגוע במשתמש החוקי?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> במערכות מחשב שבהן מאוחסן קובץ סיסמאות מוצפן, תוקף המשיג עותק שלו יכול להריץ חיפוש מילון מקומי בקצב מסחרר. כיצד ניתן לעכב את התוקף באופן דרמטי בחישובים מנותקים ללא השפעה ניכרת על השרת בזמן אמת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> ההבדל הקריטי הוא בנפח הפעולות: משתמש חוקי מתחבר פעם אחת, ולכן עיכוב של רבע עשירית השנייה כלל אינו מורגש עבורו. מנגד, תוקף מנסה לבדוק מיליוני סיסמאות, ולכן כל אלפית שנייה מוכפלת פי מיליונים והופכת את ההתקפה לבלתי כדאית כלכלית וחישובית.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> ב-Unix המקורי, מפתח ההצפנה $pass$ בן 56 הביטים נגזר מ-8 תווי הסיסמה (7 ביטים ראשונים מכל תו). מפתח זה שימש להצפנת הקבוע $0$ בדיוק 25 פעמים ברצף באמצעות 'DES: $DES_{pass}(\dots(DES'_{pass}(0))\dots)$. אם חישוב בודד אורך $1\text{ms}$, 25 איטרציות מעלות את הזמן ל-$25\text{ms}$. עבור משתמש יחיד זהו זמן זניח לחלוטין. אך עבור תוקף הסורק מיליון סיסמאות במתקפה לא מקוונת, הזמן מזנק מ-500 שניות (פחות מ-10 דקות) ל-25,000 שניות (מעל 6 שעות!). בנוסף, שינוי טבלאות ה-DES ל-'DES מנע מהתוקף להשתמש בחומרת DES מסחרית מהירה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות נפוצה היא לחשוב ש-25 איטרציות מונעות פריצה. הן אינן מונעות פריצה, אלא מעלות את העלות החישובית פי 25. בעידן המודרני כוח המחשוב גדל פי מיליונים (חוק מור), ולכן כיום נדרשות אלפי איטרציות.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מטרת ריבוי האיטרציות היא הגדלת יחס העלות-תועלת כנגד התוקף הלא-מקוון (Key Stretching) ללא פגיעה בחוויית המשתמש הלגיטימי.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.1.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.1.2: מהי תוחלת מספר הבדיקות לפריצת חשבון כלשהו לעומת חשבון ספציפי, וכיצד מנגנון ה-Salt מנטרל יתרון זה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כאשר מערכת מחזיקה קובץ סיסמאות של $n$ משתמשים מתוך מרחב בגודל $N$, מדוע תוקף שאינו מכוון למשתמש מסוים יכול לחדור למערכת במהירות מסחררת אם אין שימוש במלח?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם עשרה אנשים בחרו מספרים שונים בין 1 ל-100, ואנו סורקים את המספרים מ-1 ומעלה, הסיכוי לפגוש באחד מעשרת המספרים הללו גבוה פי 10 מאשר לפגוש מספר ספציפי שהוגדר מראש.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> עבור חשבון ספציפי, תוחלת הבדיקות היא $E \approx N/2 = O(N)$. לעומת זאת, אם התוקף מנסה לפרוץ לחשבון כלשהו מתוך $n$ משתמשים, הוא מצפין סיסמה אפשרית אחת ומשווה אותה מול כל $n$ הרשומות בקובץ. תוחלת הניסיונות יורדת לסדר גודל של $\frac{N}{n+1}$. לדוגמה: עבור $N=100$ ו-$n=10$, המערכת תיפרץ בממוצע תוך כ-10 ניסיונות בלבד! מנגנון ה-Salt (12 ביטים אקראיים) מצמיד מחרוזת ייחודית לכל משתמש: $H(pass \parallel salt)$. כתוצאה מכך, לא ניתן לבדוק סיסמה אחת מול כל המשתמשים, כי לכל משתמש יש מלח שונה והתמציות מחושבות אחרת. התוקף נאלץ להצפין כל ניחוש מחדש לכל משתמש בנפרד, ותוחלת החיפוש חוזרת ל-$O(N)$.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אסור להתבלבל: Salt אינו מגן על סיסמה חלשה של משתמש בודד אם התוקף ממקד את כל כוחו באותו משתמש ויודע את המלח הגלוי שלו!</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מנגנון ה-Salt מונע פריצות רוחביות מהירות ($\frac{N}{n+1}$) ומונע שימוש בטבלאות מוכנות מראש (Precomputed Tables), אך אינו מחליף את הצורך בסיסמה בעלת אנטרופיה גבוהה.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.1.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.1.3: מהם החסרונות החמורים במנגנוני הגנה מקוונים כמו נעילת חשבון והשהיית תגובה?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מנהלי אבטחה רבים ממהרים לקבוע מדיניות נעילת חשבון לאחר 3 או 5 ניסיונות שגויים. מדוע מדיניות זו עלולה להפוך בעצמה לנשק בידי תוקף?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> נעילת חשבון מעבירה את השליטה על זמינות המערכת לידי התוקף. אם כל אדם יכול לגרום לחשבון להינעל על ידי הזנת סיסמאות שגויות, התוקף קיבל כלי מושלם למניעת שירות (DoS).</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> 1. נעילת חשבון (Account Lockout): מאפשרת לתוקף לנעול משתמשים לגיטימיים במזיד (דוגמת המכרז המקוון: הזנת סיסמאות שגויות לחשבון המתחרה דקות לפני סיום המכרז כדי למנוע ממנו להגיש הצעה). 2. השהיית תגובה (Delay): מאיטה את תשובת השרת לאחר כישלונות. התוקף עוקף זאת ע"י מעבר סדרתי ("ריסוס"): מנסה ניחוש אחד על משתמש 1, עובר למשתמש 2, ועד שהוא מסיים 1,000 משתמשים וחוזר למשתמש הראשון, תקופת ההשהיה הסתיימה! הפתרון המקובל להתמודדות עם בוטים הוא שילוב מנגנון CAPTCHA המבחין בין אדם למכונה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> השהיית תגובה ללא מנגנון מזהה IP עלולה לפגוע גם במשתמש לגיטימי שטעה פעם אחת.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> הגנות מקוונות חייבות לקחת בחשבון את הסיכון למניעת שירות ולשלב מנגנוני הבחנה התנהגותיים ו-CAPTCHA.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.1.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.1.4: אילו כשלים תכנוניים חמורים אפיינו את אלגוריתם LM (LAN Manager) במערכות Windows הישנות?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד אלגוריתם שנועד לתמוך בסיסמאות של עד 14 תווים קרס בפועל לסיסמה של 7 תווים בלבד שאינה רגישה לגודל אותיות?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> פיצול בעיה מורכבת לשני חצאים בלתי תלויים מקטין את מרחב החיפוש בצורה מעריכית: במקום לפצח מרחב של $X^2$, התוקף מפצח $X + X = 2X$.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> אלגוריתם LM כלל שרשרת כשלים: 1. קיצוץ ל-14 תווים (וריפוד באפסים אם קצרה יותר). 2. המרה אוטומטית של כל האותיות לאותיות גדולות (ביטול Case Sensitivity, המפיל את מרחב התווים מ-62 ל-36). 3. פיצול המחרוזת לשני חצאים עצמאיים בני 7 תווים. 4. הצפנת כל חצי בנפרד באמצעות DES על המחרוזת הקבועה והידועה `"KGS!@#$%"`. התוקף אינו נדרש לפצח 14 תווים ($36^{14}$), אלא שני מקטעים עצמאיים של 7 תווים ($2 \times 36^7$), פעולה שארכה דקות עד שעות בודדות במחשב סטנדרטי. ב-Windows XP נשמר פורמט זה לצד NTLM לתאימות לאחור, דבר שאפשר פיצוח מהיר.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> גם אם המשתמש בחר סיסמה באורך 14 תווים, החצי השני פוצח בנפרד מהחצי הראשון ללא תלות הדדית.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> פיצול קריפטוגרפי ללא שרשור הדדי מבטל את כוחו של מפתח ארוך. רק ב-Windows 7 ננטש LM לחלוטין.</p>
+                    </div>
+                </details>
+
+                <!-- Q 3.1.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 3.1.5: כיצד פועל מסנן בלום (Bloom Filter) לבדיקת סיסמאות גרועות, ומדוע תכונת "אפס שגיאות False Negative" היא קריטית עבורו?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> שרת אימות נדרש לבדוק האם סיסמה חדשה שמזין משתמש נמצאת ברשימה שחורה של מיליארד סיסמאות דולפות, אך אינו יכול להחזיק את המאגר המלא בזיכרון ה-RAM המהיר.
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> מסנן בלום הוא מבנה נתונים הסתברותי חסכוני במיוחד: הוא מאפשר לבדוק האם איבר שייך לקבוצה בדיוק של 100% אם התשובה היא "לא", תוך נכונות לספוג טעות קטנה אם התשובה היא "כן".</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> המסנן מורכב ממערך של $m$ ביטים המאופסים ל-0, ומ-$k$ פונקציות גיבוב עצמאיות $h_1, \dots, h_k$. עבור כל סיסמה גרועה ברשימה השחורה, מחשבים את $k$ ערכי הגיבוב ומדליקים את הביטים הללו ל-1. כאשר משתמש מזין סיסמה חדשה, מחשבים את $k$ הביטים עבורה: אם <em>לפחות ביט אחד</em> מתוכם הוא 0, הסיסמה בוודאות אינה ברשימה השחורה (<strong>אפס שגיאות False Negative</strong>)! אם כל $k$ הביטים דלוקים, הסיסמה כנראה ברשימה השחורה (ייתכן False Positive שבו סיסמה לגיטימית נדחית בטעות עקב התנגשות ביטים). עבור אבטחת סיסמאות, זוהי פשרה מעולה: עדיף לפסול סיסמה טובה בטעות ולבקש מהמשתמש לבחור אחרת, מאשר לאשר בטעות סיסמה פרוצה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> במסנן בלום לא ניתן למחוק איברים בקלות, מכיוון שאיפוס ביט עלול לפגוע במילים אחרות שחלוקות עמו את אותו האינדקס.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מסנן בלום מספק בדיקת קיום מהירה וחסכונית במקום עם אפס False Negatives במחיר נסבל של False Positives.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- MCQ Questions List (5 MCQs, strictly 4 options each) -->
+            <div class="mcq-questions-list space-y-4">
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs md:text-sm text-amber-950 leading-relaxed">
+                    <strong>🎯 שאלות תרגול רב-ברירתיות:</strong> בחנו את הבנתכם בדיוק על פי דרישות הסילבוס. לכל שאלה 4 מסיחים מנומקים.
+                </div>
+
+                <!-- MCQ 3.1.1 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מדוע השתמשה מערכת Unix המקורית ב-25 איטרציות של אלגוריתם 'DES להצפנת הסיסמה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: 25 איטרציות אינן משנות את גודל המפתח, שנשאר 56 ביט בדיוק. המטרה היא עיכוב חישובי בלבד.')" class="q-option-btn">
+                            <span>כדי להגדיל את מרחב המפתחות של DES מ-56 ביטים ל-1400 ביטים</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! 25 איטרציות מעכבות תוקף המריץ מיליוני ניחושים במתקפה לא מקוונת (מאלפית שנייה ל-25 אלפיות לכל בדיקה), בעוד שהעיכוב זניח לחלוטין למשתמש יחיד המתחבר לשרת.')" class="q-option-btn">
+                            <span>כדי להאט באופן משמעותי תוקף המבצע חיפוש ממצה במתקפה לא מקוונת (Offline), מבלי לפגוע בנוחות המשתמש החוקי</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מספר האיטרציות אינו מונע שידור חוזר ברשת. מניעת Replay דורשת אתגר-מענה או Nonce.')" class="q-option-btn">
+                            <span>כדי להבטיח שהסיסמה תהיה חסינה לחלוטין מפני התקפת שידור חוזר (Replay Attack) ברשת</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תפקיד ה-Salt הוא מניעת טבלאות מוכנות מראש ולא מספר האיטרציות של DES.')" class="q-option-btn">
+                            <span>כדי לחייב את המשתמש להזין סיסמה באורך של 25 תווים לפחות</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> פונקציות האטה (Key Stretching) מגדילות את יחס העלות-תועלת כנגד תוקף מנותק.</p>
+                            <p><strong>ניתוח מעמיק:</strong> עבור משתמש בודד $25\text{ms}$ הם הרף עין. עבור תוקף הסורק מיליון סיסמאות, הזמן קופץ מ-500 שניות ל-25,000 שניות (מעל 6 שעות).</p>
+                            <p><strong>שורה תחתונה:</strong> ריבוי איטרציות נועד להאטת מתקפות Offline.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.1.2 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <strong class="text-xs md:text-sm text-slate-900">במערכת ללא Salt המכילה $n$ משתמשים ומרחב סיסמאות בגודל $N$, מהי תוחלת הבדיקות הנדרשת לתוקף כדי לפרוץ לחשבון כלשהו?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוחלת מסדר גודל N נדרשת כאשר התוקף מנסה לפרוץ למשתמש ספציפי אחד בלבד, ולא לחשבון כלשהו מתוך המאגר.')" class="q-option-btn">
+                            <span>בסדר גודל של $N$ בדיקות</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! כאשר התוקף משווה כל ניחוש מול כל n המשתמשים, המרחב מתחלק ל-n מקטעים ותוחלת החיפוש צונחת לסדר גודל של N/(n+1).')" class="q-option-btn">
+                            <span>בסדר גודל של $\frac{N}{n + 1}$ בדיקות</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: n בדיקות יספיקו רק אם המרחב N קטן ביותר ושווה ל-n^2, אך הנוסחה ההסתברותית הכללית היא N/(n+1).')" class="q-option-btn">
+                            <span>בסדר גודל של $n$ בדיקות בלבד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שורש של N הוא סדר הגודל של פרדוקס ימי ההולדת למציאת התנגשות כלשהי בגיבוב, ולא תוחלת פריצת חשבון במערכת סיסמאות.')" class="q-option-btn">
+                            <span>בסדר גודל של $\sqrt{N}$ בדיקות</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> פריצה לחשבון כלשהו מנצלת את העובדה שחישוב הצפנה בודד מושווה מול $n$ מטרות שונות בו-זמנית.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כפי שמודגם במדריך, אם $N=100$ ו-$n=10$, תוחלת הניסיונות היא $\frac{100}{11} \approx 9.1$, כלומר כ-10 בדיקות בלבד בממוצע!</p>
+                            <p><strong>שורה תחתונה:</strong> ללא Salt, תוחלת פריצה רוחבית היא $\frac{N}{n+1}$.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.1.3 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <strong class="text-xs md:text-sm text-slate-900">איזה מהמשפטים הבאים מתאר בצורה מדויקת את פעולתו ומגבלותיו של מנגנון ה-Salt (מלח)?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: ה-Salt נשמר בגלוי בקובץ הסיסמאות לצד התמצית, ואינו מהווה סוד.')" class="q-option-btn">
+                            <span>ה-Salt חייב להישמר בסודיות מוחלטת בתוך רכיב חומרה מוצפן כדי שההגנה תפעל</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מלכודת מבחן קלאסית! Salt אינו מגן מפני חיפוש ממצה המכוון ישירות נגד סיסמה חלשה של משתמש בודד.')" class="q-option-btn">
+                            <span>ה-Salt מונע מתוקף לבצע חיפוש ממצה (Brute Force) המכוון ישירות לחשבונו של משתמש בודד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! ה-Salt מייצר תמציות שונות לסיסמאות זהות, מבטל את קיצור הדרך ל-N/(n+1), ומונע שימוש בטבלאות מוכנות מראש, אך אינו מגן על סיסמה חלשה של משתמש בודד בחיפוש ממוקד.')" class="q-option-btn">
+                            <span>ה-Salt מונע התקפה רוחבית על כלל המשתמשים ומונע שימוש בטבלאות מוכנות מראש, אך אינו מגן על משתמש בודד מפני חיפוש ממוקד</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תפקיד ה-Salt אינו בדיקת תקינות הקלט, אלא גיוון התמצית הקריפטוגרפית.')" class="q-option-btn">
+                            <span>ה-Salt מאפשר למערכת לזהות האם הסיסמה מכילה אותיות גדולות וקטנות לפני שמירתה</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> מלח גלוי מונע התקפות רב-משתמשיות וטבלאות קשת, אך אינו מחזק סיסמה חלשה בחיפוש ישיר.</p>
+                            <p><strong>ניתוח מעמיק:</strong> כיוון שהמלח ידוע לתוקף, הוא פשוט משרשר אותו לכל ניחוש עבור אותו משתמש ספציפי.</p>
+                            <p><strong>שורה תחתונה:</strong> Salt מנטרל $\frac{N}{n+1}$ וטבלאות מראש, אך לא Brute Force על יעד יחיד.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.1.4 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מה היה הכשל המרכזי באלגוריתם הגיבוב LM (LAN Manager) ב-Windows?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: LM השתמש ב-DES ולא ב-RSA. שימוש ב-DES על מקטעים קצרים היה חלק מהכשל.')" class="q-option-btn">
+                            <span>שימוש בפונקציית RSA א-סימטרית שאפשרה לתוקף לגזור את המפתח הציבורי</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! LM המיר לאותיות גדולות, פיצל את הסיסמה לשני חצאים בלתי תלויים בני 7 תווים, והצפין כל חצי בנפרד בעזרת DES, דבר שאפשר פיצוח של כל חצי בתוך דקות בודדות.')" class="q-option-btn">
+                            <span>המרת הסיסמה לאותיות גדולות ופיצולה לשני חצאים עצמאיים בני 7 תווים שהוצפנו בנפרד באמצעות DES</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: LM לא השתמש ב-Salt כלל, אך זה לא היה הכשל היחיד או המבני ביותר, אלא הפיצול לשני חצאים בני 7 תווים.')" class="q-option-btn">
+                            <span>הוספת Salt ארוך מדי של 128 ביטים שהאט את המערכת וגרם לקריסתה</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הגבלת האורך הייתה 14 תווים ולא 4 תווים.')" class="q-option-btn">
+                            <span>חסימת סיסמאות שאורכן עולה על 4 תווים בלבד</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> חלוקת מפתח ארוך לשני מקטעים קצרים מפילה את מורכבות הפיצוח באופן מעריכי.</p>
+                            <p><strong>ניתוח מעמיק:</strong> שבירת שני חצאים של 7 תווים דורשת $2 \times 36^7$ פעולות במקום $36^{14}$.</p>
+                            <p><strong>שורה תחתונה:</strong> LM פיצל ל-7 תווים וביטל אותיות קטנות.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 3.1.5 -->
+                <div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">5</span>
+                        <strong class="text-xs md:text-sm text-slate-900">מה מאפיין את סוג השגיאות במסנן בלום (Bloom Filter) המשמש לבדיקת סיסמאות מול רשימה שחורה?</strong>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: במסנן בלום אין שגיאות False Negative לעולם! אם סיסמה נמצאת ברשימה, כל הביטים שלה דלוקים בוודאות.')" class="q-option-btn">
+                            <span>המסנן סובל משגיאות False Negative (עלול לאשר סיסמה שנמצאת ברשימה השחורה), אך חסין מ-False Positive</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, true, 'תשובה נכונה! במסנן בלום אין שגיאות False Negative לעולם (אם ביט אחד מאופס, הסיסמה בוודאות אינה ברשימה), אך ייתכנו שגיאות False Positive עקב התנגשות סיביות שהודלקו על ידי מילים אחרות.')" class="q-option-btn">
+                            <span>אין בו שגיאות False Negative לעולם, אך ייתכנו שגיאות מסוג False Positive (פסילת סיסמה טובה בטעות)</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מסנן בלום הוא מבנה נתונים הסתברותי ואינו משיג אפס שגיאות משני הסוגים.')" class="q-option-btn">
+                            <span>המסנן מבטיח דיוק מוחלט של 100% ללא שום שגיאות משני הסוגים</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תפקיד מסנן בלום אינו אחסון מוצפן, אלא בדיקת שייכות מהירה וחסכונית ב-RAM.')" class="q-option-btn">
+                            <span>המסנן מצפין את הסיסמה באמצעות מפתח פרטי ומאפשר שחזור מלא של הטקסט המקורי</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                    <details class="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <summary class="cursor-pointer font-bold text-slate-800">💡 הרחבה פדגוגית לשאלה</summary>
+                        <div class="mt-2 space-y-1">
+                            <p><strong>הרעיון המנחה:</strong> מסנן בלום מספק בדיקת שלילה מוחלטת ב-Zero False Negatives.</p>
+                            <p><strong>ניתוח מעמיק:</strong> אם ביט אחד הוא 0, האיבר בוודאות לא הוכנס. אם כולם 1, תיתכן התנגשות ביטים שהודלקו ע"י מילים אחרות.</p>
+                            <p><strong>שורה תחתונה:</strong> אפס False Negatives, ייתכנו False Positives.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>

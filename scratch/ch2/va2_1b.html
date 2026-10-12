@@ -1,0 +1,128 @@
+                        <!-- VISUAL AID 2.1b: ATTACK MODELS (PASSIVE VS ACTIVE & BRUTE FORCE VS STATISTICAL) -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center text-xl font-bold">2.1ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase">עזר חזותי 2.1ב • מידול איומים קריפטוגרפיים</span>
+                                        <h4 class="text-2xl font-black text-white">מודל התוקף: פסיבי מול אקטיבי, כוח גס (Brute Force) מול אנליזה סטטיסטית</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+                                    סיווג מתקפות ומענה מגן
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                בהתאם לחומרי הלימוד הרשמיים, אנו מבחינים בין שני צירים של איומים: <strong>סוג פעילות התוקף</strong> (האזנה פסיבית מול שינוי אקטיבי) ו-<strong>שיטת הפיצוח</strong> (חיפוש ממצה עיוור מול קריפטואנליזה מתמטית):
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-pass" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-act" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-bf" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-stat" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <filter id="f-att" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- TOP HALF: PASSIVE VS ACTIVE ATTACKS -->
+                                    <g transform="translate(20, 20)">
+                                        <text x="440" y="15" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">📡 ציר 1: התנהגות התוקף ברשת (Passive vs Active)</text>
+
+                                        <!-- Passive Attack -->
+                                        <g transform="translate(15, 30)" filter="url(#f-att)">
+                                            <rect width="415" height="150" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="2"/>
+                                            <rect width="415" height="26" rx="12" fill="url(#g-pass)"/>
+                                            <rect y="16" width="415" height="10" fill="url(#g-pass)"/>
+                                            <text x="207" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">🎧 תוקף פסיבי (Passive Attacker: Eavesdropping)</text>
+                                            
+                                            <text x="15" y="48" fill="#93c5fd" font-size="10" font-weight="bold">פעולה: האזנה, הקלטה וציתות לערוץ התקשורת בלבד</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="9">התוקף אינו מתערב במידע, אינו משנה חבילות ואינו מייצר תעבורה חדשה.</text>
+                                            <text x="15" y="84" fill="#fca5a5" font-size="9">יעד הפגיעה: סודיות ופרטיות (Confidentiality).</text>
+                                            
+                                            <rect x="15" y="98" width="385" height="38" rx="6" fill="#1e293b"/>
+                                            <text x="207" y="114" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">🛡️ אמצעי המענה והמגן הבלעדי:</text>
+                                            <text x="207" y="128" fill="#a7f3d0" font-size="9" text-anchor="middle">הצפנה מתמטית חזקה (Encryption: מפתח סודי שאינו מאפשר קריאה)</text>
+                                        </g>
+
+                                        <!-- Active Attack -->
+                                        <g transform="translate(450, 30)" filter="url(#f-att)">
+                                            <rect width="415" height="150" rx="12" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                                            <rect width="415" height="26" rx="12" fill="url(#g-act)"/>
+                                            <rect y="16" width="415" height="10" fill="url(#g-act)"/>
+                                            <text x="207" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">⚔️ תוקף אקטיבי (Active Attacker: Tampering & Forgery)</text>
+                                            
+                                            <text x="15" y="48" fill="#fca5a5" font-size="10" font-weight="bold">פעולה: שינוי הודעות, מחיקה, הזרקת פקודות ושידור חוזר (Replay)</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="9">התוקף מתערב באופן פעיל בתוכן, מזייף זהויות או חוסם ערוצים.</text>
+                                            <text x="15" y="84" fill="#fca5a5" font-size="9">יעד הפגיעה: שלמות ואותנטיות (Integrity & Authenticity).</text>
+                                            
+                                            <rect x="15" y="98" width="385" height="38" rx="6" fill="#1e293b"/>
+                                            <text x="207" y="114" fill="#f87171" font-size="9" font-weight="bold" text-anchor="middle">⚠️ הצפנה לבדה אינה מספיקה!</text>
+                                            <text x="207" y="128" fill="#fca5a5" font-size="9" text-anchor="middle">חובה להוסיף מנגנוני אימות: קודי MAC, חתימות דיגיטליות, ו-Nonces</text>
+                                        </g>
+                                    </g>
+
+                                    <!-- DIVIDER -->
+                                    <line x1="40" y1="215" x2="880" y2="215" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+                                    <!-- BOTTOM HALF: BRUTE FORCE VS STATISTICAL CRYPTANALYSIS -->
+                                    <g transform="translate(20, 230)">
+                                        <text x="440" y="15" fill="#a78bfa" font-size="13" font-weight="bold" text-anchor="middle">🔬 ציר 2: מתודולוגיית הפיצוח (Brute Force vs Cryptanalysis)</text>
+
+                                        <!-- Brute Force -->
+                                        <g transform="translate(15, 30)" filter="url(#f-att)">
+                                            <rect width="415" height="150" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                                            <rect width="415" height="26" rx="12" fill="url(#g-bf)"/>
+                                            <rect y="16" width="415" height="10" fill="url(#g-bf)"/>
+                                            <text x="207" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">🔨 חיפוש ממצה (Brute Force Attack)</text>
+                                            
+                                            <text x="15" y="48" fill="#fcd34d" font-size="10" font-weight="bold">שיטה: ניסוי שיטתי של כל המפתחות במרחב המפתחות</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="9">התוקף מנסה בזה אחר זה את כל הצירופים עד לקבלת טקסט קריא.</text>
+                                            <text x="15" y="84" fill="#fbbf24" font-size="9">סיבוכיות: 2ᵏ ניסיונות במקרה הגרוע, 2ᵏ⁻¹ בממוצע.</text>
+                                            
+                                            <rect x="15" y="98" width="385" height="38" rx="6" fill="#1e293b"/>
+                                            <text x="207" y="114" fill="#34d399" font-size="9" font-weight="bold" text-anchor="middle">🛡️ מענה המגן (Defense):</text>
+                                            <text x="207" y="128" fill="#a7f3d0" font-size="9" text-anchor="middle">הגדלת אורך המפתח! מפתח של 128 ביט מייצר 2¹²⁸ בדיקות (בלתי אפשרי פיזיקלית)</text>
+                                        </g>
+
+                                        <!-- Statistical Cryptanalysis -->
+                                        <g transform="translate(450, 30)" filter="url(#f-att)">
+                                            <rect width="415" height="150" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                                            <rect width="415" height="26" rx="12" fill="url(#g-stat)"/>
+                                            <rect y="16" width="415" height="10" fill="url(#g-stat)"/>
+                                            <text x="207" y="18" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">📐 אנליזה סטטיסטית וקריפטואנליזה (Statistical Analysis)</text>
+                                            
+                                            <text x="15" y="48" fill="#6ee7b7" font-size="10" font-weight="bold">שיטה: ניצול דפוסים, שכיחות אותיות וחולשות מבניות</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="9">התוקף אינו סורק את כל המפתחות, אלא עוקף אותם דרך פגמי הצופן.</text>
+                                            <text x="15" y="84" fill="#6ee7b7" font-size="9">דוגמה: ניתוח תדירות אותיות בצופן קיסר או פיצוח מחזוריות ויז'נר.</text>
+                                            
+                                            <rect x="15" y="98" width="385" height="38" rx="6" fill="#1e293b"/>
+                                            <text x="207" y="114" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">🛡️ מענה המגן (Defense):</text>
+                                            <text x="207" y="128" fill="#93c5fd" font-size="9" text-anchor="middle">בלבול ופיזור (Confusion & Diffusion): הסתרת כל יחס סטטיסטי בין הקלט לפלט</text>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-4 p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 text-xs text-slate-300 flex items-start gap-3">
+                                <span class="text-xl">🎯</span>
+                                <div>
+                                    <strong class="text-emerald-300 block mb-1">הבחנה קריטית לבחינה:</strong>
+                                    <span>
+                                        הגדלת אורך המפתח מגנה אך ורק מפני <em>חיפוש ממצה (Brute Force)</em>. אם בצופן יש פגם מבני (כמו בצופן קיסר או שימוש חוזר ב-OTP), קריפטואנליזה תפצח אותו ברגע, ללא קשר לאורך המפתח!
+                                    </span>
+                                </div>
+                            </div>
+                        </div>

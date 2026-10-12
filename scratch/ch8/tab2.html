@@ -1,0 +1,257 @@
+            <!-- TAB 2: 8.2 מתקפות מניעת שירות (DoS/DDoS) וחישובים הנדסיים -->
+            <section id="tab-dos" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.2</span>
+                            <span>המתקפה על הזמינות</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-2">מתקפות מניעת שירות (DoS/DDoS) וחישובים הנדסיים</h2>
+                        <p class="text-slate-600 text-lg">ניצול פגמים בפרוטוקול ומשאבי מערכת: TCP SYN Flood, Ping of Death, Teardrop, חישובי רוחב פס כמותיים ואמצעי בלימה.</p>
+                    </header>
+
+                    <!-- Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 border-2 border-emerald-400/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-300">
+                                מודל מנטלי ועיקרון מנחה: אסימטריית המשאבים במניעת שירות
+                            </h3>
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-3">
+                            <strong>העיקרון המנחה:</strong> במתקפת מניעת שירות (Denial of Service - DoS), מטרת התוקף אינה לחדור למערכת, לגנוב קבצים או לפצח סיסמאות. המטרה היא להשבית את זמינות השירות למשתמשים לגיטימיים. התוקף משתמש לרוב באמצעים חוקיים לחלוטין (כגון שליחת בקשות חיבור סטנדרטיות) כדי להשיג תוצאה בלתי חוקית בעליל.
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>האנלוגיה המוחשית: פקק תנועה בכניסה לבית חולים.</strong>
+                            תארו לעצמכם בית חולים גדול ובו רופאים ומחלקות טיפול נמרץ ריקות ומוכנות לעבודה, אך אל בית החולים מוביל שביל גישה צר יחיד. תוקף אינו צריך לפרוץ לתוך חדרי הניתוח או לגנוב תרופות; כל שעליו לעשות הוא לשלוח מספר רב של כלי רכב שיעמדו בשביל הגישה ויחסמו אותו. כתוצאה מכך, אמבולנסים וחולים תמימים אינם מסוגלים להגיע ולקבל שירות רפואי מציל חיים.
+                        </p>
+                    </div>
+
+                    <!-- Section 1: Types of DoS Attacks -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-rose-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">1. סיווג מתקפות מניעת שירות: מערכת מלאה מול רכיב ספציפי</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            קיימות שתי גישות מרכזיות שבאמצעותן תוקף משבית שירותי רשת:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                    תקיפת כלל המערכת (צוואר בקבוק)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    איתור נקודת המעבר ההכרחית והצפתה עד לקריסה. למשל, תקיפת חומת האש (Firewall) המהווה מעבר הכרחי אל שרתי הארגון, או הצפת שרת ה-Web בכללותו באמצעות מתקפת SYN Flood, כך שכלל התשתית הארגונית קורסת ואינה מסוגלת לשרת אף לקוח.
+                                </p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                    תקיפת רכיב ספציפי (ניצול חולשות תוכנה/חומרה)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    ניצול פרצה נקודתית ביישום הפרוטוקול או פגם בחומרה. לדוגמה, שליחת חבילות מעוצבות באופן חריג המנצלות באג בדרייבר של כרטיס הרשת אשר אינו עומד בעומס, או ניצול שגיאת זיכרון במערכת ההפעלה של שרת היעד (כגון Teardrop או Ping of Death).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Flawed Packet Attacks -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-8">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>⚠️</span>
+                                מתקפות המנצלות פגמים ביישום פרוטוקול TCP/IP
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed">
+                                <div class="p-4 bg-white rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1 text-sm font-bold">פינג עד מוות (Ping of Death)</strong>
+                                    שימוש באפליקציית ה-ping של TCP/IP לשליחת חבילות ICMP הגדולות מהגודל המקסימלי המותר לפי הפרוטוקול (חבילות של יותר מ-65,535 בתים). כאשר מערכת ההפעלה המותקפת מנסה להרכיב את החבילה העצומה, נגרמת גלישת חוצץ פנימית והמערכת קורסת לחלוטין.
+                                </div>
+                                <div class="p-4 bg-white rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1 text-sm font-bold">דמעות (Teardrop)</strong>
+                                    ניצול חולשה במנגנון פיצול חבילות IP (Fragmentation). כאשר חבילה גדולה נשלחת לרשת, היא מפוצלת למספר חבילות קטנות שמתכנסות בחזרה במחשב היעד. בתקיפה זו, התוקף יוצר במכוון חבילות שבהן התא המודיע על סדר והיסט החבילה (Offset) חופף בכולן באופן סותר. בעת ניסיון ההרכבה, מחסנית הרשת של היעד קורסת.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: TCP SYN Flood Protocol Mechanics & CONTEXTUAL SIMULATION LAUNCHER -->
+                    <div class="mb-10 relative bg-gradient-to-br from-slate-50 via-teal-50/25 to-emerald-50/20 border-2 border-emerald-300/80 rounded-3xl p-6 md:p-8 shadow-xs">
+                        <!-- Contextual Launch Button (Computational Models / Chapter 7 Paradigm) -->
+                        <button onclick="openSingleSim('sim-wrapper-dos', 'מעבדה 8.2: מתקפת מניעת שירות (DoS / DDoS) - הצפת SYN Flood')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: הדמיית מתקפת DoS / DDoS בזמן אמת">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="max-w-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">מעבדה מקושרת</span>
+                                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-emerald-950 mb-3">2. אנטומיה של מתקפת TCP SYN Flood</h3>
+                            <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                                מתקפת <strong>SYN Flood</strong> מנצלת חולשה מובנית בתהליך לחיצת היד (3-Way Handshake) של פרוטוקול TCP, המחייב חילופי הודעות ותיאום מספרי סידוריים בטרם תועבר פיסת מידע אחת בין שני מחשבים:
+                            </p>
+                        </div>
+
+                        <!-- Handshake steps box -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs mb-6">
+                            <h4 class="font-black text-slate-900 text-sm mb-3">שלבי לחיצת היד התקינה (Handshake) מול ניצול ה-SYN Flood:</h4>
+                            <div class="space-y-3 text-xs leading-relaxed">
+                                <div class="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200">
+                                    <strong class="text-emerald-950 font-bold block mb-1">שלב 1: בקשת חיבור (SYN)</strong>
+                                    המחשב היוזם שולח חבילת <code class="font-mono bg-white px-1 py-0.5 rounded border border-emerald-300">SYN</code> עם מספר סידורי התחלתי <code class="font-mono font-bold">seq = x</code>.
+                                </div>
+                                <div class="p-3 bg-teal-50/60 rounded-xl border border-teal-200">
+                                    <strong class="text-teal-950 font-bold block mb-1">שלב 2: תשובה והקצאת משאבים (SYN+ACK)</strong>
+                                    השרת המקבל פותח רשומה בטבלת החיבורים, מקצה זיכרון, ומשיב בחבילת <code class="font-mono bg-white px-1 py-0.5 rounded border border-teal-300">SYN + ACK</code>. הוא מאשר את בקשת הלקוח עם <code class="font-mono font-bold">ack = x + 1</code>, ושולח מספר סידורי משלו <code class="font-mono font-bold">seq = y</code>.
+                                </div>
+                                <div class="p-3 bg-slate-100 rounded-xl border border-slate-300">
+                                    <strong class="text-slate-900 font-bold block mb-1">שלב 3: אישור סופי וסיום ההתקשרות (ACK)</strong>
+                                    במצב תקין: הלקוח משיב עם <code class="font-mono bg-white px-1 py-0.5 rounded border border-slate-300">ACK</code> שבו <code class="font-mono font-bold">ack = y + 1</code>. עם קבלת החבילה בשרת, החיבור מוקם בהצלחה והעברת המידע מתחילה.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explaining the Vulnerability -->
+                        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-5 mb-6 text-xs text-rose-950 leading-relaxed">
+                            <h4 class="font-black text-rose-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🚨</span>
+                                היכן טמונה פרצת האבטחה?
+                            </h4>
+                            <p class="mb-2">
+                                אם התהליך לא מושלם – למשל משום שהלקוח מזייף כתובת מקור בלתי קיימת (<strong>SYN Spoofing</strong>), או שפשוט "שוכח" במכוון לשלוח את תשובת ה-ACK הסופית – השרת אינו סוגר את הרשומה מיד. השרת פותח רשומה חדשה של יצירת התקשרות וממתין להשלמתה עד לסיום פרק זמן מוגדר במערכת הנקרא <strong>Timeout</strong> (היכול להימשך מספר דקות).
+                            </p>
+                            <p>
+                                תוקף יכול לשגר במהירות ובתדירות עצומה אלפי בקשות חיבור חדשות (SYN) מבלי להשלים את התהליך. טבלת החיבורים של השרת מתמלאת במהירות גדולה בהרבה מקצב פינוי הרשומות ע"י ה-Timeout, והשרת מגיע למיצוי משאבים מלא שבו הוא <strong>אינו מסוגל לקבל חיבורים חדשים מאף משתמש לגיטימי</strong>!
+                            </p>
+                        </div>
+
+                        <!-- Conceptual SYN Cookies Defense (Zero Complex Math/HMAC, strictly conceptual) -->
+                        <div class="bg-emerald-50/80 border border-emerald-300 rounded-2xl p-5 text-xs text-emerald-950 leading-relaxed">
+                            <h4 class="font-black text-emerald-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🍪</span>
+                                מנגנון ההגנה העקרוני: SYN Cookies
+                            </h4>
+                            <p>
+                                הרעיון המרכזי של <strong>SYN Cookies</strong> הוא <strong>מניעת הקצאת משאבים מוקדמת</strong>: כאשר מגיעה בקשת SYN, השרת אינו פותח רשומה בזיכרון ואינו מקצה תור חיבור. במקום זאת, הוא מקודד את נתוני החיבור בתוך המספר הסידורי ההתחלתי (Sequence Number) של תשובת ה-SYN+ACK. השרת "שוכח" מהחיבור מיד! רק אם הלקוח שולח בחזרה חבילת ACK חוקית, השרת מחלץ את הנתונים מהמספר שחזר, מוודא את תקינותו, ורק אז מקצה זיכרון. בכך, מתקפת SYN Flood נבלמת ללא השקעת זיכרון מצד השרת.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Quantitative Mathematical Problems (Problems 7.1 & 7.2) -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-indigo-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">3. חישובים הנדסיים כמותיים: אסימטריית רוחב פס ומשאבים</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            כדי לתפוס את הקלות הבלתי נתפסת של השבתת מערכות, נבחן שני תרגילים הנדסיים מפורטים המדגימים את המתמטיקה שמאחורי מתקפות מניעת שירות:
+                        </p>
+
+                        <!-- Problem 7.1 -->
+                        <div class="bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-xs mb-6">
+                            <div class="flex items-center justify-between pb-3 mb-3 border-b border-indigo-100">
+                                <h4 class="font-black text-indigo-950 text-base flex items-center gap-2">
+                                    <span>📐</span>
+                                    תרגיל מעשי 1: חישוב קצב חבילות להצפת רוחב פס (בעיה 7.1)
+                                </h4>
+                                <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded">הצפת ערוץ</span>
+                            </div>
+                            <div class="text-xs text-slate-700 space-y-3 leading-relaxed">
+                                <p>
+                                    <strong>נתוני הבעיה:</strong> נתון ערוץ תקשורת ברוחב פס של $0.5\text{ Mbps}$, שהם $500,000$ ביטים לשנייה. אנו מעוניינים להציף את הערוץ באמצעות חבילות סטנדרטיות בגודל של $1,000$ בתים (Bytes). מהו קצב החבילות המינימלי לשנייה שעל התוקף לשלוח כדי להציף את הערוץ במלואו?
+                                </p>
+                                <div class="p-3 bg-slate-50 rounded-xl font-mono text-slate-900 border border-slate-200">
+                                    גודל חבילה בביטים: $1,000\text{ Bytes} \times 8 = 8,000\text{ bits}$<br>
+                                    קצב החבילות הדרוש: $\text{Rate} = \frac{500,000\text{ bps}}{8,000\text{ bits}} = 62.5\text{ packets/sec}$
+                                </div>
+                                <p>
+                                    <strong>מסקנה הנדסית:</strong> מעוגל כלפי מעלה – <strong>63 חבילות לשנייה בלבד</strong> מספיקות כדי לסתום לחלוטין את הערוץ ולמנוע מעבר של כל תעבורה לגיטימית אחרת!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Problem 7.2 -->
+                        <div class="bg-white rounded-2xl border-2 border-emerald-200 p-6 shadow-xs mb-6">
+                            <div class="flex items-center justify-between pb-3 mb-3 border-b border-emerald-100">
+                                <h4 class="font-black text-emerald-950 text-base flex items-center gap-2">
+                                    <span>📐</span>
+                                    תרגיל מעשי 2: חישוב רוחב פס להצפת טבלת חיבורים (בעיה 7.2)
+                                </h4>
+                                <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">מיצוי טבלה</span>
+                            </div>
+                            <div class="text-xs text-slate-700 space-y-3 leading-relaxed">
+                                <p>
+                                    <strong>נתוני הבעיה:</strong> נניח כי לכל בקשת חיבור יש בסך הכל 6 ניסיונות (ניסיון התחלתי + 5 חזרות) במרווחי זמן של 45 שניות. כל בקשה כזו נשמרת בטבלת החיבורים של השרת למשך:
+                                    $$6 \times 45\text{ שניות} = 270\text{ שניות} = 4.5\text{ דקות}$$
+                                    נניח כי טבלת החיבורים של השרת יכולה להכיל לכל היותר <strong>512 בקשות חיבור</strong> בו-זמנית. בנוסף, נתון כי גודל מסגרת שידור (Frame) של חבילת SYN בסיסית הוא 50 בתים (שהם $50 \times 8 = 400$ ביטים).<br>
+                                    מהו קצב הבקשות ומהו רוחב הפס הנדרש מהתוקף כדי לשמור על הטבלה מלאה תמידית ולהשבית את השרת?
+                                </p>
+                                <div class="p-3 bg-slate-50 rounded-xl font-mono text-slate-900 border border-slate-200">
+                                    קצב הבקשות לדקה: $\frac{512}{4.5} \approx 113.78\text{ בקשות לדקה}$<br>
+                                    קצב הבקשות לשנייה: $\frac{512}{270} \approx 1.896\text{ בקשות לשנייה}$<br>
+                                    רוחב הפס הנדרש מהתוקף: $\frac{512}{270} \times 400\text{ bits} \approx 758.5\text{ bps} \approx 760\text{ bps}$
+                                </div>
+                                <p>
+                                    <strong>מסקנה הנדסית מרעישה:</strong> רוחב הפס הנדרש מהתוקף הוא <strong>פחות מ-1 קילו-ביט לשנייה (760 bps)!</strong> זוהי כמות זניחה באופן מוחלט, המאפשרת גם לתוקף בעל חיבור איטי להפיל שרת מרכזי ברשת.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Defenses Against DoS -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">4. אמצעי הגנה ובלימה מפני מתקפות מניעת שירות</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            ההתמודדות עם מתקפות מניעת שירות מורכבת במיוחד מכיוון שהתעבורה נראית תמימה. האמצעים המרכזיים כוללים:
+                        </p>
+
+                        <div class="space-y-4 mb-6 text-xs text-slate-700 leading-relaxed">
+                            <div class="p-4 rounded-xl bg-white border-2 border-slate-200/90 shadow-xs flex items-start gap-3">
+                                <span class="text-lg">🛡️</span>
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block mb-1">חסימת זיוף כתובת מקור אצל ספק האינטרנט (ISP Anti-Spoofing):</strong>
+                                    ההגנה העיקרית מפני מתקפות DoS מבוססות התחזות היא למנוע את זיוף כתובת המקור קרוב ככל האפשר לנקודת המוצא. ספק האינטרנט (ISP) הוא הגורם המתאים ביותר לכך, מכיוון שהוא יודע אילו כתובות IP חוקיות שייכות ללקוחותיו, ויכול לוודא שרק חבילות הנושאות כתובת מקור חוקית אכן מורשות לעבור הלאה לרשת.
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-white border-2 border-slate-200/90 shadow-xs flex items-start gap-3">
+                                <span class="text-lg">📈</span>
+                                <div>
+                                    <strong class="text-slate-900 font-bold text-sm block mb-1">הקצאת רוחב פס גבוה ושרתי גיבוי (Overprovisioning & Redundancy):</strong>
+                                    כאשר מדובר במתקפות הצפה שאינן כוללות התחזות, ההגנות כוללות הקצאת רוחב פס רחב במיוחד המאפשר לספוג עומסים זמניים, שימוש בשרתי גיבוי מבוזרים, והגבלת קצב התנועה המתקבלת. עם זאת, להרחבה זו יש עלות כספית ניכרת.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Takeaway Box -->
+                    <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-5 rounded-l-2xl mb-8">
+                        <h4 class="font-black text-emerald-950 text-base mb-1">🎯 סיכום היחידה ומעבר למערכות גילוי חדירות (IDS)</h4>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            ראינו כיצד מתקפות DoS מנצלות חולשות במבנה ה-Handshake או פגמים בפיצול פקטות, וכיצד חישוב מתמטי פשוט ממחיש שרוחב פס של 760 bps בלבד מספיק להשבתת שרת. ביחידה הבאה נבחן כיצד מערכות גילוי חדירות (IDS ו-IPS) מנטרות את הרשת ומזהות התנהגויות חשודות בזמן אמת.
+                        </p>
+                    </div>
+
+                    <!-- Navigation Footer (Matching Chapter 7 Standard) -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+                        <button onclick="showTab('tab-threats')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+                            <span class="font-mono">→</span>
+                            <span>לסעיף הקודם: 8.1 סכנות ברשת וסוגי הצפנה</span>
+                        </button>
+                        <button onclick="showTab('tab-ids')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+                            <span>לסעיף הבא: 8.3 מערכות גילוי חדירות (IDS)</span>
+                            <span class="font-mono">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

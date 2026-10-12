@@ -1,0 +1,210 @@
+<!-- Extra Open Questions for Tab 1.4 -->
+<!-- Q 1.4.6 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.4.6: השוו בין הגישה האמריקאית לפרטיות (חוק 1974 וחקיקה מגזרית) לבין הגישה האירופית הכוללת (Omnibus / GDPR): מהם חמשת עקרונות ה-Privacy Act של 1974?</span>
+        <span class="text-indigo-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> חברת ענן רב-לאומית אוספת מידע רפואי ופיננסי על לקוחות בארה"ב ובאירופה. בארה"ב החברה כפופה לחוקים שונים לפי מגזר (HIPAA לבריאות, GLBA לפיננסים), בעוד באירופה חל חוק אחיד ונוקשה (GDPR). כיצד התפתחו שתי הגישות?
+        </div>
+        <p>
+            <strong>💡 חמשת עקרונות חוק הפרטיות האמריקאי 1974 (Privacy Act):</strong><br>
+            1. <strong>איסור מאגרים סודיים (No Secret Record Systems):</strong> חל איסור מוחלט על קיומם של מאגרי מידע אישיים סודיים שהציבור אינו מודע לעצם קיומם.<br>
+            2. <strong>זכות העיון (Right of Inspection):</strong> לכל אדם יש זכות חוקית לדעת איזה מידע אישי נאסף ומוחזק עליו, וכיצד נעשה בו שימוש.<br>
+            3. <strong>צמידות מטרה (Purpose Specification):</strong> מידע שנאסף לצורך מטרה מסוימת אסור לשימוש או להעברה למטרה אחרת ללא הסכמה מפורשת מראש.<br>
+            4. <strong>זכות התיקון (Right of Correction):</strong> לכל אדם יש זכות לתקן, למחוק או לעדכן מידע שגוי או לא שלם המוחזק עליו.<br>
+            5. <strong>חובת אבטחה ומהימנות (Security & Reliability):</strong> מנהלי המאגר מחויבים להטמיע בקרות אבטחה סבירות כדי להבטיח את שלמות המידע ומניעת שימוש לרעה.
+        </p>
+        <div class="p-2.5 rounded-xl bg-indigo-100/60 text-indigo-950 text-xs font-semibold">
+            🎯 שורה תחתונה: הגישה האמריקאית מגזרית ומבוססת שוק; הגישה האירופית רואה בפרטיות זכות יסוד חוקתית מקיפה (Omnibus).
+        </div>
+    </div>
+</details>
+
+<!-- Q 1.4.7 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.4.7: כיצד פועל מנגנון הניתוב של רשת Tor (Onion Routing), וכיצד מובטחת אנונימיות מלאה מול כל צומת במסלול?</span>
+        <span class="text-indigo-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> משתמש גולש לאתר אינטרנט דרך רשת Tor. האקר שהשתלט על צומת היציאה (Exit Node) מיירט את כל חבילות המידע. מדוע ההאקר אינו מסוגל לדעת מיהו המשתמש שגלש לאתר?
+        </div>
+        <p>
+            <strong>🔬 ניתוח מנגנון ה-Onion Routing:</strong><br>
+            1. <strong>בניית המסלול והצפנת השכבות:</strong> מחשב המקור בוחר באקראי 3 צמתים: צומת כניסה (Guard/Entry Relay), צומת ביניים (Middle Relay), וצומת יציאה (Exit Relay). השולח מצפין את ההודעה בשלוש שכבות הצפנה נפרדות ("גלדי בצל"), כאשר כל שכבה מוצפנת במפתח הפומבי של הצומת המתאים.<br>
+            2. <strong>מעבר הצמתים:</strong><br>
+            - צומת הכניסה מפענח את השכבה הראשונה: הוא רואה את כתובת ה-IP של השולח, אך אינו יודע מה תוכן ההודעה או לאיזה אתר היא מיועדת; הוא מעביר אותה לצומת הביניים.<br>
+            - צומת הביניים מפענח את השכבה השנייה: הוא רואה רק את צומת הכניסה ואת צומת היציאה, אך אינו יודע מי השולח המקורי ומהו אתר היעד.<br>
+            - צומת היציאה מפענח את השכבה האחרונה: הוא רואה את אתר היעד ואת תוכן הבקשה, אך רואה רק את כתובת צומת הביניים ואינו יודע מיהו מחשב המקור!<br>
+            אף צומת בודד אינו מחזיק גם בזהות השולח וגם בזהות היעד.
+        </p>
+        <div class="p-2.5 rounded-xl bg-indigo-100/60 text-indigo-950 text-xs font-semibold">
+            🎯 שורה תחתונה: הפרדת שכבות ההצפנה מבטיחה שכל צומת מכיר רק את שכנו המיידי, ובכך נשמרת אנונימיות מוחלטת מול צומת היציאה.
+        </div>
+    </div>
+</details>
+
+<!-- Q 1.4.8 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.4.8: נתחו את מקרה הבוחן האתי: מדוע פיצוח סיסמאות עובדים על ידי מנהל מערכת ללא היתר מפורש הוא מעשה פסול לפי קוד האתיקה של ACM ו-IEEE?</span>
+        <span class="text-indigo-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> מנהל מערכת מודאג מסיסמאות חלשות של עובדים. ללא ידיעת ההנהלה או העובדים, הוא מוריד כלי לפיצוח סיסמאות ומפצח את קובץ ה-Shadow של השרת. הוא מגלה ש-30% מהעובדים משתמשים בסיסמאות טריוויאליות ושולח להם אזהרה. מדוע מעשהו פסול אתית למרות כוונותיו הטובות?
+        </div>
+        <p>
+            <strong>🔬 ניתוח מקרה הבוחן האתי:</strong><br>
+            • <strong>הפרת חובת ההרשאה (Authorization):</strong> כוונות טובות אינן מעניקות סמכות לבצע פעולות חודרניות. מנהל מערכת מחזיק בהרשאות ניהוליות כנאמן (Fiduciary Duty) לצורכי תפעול שוטף בלבד, ולא לצורך בדיקות חדירה עצמאיות ללא אישור בכתב.<br>
+            • <strong>פגיעה בפרטיות (Privacy Infringement):</strong> עובדים רבים משתמשים באותה סיסמה לחשבונותיהם האישיים (דוא"ל פרטי, חשבון בנק). פיצוח הסיסמה חושף את המידע האישי שלהם בפני מנהל המערכת.<br>
+            • <strong>סיכון אבטחה מוגבר:</strong> חילוץ הסיסמאות הגלויות ויצירת קובץ סיסמאות מפוענחות יוצרים נכס מסוכן ביותר שעלול להיגנב בעצמו.<br>
+            • <strong>הדרך הנכונה:</strong> הטמעת מדיניות מנע טכנולוגית (Password Complexity Policy) החוסמת שימוש בסיסמאות חלשות במעמד הגדרתן, וביצוע בדיקות ביקורת אך ורק באישור מראש של ההנהלה והייעוץ המשפטי.
+        </p>
+        <div class="p-2.5 rounded-xl bg-indigo-100/60 text-indigo-950 text-xs font-semibold">
+            🎯 שורה תחתונה: קוד האתיקה אוסר על חריגה מסמכות ופגיעה בפרטיות; שיפור אבטחה חייב להיעשות באמצעי מדיניות מורשים ושקופים.
+        </div>
+    </div>
+</details>
+
+<!-- SPLIT_MARKER_MCQ -->
+
+<!-- MCQ 1.4.6 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">6</span>
+        <strong class="text-xs md:text-sm text-slate-900">חברה א' כתבה תוכנה המממשת אלגוריתם חדשני ורשמה עליה זכויות יוצרים (Copyright). חברה ב' כתבה קוד חדש לחלוטין מאפס המממש את אותו אלגוריתם בדיוק. האם חברה ב' הפרה זכויות יוצרים?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, true, 'תשובה מדויקת! זכויות יוצרים מגינות רק על הביטוי הקונקרטי של הקוד, ולא על הרעיון או האלגוריתם שמאחוריו. אם חברה ב\' לא העתיקה שורות קוד, לא בוצעה הפרת זכויות יוצרים (הגנה על אלגוריתם אפשרית רק באמצעות פטנט).')" class="q-option-btn">
+            <span>לא, משום שזכויות יוצרים מגינות על הביטוי הקונקרטי של הקוד ולא על הרעיון או האלגוריתם שמאחוריו.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכויות יוצרים אינן מעניקות מונופול על האלגוריתם, בניגוד לפטנט.')" class="q-option-btn">
+            <span>כן, משום שזכויות יוצרים מעניקות מונופול מוחלט על האלגוריתם למשך 70 שנה.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: שפת התכנות אינה משנה את העיקרון המשפטי.')" class="q-option-btn">
+            <span>רק אם חברה ב\' כתבה את הקוד באותה שפת תכנות שבה נכתבה התוכנה המקורית.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכויות יוצרים חלות אוטומטית עם יצירת הקוד.')" class="q-option-btn">
+            <span>כן, בתנאי שחברה א\' רשמה את התוכנה ברשם הפטנטים הממשלתי.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 6</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> גבולות ההגנה של זכויות יוצרים על תוכנה.</p>
+            <p><strong>ניתוח מעמיק:</strong> זכויות יוצרים מגינות אך ורק על הביטוי הקונקרטי של הקוד (Expression), ולא על הרעיון, האלגוריתם או הפונקציונליות המתמטית שמאחוריו; הגנה על אלגוריתם דורשת פטנט.</p>
+            <p><strong>שורה תחתונה:</strong> זכויות יוצרים אינן מונעות כתיבת קוד חדש המממש את אותו אלגוריתם.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.4.7 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">7</span>
+        <strong class="text-xs md:text-sm text-slate-900">חנות מקוונת אספה מספרי טלפון של לקוחות לצורך תיאום משלוחי חבילות, והעבירה אותם ללא ידיעתם לחברת ביטוח למטרות שיווק. איזה עיקרון מחוק הפרטיות האמריקאי (1974) הופר כאן?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכות העיון עוסקת באפשרות הלקוח לצפות במידע שנאסף עליו.')" class="q-option-btn">
+            <span>זכות העיון במידע.</span>
+        </button>
+        <button onclick="handleOptionClick(this, true, 'מדויק! עקרון צמידות המטרה (Purpose Specification) אוסר על שימוש במידע שנאסף למטרה מסוימת עבור מטרה אחרת ללא הסכמה מפורשת.')" class="q-option-btn">
+            <span>צמידות מטרה (Purpose Specification).</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: איסור מאגרים סודיים חל על עצם קיומו הנסתר של המאגר.')" class="q-option-btn">
+            <span>איסור על מאגרי מידע סודיים.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: זכות התיקון נוגעת לתיקון שגיאות בנתונים.')" class="q-option-btn">
+            <span>זכות התיקון והמחיקה.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 7</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> עקרון צמידות המטרה (Purpose Specification) בחוק הפרטיות 1974.</p>
+            <p><strong>ניתוח מעמיק:</strong> החוק אוסר על שימוש במידע אישי שנאסף לצורך מסוים עבור מטרות אחרות (כגון שיווק) ללא הסכמה מפורשת מראש של נושא המידע.</p>
+            <p><strong>שורה תחתונה:</strong> עקרון צמידות המטרה אוסר העברת מידע לגורם שלישי ללא הסכמת האדם.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.4.8 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">8</span>
+        <strong class="text-xs md:text-sm text-slate-900">כיצד מונעת רשת Tor מצומת היציאה (Exit Node) לדעת מי שלח את הודעת הגלישה?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, true, 'מדויק! צומת היציאה מתקשר ישירות רק עם צומת הביניים (Middle Node) שממנו קיבל את המידע, ואינו חשוף כלל לכתובת ה-IP של המחשב השולח.')" class="q-option-btn">
+            <span>צומת היציאה רואה רק את כתובת צומת הביניים (Middle Relay) שממנו הגיעה ההודעה, ואינו יודע מיהו מחשב המקור.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: צומת היציאה חייב לפענח את השכבה האחרונה כדי לפנות לאתר היעד.')" class="q-option-btn">
+            <span>משום שצומת היציאה אינו מפענח שום שכבת הצפנה.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אתר היעד אינו יודע את זהות המקור.')" class="q-option-btn">
+            <span>משום שאתר היעד הוא זה שמפענח את כל השכבות.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Tor אינה שולחת הודעות מפוברקות אלא משתמשת בניתוב רב-שכבתי.')" class="q-option-btn">
+            <span>משום שהשולח שולח מיליון הודעות פיקטיביות במקביל.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 8</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> מודל הניתוב הרב-שכבתי של רשת Tor.</p>
+            <p><strong>ניתוח מעמיק:</strong> כל צומת במסלול יודע רק ממי הוא קיבל את החבילה ולמי עליו להעביר אותה; צומת היציאה רואה רק את צומת הביניים ואינו חשוף לכתובת ה-IP של השולח המקורי.</p>
+            <p><strong>שורה תחתונה:</strong> צומת היציאה אינו יודע את זהות המקור הודות להפרדת השכבות ברשת Tor.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.4.9 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">9</span>
+        <strong class="text-xs md:text-sm text-slate-900">מדוע מעשהו של מנהל מערכת המפצח מיוזמתו את סיסמאות העובדים בארגון כדי לבחון את חוזקן פסול לפי קוד האתיקה של ACM ו-IEEE?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: מקור הכלי אינו הבעיה האתית המרכזית, אלא עצם הפעולה הבלתי מורשית.')" class="q-option-btn">
+            <span>רק משום שהכלי הורד מהאינטרנט ולא נרכש מספק מורשה.</span>
+        </button>
+        <button onclick="handleOptionClick(this, true, 'נכון מאוד! קוד האתיקה אוסר מפורשות על חריגה מסמכות, פגיעה בפרטיות העובדים וגישה בלתי מורשית למשאבים רגישים ללא אישור בכתב מההנהלה, גם כאשר הכוונות טובות.')" class="q-option-btn">
+            <span>משום שמדובר בחריגה חמורה מסמכות ופגיעה בפרטיות העובדים ללא היתר מפורש בכתב, כאשר כוונות טובות אינן מצדיקות הפרת נהלים.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המעשה פסול לחלוטין, לא רק אם התגלו סיסמאות.')" class="q-option-btn">
+            <span>המעשה היה לגיטימי לחלוטין אם כל הסיסמאות שפוענחו היו חלשות.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: פיצוח סיסמאות ללא אישור הוא חמור בכל מחלקה.')" class="q-option-btn">
+            <span>המעשה פסול רק אם מדובר בסיסמאות של חברי הנהלה בכירים בלבד.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 9</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> איסור חריגה מסמכות ופגיעה בפרטיות בקוד האתיקה של ACM/IEEE.</p>
+            <p><strong>ניתוח מעמיק:</strong> קוד האתיקה אוסר מפורשות על חריגה מהרשאה וגישה למידע אישי של עובדים ללא היתר מפורש בכתב מההנהלה; כוונות טובות לבדיקת חולשות אינן מצדיקות הפרת פרטיות ונהלים.</p>
+            <p><strong>שורה תחתונה:</strong> פיצוח סיסמאות ללא אישור מפורש הוא חריגה מסמכות הפסולה אתית ומקצועית.</p>
+        </div>
+    </details>
+</div>

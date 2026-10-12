@@ -1,0 +1,245 @@
+<!-- ========================================================================= -->
+<!-- TAB 1: מושגי יסוד וסיווג תוכנות זדוניות (7.1) -->
+<!-- ========================================================================= -->
+<section id="tab-malware-intro" class="tab-content active animate-fade-in p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
+
+    <!-- Header Section -->
+    <div class="border-b border-emerald-200/80 pb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-300 text-xs font-black text-emerald-950 mb-3 shadow-xs">
+            <span>🦠 פרק 7 · יחידת לימוד 7.1</span>
+            <span>•</span>
+            <span>טרמינולוגיה וסיווג ישויות זדוניות</span>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+            מושגי יסוד וסיווג תוכנות זדוניות
+        </h2>
+        <p class="text-sm md:text-base text-slate-700 mt-2 font-medium leading-relaxed">
+            הגדרות היסוד, ההבדלים המדויקים בין וירוסים לתולעים, וסיווג תוכנות זדוניות לפי מדריך הלמידה.
+        </p>
+    </div>
+
+    <!-- Mandatory Mental Model Banner -->
+    <div class="bg-gradient-to-br from-emerald-50 via-teal-50/50 to-slate-50 border-2 border-emerald-300/80 rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                🧠
+            </div>
+            <div class="space-y-3">
+                <h3 class="text-xl md:text-2xl font-black text-emerald-950 tracking-tight">
+                    מודל מנטלי ועיקרון מנחה: מיהן הישויות הזדוניות?
+                </h3>
+                <p class="text-slate-800 text-sm md:text-base leading-relaxed font-normal">
+                    בהנדסת תוכנה קלאסית אנו רגילים לבחון תוכנית כ<strong>"קופסה שחורה"</strong>: מזינים קלט ומקבלים פלט, מבלי לבדוק אילו משאבים נוספים במערכת התוכנית מנצלת.
+                    בעולם אבטחת המידע, תוכנות זדוניות (Malware) מנצלות בדיוק את העיוורון הזה: הן חודרות למערכת תוך ניצול חולשותיה (באגים) או תוך ניצול תמימות המשתמש (הנדסה חברתית), במטרה לגרום נזק או להשיג מידע ללא הרשאה.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                    <div class="bg-white/90 rounded-xl p-3 border border-emerald-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-emerald-950 block mb-1">🦠 וירוס: טפיל תלוי-מארח</span>
+                        <span class="text-xs text-slate-700 leading-snug block">דורש קובץ מארח ופעולת משתמש, וגורם נזק ממשי לקבצים במחשב המקומי.</span>
+                    </div>
+                    <div class="bg-white/90 rounded-xl p-3 border border-teal-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-teal-950 block mb-1">🐛 תולעת: אוטונומית ברשת</span>
+                        <span class="text-xs text-slate-700 leading-snug block">פועלת ללא סיוע אנושי, מתפשטת להמוני מחשבים ברשת ויוצרת עומס ומטרד.</span>
+                    </div>
+                    <div class="bg-white/90 rounded-xl p-3 border border-slate-200/90 shadow-2xs">
+                        <span class="text-xs font-black text-slate-900 block mb-1">🐴 סוס טרויאני: התחזות ועקיפה</span>
+                        <span class="text-xs text-slate-700 leading-snug block">קוד זדוני המוטמע בתוכנה שימושית; אינו משתכפל כלל אלא רץ בהרשאות המשתמש.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: CONCEPT BOX & CONTEXTUAL LAUNCH BUTTON -->
+    <div class="relative bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/20 text-slate-800 p-6 md:p-8 rounded-3xl border-2 border-emerald-200/90 shadow-sm overflow-hidden">
+        <!-- Contextual Launch Button (Computational Models Paradigm) -->
+        <button onclick="openSingleSim('sim-wrapper-malware-types', 'מעבדה 7.1: הדמיית סוגי נוזקות והתנהגותן (וירוס, תולעת, טרויאני)')"
+            class="absolute top-5 left-5 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+            title="פתח מעבדה אינטראקטיבית: סיווג והדמיית נוזקות">
+            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+        </button>
+
+        <div class="max-w-3xl">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">מעבדה מקושרת</span>
+                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+            </div>
+            <h3 class="text-2xl font-black text-emerald-950 mb-3">סיווג הישויות: וירוס, תולעת וסוס טרויאני</h3>
+            <p class="text-slate-700 text-sm leading-relaxed mb-4">
+                כל התוכנות הזדוניות חולקות מטרה משותפת — חדירה למערכת וגרימת נזק. אולם מנגנוני הפעולה שלהן, מידת התלות במשתמש ואופן ההתפשטות שונים לחלוטין.
+            </p>
+        </div>
+    </div>
+
+    <!-- Section 2: סיווג מפורט וההבדלים המדויקים לפי מדריך הלמידה -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-6">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-black text-sm flex items-center justify-center">1</span>
+            <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                ההבדלים היסודיים בין תולעת לווירוס (דגשי מדריך הלמידה)
+            </h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Virus Card -->
+            <div class="p-6 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200/90 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🦠</span>
+                    <h4 class="font-black text-emerald-950 text-lg">וירוס מחשב (Computer Virus)</h4>
+                </div>
+                <ul class="text-xs md:text-sm text-slate-800 space-y-2 list-disc list-inside font-medium leading-relaxed">
+                    <li><strong>תלות בקובץ מארח:</strong> וירוס אינו רץ כקובץ עצמאי; הוא טפיל הנצמד לקובץ הרצה קיים, למסמך מאקרו או לסקטור האתחול.</li>
+                    <li><strong>סיוע המשתמש:</strong> <u>מחייב סיוע ופעולה מצד המשתמש</u> כדי לחדור ולהתפשט (כגון פתיחת קובץ נגוע, הפעלת תוכנה או העברת דיסק-און-קי).</li>
+                    <li><strong>טווח התפשטות:</strong> מתפשט בעיקר בתוך המחשב המארח עצמו או למחשבים מקומיים קרובים באמצעות שיתוף קבצים.</li>
+                    <li><strong>אופי הנזק:</strong> נוטה לגרום נזק ישיר וממשי (מחיקת קבצים, שיבוש נתונים ופגיעה במערכת).</li>
+                </ul>
+            </div>
+
+            <!-- Worm Card -->
+            <div class="p-6 rounded-2xl bg-teal-50/60 border-2 border-teal-200/90 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🐛</span>
+                    <h4 class="font-black text-teal-950 text-lg">תולעת מחשב (Computer Worm)</h4>
+                </div>
+                <ul class="text-xs md:text-sm text-slate-800 space-y-2 list-disc list-inside font-medium leading-relaxed">
+                    <li><strong>עצמאות מלאה:</strong> תולעת היא תוכנית עצמאית שלמה (מופצת כקובץ עצמאי) ואינה זקוקה לקובץ מארח.</li>
+                    <li><strong>ללא סיוע אנושי:</strong> <u>פועלת ומתפשטת באופן אוטונומי לחלוטין ללא שום צורך בסיוע מצד המשתמש</u>, על ידי ניצול חולשות ובאגים בשירותי רשת.</li>
+                    <li><strong>טווח התפשטות:</strong> סורקת ומדביקה במהירות עצומה מספר רב מאוד של מחשבים ברחבי רשת האינטרנט.</li>
+                    <li><strong>אופי הנזק:</strong> במקרים רבים עיקר הנזק הוא <strong>מטרד ועומס כבד</strong> על רוחב הפס ותשתיות הרשת, ולא בהכרח השמדת קבצים במחשב עצמו.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Additional entities: Trojan, Logic Bomb, Rabbit/Bacteria mention -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <!-- Trojan -->
+            <div class="p-5 rounded-2xl bg-amber-50/60 border-2 border-amber-200/90 space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🐴</span>
+                    <h4 class="font-black text-amber-950 text-base">סוס טרויאני (Trojan Horse)</h4>
+                </div>
+                <p class="text-xs text-slate-800 leading-relaxed font-normal">
+                    קטע קוד סודי וזדוני המוטמע בתוך תוכנה שימושית תמימה (כגון עורך טקסט או משחק). <strong>אינו משתכפל עצמאית כלל!</strong> הוא מנצל את הרשאות המשתמש שהפעיל אותו כדי לעקוף בקרות גישה (יוסבר בהרחבה בסעיף 7.2).
+                </p>
+            </div>
+
+            <!-- Logic Bomb & other entities -->
+            <div class="p-5 rounded-2xl bg-slate-50 border-2 border-slate-200/90 space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💣</span>
+                    <h4 class="font-black text-slate-900 text-base">פצצה לוגית וישויות נוספות</h4>
+                </div>
+                <p class="text-xs text-slate-800 leading-relaxed font-normal">
+                    <strong>פצצה לוגית (Logic Bomb):</strong> קוד רדום הממתין להתקיימות תנאי מוגדר מראש (תאריך מסוים, פקודה, או מחיקת רשומה) ואז משחרר מטען מזיק.
+                    <br>
+                    <em>הערה:</em> בספרות מוזכרים גם מושגים כגון שפנים (Rabbits) ובקטריות (Bacteria) — תוכניות המתרבות מקומית במחשב במטרה לחנוק את משאבי המעבד והזיכרון.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: שלוש הפעולות הבסיסיות של וירוס -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-black text-sm flex items-center justify-center">2</span>
+            <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                שלוש הפעולות הבסיסיות של וירוס (במובן הכללי)
+            </h3>
+        </div>
+        <p class="text-slate-800 text-sm md:text-base leading-relaxed font-normal">
+            במובן הרחב, כל תוכנה זדונית טיפוסית מבצעת שלושה שלבים עיקריים במהלך חייה:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            <div class="bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200/80 p-5 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black text-base flex items-center justify-center mb-3 shadow-xs">
+                    1
+                </div>
+                <h4 class="text-base font-black text-emerald-950 mb-1.5">חדירה למחשב מארח</h4>
+                <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                    השגת דריסת רגל בדיסק או בזיכרון, לרוב באמצעות פיתוי המשתמש לפתוח קובץ נגוע או באמצעות הדבקת סקטור האתחול של המחשב.
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-rose-50 to-white rounded-2xl border-2 border-rose-200/80 p-5 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-rose-600 text-white font-black text-base flex items-center justify-center mb-3 shadow-xs">
+                    2
+                </div>
+                <h4 class="text-base font-black text-rose-950 mb-1.5">גרימת נזק למחשב המארח</h4>
+                <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                    הפעלת המטען (Payload): מחיקת קבצים, שיבוש נתונים, גניבת מידע וסיסמאות, או פגיעה ביציבות התוכנה והחומרה.
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-teal-50 to-white rounded-2xl border-2 border-teal-200/80 p-5 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-teal-600 text-white font-black text-base flex items-center justify-center mb-3 shadow-xs">
+                    3
+                </div>
+                <h4 class="text-base font-black text-teal-950 mb-1.5">התפשטות (Propagation)</h4>
+                <p class="text-xs text-slate-700 leading-relaxed font-normal">
+                    הדבקת קבצים נוספים במחשב המארח, שכפול עצמי להתקנים ניידים (USB), או הפצה ברשת למחשבים נוספים.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: טבלת השוואה לוגית -->
+    <div class="bg-white rounded-3xl border-2 border-slate-200/90 p-6 md:p-8 shadow-xs space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-black text-sm flex items-center justify-center">3</span>
+            <h3 class="text-xl md:text-2xl font-black text-slate-900">
+                טבלת השוואה מסכמת בין סוגי הנוזקות
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs md:text-sm border-collapse">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-900 border-b-2 border-slate-300">
+                        <th class="p-3 font-black">סוג הנוזקה</th>
+                        <th class="p-3 font-black">תלות בקובץ מארח</th>
+                        <th class="p-3 font-black">סיוע משתמש נדרש?</th>
+                        <th class="p-3 font-black">מנגנון התפשטות</th>
+                        <th class="p-3 font-black">אופי הנזק העיקרי</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-800">
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-emerald-950">וירוס (Virus)</td>
+                        <td class="p-3">חייב מארח (טפיל)</td>
+                        <td class="p-3 font-bold text-rose-800">כן (פתיחה/הפעלה)</td>
+                        <td class="p-3">מקומי / קבצים משותפים</td>
+                        <td class="p-3">נזק ישיר לקבצים ולמערכת</td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-teal-950">תולעת (Worm)</td>
+                        <td class="p-3">עצמאית לחלוטין</td>
+                        <td class="p-3 font-bold text-emerald-800">לא (אוטונומית)</td>
+                        <td class="p-3">הפצה מהירה ברשת לרבבות שרתים</td>
+                        <td class="p-3">עומס תעבורה, מטרד וקריסת שירות</td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-amber-950">סוס טרויאני (Trojan)</td>
+                        <td class="p-3">מוטמע בתוכנה שימושית</td>
+                        <td class="p-3 font-bold text-rose-800">כן (הרצת התוכנה)</td>
+                        <td class="p-3">אינו משתכפל כלל</td>
+                        <td class="p-3">עקיפת הרשאות, גניבת מידע ודלת אחורית</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Navigation Footer -->
+    <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+        <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all cursor-pointer">
+            <span class="font-mono">→</span>
+            <span>לתפריט הראשי</span>
+        </a>
+        <button onclick="showTab('tab-backdoors-trojans')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+            <span>לסעיף הבא: דלתות פתוחות וסוסים טרויאניים</span>
+            <span class="font-mono">←</span>
+        </button>
+    </div>
+
+</section>

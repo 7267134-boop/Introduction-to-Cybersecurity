@@ -1,0 +1,380 @@
+    <!-- ========================================================================= -->
+    <!-- SIMULATIONS STORE (Hidden containers moved into single-sim-modal on demand) -->
+    <!-- ========================================================================= -->
+    <div id="simulations-store" class="hidden" style="display: none;">
+        <div id="sim-matrix">
+            <div id="deep-sim-matrix-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[420px]"></div>
+        </div>
+        <div id="sim-takegrant">
+            <div id="deep-sim-takegrant-container" class="w-full bg-slate-900 rounded-xl overflow-hidden min-h-[420px] p-6 text-white" dir="rtl">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                    <div>
+                        <h4 class="text-lg font-bold text-purple-300">מעבדת שכתוב גרפים Take-Grant</h4>
+                        <p class="text-xs text-slate-400">בחינת זכויות מעבר (t, g), יצירת עצמי גישור ומסלולי זליגת מידע</p>
+                    </div>
+                    <span class="px-2.5 py-1 bg-purple-900/60 text-purple-300 border border-purple-500/40 rounded-lg text-xs font-mono">Graph Rewriting Lab</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="p-3 bg-slate-800 rounded-xl border border-slate-700 text-xs space-y-2">
+                        <strong class="text-purple-300 block font-bold">1. פעולות שכתוב:</strong>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="runTGStep('take')" class="p-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-center cursor-pointer transition-colors">Take (t)</button>
+                            <button onclick="runTGStep('grant')" class="p-2 bg-pink-600 hover:bg-pink-700 rounded-lg font-bold text-center cursor-pointer transition-colors">Grant (g)</button>
+                            <button onclick="runTGStep('create')" class="p-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold text-center cursor-pointer transition-colors">Create (O)</button>
+                            <button onclick="runTGStep('reset')" class="p-2 bg-slate-600 hover:bg-slate-700 rounded-lg font-bold text-center cursor-pointer transition-colors">איפוס</button>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-800 rounded-xl border border-slate-700 text-xs md:col-span-2 space-y-2">
+                        <strong class="text-emerald-400 block font-bold">תרחיש שרשרת הפריצה F-H:</strong>
+                        <div id="tg-lab-log" class="bg-black/60 p-2.5 rounded-lg font-mono text-[11px] text-emerald-300 h-24 overflow-y-auto">
+                            מצב התחלתי: קודקודים B, C, E, F, H. שרשרת הפעולות: B יוצר אובייקט O &rarr; C לוקח g מ-B על O &rarr; E מעניק r של H ל-C &rarr; C מעניק r ל-O &rarr; B לוקח r מ-O &rarr; B מעניק r ל-F!
+                        </div>
+                    </div>
+                </div>
+                <div id="tg-canvas-box" class="p-4 bg-black/40 rounded-xl border border-slate-800 text-center font-mono text-xs text-slate-300 min-h-[200px] flex items-center justify-center">
+                    <div class="space-y-2">
+                        <div class="text-sm font-bold text-purple-300">מבנה גרף ההרשאות הנוכחי:</div>
+                        <div id="tg-graph-state" class="text-emerald-400 text-xs">קשתות פעילות: (D &rarr; B: {r}), (A &rarr; B: {r,w}), (C &rarr; B: {t}), (E &rarr; H: {r}), (B &rarr; F: {g})</div>
+                        <div class="text-[11px] text-slate-400">הפעילו את צעדי השכתוב למעלה כדי לחזות בהתפשטות זכויות הקריאה אל F.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="sim-rbac">
+            <div id="deep-sim-rbac-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[420px]"></div>
+        </div>
+        <div id="sim-blp">
+            <div id="deep-sim-blp-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[400px]"></div>
+        </div>
+        <div id="sim-integrity">
+            <div id="deep-sim-covert-container" class="w-full bg-slate-950 rounded-xl overflow-hidden min-h-[380px]"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SINGLE SIMULATION MODAL (Central Floating Modal for all Labs)            -->
+    <!-- ========================================================================= -->
+    <div id="single-sim-modal"
+        onclick="if(event.target === this) closeSingleSim()"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div onclick="event.stopPropagation()"
+            class="bg-white border border-slate-200/90 w-[96vw] h-[95vh] max-w-[1520px] mx-auto rounded-3xl shadow-2xl flex flex-col transform scale-95 transition-all duration-300 overflow-hidden text-right" dir="rtl">
+            <div class="px-5 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between shadow-xs shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 font-black text-lg shadow-xs">🕹️</div>
+                    <div>
+                        <h3 id="single-sim-modal-title" class="text-sm md:text-base font-black text-slate-900 tracking-tight leading-tight">מעבדה אינטראקטיבית</h3>
+                        <p class="text-[11px] text-slate-500 font-medium">סימולציה אינטראקטיבית מותאמת לגודל המסך ללא צורך בגלילה פנימית</p>
+                    </div>
+                </div>
+                <button onclick="closeSingleSim()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer text-xl font-bold" title="סגור חלון">&times;</button>
+            </div>
+            <div id="single-sim-content-area" class="flex-1 overflow-y-auto p-2.5 md:p-3 dark-scroll bg-slate-50/50 flex flex-col"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- QUESTIONS MODAL (Triggered by ❓ button in sidebar) -->
+    <!-- ========================================================================= -->
+    <div id="questions-modal"
+        onclick="if(event.target === this) closeQuestionsModal()"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div onclick="event.stopPropagation()"
+            class="bg-white border border-slate-200/90 w-[85vw] h-[85vh] max-w-[1400px] mx-auto rounded-3xl shadow-2xl flex flex-col transform scale-95 transition-all duration-300 overflow-hidden text-right" dir="rtl">
+            <!-- Modal Header -->
+            <div class="px-6 py-4.5 border-b border-slate-200 bg-white flex items-center justify-between shadow-sm shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 font-black text-lg shadow-sm">❓</div>
+                    <div>
+                        <h3 id="modal-title" class="text-base md:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                            <span id="modal-section-name">שאלות מנחות ותרגול</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 font-medium">מאגר שאלות עיוניות ורב-ברירה לחידוד, העמקה והכנה למבחן</p>
+                    </div>
+                </div>
+                <button onclick="closeQuestionsModal()"
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer text-2xl font-bold" title="סגור חלון">&times;</button>
+            </div>
+
+            <!-- Modal Sub-Tabs Switcher (Pill Design) -->
+            <div class="px-6 pt-3 pb-3 bg-slate-50/80 border-b border-slate-200 flex justify-center shrink-0">
+                <div class="flex p-1 bg-slate-200/80 rounded-2xl w-full max-w-md shadow-inner">
+                    <button id="modal-tab-btn-open" onclick="switchModalTab('open')"
+                        class="flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-black transition-all bg-white text-emerald-600 shadow-sm border border-slate-200/60 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>📝</span>
+                        <span>שאלות פתוחות להעמקה</span>
+                    </button>
+                    <button id="modal-tab-btn-mcq" onclick="switchModalTab('mcq')"
+                        class="flex-1 py-2 px-4 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎯</span>
+                        <span>שאלות אמריקאיות</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6 dark-scroll bg-slate-50/50">
+                <!-- Open Questions Section -->
+                <div id="modal-open-section" class="space-y-4 max-w-5xl mx-auto"></div>
+                <!-- MCQ Section -->
+                <div id="modal-mcq-section" class="space-y-6 max-w-5xl mx-auto hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- QUESTIONS REPO (Hidden data store holding all 35 Open + 35 MCQs)           -->
+    <!-- ========================================================================= -->
+    <div id="questions-repo" class="hidden" style="display: none;">
+
+        <!-- ==================== UNIT 1: tab-intro ==================== -->
+        <div id="questions-tab-intro">
+            <div class="open-questions-list space-y-4">
+                <!-- Q 4.1.1 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.1.1: שלושת עמודי התווך של הגנת מערכות: מדיניות, מנגנון ומודל</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהו הגבול המדויק בין הדרישות העסקיות/משפטיות (מדיניות), לבין המימוש הטכנולוגי (מנגנון) והפורמליזציה המתמטית (מודל)?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> בעולם אבטחת המידע, בלבול בין 'מה רוצים להשיג' לבין 'איך עושים זאת' מוביל לכשלי אבטחה חמורים. חובה להבחין בין שלושת הרבדים.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מדיניות הגנה (Security Policy):</strong> אוסף כללים וקווים מנחים ועקביים הנובעים מצורכי הארגון והחוק, המגדירים מה מותר ואסור במערכת ותחומי אחריות.<br>
+                        2. <strong>מנגנון הגנה (Mechanism):</strong> אוסף פונקציות חומרה או תוכנה ברמת המערכת המממשות בפועל את המדיניות (למשל: סגמנטציית זיכרון, שסתומי קרנל, ACL).<br>
+                        3. <strong>מודל הגנה (Security Model):</strong> מודל מתמטי מופשט המנסח את המדיניות בצורה פורמלית, מאפשר להוכיח את תכונותיה והשלכותיה, ומנחה את מתכנני המנגנונים.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות לחשוב שמנגנון חזק מייתר מודל. ללא מודל פורמלי, אי אפשר להוכיח שהמנגנון אינו מכיל פרצות לוגיות סמויות.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: מדיניות מגדירה את היעד, המודל מספק את הניסוח המתמטי וההוכחה, והמנגנון מבצע את האכיפה הפיזית בחומרה ובתוכנה.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.1.2 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.1.2: מדיניות מחייבת (Mandatory) לעומת מדיניות מבחינה (Discretionary)</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> כיצד משפיע מוקד שיקול הדעת (הנהלה וסיווגים מול משתמש קצה ובעל הקובץ) על רמת הבטיחות של המערכת?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> במדיניות מנדטורית הכללים מוכתבים מגבוה ללא פשרות, בעוד שבמדיניות דיסקרטית בעל המידע מחליט על מי לחלוק אותו לפי שיקול דעתו.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מדיניות מחייבת (Mandatory Access Control - MAC):</strong> הגישה מבוססת מחלקות או סיווגים קשיחים הנקבעים מרכזית. אם למשתמש יש הרשאה לרמת סיווג מסוימת, יש לו גישה לכל העצמים בה ללא קשר לרצונו של יוצר הקובץ.<br>
+                        2. <strong>מדיניות מבחינה (Discretionary Access Control - DAC):</strong> נשענת על עקרון 'הצורך לדעת' (Need to Know). בעל העצם (Owner) קובע פרטנית ובשיקול דעתו הבלעדי מי מורשה לגשת למשאב.<br>
+                        ההבדל הקריטי: ב-DAC משתמש יכול להעביר הרשאות הלאה או ליפול קורבן לסוס טרויאני, בעוד שב-MAC המערכת כופה איסור זליגה ללא תלות ברצון המשתמש.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות לחשוב ש-DAC בטוח יותר בגלל 'הצורך לדעת'. DAC גמיש ומסחרי, אך אינו מונע זליגת מידע עקיפה על ידי תוכנה זדונית.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: MAC כופה סיווג קשיח מגבוה המונע זליגה, בעוד ש-DAC מפקיד את שיקול הדעת בידי בעל הקובץ ומאפשר גמישות מסחרית.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.1.3 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.1.3: ניהול מבוסס בעלות (Ownership) לעומת ניהול מבוזר (Delegation) ומרכזי</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מי מחזיק בסמכות להעניק ולשלול הרשאות במערכת הפעלה לעומת בסיס נתונים ארגוני?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> ניהול הרשאות יכול להיות מרוכז באדמיניסטרטור יחיד, מבוזר לבעלי הקבצים, או מואצל לגורמי ביניים.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מבוסס בעלות:</strong> בעל הקובץ הוא שמנהל באופן בלעדי את ההרשאות עליו (דפוס קלאסי במערכות הפעלה מסחריות).<br>
+                        2. <strong>ניהול מבוזר והאצלת סמכויות (Delegation):</strong> אדם בעל הרשאה רשאי להאציל חלק מסמכויות הניהול למשתמשים אחרים (נפוץ ב-SQL עם GRANT OPTION).<br>
+                        3. <strong>ניהול מרכזי:</strong> כל שינויי ההרשאות מבוצעים אך ורק על ידי גוף או מנהל ייעודי (CSO / DBA) למניעת אובדן שליטה.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> האצלת סמכויות לא מבוקרת עלולה להוביל להתפשטות זכויות בלתי ניתנת לביטול.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: במערכות הפעלה נהוג ניהול מבוסס בעלות, בבסיסי נתונים נהוגה האצלת סמכויות, ובמערכות ביטחוניות נהוג ניהול מרכזי קשיח.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.1.4 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.1.4: מערכת פתוחה (Open) מול מערכת סגורה (Closed) ושגיאות קונפיגורציה</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מהי ברירת המחדל הבטיחותית, וכיצד שגיאת קונפיגורציה הופכת מערכת סגורה לפתוחה בפועל?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם לא הוגדר כלל מפורש לגבי גישה לעצם, האם המערכת מתירה או אוסרת גישה?</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>מערכת סגורה (Default Deny):</strong> ברירת המחדל היא איסור מוחלט. משתמש אינו רשאי לגשת לעצם אלא אם ניתנה לו הרשאה מפורשת.<br>
+                        2. <strong>מערכת פתוחה (Default Allow):</strong> ברירת המחדל היא גישה מותרת לכל, אלא אם נשללה ממנו במפורש.<br>
+                        3. <strong>שגיאות משתמשים:</strong> מערכות הפעלה רבות מוגדרות תיאורטית כסגורות, אך שגיאות נפוצות של משתמשים (כגון קביעת הרשאות פתוחות 755 ב-Unix) מיישמות בפועל גישה פתוחה והרסנית.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> הנחה שמערכת הינה 'סגורה' אינה מספיקה אם ברירות המחדל של כלי הפיתוח יוצרות קבצים בעלי הרשאות קריאה לכל העולם.</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: עקרון ההגנה המוביל מחייב מערכת סגורה לחלוטין (Fail-safe defaults), שבה שלילת גישה היא ברירת המחדל האוטומטית.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Q 4.1.5 -->
+                <details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+                        <span>שאלה 4.1.5: עקרונות המדיניות (Least Privilege, SoD, Auditing) ומערכת מוכחת מול מהימנה</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-sm">&#9660;</span>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+                        <div class="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-900 font-medium">
+                            <strong>🎯 שאלת הרקע והדילמה:</strong> מדוע לא ניתן להוכיח מתמטית בטיחות של מערכת אמיתית, ומדוע אנו נאלצים להסתמך על 'אמון' (Trust)?
+                        </div>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> הנדסת אבטחה מבוססת על עקרונות תכנון קפדניים, לצד ההבנה שמערכת אמיתית מכילה מורכבות שאינה ניתנת למידול מלא.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong><br>
+                        1. <strong>Least Privilege (מינימליות הזכות):</strong> משתמש מקבל הרשאות אך ורק לפעולות הנדרשות לתפקידו ובמשך הזמן ההכרחי בלבד.<br>
+                        2. <strong>Separation of Duties (הפרדת תפקידים):</strong> חלוקת תהליך קריטי בין מספר גורמים בלתי תלויים למניעת הונאה וטעויות (למשל: שני מורשי חתימה).<br>
+                        3. <strong>Auditing & Accountability (מעקב ויומנים):</strong> רישום בלתי ניתן לשינוי של כל הפעולות במערכת לצורך שחזור ואחריותיות אישית.<br>
+                        4. <strong>מערכת מוכחת מול Trusted System:</strong> ברוב המקרים בלתי אפשרי להוכיח מתמטית שמערכת מורכבת מוגנת הרמטית (כפי שמראה מודל HRU). לכן, אנו בונים 'מערכת מהימנה' (Trusted) שהאמון בה נובע מתכנון נכון, מודולריות ובדיקות מתמידות.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אין לבלבל בין Trusted (מערכת שאנו סומכים עליה כי אין ברירה) לבין Trustworthy (מערכת שראויה אובייקטיבית לאמון על בסיס הוכחות).</p>
+                        <div class="p-2.5 rounded-xl bg-emerald-100/70 text-emerald-950 text-xs font-semibold">
+                            🎯 שורה תחתונה ומסקנה טכנית: עקרונות התכנון ממזערים את מרחב הסיכון, והאמון במערכת נשען על ארכיטקטורה מודולרית וביקורת בלתי פוסקת.
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="mcq-questions-list space-y-6">
+                <!-- MCQ 4.1.1 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.1.1: מהו היחס המושגי המדויק בין 'מדיניות הגנה' (Security Policy) לבין 'מנגנון הגנה' (Mechanism)?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! המדיניות מגדירה את הכללים והיעדים (\'מה מותר ומה אסור\'), והמנגנון הוא הכלי הטכנולוגי המממש ומבצע אותם בפועל.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">מדיניות ההגנה מגדירה את החוקים והיעדים הארגוניים, בעוד שמנגנון ההגנה הוא המימוש הטכנולוגי האוכף אותם בחומרה ובתוכנה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המדיניות היא זו שמגדירה דרישות חוקיות וארגוניות, ולא המנגנון.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">מנגנון ההגנה מגדיר את הדרישות החוקיות והאתיות, בעוד שמדיניות ההגנה היא המודל המתמטי המופשט של המערכת.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. יש הפרדה מוחלטת בין הרמה המושגית/חוקית (מדיניות) לבין רמת המימוש הטכני (מנגנון).')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">מדיניות הגנה ומנגנון הגנה הם מונחים נרדפים לחלוטין המתארים קובץ הגדרות קונפיגורציה במערכת ההפעלה.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. המדיניות נכתבת בשפה טבעית או פורמלית, בעוד המנגנון כולל תוכנה וחומרה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">מנגנון ההגנה נכתב בשפה טבעית עבור ההנהלה, בעוד שמדיניות ההגנה ממומשת כמעגל משולב בחומרה בלבד.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.1.2 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.1.2: מהו המאפיין המובהק ביותר של מדיניות בקרת גישה מחייבת (Mandatory Access Control - MAC)?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! במדיניות מנדטורית הכללים מוכתבים מרכזית וקשיחה לפי רמות סיווג, ללא יכולת של בעל העצם לשנותם.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">הגישה נקבעת באופן קשיח ומרכזי לפי סיווגים ומחלקות, ללא שיקול דעת של יוצר או בעל המידע.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. הגדרה זו מתארת מדיניות דיסקרטית (DAC), שבה בעל הקובץ קובע את ההרשאות.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">בעל הקובץ הוא בעל הסמכות הבלעדית לקבוע מי רשאי לקרוא את המידע על בסיס עקרון הצורך לדעת.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מדיניות כזו היא מערכת פתוחה, ואינה קשורה למהות המנדטורית.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">ברירת המחדל היא תמיד לאפשר גישה לכל משתמשי הרשת אלא אם נרשם סירוב מפורש במסד הנתונים.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. העברת הרשאות חופשית עומדת בניגוד מוחלט לאופי המנדטורי.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">המערכת מתירה לכל תהליך להעביר את הרשאותיו באופן חופשי לכל תהליך אחר המבקש זאת.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.1.3 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.1.3: מהי המשמעות האבטחתית של מערכת המוגדרת כמערכת 'סגורה' (Closed System)?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! מערכת סגורה פועלת לפי עקרון Fail-safe defaults: כל גישה חסומה אלא אם הותרה במפורש.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">ברירת המחדל היא איסור גישה לכל עצם, אלא אם כן ניתנה למשתמש הרשאה מפורשת לגשת אליו.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. זוהי הגדרה של מערכת פתוחה (Default Allow), שהיא מסוכנת בהרבה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">ברירת המחדל היא היתר גישה מלא לכל המשאבים, אלא אם המנהל שלל אותה במפורש.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. זוהי הגדרה של Air Gap (בידוד פיזי), שאינה קשורה להגדרת מדיניות סגורה/פתוחה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">המערכת מנותקת פיזית מכל חיבור לרשת תקשורת חיצונית ומוגנת בחדר נעול.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין קשר למקביליות של מערכת ההפעלה.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">המערכת אינה מאפשרת הרצת תהליכים במקביל אלא אך ורק תהליך בודד בכל נקודת זמן.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.1.4 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.1.4: איזה עקרון אבטחה מיושם כאשר נדרשת חתימתם של שני מנהלים שונים לאישור העברה כספית גדולה?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! פיצול הסמכות בין שני גורמים בלתי תלויים הוא המימוש הקלאסי של הפרדת תפקידים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">הפרדת תפקידים (Separation of Duties).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מינימליות הזכות עוסקת במתן כמות ההרשאות המינימלית הנחוצה לאדם בודד.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">מינימליות הזכות (Least Privilege).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מדיניות תלוית תוכן בוחנת את ערך הנתונים עצמם ולא את זהות המאשרים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">מדיניות תלוית תוכן (Content-Dependent Control).</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. איסור כתיבה למטה שייך למודל BLP.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">איסור כתיבה למטה (No-Write-Down).</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+
+                <!-- MCQ 4.1.5 -->
+                <div class="q-item-box p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-xs md:text-sm text-slate-900 leading-snug">שאלה 4.1.5: מדוע במערכות מורכבות בעולם האמיתי מבחינים בין מערכת מוגנת תיאורטית לבין מערכת מהימנה (Trusted System)?</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px] shrink-0">4 אפשרויות</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button onclick="handleOptionClick(this, true, 'מדויק! מורכבות הקוד ואי-הכריעות (כגון מודל HRU) מונעים הוכחה מלאה; אמון נבנה על בסיס עקרונות תכנון וביקורת.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">א'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שברוב המקרים בלתי אפשרי להוכיח מתמטית בטיחות מוחלטת, והאמון מבוסס על תכנון הנדסי מודולרי ובדיקות מתמידות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מודלים תיאורטיים מיושמים בקוד אמיתי (למשל Multics).')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ב'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שמערכות תיאורטיות אינן משתמשות במעבדים אלא פועלות על נייר בלבד ללא שום קוד מקור.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. אין שום חוק האוסר על הוכחות מתמטיות, להפך.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ג'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שחוקי המדינה אוסרים על שימוש בהוכחות מתמטיות במערכות תוכנה מסחריות.</span>
+                        </button>
+                        <button onclick="handleOptionClick(this, false, 'שגוי. מערכת מהימנה מחייבת אימות ויומני ביקורת קפדניים.')" class="q-option-btn text-right p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all text-xs font-medium text-slate-800 flex items-start gap-2 cursor-pointer w-full">
+                            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px] shrink-0">ד'</span>
+                            <span class="flex-1 leading-relaxed">מכיוון שמערכת מהימנה אינה דורשת שימוש בסיסמאות או באימות משתמשים כלל.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden"></div>
+                </div>
+            </div>
+        </div>

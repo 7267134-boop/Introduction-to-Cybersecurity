@@ -1,0 +1,272 @@
+        <!-- ==================== UNIT 1: tab-os-basics ==================== -->
+        <div id="questions-tab-os-basics">
+            <!-- 5 OPEN QUESTIONS -->
+            <div class="open-questions-list space-y-4">
+                
+                <!-- Q1.1 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 1: כיצד פועל מנגנון מפתחות ההגנה ב-IBM-360 וכיצד הוא נבדל מאוגרי בסיס וגבול?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> במערכות מחשב מוקדמות נדרשה חלוקת זיכרון רציפה ובטוחה בין מספר תוכניות הפועלות במקביל (Multi-programming). כיצד פעלה שיטת מפתחות ההגנה (Protection Keys) בארכיטקטורת IBM-360, במה היא שונה מאוגרי בסיס וגבול, ומה היה מעמדו הייחודי של מפתח 0?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> חשבו על בית מלון שבו כל חדר מקבל מנעול עם קוד מספר בן 4 ביטים (1 עד 15). כל אורח מקבל כרטיס עם קוד תואם ויכול לפתוח אך ורק את חדריו. מערכת ההפעלה היא כמו מנהל המלון המחזיק במפתח מאסטר מיוחד (מפתח 0), הפותח את כל החדרים ללא יוצא מן הכלל לצורכי תחזוקה וניהול.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> בארכיטקטורת IBM-360 הזיכרון הפיזי חולק לבלוקים קבועים (של 2KB או 4KB), ולכל בלוק הוצמד מפתח חומרה בן 4 ביטים (סך הכל 16 מפתחות שונים). בעת ביצוע פקודת קריאה או כתיבה, המעבד השווה את מפתח הבלוק למפתח השמור במילת מצב התוכנית (PSW). אם המפתחות תאמו – הגישה אושרה; אם הייתה אי-התאמה – נוצרה פסיקת חריגת אבטחה. מפתח 0 הוגדר כמפתח של מערכת ההפעלה, והעניק עקיפה גלובלית וגישה בלתי מוגבלת לכל בלוק בזיכרון.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> טעות נפוצה היא לחשוב שמפתח 0 שייך למשתמש root או למנהל. מפתח 0 הוא מושג חומרתי של המעבד המיועד לקרנל בלבד. מגבלת המודל המרכזית הייתה קיומם של 16 מפתחות בלבד, דבר שהגביל מאוד את מספר התהליכים הנפרדים שיכלו לרוץ במקביל.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> מפתחות הגנה אפשרו הפרדה ברמת החומרה ב-IBM-360, אך הוגבלו ל-16 מפתחות; מפתח 0 שמור אקסקלוסיבית למערכת ההפעלה לגישה גלובלית.</p>
+                    </div>
+                </details>
+
+                <!-- Q1.2 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 2: מדוע הגנה מבוססת סגמנטים מתאימה יותר לשיתוף מודולים מאשר דפדוף (Paging)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> מדוע ארכיטקטורה המבוססת על דפים בלבד מתקשה לתמוך בשיתוף קוד ונתונים מאובטח בין משתמשים, ומדוע חלוקה לסגמנטים פותרת בעיה זו בצורה אלגנטית?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> דף בזיכרון הוא כמו דף מנייר בגודל פיזי שרירותי (למשל 400 מילים) – הוא נחתך באמצע משפט ללא קשר לתוכן. סגמנט הוא כמו פרק שלם ומאוגד. קל מאוד להשאיל לחבר פרק שלם העוסק בקוד של עורך טקסט, אך אם נשאיל דף שרירותי שחציו מכיל קוד עורך וחציו נתונים אישיים של משתמש – נחשוף מידע פרטי!</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> דפים הם יחידות פיזיות בגודל קבוע (כגון 4KB). מכיוון שתוכניות ונתונים אינם נכתבים בכפולות מדויקות של 4KB, שיתוף דף עשוי להוביל לשיתוף לא רצוי של נתונים פרטיים השוכנים באותו הדף. לעומת זאת, סגמנט הוא יחידה לוגית בעלת משמעות (קוד התוכנית, נתוני התוכנית, מחסנית). לכל סגמנט יש מתאר המגדיר את אורכו והרשאותיו (קריאה, כתיבה, ביצוע). הדבר מאפשר לשתף סגמנט קוד לקריאה/הרצה בלבד בין עשרות תהליכים, בעוד סגמנט הנתונים נותר פרטי לחלוטין לכל תהליך.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> סגמנטציה טהורה סובלת מפרגמנטציה חיצונית עקב גדלים משתנים של סגמנטים. הפתרון המודרני הוא Paged Segmentation (כפי שמומש ב-MULTICS ובמעבדי Intel): חלוקה לוגית לסגמנטים לצורכי הגנה ושיתוף, וחלוקה פנימית של כל סגמנט לדפים פיזיים למניעת פרגמנטציה.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> דפים מייעלים הקצאה פיזית אך אינם תואמים גבולות לוגיים; סגמנטים מייצגים יחידות לוגיות ומאפשרים שיתוף מודולים מאובטח ונקי.</p>
+                    </div>
+                </details>
+
+                <!-- Q1.3 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 3: כיצד פגיעה בהגנת הזיכרון מאפשרת מעבר זדוני למצב מפקח (Supervisor Mode)?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד פגיעה במנגנון הגנת הזיכרון מאפשרת לתוקף לשבור לחלוטין את מנגנון הגנת התהליכים ולעבור למצב Supervisor?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם שומר הבניין שומר על הכניסה לחדר הפיקוד, אך הקיר של חדר הפיקוד עשוי מקרטון דק – תוקף שחודר דרך הקיר יכול להחליף את המדים שלו במדי מנהל. כאשר השומר יביט בו שוב, הוא יצדיע לו ויעניק לו סמכות עליונה!</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> מצב הפעולה של המעבד (User מול Supervisor) נקבע על ידי ביט ייעודי במילת מצב התוכנית (PSW - Program Status Word). שינוי ה-PSW הוא פקודה מוגנת. עם זאת, בעת הפעלת קריאת מערכת (SVC) או פסיקה, המערכת שומרת את ה-PSW של תהליך המשתמש במיקום מוגדר בזיכרון. אם תוקף הצליח לפרוץ את הגנת הזיכרון, הוא יכול לשנות ישירות בזיכרון את ביט המצב ב-PSW השמור ל-Supervisor. כאשר מערכת ההפעלה תחזיר את הבקרה לתהליך באמצעות פקודת `Load PSW`, המעבד יטען את המילה המשובשת והתהליך ירוץ לפתע במצב Supervisor מלא!</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> התלות היא דו-כיוונית: תהליך שישיג הרשאות Supervisor יוכל להריץ פקודות מוגנות המשנות את מפתחות או טבלאות הזיכרון; ותהליך שישיג גישה לזיכרון מוגן יוכל לשנות את מצב המעבד שלו ל-Supervisor.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> הגנת זיכרון והגנת תהליכים קשורות בקשר בל יינתק – פריצה לאחת מהן גוררת קריסה מיידית של השנייה.</p>
+                    </div>
+                </details>
+
+                <!-- Q1.4 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 4: מדוע פקודות קלט/פלט ומערך הפסיקות (Interrupt Vector) חייבים להיות מוגנים בקרנל?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> מדוע כל פקודות הקלט/פלט הפיזיות (I/O) חייבות להיות פקודות מוגנות, ומדוע חיוני שמערך הפסיקות יישב באזור זיכרון מוגן של מערכת ההפעלה?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> אם כל אזרח היה רשאי לפתוח ולסגור את ברז המים הראשי של העיר או לשנות את מפת הצינורות, העיר הייתה מוצפת מיד. רק עובדי עירייה מוסמכים רשאים לגעת במשאבות, ומוקד החירום העירוני חייב להיות שמור מאחורי דלת נעולה.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> אם תהליך משתמש יכול היה להריץ פקודות I/O ישירות (כגון פנייה ישירה לדיסק הקשיח), הוא היה עוקף את כל מנגנוני ההרשאות וקורא נתונים גולמיים של משתמשים אחרים. לכן, פקודות I/O ניתנות להרצה אך ורק במצב Supervisor דרך קריאת SVC. בסיום פעולת I/O, החומרה מעלה פסיקה (Interrupt), והמעבד מעביר את הבקרה לכתובת המוגדרת ב-<strong>Interrupt Vector</strong>. אם מערך הפסיקות לא היה מוגן בזיכרון, תוקף היה משנה את כתובת הפסיקה לכתובת קוד זדוני משלו, וכך מקבל שליטה ברגע סיום פעולת ה-I/O.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> בנוסף לפסיקות, כל נתוני הקבצים הפתוחים מנוהלים ב"טבלת הקבצים הפתוחים" השמורה בזיכרון המוגן של הקרנל. שום תהליך משתמש אינו רשאי לקבל מצביע ישיר לעריכת רשומות בטבלה זו.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> הגנת I/O מבוססת על פקודות מוגנות בקרנל לצד הגנת זיכרון על מערך הפסיקות וטבלת הקבצים הפתוחים.</p>
+                    </div>
+                </details>
+
+                <!-- Q1.5 -->
+                <details class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-xs transition-all">
+                    <summary class="font-bold text-slate-800 text-sm md:text-base cursor-pointer list-none flex items-center justify-between">
+                        <span>שאלה 5: כיצד מאפשרת פקודת SVC ביצוע מבוקר ובטוח של פעולות מוגנות על ידי תהליך משתמש?</span>
+                        <span class="text-emerald-600 group-open:rotate-180 transition-transform font-mono text-lg">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-150 text-xs md:text-sm text-slate-700 leading-relaxed space-y-3">
+                        <p><strong>🎯 שאלת הרקע והדילמה:</strong> כיצד תהליך לא מיוחס מצליח לבצע פעולות החיוניות לקיומו (כגון הקצאת זיכרון או פתיחת קובץ) מבלי לסכן את יציבות ואבטחת המחשב?</p>
+                        <p><strong>💡 רקע והסבר אינטואיטיבי:</strong> דמיינו אשנב בבנק מבוצר. הלקוח אינו נכנס לכספת, אלא מעביר טופס בקשה דרך חרך צר. הפקיד המוסמך בודק את תקינות הבקשה, נכנס לכספת, מבצע את הפעולה, ומחזיר ללקוח את התוצאה דרך האשנב.</p>
+                        <p><strong>🔬 ניתוח אלגוריתמי וטכנולוגי מפורט:</strong> התהליך מפעיל הוראת מלכודת חומרתית: <strong>Supervisor Call (SVC)</strong> או Kernel Trap. פקודה זו מבצעת מעבר חומרתי אטומי: היא מעבירה את המעבד ל-Supervisor-mode, שומרת את מצב התוכנית הנוכחי, וקופצת לנקודת כניסה מוגדרת מראש בקרנל. מודול הקרנל בודק בקפידה את חוקיות הפרמטרים של הקריאה (בדיקת גבולות, מצביעים תקינים). רק אם הבקשה חוקית, הפקודה המוגנת מבוצעת. בתום הפעולה, הקרנל מחזיר את המעבד למצב User-mode ומחזיר את הבקרה לתהליך המשתמש. תהליך זה נקרא <strong>Controlled Invocation</strong>.</p>
+                        <p><strong>⚠️ מלכודות נפוצות ומקרי קצה:</strong> אם הקרנל לא יאמת היטב את הפרמטרים המועברים מהמשתמש (למשל אם המשתמש יעביר מצביע לזיכרון של הקרנל כחוצץ קליטה), התוקף יוכל לגרום לקרנל לדרוס את הזיכרון של עצמו.</p>
+                        <p><strong>🎯 שורה תחתונה ומסקנה טכנית:</strong> SVC מאפשר הגברת זכויות מבוקרת וזמנית בלבד דרך נקודת כניסה יחידה הנבדקת בקפידה על ידי הקרנל.</p>
+                    </div>
+                </details>
+
+            </div>
+
+            <!-- 5 MULTIPLE CHOICE QUESTIONS (MCQ) -->
+            <div class="mcq-questions-list space-y-6 hidden">
+                
+                <!-- MCQ 1.1 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 1: מה היה תפקידו ומאפייניו של מפתח הגנה 0 בארכיטקטורת IBM-360?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'מפתח 0 אינו מפתח שגיאה, אלא מפתח אבטחה פעיל המיועד למערכת ההפעלה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>מפתח המוקצה לתהליך שנכשל בניסיון גישה לזיכרון כדי לחסום אותו לצמיתות.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'מדויק! מפתח 0 שייך למערכת ההפעלה ומאפשר לה לגשת באופן גלובלי לכל מקטע זיכרון במחשב לצורכי ניהול ותחזוקה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>מפתח מיוחס השמור למערכת ההפעלה, המאפשר לה לקרוא ולכתוב לכל אזור זיכרון במערכת.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. מפתח 0 לא נועד לתהליך המשתמש הראשון, אלא אך ורק למערכת ההפעלה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>מפתח המוענק לתהליך המשתמש הראשון שעולה במערכת, המקבל זכות ראשונים על תאי הזיכרון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. כל 16 המפתחות נאכפים ברמת החומרה, ומפתח 0 מבטל את ההגבלה על ידי מתן גישה מלאה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>מפתח המבטל את הגנת החומרה ומעביר את האחריות לבדיקת הרשאות לקומפיילר.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> ב-IBM-360 המפתח בן 4 ביטים התאים ל-16 אזורים. מפתח 0 הוגדר כמפתח של הקרנל.</p>
+                            <p><strong>ניתוח מעמיק:</strong> תהליך שמילת ה-PSW שלו הכילה מפתח 0 נהנה ממעמד של עקיפה גלובלית ויכול היה לגשת לכל 16 האזורים ללא תלות במפתח שלהם.</p>
+                            <p><strong>שורה תחתונה:</strong> מפתח 0 = מפתח מנהל עליון השמור למערכת ההפעלה ומאפשר גישה לכל הזיכרון.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 1.2 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 2: מהו היתרון המרכזי של הגנה מבוססת סגמנטים (Segmentation) על פני דפים (Paging) בהקשר של שיתוף מידע?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'להפך! סגמנטציה יוצרת פרגמנטציה חיצונית עקב גדלים משתנים, בעוד דפים מונעים אותה לחלוטין.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>סגמנטציה מונעת לחלוטין פרגמנטציה בזיכרון הפיזי בהשוואה לדפים.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה נכונה! סגמנט מייצג יחידה לוגית בעלת משמעות (כגון מודול עורך טקסט), ולכן קל לשתפו מבלי לחשוף נתונים פרטיים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>סגמנטים מייצגים יחידות לוגיות שלמות (קוד, נתונים), דבר המאפשר שיתוף מודולים בטוח ללא זליגת נתונים פרטיים.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. תרגום סגמנטים מורכב יותר ודורש בדיקת אורך ומסגרת במתאר הסגמנט.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>תרגום הכתובות של סגמנטים מהיר פי כמה ומבוצע ללא צורך בטבלאות זיכרון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. גודל סגמנט הוא משתנה לחלוטין, בעוד דף הוא בעל גודל קבוע.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>לכל סגמנט יש גודל קבוע ואחיד המאפשר הקצאה ישירה במסגרות הזיכרון.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> דפים הם חלוקה פיזית עיוורת; סגמנטים הם חלוקה לוגית בעלת משמעות סמנטית.</p>
+                            <p><strong>ניתוח מעמיק:</strong> שיתוף דף עשוי להכיל חצי פונקציה וקצה של מערך נתונים אישי, בעוד סגמנט קוד של עורך (Editor) הוא יחידה סגורה שניתן להעניק לה הרשאת Execute-Only לכולם.</p>
+                            <p><strong>שורה תחתונה:</strong> סגמנטים מתאימים בצורה מושלמת לשיתוף קוד לוגי בין משתמשים.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 1.3 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 3: כיצד מתבטאת התלות ההדדית בין הגנת זיכרון להגנת תהליכים בעת תקיפה?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'אין קשר להרשאות קבצים; התלות מתבטאת ביכולת להשפיע על מצב המעבד באמצעות זיכרון המערכת.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>פגיעה בזיכרון מוחקת אוטומטית את הרשאות הקבצים בדיסק.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה מצוינת! דריסת אזור ה-PSW או טבלת הפסיקות עקב פרצת זיכרון גורמת למעבד לחזור למצב Supervisor בעת ריצת קוד התוקף.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>דריסת מילת ה-PSW או טבלת הפסיקות בזיכרון המערכת מאפשרת לתוקף להריץ את תהליך המשתמש במצב Supervisor.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. שינוי ה-PSW הוא פקודה מוגנת, אך ניתן לדרוס את ה-PSW השמור בזיכרון אם הגנת הזיכרון נפרצה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>תהליך משתמש יכול לשנות את ה-PSW ישירות מבלי להיכנס למצב Supervisor.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. דפי זיכרון וטבלאות תהליכים תלויים לחלוטין זה בזה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>מערכת ההפעלה מתעלמת מהגנת תהליכים כאשר מופעל זיכרון וירטואלי מבוסס דפים.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> הגנת תהליכים תלויה באוגר PSW, וה-PSW שמור בזיכרון בעת פסיקות.</p>
+                            <p><strong>ניתוח מעמיק:</strong> פריצת זיכרון מאפשרת שינוי הנתון השמור. בעת פקודת `Load PSW`, המעבד מקבל הוראה לעבור למצב Supervisor מבלי לדעת שהנתון זוייף.</p>
+                            <p><strong>שורה תחתונה:</strong> פגיעה בהגנת זיכרון שוברת מיידית את הגנת התהליכים ולהיפך.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 1.4 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 4: מדוע מחייבת מערכת ההפעלה שכל בקשות הקלט/פלט (I/O) יעברו דרך טבלת הקבצים הפתוחים בקרנל?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. טבלת הקבצים אינה משמשת לדחיסה, אלא לבקרת אבטחה וניהול גישה מוגן.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>כדי לדחוס את הנתונים הנכתבים לדיסק ולחסוך בנפח אחסון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. פקודות I/O מוגנות בחומרה ואינן מבוצעות ב-User-mode כלל.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>כדי לאפשר לתהליכי User-mode להריץ פקודות Start I/O פיזיות באופן חופשי.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'מדויק! טבלת הקבצים הפתוחים שוכנת בזיכרון מוגן, ובדיקת ההרשאות מתבצעת בעת הפתיחה ומנוטרת לאורך כל פעולות הקריאה/כתיבה.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>כדי לוודא שכל גישה לקובץ נבדקה ומאושרת בזיכרון מוגן, ללא מתן גישה חופשית וישירה להתקני החומרה.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הקצאת הזיכרון לקבצים פתוחים אינה מיועדת לחלוקת זיכרון בין משתמשים שונים.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>כדי לאפשר שיתוף של זיכרון ה-RAM הפיזי בין מחשבים שונים ברשת.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> פקודות I/O הן פקודות מוגנות, והגישה לדיסק מתווכת דרך מבני נתונים בקרנל.</p>
+                            <p><strong>ניתוח מעמיק:</strong> טבלת הקבצים הפתוחים (Open Files Table) מחזיקה את מצביעי הקבצים וההרשאות המאושרות, ומונעת מתהליך לגשת ישירות לסקטורים בדיסק.</p>
+                            <p><strong>שורה תחתונה:</strong> ניהול I/O ריכוזי בטבלה מוגנת הוא התנאי ההכרחי לאכיפת בקרת גישה לקבצים.</p>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- MCQ 1.5 -->
+                <div class="q-item-box bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">
+                        שאלה 5: מה מתרחש במעבד בעת הפעלת קריאת מערכת מבוקרת (Supervisor Call - SVC)?
+                    </h4>
+                    <div class="space-y-2.5">
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. המעבר הוא זמני ומבוקר, ואינו משאיר את תהליך המשתמש במצב Supervisor.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">א.</span>
+                            <span>תהליך המשתמש מקבל הרשאת Supervisor לצמיתות עד לסגירת המחשב.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, true, 'תשובה נכונה ביותר! ה-SVC מעביר את המעבד ל-Supervisor mode, קופץ לקוד מוגן בקרנל, מאמת את הבקשה, ומחזיר את המעבד ל-User mode.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ב.</span>
+                            <span>המעבד עובר חומרתית ל-Supervisor-mode, קופץ לנקודת כניסה מוגדרת בקרנל לבדיקת חוקיות, ומחזיר את המעבד ל-User-mode בסיום.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. הקריאה אינה מבצעת Restart, אלא פסיקה מבוקרת (Controlled Trap).')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ג.</span>
+                            <span>המעבד מבצע אתחול מחדש (Restart) כדי לנקות את אוגרי הזיכרון.</span>
+                        </button>
+                        <button type="button" onclick="handleOptionClick(this, false, 'לא נכון. מערכת ההפעלה אינה מוחקת תהליכים בקריאת SVC, אלא משרתת אותם.')" class="q-option-btn">
+                            <span class="opt-num font-mono font-bold text-slate-500">ד.</span>
+                            <span>מערכת ההפעלה עוצרת את כל התהליכים האחרים במערכת עד לסיום הפעולה.</span>
+                        </button>
+                    </div>
+                    <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
+                    <details class="group mt-4 pt-3 border-t border-slate-150">
+                        <summary class="text-xs font-bold text-emerald-700 cursor-pointer list-none flex items-center gap-1">
+                            <span>💡 הרחבה פדגוגית והסבר מעמיק</span>
+                            <span class="group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="mt-2 text-xs text-slate-600 space-y-1.5 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <p><strong>הרעיון המנחה:</strong> מעבר מבוקר בין תחומים (Controlled Invocation) דרך שער חומרתי.</p>
+                            <p><strong>ניתוח מעמיק:</strong> ה-SVC הוא פקודת Trap מובנית במעבד שמעלה הרשאות באופן זמני, ומאפשרת לקרנל לבצע בדיקות אימות לפני הפעלת פקודות מוגנות.</p>
+                            <p><strong>שורה תחתונה:</strong> SVC = שער הכניסה היחיד והבטוח ממרחב המשתמש למרחב הקרנל.</p>
+                        </div>
+                    </details>
+                </div>
+
+            </div>
+        </div>

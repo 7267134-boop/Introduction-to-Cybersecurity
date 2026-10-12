@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     // ---------------------------------------------------------
     // Modes of Operation Simulation (ECB, CBC, CTR)
     // ---------------------------------------------------------
@@ -43,8 +43,8 @@
         if (!container) return;
         
         container.innerHTML = '';
-        container.className = 'w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative flex flex-col font-sans text-slate-200';
-        container.style.minHeight = '650px';
+        container.className = 'w-full bg-white border border-slate-200 text-slate-800 rounded-2xl overflow-hidden shadow-2xl relative flex flex-col font-sans text-slate-700 font-medium';
+        container.style.minHeight = '460px';
         
         buildUI();
         setMode('ECB');
@@ -53,28 +53,28 @@
     function buildUI() {
         // Header
         const header = document.createElement('div');
-        header.className = 'bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center z-10 shadow-md flex-wrap gap-4';
+        header.className = 'bg-slate-50 border border-slate-200 text-slate-800 px-4 py-2 border-b border-slate-800 flex justify-between items-center z-10 shadow-md flex-wrap gap-2';
         
         const title = document.createElement('h3');
-        title.className = 'text-xl font-bold text-amber-400 m-0 flex items-center gap-2';
-        title.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg> מצבי הפעלה';
+        title.className = 'text-base font-bold text-amber-900 font-bold m-0 flex items-center gap-2';
+        title.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg> מצבי הפעלה';
         header.appendChild(title);
         
         const modeSelect = document.createElement('div');
-        modeSelect.className = 'flex bg-slate-800 p-1 rounded-lg';
+        modeSelect.className = 'flex bg-slate-100 text-slate-800 border border-slate-200 p-0.5 rounded-lg';
         
         btnECB = document.createElement('button');
-        btnECB.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all';
+        btnECB.className = 'px-3 py-1 rounded-md font-bold text-xs transition-all';
         btnECB.innerText = 'ECB';
         btnECB.onclick = () => setMode('ECB');
         
         btnCBC = document.createElement('button');
-        btnCBC.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all';
+        btnCBC.className = 'px-3 py-1 rounded-md font-bold text-xs transition-all';
         btnCBC.innerText = 'CBC';
         btnCBC.onclick = () => setMode('CBC');
         
         btnCTR = document.createElement('button');
-        btnCTR.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all';
+        btnCTR.className = 'px-3 py-1 rounded-md font-bold text-xs transition-all';
         btnCTR.innerText = 'CTR';
         btnCTR.onclick = () => setMode('CTR');
         
@@ -84,15 +84,15 @@
         header.appendChild(modeSelect);
         
         const controls = document.createElement('div');
-        controls.className = 'flex gap-3';
+        controls.className = 'flex gap-2';
         
         btnReset = document.createElement('button');
-        btnReset.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md active:scale-95 bg-slate-700 hover:bg-slate-600';
+        btnReset.className = 'px-3 py-1.5 rounded font-bold text-slate-900 transition-all shadow-md active:scale-95 bg-slate-700 hover:bg-slate-600 text-xs';
         btnReset.innerText = 'איפוס';
         btnReset.onclick = resetSim;
         
         btnNext = document.createElement('button');
-        btnNext.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md active:scale-95 bg-indigo-600 hover:bg-indigo-500';
+        btnNext.className = 'px-3 py-1.5 rounded font-bold text-slate-900 transition-all shadow-md active:scale-95 bg-indigo-600 hover:bg-indigo-500 text-xs';
         btnNext.innerText = 'המשך / צעד הבא';
         btnNext.onclick = nextStep;
         
@@ -103,22 +103,22 @@
         
         // Description
         const descContainer = document.createElement('div');
-        descContainer.className = 'bg-slate-800 px-6 py-3 border-b border-slate-700 shadow-inner text-slate-300 text-sm';
+        descContainer.className = 'bg-slate-100 text-slate-800 border border-slate-200 px-4 py-2 border-b border-slate-700 shadow-inner text-slate-700 font-medium text-xs';
         descriptionText = document.createElement('div');
         descContainer.appendChild(descriptionText);
         container.appendChild(descContainer);
         
         // Main Area
         const main = document.createElement('div');
-        main.className = 'flex-1 flex flex-col p-6 gap-6 overflow-y-auto relative';
+        main.className = 'flex-1 flex flex-col p-3 gap-3 overflow-y-auto relative';
         
         displayArea = document.createElement('div');
-        displayArea.className = 'flex-1 relative min-h-[300px] flex items-center justify-center gap-12';
+        displayArea.className = 'flex-1 relative min-h-[220px] flex items-center justify-center gap-6';
         main.appendChild(displayArea);
         
         // Log Area
         logArea = document.createElement('div');
-        logArea.className = 'h-32 bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-sm overflow-y-auto custom-scrollbar shadow-inner flex flex-col gap-1';
+        logArea.className = 'h-20 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl border border-slate-800 p-2.5 font-mono text-xs overflow-y-auto custom-scrollbar shadow-inner flex flex-col gap-1';
         main.appendChild(logArea);
         
         container.appendChild(main);
@@ -141,7 +141,7 @@
         container.appendChild(style);
     }
     
-    function log(msg, color='text-slate-300') {
+    function log(msg, color='text-slate-700 font-medium') {
         const line = document.createElement('div');
         line.className = color;
         line.innerText = '> ' + msg;
@@ -152,9 +152,9 @@
     function setMode(newMode) {
         mode = newMode;
         
-        btnECB.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'ECB' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-400 hover:text-white');
-        btnCBC.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'CBC' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-white');
-        btnCTR.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'CTR' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-400 hover:text-white');
+        btnECB.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'ECB' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-600 hover:text-white');
+        btnCBC.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'CBC' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-600 hover:text-white');
+        btnCTR.className = 'px-4 py-1 rounded-md font-bold text-sm transition-all ' + (mode === 'CTR' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-600 hover:text-white');
         
         if (mode === 'ECB') {
             descriptionText.innerHTML = '<strong>מצב ECB (ספר קוד):</strong> כל בלוק מוצפן באופן עצמאי. בלוקים זהים במקור ייצרו תמיד בלוקים מוצפנים זהים. סכנה של חשיפת תבניות!';
@@ -175,34 +175,34 @@
         logArea.innerHTML = '';
         displayArea.innerHTML = '';
         btnNext.disabled = false;
-        btnNext.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md active:scale-95 bg-indigo-600 hover:bg-indigo-500';
+        btnNext.className = 'px-4 py-2 rounded font-bold text-slate-900 transition-all shadow-md active:scale-95 bg-indigo-600 hover:bg-indigo-500';
         
-        log(`עבר למצב ${mode}. מוכן לאתחול.`, 'text-amber-400 font-bold');
+        log(`עבר למצב ${mode}. מוכן לאתחול.`, 'text-amber-900 font-bold font-bold');
         
         renderInitialLayout();
     }
     
     function createBox(id, label, val, type) {
         const wrapper = document.createElement('div');
-        wrapper.className = 'flex flex-col items-center gap-2 absolute transition-all duration-500 z-10';
+        wrapper.className = 'flex flex-col items-center gap-1 absolute transition-all duration-500 z-10';
         wrapper.id = id;
         
         const lbl = document.createElement('div');
-        lbl.className = 'text-xs text-slate-400 font-bold uppercase tracking-wider';
+        lbl.className = 'text-[10px] text-slate-600 font-bold uppercase tracking-wider';
         lbl.innerText = label;
         wrapper.appendChild(lbl);
         
         const box = document.createElement('div');
         box.id = id + '-box';
         
-        let bg = 'bg-slate-800';
+        let bg = 'bg-slate-100 text-slate-800 border border-slate-200';
         let border = 'border-slate-600';
         let textColors = 'text-white';
         
         if (type === 'plain') {
             bg = 'bg-teal-900/40'; border = 'border-teal-500'; textColors = 'text-teal-200';
         } else if (type === 'cipher') {
-            bg = 'bg-slate-800 border-dashed opacity-30'; border = 'border-slate-500'; textColors = 'text-slate-500'; // Default hidden state
+            bg = 'bg-slate-100 text-slate-800 border border-slate-200 border-dashed opacity-30'; border = 'border-slate-500'; textColors = 'text-slate-500'; // Default hidden state
         } else if (type === 'cipher-revealed') {
             bg = 'bg-purple-900/60'; border = 'border-purple-400'; textColors = 'text-purple-200 shadow-[0_0_15px_rgba(168,85,247,0.4)]';
         } else if (type === 'func') {
@@ -210,13 +210,13 @@
             wrapper.classList.add('rounded-full');
             box.classList.add('rounded-full');
         } else if (type === 'xor') {
-            bg = 'bg-slate-800'; border = 'border-slate-400 rounded-full'; textColors = 'text-white';
+            bg = 'bg-slate-100 text-slate-800 border border-slate-200'; border = 'border-slate-400 rounded-full'; textColors = 'text-white';
             val = '⊕';
         } else if (type === 'iv' || type === 'ctr') {
             bg = 'bg-emerald-900/40'; border = 'border-emerald-500'; textColors = 'text-emerald-200';
         }
         
-        box.className = `modes-block w-20 h-14 flex items-center justify-center font-mono font-bold text-lg border-2 rounded-lg ${bg} ${border} ${textColors}`;
+        box.className = `modes-block w-16 h-10 flex items-center justify-center font-mono font-bold text-sm border-2 rounded-lg ${bg} ${border} ${textColors}`;
         box.innerText = val;
         
         wrapper.appendChild(box);
@@ -429,21 +429,21 @@
         
         if (mode === 'ECB') {
             if (step === 1) {
-                log('מעבד בלוק 1: מוצפן באופן עצמאי.', 'text-indigo-400');
+                log('מעבד בלוק 1: מוצפן באופן עצמאי.', 'text-indigo-900 font-bold');
                 showLine('line-ecb-p-e-1'); showLine('line-ecb-e-c-1');
                 highlight('ecb-e1');
                 const c1 = E(K + P[0]);
                 setTimeout(() => updateBox('ecb-c1', c1, 'cipher-revealed'), 400);
                 log(`E(K, ${P[0]}) = ${c1}`);
             } else if (step === 2) {
-                log('מעבד בלוק 2: מוצפן באופן עצמאי.', 'text-indigo-400');
+                log('מעבד בלוק 2: מוצפן באופן עצמאי.', 'text-indigo-900 font-bold');
                 showLine('line-ecb-p-e-2'); showLine('line-ecb-e-c-2');
                 highlight('ecb-e2');
                 const c2 = E(K + P[1]);
                 setTimeout(() => updateBox('ecb-c2', c2, 'cipher-revealed'), 400);
                 log(`E(K, ${P[1]}) = ${c2}`);
             } else if (step === 3) {
-                log('מעבד בלוק 3: מוצפן באופן עצמאי.', 'text-indigo-400');
+                log('מעבד בלוק 3: מוצפן באופן עצמאי.', 'text-indigo-900 font-bold');
                 showLine('line-ecb-p-e-3'); showLine('line-ecb-e-c-3');
                 highlight('ecb-e3');
                 const c3 = E(K + P[2]);
@@ -451,12 +451,12 @@
                 log(`E(K, ${P[2]}) = ${c3}`);
                 log('שים לב! הבלוקים המקוריים היו זהים, ולכן הבלוקים המוצפנים זהים לחלוטין. סכנה!', 'text-rose-400 font-bold mt-2');
                 btnNext.disabled = true;
-                btnNext.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
+                btnNext.className = 'px-4 py-2 rounded font-bold text-slate-900 transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
             }
         }
         else if (mode === 'CBC') {
             if (step === 1) {
-                log('CBC שלב 1: מבצע XOR בין IV לבין בלוק מקור 1', 'text-indigo-400');
+                log('CBC שלב 1: מבצע XOR בין IV לבין בלוק מקור 1', 'text-indigo-900 font-bold');
                 showLine('line-cbc-iv-x1'); showLine('line-cbc-p-x-1');
                 highlight('cbc-xor1'); highlight('cbc-iv'); highlight('cbc-p1');
             } else if (step === 2) {
@@ -468,7 +468,7 @@
                 setTimeout(() => updateBox('cbc-c1', cbc_c1, 'cipher-revealed'), 400);
                 log(`E(K, ${IV} XOR ${P[0]}) = ${cbc_c1}`);
             } else if (step === 3) {
-                log('CBC שלב 3: משרשר! מעביר את C1 כדי לבצע XOR עם בלוק מקור 2', 'text-indigo-400');
+                log('CBC שלב 3: משרשר! מעביר את C1 כדי לבצע XOR עם בלוק מקור 2', 'text-indigo-900 font-bold');
                 showLine('line-cbc-c-x-2'); showLine('line-cbc-c-x-up-2'); showLine('line-cbc-c-x-in-2'); showLine('line-cbc-p-x-2');
                 highlight('cbc-c1'); highlight('cbc-xor2'); highlight('cbc-p2');
             } else if (step === 4) {
@@ -480,7 +480,7 @@
                 setTimeout(() => updateBox('cbc-c2', cbc_c2, 'cipher-revealed'), 400);
                 log(`E(K, C1 XOR ${P[1]}) = ${cbc_c2}`);
             } else if (step === 5) {
-                log('CBC שלב 5: משרשר! מעביר את C2 ל-XOR עם בלוק 3', 'text-indigo-400');
+                log('CBC שלב 5: משרשר! מעביר את C2 ל-XOR עם בלוק 3', 'text-indigo-900 font-bold');
                 showLine('line-cbc-c-x-3'); showLine('line-cbc-c-x-up-3'); showLine('line-cbc-c-x-in-3'); showLine('line-cbc-p-x-3');
                 highlight('cbc-c2'); highlight('cbc-xor3'); highlight('cbc-p3');
             } else if (step === 6) {
@@ -491,15 +491,15 @@
                 cbc_c3 = E(K + x3);
                 setTimeout(() => updateBox('cbc-c3', cbc_c3, 'cipher-revealed'), 400);
                 log(`E(K, C2 XOR ${P[2]}) = ${cbc_c3}`);
-                log('שים לב! למרות שהבלוקים המקוריים זהים, הטקסט המוצפן שונה לחלוטין בכל בלוק תודות לשירשור.', 'text-emerald-400 font-bold mt-2');
+                log('שים לב! למרות שהבלוקים המקוריים זהים, הטקסט המוצפן שונה לחלוטין בכל בלוק תודות לשירשור.', 'text-emerald-900 font-bold font-bold mt-2');
                 btnNext.disabled = true;
-                btnNext.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
+                btnNext.className = 'px-4 py-2 rounded font-bold text-slate-900 transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
             }
         }
         else if (mode === 'CTR') {
             if (step === 1 || step === 3 || step === 5) {
                 const idx = (step + 1) / 2;
-                log(`CTR שלב ${step}: מצפין את מונה (Counter) ${idx}`, 'text-emerald-400');
+                log(`CTR שלב ${step}: מצפין את מונה (Counter) ${idx}`, 'text-emerald-900 font-bold');
                 showLine(`line-ctr-c-e-${idx}`); showLine(`line-ctr-e-x-${idx}`);
                 highlight(`ctr-ctr${idx}`); highlight(`ctr-e${idx}`);
                 const eCtr = E(K + "000" + idx);
@@ -508,7 +508,7 @@
                 document.getElementById(`ctr-e${idx}-box`).dataset.ectr = eCtr;
             } else if (step === 2 || step === 4 || step === 6) {
                 const idx = step / 2;
-                log(`CTR שלב ${step}: מבצע XOR בין תוצאת המוצפנת של המונה לבין בלוק המקור ${idx}`, 'text-indigo-400');
+                log(`CTR שלב ${step}: מבצע XOR בין תוצאת המוצפנת של המונה לבין בלוק המקור ${idx}`, 'text-indigo-900 font-bold');
                 showLine(`line-ctr-p-x-${idx}`); showLine(`line-ctr-x-c-${idx}`);
                 highlight(`ctr-p${idx}`); highlight(`ctr-xor${idx}`);
                 
@@ -518,9 +518,9 @@
                 log(`XOR(${eCtr}, ${P[idx-1]}) = ${c}`);
                 
                 if (step === 6) {
-                    log('ב-CTR אין שירשור. כל מונה מייצר "זרם מפתח" שונה, ולכן הבלוקים המוצפנים שונים זה מזה. והכי חשוב - יכלנו לעשות את כל 3 הבלוקים במקביל!', 'text-emerald-400 font-bold mt-2');
+                    log('ב-CTR אין שירשור. כל מונה מייצר "זרם מפתח" שונה, ולכן הבלוקים המוצפנים שונים זה מזה. והכי חשוב - יכלנו לעשות את כל 3 הבלוקים במקביל!', 'text-emerald-900 font-bold font-bold mt-2');
                     btnNext.disabled = true;
-                    btnNext.className = 'px-4 py-2 rounded font-bold text-white transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
+                    btnNext.className = 'px-4 py-2 rounded font-bold text-slate-900 transition-all shadow-md opacity-50 cursor-not-allowed bg-slate-600';
                 }
             }
         }

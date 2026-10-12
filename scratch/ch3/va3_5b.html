@@ -1,0 +1,143 @@
+<!-- VISUAL AID 3.5B: ATM SECURITY DEFENSE-IN-DEPTH & MFA PHISHING-RESISTANCE SPECTRUM -->
+<div class="my-8 rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 text-white shadow-xl border border-indigo-500/30">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+        <div class="flex items-center gap-3">
+            <span class="p-2.5 rounded-2xl bg-indigo-500/20 text-indigo-400 text-xl border border-indigo-500/30">🏧</span>
+            <div>
+                <h4 class="text-lg font-black text-indigo-300">המחשה גרפית 3.5ב: ארכיטקטורת אבטחת כספומטים (ATM) וספקטרום החסינות של MFA</h4>
+                <p class="text-xs text-slate-400">הגנה רב-שכבתית במערכות כספומט (EPP, EMV, HSM) מול ספקטרום העמידות של שיטות MFA מפני מתקפות דיוג ועייפות אימות</p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-mono border border-indigo-500/30 font-bold">ATM-3.5B</span>
+    </div>
+
+    <!-- Responsive SVG Diagram -->
+    <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 920 440" class="w-full h-auto min-w-[760px] select-none font-sans" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="g-atm-35b" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.4"/>
+                    <stop offset="1%" stop-color="#312e81" stop-opacity="0.6"/>
+                </linearGradient>
+                <linearGradient id="g-mfa-35b" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#064e3b" stop-opacity="0.3"/>
+                    <stop offset="1%" stop-color="#022c22" stop-opacity="0.6"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Container -->
+            <rect width="920" height="440" rx="16" fill="#0f172a" fill-opacity="0.75"/>
+
+            <!-- LEFT PANEL: ATM SECURITY DEFENSE-IN-DEPTH -->
+            <g transform="translate(25, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-atm-35b)" stroke="#6366f1" stroke-width="1.5"/>
+                <rect x="15" y="12" width="280" height="26" rx="6" fill="#4338ca" fill-opacity="0.6"/>
+                <text x="25" y="30" fill="#c7d2fe" font-size="12" font-weight="bold">🏧 מודל הכספומט: הגנה לעומק בעולם הפיזי</text>
+
+                <!-- ATM Layer 1: EMV Chip vs Skimmer -->
+                <g transform="translate(20, 52)">
+                    <rect width="380" height="75" rx="8" fill="#1e293b" stroke="#34d399"/>
+                    <text x="15" y="20" fill="#34d399" font-size="11" font-weight="bold">1. פתח הכרטיס: כרטיס שבב חכם (EMV Chip)</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">• <tspan fill="#f87171">האיום:</tspan> התקן Skimmer משכפל פסים מגנטיים סטטיים.</text>
+                    <text x="15" y="54" fill="#a7f3d0" font-size="9.5">• <tspan font-weight="bold">המענה:</tspan> השבב מייצר Cryptogram דינמי חד-פעמי לכל עסקה.</text>
+                    <text x="15" y="68" fill="#94a3b8" font-size="8.5">הקלטת עסקה אינה מאפשרת שימוש חוזר או שכפול!</text>
+                </g>
+
+                <!-- ATM Layer 2: Encrypted PIN Pad (EPP) -->
+                <g transform="translate(20, 137)">
+                    <rect width="380" height="85" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+                    <text x="15" y="20" fill="#fde047" font-size="11" font-weight="bold">2. מקלדת מוצפנת חומרתית (EPP - PIN Pad)</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">• <tspan fill="#f87171">האיום:</tspan> מצלמות ריגול זעירות, מקלדות Overlay, האזנה ל-PC.</text>
+                    <text x="15" y="54" fill="#fef08a" font-size="9.5">• <tspan font-weight="bold">המענה:</tspan> ה-PIN מוצפן בחומרה בתוך המקלדת המשוריינת (3DES/AES).</text>
+                    <text x="15" y="68" fill="#fef08a" font-size="9.5">• ה-PIN אינו נחשף למערכת ההפעלה של הכספומט (Windows)!</text>
+                    <text x="15" y="81" fill="#fde047" font-size="8.5">מנגנון השמדה עצמית (Zeroization) מוחק מפתחות בעת קידוח.</text>
+                </g>
+
+                <!-- ATM Layer 3: Bank HSM -->
+                <g transform="translate(20, 232)">
+                    <rect width="380" height="75" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+                    <text x="15" y="20" fill="#7dd3fc" font-size="11" font-weight="bold">3. ערוץ התקשורת ורכיב ה-HSM הבנקאי</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">• <tspan fill="#f87171">האיום:</tspan> חיתוך ויירוט קווי תקשורת, הזרקת פקודות משיכה.</text>
+                    <text x="15" y="54" fill="#bae6fd" font-size="9.5">• <tspan font-weight="bold">המענה:</tspan> ערוץ מוצפן מקצה-לקצה עד ל-HSM של הבנק.</text>
+                    <text x="15" y="68" fill="#7dd3fc" font-size="8.5">ה-PIN מפוענח אך ורק בתוך שרת ה-HSM המאובטח של הליבה.</text>
+                </g>
+
+                <!-- Summary strip -->
+                <rect x="20" y="318" width="380" height="60" rx="8" fill="#0f172a" stroke="#4338ca"/>
+                <text x="30" y="338" fill="#c7d2fe" font-size="10" font-weight="bold">🎯 שילוב גורמים: כרטיס (Have) + קוד PIN (Know)</text>
+                <text x="30" y="354" fill="#cbd5e1" font-size="9">אף רכיב בודד אינו מספיק לפריצה — סוד הניצחון של כספומטים במשך עשורים!</text>
+            </g>
+
+            <!-- RIGHT PANEL: MFA EVOLUTION & PHISHING RESISTANCE -->
+            <g transform="translate(475, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-mfa-35b)" stroke="#10b981" stroke-width="1.5"/>
+                <rect x="15" y="12" width="290" height="26" rx="6" fill="#047857" fill-opacity="0.6"/>
+                <text x="25" y="30" fill="#6ee7b7" font-size="12" font-weight="bold">🛡️ ספקטרום החסינות של מנגנוני MFA מודרניים</text>
+
+                <!-- Tier 1: Weakest (SMS OTP) -->
+                <g transform="translate(20, 52)">
+                    <rect width="380" height="75" rx="8" fill="#450a0a" stroke="#ef4444"/>
+                    <div class="flex">
+                        <text x="15" y="20" fill="#fca5a5" font-size="11" font-weight="bold">רמה 1: קוד OTP ב-SMS / שיחה קולית (חלש ופגיע!)</text>
+                    </div>
+                    <text x="15" y="38" fill="#fecaca" font-size="9.5">• <tspan font-weight="bold">פגיעויות:</tspan> החלפת SIM (SIM Swapping), האזנה ברשת סלולר (SS7).</text>
+                    <text x="15" y="54" fill="#fecaca" font-size="9.5">• <tspan font-weight="bold">פגיע לפישינג (Proxy MitM):</tspan> תוקף מציג אתר מזויף ומעביר את הקוד.</text>
+                    <text x="15" y="68" fill="#fca5a5" font-size="8.5">NIST ממליצה לנטוש שיטה זו עבור מערכות קריטיות.</text>
+                </g>
+
+                <!-- Tier 2: Push Notifications -->
+                <g transform="translate(20, 137)">
+                    <rect width="380" height="85" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+                    <text x="15" y="20" fill="#fde047" font-size="11" font-weight="bold">רמה 2: התראות Push באפליקציה (בינוני)</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="9.5">• המשתמש מקבל הודעת "האם זה אתה?" ולוחץ "אישור".</text>
+                    <text x="15" y="54" fill="#fef08a" font-size="9.5">• <tspan font-weight="bold">איום עייפות אימות (MFA Fatigue / Bombing):</tspan></text>
+                    <text x="15" y="68" fill="#fef08a" font-size="9.5">תוקף מציף את הטלפון ב-50 התראות בלילה עד שהקורבן מאשר בטעות!</text>
+                    <text x="15" y="80" fill="#94a3b8" font-size="8.5">מענה: דרישת התאמת מספרים (Number Matching).</text>
+                </g>
+
+                <!-- Tier 3: FIDO2 / Passkeys -->
+                <g transform="translate(20, 232)">
+                    <rect width="380" height="85" rx="8" fill="#042f2e" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="15" y="20" fill="#34d399" font-size="11" font-weight="bold">רמה 3: FIDO2 / Passkeys / WebAuthn (תקן הזהב!)</text>
+                    <text x="15" y="38" fill="#d1fae5" font-size="9.5">• קריפטוגרפיה א-סימטרית מובנית בשבב החומרה המאובטח.</text>
+                    <text x="15" y="54" fill="#6ee7b7" font-size="9.5">• <tspan font-weight="bold">כבילה לדומיין (Origin Binding):</tspan> המפתח נחתם אך ורק לדומיין המקורי!</text>
+                    <text x="15" y="68" fill="#6ee7b7" font-size="9.5">• <tspan font-weight="bold">חסינות מוחלטת מפישינג ו-MitM:</tspan> גם אם המשתמש נכנס לאתר מתחזה,</text>
+                    <text x="15" y="80" fill="#a7f3d0" font-size="8.5">הדפדפן לעולם לא ישחרר חתימה עבור הדומיין המזויף!</text>
+                </g>
+
+                <!-- Bottom strip -->
+                <rect x="20" y="327" width="380" height="50" rx="8" fill="#0f172a" stroke="#10b981"/>
+                <text x="30" y="347" fill="#6ee7b7" font-size="10" font-weight="bold">🎯 כיוון ההתפתחות: מעבר לאימות חסין פישינג (Phishing-Resistant MFA)</text>
+                <text x="30" y="363" fill="#cbd5e1" font-size="8.5">ביטול סיסמאות מוקלדות ומעבר למפתחות חומרה ביומטריים מובנים (Passkeys).</text>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Analytical Pedagogical Callout Box -->
+    <div class="mt-6 p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/30 text-xs md:text-sm space-y-3">
+        <div class="flex items-center gap-2 text-indigo-300 font-bold text-sm">
+            <span>💡</span>
+            <span>עקרונות אבטחת כספומטים ומלכודות בחינה קריטיות (ATM & Modern MFA):</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-300">
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-indigo-300 block font-semibold text-xs">🧠 1. מדוע מקלדת EPP אינה מדברת עם Windows?</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    כספומטים רבים מריצים Windows. אם ה-PIN היה מגיע כקלט רגיל למערכת ההפעלה, תוכנת ריגול או נוזקה שהוחדרה למחשב הכספומט הייתה מקליטה את כל הקודים! מקלדת ה-EPP מצפינה את ה-PIN ישירות בחומרה לפני כל שכבת תוכנה.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-indigo-300 block font-semibold text-xs">🔬 2. כיצד FIDO2 חסין מפישינג?</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    ב-FIDO2 המשתמש אינו רואה ואינו מקליד סוד. הדפדפן חותם על האתגר באמצעות מפתח המשויך בקשיחות ל-Origin (שם הדומיין המאומת ב-TLS). אתר מתחזה יקבל חתימה שלא תתאים לאתר היעד והאימות ייכשל מיד.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-rose-500/40 space-y-1">
+                <strong class="text-rose-300 block font-semibold text-xs">⚠️ 3. מלכודת מבחן: Push Fatigue</strong>
+                <p class="text-rose-100/90 leading-relaxed text-xs">
+                    הצפת התראות Push היא מתקפה אנושית ולא קריפטוגרפית. המענה הוא התאמת מספרים (Number Matching) שבה המשתמש חייב להקליד בסמארטפון את הקוד המוצג על גבי מסך המחשב.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

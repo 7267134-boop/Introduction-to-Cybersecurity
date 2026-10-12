@@ -1,0 +1,420 @@
+            <!-- TAB 4: 8.4 חומות אש ומדיניות סינון -->
+            <section id="tab-firewall" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.4</span>
+                            <span>שערי הסינון והבקרה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-2">חומות אש (Firewalls), סינון חבילות ו-FTP</h2>
+                        <p class="text-slate-600 text-lg">נקודת החנק (Choke Point), שלוש טבלאות החוקים הקנוניות, אתגר ה-FTP (אקטיבי מול פסיבי), Stateful Inspection ופרוקסי יישומי.</p>
+                    </header>
+
+                    <!-- Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 border-2 border-emerald-400/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-300">
+                                מודל מנטלי ועיקרון מנחה: נקודת החנק (Choke Point) ושער המכס
+                            </h3>
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-3">
+                            <strong>העיקרון המנחה:</strong> ברשת פנימית המורכבת ממחשבים אישיים רבים שאינם מוגנים כהלכה, חובה להפריד את הרשת הפנימית מהעולם החיצוני בנקודת חיבור יחידה וצרה. נקודה זו מכונה <strong>Choke Point</strong> – כל תנועת מידע חייבת לעבור אך ורק דרכה ולהיבדק מול ספר חוקים מוגדר היטב.
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>האנלוגיה המוחשית: עמדת ביקורת גבולות בין מדינות.</strong>
+                            איננו מאפשרים כניסה חופשית לכל כביש עפר; ישנו מחסום גבול יחיד. שוטר המכס הסטטי (Stateless PF) בודק רק תעודת זהות וארץ מוצא (כתובות ופורטים). שוטר המכס הדינמי (Stateful PF) זוכר מי יצא ומאשר רק חזרה של מי שיצא קודם. ואילו בודק המכס המעמיק (Proxy / WAF) פותח את המזוודות ובודק האם התכולה מכילה חומרים מסוכנים.
+                        </p>
+                    </div>
+
+                    <!-- Section 1: Core Firewall Concepts -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">1. ארכיטקטורת חומת האש וסיווג מסנני חבילות</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            חומת אש (Firewall) יכולה להיות מורכבת מ<strong>מחשב או נתב בודד, או מאוסף של מחשבים ונתבים</strong>. חומת האש ממוקמת בנקודת המפגש של הרשת הפנימית עם העולם החיצון (Choke Point) ומסננת חבילות על פי קריטריונים מוגדרים.
+                        </p>
+
+                        <!-- Filter Types -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="text-slate-500 font-black text-xs uppercase mb-1">רמה 1: סטטי</div>
+                                <h4 class="font-bold text-slate-900 text-base mb-2">Stateless Packet Filtering</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מסנן חבילות לפי טבלה סטטית של חוקים קבועים. כל חוק בודק כותרות של חבילה בודדת במנותק: כתובת מקור, כתובת יעד, פורט מקור, פורט יעד ודגלי TCP. אינו זוכר מצב קודם.
+                                </p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="text-teal-600 font-black text-xs uppercase mb-1">רמה 2: מודע מצב</div>
+                                <h4 class="font-bold text-slate-900 text-base mb-2">Stateful Packet Filtering</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    עוקב אחר מצב ההתקשרות (שלב האתחול, שלב העברת הנתונים ושלב הסיום). מוסיף ומוחק חוקים דינמיים בהתאם למצב השיחה (Connection State).
+                                </p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs bg-gradient-to-b from-white to-emerald-50/30">
+                                <div class="text-emerald-700 font-black text-xs uppercase mb-1">רמה 3: בדיקה עמוקה</div>
+                                <h4 class="font-bold text-slate-900 text-base mb-2">Stateful Inspection PF (IPF)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    מעבר למעקב אחר מצב התקשורת, מציץ גם לתוך נתוני <strong>שכבת האפליקציה</strong> כדי לזהות פרטים דינמיים של הפרוטוקול (כגון חילוץ מספר הפורט ב-FTP).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Canonical Rule Table 1 & CONTEXTUAL SIMULATION LAUNCHER -->
+                    <div class="mb-10 relative bg-gradient-to-br from-slate-50 via-teal-50/25 to-emerald-50/20 border-2 border-emerald-300/80 rounded-3xl p-6 md:p-8 shadow-xs">
+                        <!-- Contextual Launch Button (Computational Models / Chapter 7 Paradigm) -->
+                        <button onclick="openSingleSim('sim-wrapper-firewall', 'מעבדה 8.4: חומת אש (Firewall) ובדיקת חוקים')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: חומת אש ובדיקת חוקי סינון">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="max-w-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">מעבדה מקושרת</span>
+                                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-emerald-950 mb-3">2. טבלה קנונית 1: חוקי סינון כלליים בארגון (בעיה 1)</h3>
+                            <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                                נבחן את מבנה החוקים הסטנדרטי בחומת אש המגינה על רשת פנימית עם שרתי שירות:
+                            </p>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200/90 shadow-xs mb-4">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-100 text-slate-800 font-black border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3">חוק</th>
+                                        <th class="p-3">Src Address</th>
+                                        <th class="p-3">Src Port</th>
+                                        <th class="p-3">Dest Address</th>
+                                        <th class="p-3">Dest Port</th>
+                                        <th class="p-3">Action</th>
+                                        <th class="p-3">הסבר פדגוגי למשמעות החוק</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">1</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">192.168.1.0</td>
+                                        <td class="p-3 font-mono">> 1023</td>
+                                        <td class="p-3 font-bold text-emerald-700">Allow</td>
+                                        <td class="p-3 text-slate-600">מאפשר התקשרות חיצונית לכל פורט משתמש פנימי ברשת.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">2</td>
+                                        <td class="p-3 font-mono">192.168.1.1</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-bold text-rose-700">Deny</td>
+                                        <td class="p-3 text-slate-600">מונע מחומת האש עצמה ליזום התקשרות כלשהי (מניעת תקיפה מתוך החומה).</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">3</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">192.168.1.1</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-bold text-rose-700">Deny</td>
+                                        <td class="p-3 text-slate-600">מונע ממשתמשים חיצוניים גישה ישירה לכתובת חומת האש (Anti-Spoofing / הגנה עצמית).</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">4</td>
+                                        <td class="p-3 font-mono">192.168.1.0</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-bold text-emerald-700">Allow</td>
+                                        <td class="p-3 text-slate-600">מאפשר למשתמשים פנימיים לגשת לכל שרת חיצוני באינטרנט.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">5</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">192.168.1.2</td>
+                                        <td class="p-3 font-mono">SMTP (25)</td>
+                                        <td class="p-3 font-bold text-emerald-700">Allow</td>
+                                        <td class="p-3 text-slate-600">מאפשר למשתמשים חיצוניים לשלוח אימייל פנימה לשרת הדואר הפנימי.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-mono font-bold text-slate-900">6</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">192.168.1.3</td>
+                                        <td class="p-3 font-mono">HTTP (80)</td>
+                                        <td class="p-3 font-bold text-emerald-700">Allow</td>
+                                        <td class="p-3 text-slate-600">מאפשר למשתמשים חיצוניים לגשת לשרת ה-WWW הפנימי של הארגון.</td>
+                                    </tr>
+                                    <tr class="hover:bg-rose-50/40">
+                                        <td class="p-3 font-mono font-bold text-slate-900">7</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-mono">Any</td>
+                                        <td class="p-3 font-bold text-rose-700">Deny</td>
+                                        <td class="p-3 font-bold text-rose-900">חוק ברירת מחדל חוסם (Default Deny): חוסם כל מה שלא אושר מפורשות קודם לכן.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: The FTP Challenge: Active vs Passive -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-cyan-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">3. מקרה הבוחן הקלאסי של FTP: אקטיבי מול פסיבי</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            פרוטוקול העברת הקבצים (FTP) מציג את אחד האתגרים הקשים ביותר עבור חומות אש, מאחר שהוא פועל באמצעות <strong>שני ערוצים (Sessions) נפרדים</strong>:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">1. ערוץ פקודות (Command Session - פורט 21)</strong>
+                                בערוץ זה מועברות פקודות הבקרה (כגון <code class="font-mono">USER</code>, <code class="font-mono">PASS</code>, <code class="font-mono">ls</code>).
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">2. ערוץ נתונים (Data Session - פורט 20 או פורט דינמי)</strong>
+                                בערוץ זה מועברים הקבצים עצמם ורשימות הקבצים.
+                            </div>
+                        </div>
+
+                        <!-- Active Mode and Its Fatal Flaw -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs mb-6">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>⚡</span>
+                                טבלה קנונית 2: חוקי FTP אקטיבי ב-Stateless PF והסכנה הביטחונית (חוק 3)
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                במצב אקטיבי (Active Mode), הלקוח יוזם מפורט משתמש $>1023$ פנייה לפורט 21 בשרת, ומציין מספר פורט משתמש נוסף. אז <strong>השרת יוזם פנייה מפורט 20 שלו אל פורט המשתמש הפנימי</strong>!
+                            </p>
+
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">
+                                <table class="w-full text-right text-xs">
+                                    <thead class="bg-slate-100 font-bold text-slate-800">
+                                        <tr>
+                                            <th class="p-2.5">Rule Name</th>
+                                            <th class="p-2.5">Direction</th>
+                                            <th class="p-2.5">Src adr</th>
+                                            <th class="p-2.5">Dst adr</th>
+                                            <th class="p-2.5">Src port</th>
+                                            <th class="p-2.5">Dst port</th>
+                                            <th class="p-2.5">TCP flag</th>
+                                            <th class="p-2.5">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 font-mono text-[11px]">
+                                        <tr>
+                                            <td class="p-2.5 font-bold">ftp_21_1</td>
+                                            <td class="p-2.5">Out</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">any</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">21</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5 font-bold text-emerald-700">Permit</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 font-bold">ftp_21_2</td>
+                                            <td class="p-2.5">In</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">21</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">Ack</td>
+                                            <td class="p-2.5 font-bold text-emerald-700">Permit</td>
+                                        </tr>
+                                        <tr class="bg-rose-50/70 text-rose-950 font-bold">
+                                            <td class="p-2.5">ftp_20_1</td>
+                                            <td class="p-2.5">In</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">20</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5 text-rose-700">Permit</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 font-bold">ftp_20_2</td>
+                                            <td class="p-2.5">Out</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">any</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">20</td>
+                                            <td class="p-2.5">Ack</td>
+                                            <td class="p-2.5 font-bold text-emerald-700">Permit</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 text-xs leading-relaxed">
+                                <strong>🚨 הכשל האבטחתי החמור בחוק 3 (ftp_20_1):</strong> חוק זה מאפשר לשרת החיצוני ליזום קשר מפורט 20 שלו אל פורט המשתמש הפנימי ללא דגל Ack. <strong>תוקף זדוני חיצוני יכול לשדר מפורט 20 מזויף וליזום התקשרות ישירה לכל מחשב פנימי ברשת שיש בו פורט פתוח מעל 1023!</strong> זהו מצב בלתי רצוי המאפשר פריצה לכל תחנה פנימית.
+                            </div>
+                        </div>
+
+                        <!-- Passive Mode Solution -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs mb-6">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>🛡️</span>
+                                טבלה קנונית 3: פתרון ה-FTP הפסיבי (Passive Mode)
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                במצב פסיבי (Passive Mode), השרת אינו פונה אל הלקוח. השרת מחזיר פורט אקראי $>1023$, והלקוח הפנימי הוא זה שיוזם את פתיחת ערוץ הנתונים אל השרת!
+                            </p>
+
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">
+                                <table class="w-full text-right text-xs">
+                                    <thead class="bg-slate-100 font-bold text-slate-800">
+                                        <tr>
+                                            <th class="p-2.5">Rule Name</th>
+                                            <th class="p-2.5">Direction</th>
+                                            <th class="p-2.5">Src adr</th>
+                                            <th class="p-2.5">Dst adr</th>
+                                            <th class="p-2.5">Src port</th>
+                                            <th class="p-2.5">Dst port</th>
+                                            <th class="p-2.5">TCP flag</th>
+                                            <th class="p-2.5">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 font-mono text-[11px]">
+                                        <tr>
+                                            <td class="p-2.5 font-bold">ftp_21_1</td>
+                                            <td class="p-2.5">Out</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">any</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">21</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5 font-bold text-emerald-700">Permit</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 font-bold">ftp_21_2</td>
+                                            <td class="p-2.5">In</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">21</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">Ack</td>
+                                            <td class="p-2.5 font-bold text-emerald-700">Permit</td>
+                                        </tr>
+                                        <tr class="bg-emerald-50/60 text-emerald-950 font-bold">
+                                            <td class="p-2.5">ftp_data_1</td>
+                                            <td class="p-2.5">Out</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">any</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5 text-emerald-700">Permit</td>
+                                        </tr>
+                                        <tr class="bg-emerald-50/60 text-emerald-950 font-bold">
+                                            <td class="p-2.5">ftp_data_2</td>
+                                            <td class="p-2.5">In</td>
+                                            <td class="p-2.5">Any</td>
+                                            <td class="p-2.5">Home</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">>1023</td>
+                                            <td class="p-2.5">Ack</td>
+                                            <td class="p-2.5 text-emerald-700">Permit</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                <strong>היתרון האבטחתי:</strong> אין שום חשש ליצירת קשר יזום מבחוץ! כל החבילות הנכנסות מהרשת החיצונית מחויבות לשאת דגל <strong>Ack</strong>, ולכן תוקף חיצוני אינו יכול ליזום פתיחת חיבור חדש (SYN) לאף מחשב פנימי.
+                            </p>
+                        </div>
+
+                        <!-- Stateful Inspection Solution -->
+                        <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-5 mb-6 text-xs text-indigo-950 leading-relaxed">
+                            <h4 class="font-black text-indigo-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🧠</span>
+                                הפתרון המושלם: Stateful Inspection PF (IPF)
+                            </h4>
+                            <p class="mb-2">
+                                בעזרת חומת אש מבוססת <strong>Stateful Inspection</strong>, ניתן לעבוד במצב אקטיבי בביטחון מלא:
+                                בטבלה הקבועה נרשמים אך ורק החוקים עבור ה-Command Session (פורט 21). כאשר הלקוח שולח פקודת <code class="font-mono bg-white px-1 py-0.5 rounded border border-indigo-300">PORT</code> המודיעה לשרת לאיזה פורט לפנות, חומת האש "מציצה" לשכבת האפליקציה, מחלצת את מספר הפורט הזמני, <strong>ומוסיפה בזמן אמת חוק דינמי לטבלה המאשר אך ורק את ה-Session הספציפי הזה</strong>!
+                            </p>
+                            <p>
+                                עם סיום ההעברה (או בחלוף Timeout), השורות הדינמיות נמחקות מהטבלה מיידית, והפורט נסגר הרמטית. עיקרון זהה מיושם עבור חיבורי Telnet.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- Section 4: Application Proxy & WAF -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-indigo-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">4. שרתי פרוקסי יישומי (Application Proxy) ו-WAF</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            כאשר נדרש סינון מתקדם מעבר לכותרות הפרוטוקול, עוברים לרמת האפליקציה:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span>🛡️</span>
+                                    שרת פרוקסי יישומי (Application Proxy)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    הפרוקסי "מסמלץ" את האפליקציה מול שני הצדדים: הוא משמש כשרת עבור הלקוח וכרוכש עבור השרת. הוא מבין לעומק את הפרוטוקול הייעודי (HTTP, FTP, Telnet).
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                                    <li>יכול לבצע פעולות מורכבות, כגון סריקת קובץ המורד ב-FTP לווירוסים לפני מסירתו.</li>
+                                    <li>מאמת את זהות השולח ומנתח את גוף ההודעה.</li>
+                                    <li><strong>חיסרון:</strong> תקורה גבוהה מאוד (High Overhead) וירידה בביצועים.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-base mb-2 flex items-center gap-2">
+                                    <span>🌐</span>
+                                    חומת אש לאפליקציות Web (WAF)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    מאחר ששרתי Web חייבים להשאיר את פורט 80 ו-443 פתוחים לעולם, חומת אש מסורתית אינה מונעת מתקפות המכוונות ישירות אל הקוד הרץ בשרת.
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                                    <li>מנתח בקשות HTTP/HTTPS ברמת התוכן והפרמטרים.</li>
+                                    <li>מגן ייעודית מפני הזרקות SQL (SQL Injection - SQLi).</li>
+                                    <li>מגן מפני מתקפות סקריפטים חוצי-אתרים (Cross-Site Scripting - XSS).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Takeaway Box -->
+                    <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-5 rounded-l-2xl mb-8">
+                        <h4 class="font-black text-emerald-950 text-base mb-1">🎯 סיכום היחידה ומעבר לאימות זהויות ברשת</h4>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            הבנו את עקרון נקודת החנק, את ההבדל החיוני בין FTP אקטיבי לפסיבי, ואת עליונות ה-Stateful Inspection. אך חומת אש מגינה על תעבורה ולא על זהות. ביחידה הבאה נבחן כיצד מאמתים משתמשים בצורה מאובטחת באמצעות פרוטוקול קרברוס (Kerberos) ותשתיות מפתח ציבורי (PKI).
+                        </p>
+                    </div>
+
+                    <!-- Navigation Footer (Matching Chapter 7 Standard) -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+                        <button onclick="showTab('tab-ids')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+                            <span class="font-mono">→</span>
+                            <span>לסעיף הקודם: 8.3 מערכות גילוי חדירות (IDS)</span>
+                        </button>
+                        <button onclick="showTab('tab-kerberos-pki')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+                            <span>לסעיף הבא: 8.5 אימות: קרברוס ותשתיות PKI</span>
+                            <span class="font-mono">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

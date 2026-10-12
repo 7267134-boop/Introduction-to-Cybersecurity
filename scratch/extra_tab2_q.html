@@ -1,0 +1,205 @@
+<!-- Extra Open Questions for Tab 1.2 -->
+<!-- Q 1.2.6 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.2.6: נתחו את ארבע מחלקות התקיפה הקלאסיות: יירוט (Interception), קטיעה (Interruption), שינוי (Modification) ויצירה (Fabrication) - כיצד כל אחת מתמפה למשולש ה-CIA?</span>
+        <span class="text-rose-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> ארגון פיננסי חווה ארבעה אירועי סייבר שונים בשבוע אחד: גניבת מסמך סודי, השבתת שרת האינטרנט, שינוי סכומי העברה, ומשלוח מייל כוזב בשם המנכ"ל. כיצד מוגדר כל אירוע בארבע מחלקות התקיפה ואיזה יעד אבטחה נפגע?
+        </div>
+        <p>
+            <strong>💡 ניתוח ארבע המחלקות:</strong><br>
+            1. <strong>יירוט (Interception):</strong> גורם בלתי מורשה משיג גישה לנכס (קריאה, העתקה, האזנה). זוהי מתקפה פסיבית הפוגעת ישירות ב<strong>סודיות (Confidentiality)</strong>.<br>
+            2. <strong>קטיעה (Interruption):</strong> נכס של המערכת מושמד או הופך לבלתי זמין (השבתת שרת, ניתוק קו תקשורת, מחיקת קבצים). פגיעה מובהקת ב<strong>זמינות (Availability)</strong>.<br>
+            3. <strong>שינוי (Modification):</strong> גורם בלתי מורשה לא רק ניגש לנכס אלא מבצע בו שינוי (עריכת נתונים במסד נתונים, החלפת קוד תוכנה). פגיעה ישירה ב<strong>שלמות (Integrity)</strong>.<br>
+            4. <strong>יצירה / בדיה (Fabrication):</strong> גורם בלתי מורשה מחדיר רשומות או הודעות כוזבות למערכת (זיוף הודעה, התחזות לשרת, הוספת עסקאות פיקטיביות). פגיעה ב<strong>אימות (Authenticity) ובשלמות</strong>.
+        </p>
+        <div class="p-2.5 rounded-xl bg-rose-100/60 text-rose-950 text-xs font-semibold">
+            🎯 שורה תחתונה: יירוט = פגיעה בסודיות; קטיעה = פגיעה בזמינות; שינוי ויצירה = פגיעה בשלמות ובאימות.
+        </div>
+    </div>
+</details>
+
+<!-- Q 1.2.7 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.2.7: נתחו את מתקפת תולעת Stuxnet (2010): כיצד חצתה סביבת Air-Gap מנותקת, וכיצד שילבה שרשרת מתקפות חסרת תקדים (Zero-Days, DLL Hijacking, Industrial Rootkit)?</span>
+        <span class="text-rose-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> מתקן העשרת האורניום בנתנז היה מנותק לחלוטין מכל רשת אינטרנט חיצונית (Air-Gapped). למרות זאת, אלפי צנטריפוגות הושמדו פיזית מבלי שאיש מאנשי הבקרה יבחין בכך בזמן אמת. כיצד התממשה מתקפה זו טכנולוגית?
+        </div>
+        <p>
+            <strong>🔬 ניתוח שלבי המתקפה:</strong><br>
+            1. <strong>חציית ה-Air-Gap:</strong> הדבקה באמצעות התקני USB ניידים של ספקים וטכנאים, תוך ניצול פגיעות Zero-Day בקובצי קיצור דרך של Windows (LNK exploit).<br>
+            2. <strong>התפשטות ברשת הפנימית:</strong> שימוש ב-4 פרצות יום-אפס נפרדות וחתימות דיגיטליות גנובות של חברות חומרה לגיטימיות (Realtek ו-JMicron) כדי לחמוק מגילוי.<br>
+            3. <strong>הזרקת קוד לבקרים (PLC):</strong> החלפת קובץ ספרייה (DLL Hijacking) בתוכנת Siemens Step 7 ששימשה לתכנות בקרי ה-PLC של הצנטריפוגות.<br>
+            4. <strong>ה-Rootkit התעשייתי:</strong> התולעת שינתה את תדרי הסיבוב של הצנטריפוגות לרמות שגרמו לקריעתן המכנית, אך שידרה למסכי המפעילים נתוני פעילות שגרתיים ותקינים לחלוטין שהוקלטו מראש (Replay/Spoofing).
+        </p>
+        <div class="p-2.5 rounded-xl bg-rose-100/60 text-rose-950 text-xs font-semibold">
+            🎯 שורה תחתונה: Stuxnet הוכיחה שבידוד פיזי (Air-Gap) אינו מספק חסינות, וכי מתקפת סייבר מסוגלת להסב נזק חומרתי פיזי הרסני.
+        </div>
+    </div>
+</details>
+
+<!-- Q 1.2.8 -->
+<details class="group border border-slate-200 rounded-2xl bg-white p-4 transition-all shadow-sm">
+    <summary class="cursor-pointer font-bold text-xs md:text-sm text-slate-900 flex items-center justify-between list-none">
+        <span>שאלה 1.2.8: מהם מנגנוני היירוט העקיפים: כיצד קבצים זמניים (Temp files) מדליפים מידע, וכיצד מתקפת הסקה (Inference) עוקפת בקרות גישה למסדי נתונים?</span>
+        <span class="text-rose-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+    </summary>
+    <div class="mt-3 pt-3 border-t border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed space-y-2.5">
+        <div class="p-2.5 bg-amber-50/60 rounded-lg border border-amber-200 text-amber-900 font-medium">
+            <strong>🎯 שאלת הרקע והדילמה:</strong> עובד כותב מסמך סודי ביותר במעבד תמלילים ונועל אותו בסיסמה חזקה. חוקר אבטחה מצליח לשחזר את כל תוכן המסמך בתוך דקות ללא ניחוש הסיסמה. כיצד?
+        </div>
+        <p>
+            <strong>💡 ניתוח שני המנגנונים:</strong><br>
+            • <strong>קבצים זמניים (Temporary Files):</strong> מעבדי תמלילים יוצרים אוטומטית קובצי גיבוי ושמירה זמנית (כגון `~$doc.tmp`) בתיקיות זמניות. קבצים אלו מכילים את טקסט המסמך הגלוי אך נוצרים לרוב ללא הרשאות ההצפנה והנעילה של הקובץ המקורי, וכך תוקף או משתמש אחר באותה תחנה קורא אותם ישירות.<br>
+            • <strong>מתקפת הסקה (Inference Attack):</strong> תוקף חסר הרשאה לנתון ספציפי מריץ שאילתות סטטיסטיות חוקיות (ממוצע, סכום, ספירה) על קבוצות שונות. הצלבת תוצאות השאילתות מאפשרת לחשב בדיוק מתמטי את ערכו של הנתון הסודי הבודד.
+        </p>
+        <div class="p-2.5 rounded-xl bg-rose-100/60 text-rose-950 text-xs font-semibold">
+            🎯 שורה תחתונה: אבטחה דורשת בקרת עקבות תוכנה (קבצים זמניים) ומניעת זליגת מידע דרך שאילתות סטטיסטיות מצרפיות (Inference).
+        </div>
+    </div>
+</details>
+
+<!-- SPLIT_MARKER_MCQ -->
+
+<!-- MCQ 1.2.6 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">6</span>
+        <strong class="text-xs md:text-sm text-slate-900">מה היה החשד ההיסטורי לגבי "דלת אחורית" (Trap Door) בתקן ההצפנה DES משנת 1977?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המפתח לא הוארך אלא קוצר, וסוכנות ה-NSA היא שהתערבה.')" class="q-option-btn">
+            <span>ה-FBI האריך את אורך המפתח ל-128 סיביות כדי להאט מערכות מחשוב אזרחיות.</span>
+        </button>
+        <button onclick="handleOptionClick(this, true, 'מדויק! קיצור המפתח מ-64 ל-56 סיביות עורר חשד שה-NSA שמרה לעצמה יכולת לפצח את ההצפנה בכוח חישוב ייעודי.')" class="q-option-btn">
+            <span>סוכנות ה-NSA התערבה וקיצרה את אורך המפתח מ-64 ל-56 סיביות בלבד, מה שאפשר לה לפצחו בכוח חישוב ייעודי.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: DES הוא צופן סימטרי ולא א-סימטרי.')" class="q-option-btn">
+            <span>הוטמע מפתח ציבורי סודי של ממשלת ארה"ב בכל עותק של האלגוריתם.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: תוכנות ריגול לא היו קשורות לפרשת DES ב-1977.')" class="q-option-btn">
+            <span>האלגוריתם שידר עותק של כל מפתח הצפנה לשרתי ה-CIA ברשת ARPANET.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 6</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> פרשת קיצור המפתח ב-DES מ-64 ל-56 סיביות.</p>
+            <p><strong>ניתוח מעמיק:</strong> התערבות ה-NSA ב-1977 עוררה חשד כבד בקהילת האקדמיה שסוכנות הביון שמרה לעצמה יתרון טכנולוגי לפיצוח הצופן בכוח חישוב ייעודי, תוך מניעת יכולת זו משאר העולם.</p>
+            <p><strong>שורה תחתונה:</strong> קיצור המפתח ל-56 ביט ב-DES עורר חשד לקיומה של דלת אחורית עבור ה-NSA.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.2.7 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">7</span>
+        <strong class="text-xs md:text-sm text-slate-900">מדוע קבצים זמניים של מעבדי תמלילים (כגון קובצי טיוטה של Word) מהווים חולשת אבטחה בשיטת שתילת תוכניות ויירוט קבצים?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, true, 'נכון מאוד! קבצים זמניים נוצרים לעתים בתיקיות זמניות ללא הרשאות הגישה הקפדניות וההצפנה המוחלות על הקובץ הראשי, וכך תוקף יכול לחלץ מהם את המידע.')" class="q-option-btn">
+            <span>הם נוצרים לעתים בתיקיות זמניות ללא בקרות הגישה וההצפנה של הקובץ המקורי, ונגישים למשתמשים מקומיים אחרים.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: קבצים זמניים מכילים טקסט אמיתי מטיוטת המשתמש.')" class="q-option-btn">
+            <span>הם מכילים סיסמאות מפוברקות שמטעות את מנהל המערכת.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: אנטי-וירוס בודק גם קבצים זמניים, אך מדובר בחולשת הרשאות ולא בווירוס.')" class="q-option-btn">
+            <span>תוכנות אנטי-וירוס אינן מסוגלות לסרוק קבצים שסיומתם tmp.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: הקבצים אינם נשלחים אוטומטית החוצה.')" class="q-option-btn">
+            <span>הם נשלחים אוטומטית בדוא"ל לכל רשימת אנשי הקשר במחשב.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 7</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> קבצים זמניים כווקטור לחשיפת מידע סודי.</p>
+            <p><strong>ניתוח מעמיק:</strong> מעבדי תמלילים מייצרים עותקי טיוטה זמניים בספריות מערכת שלעיתים אינן מוגנות באותן הרשאות קפדניות של הקובץ המקורי, מה שמאפשר לתוקף לחלץ את המידע.</p>
+            <p><strong>שורה תחתונה:</strong> קבצים זמניים עלולים לעקוף בקרות גישה ולהדליף טיוטות רגישות.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.2.8 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">8</span>
+        <strong class="text-xs md:text-sm text-slate-900">כיצד תפקד רכיב ה-Rootkit התעשייתי (Industrial Rootkit) בתולעת Stuxnet?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: המסכים לא כובו, אלא להפך - הציגו נתונים תקינים כוזבים!')" class="q-option-btn">
+            <span>הוא כיבה לחלוטין את מסכי הניטור של מפעילי הכור כדי שלא יראו דבר.</span>
+        </button>
+        <button onclick="handleOptionClick(this, true, 'מדויק! ה-Rootkit הקליט נתוני פעילות תקינה והציג אותם למפעילי הבקרה בזמן שהצנטריפוגות ספגו נזק פיזי, וכך מנע תגובה מוקדמת.')" class="q-option-btn">
+            <span>הוא יירט את פקודות הבקרה, שיבש את מהירות הצנטריפוגות, ובו-זמנית שידר למסכי המפעילים נתוני פעילות תקינים שהוקלטו מראש.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: Stuxnet לא דרשה תשלום כופר מעולם.')" class="q-option-btn">
+            <span>הוא הצפין את כל הקבצים ודרש כופר בביטקוין לשחרור הבקרים.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: רשת המתקן הייתה מנותקת לחלוטין מהאינטרנט (Air-gapped).')" class="q-option-btn">
+            <span>הוא פתח חיבור ישיר ללוויין ריגול מעל המתקן.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 8</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> פעולת ה-Industrial Rootkit בתולעת Stuxnet.</p>
+            <p><strong>ניתוח מעמיק:</strong> התולעת יישמה טכניקת Man-in-the-Middle בבקרי ה-PLC: היא שיבשה את מהירות הצנטריפוגות וגרמה להרס פיזי, אך בו-זמנית שידרה למסכי הבקרה נתוני תפעול תקינים שהוקלטו מראש כדי למנוע התרעה מוקדמת.</p>
+            <p><strong>שורה תחתונה:</strong> ה-Rootkit ב-Stuxnet הסווה נזק פיזי ע"י זיוף תצוגת נתונים תקינים למפעילים.</p>
+        </div>
+    </details>
+</div>
+
+<!-- MCQ 1.2.9 -->
+<div class="q-item-box p-4 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm">
+    <div class="flex items-start gap-2">
+        <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">9</span>
+        <strong class="text-xs md:text-sm text-slate-900">תוקף מריץ סדרת שאילתות סטטיסטיות חוקיות על מסד נתונים רפואי ומסיק מהן את מחלתו של אדם ספציפי. באיזו שיטת חדירה מדובר?</strong>
+    </div>
+    <div class="space-y-2 pt-1">
+        <button onclick="handleOptionClick(this, true, 'תשובה מדויקת! זוהי שיטת חיטוט והסקה (Inference), שבה שילוב נתונים מצרפיים מותרים מאפשר להסיק מידע סודי על פרט בודד.')" class="q-option-btn">
+            <span>חיטוט והסקה (Browsing & Inference).</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא בוצע עקוף של בקרות חומרה או אתחול מ-USB.')" class="q-option-btn">
+            <span>עקיפת בקרות גישה באמצעות אתחול התקן חיצוני (Bypassing Controls).</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא הושתל קוד זדוני במסד הנתונים.')" class="q-option-btn">
+            <span>שתילת פצצת זמן לוגית במסד הנתונים.</span>
+        </button>
+        <button onclick="handleOptionClick(this, false, 'מסיח שגוי: לא נעשה שימוש בדלת אחורית בקוד.')" class="q-option-btn">
+            <span>ניצול דלת אחורית בקוד השאילתות.</span>
+        </button>
+    </div>
+    <div class="q-feedback-box hidden"></div>
+    <details class="mt-2 text-xs border border-slate-200 rounded-lg bg-slate-50/70 p-2.5">
+        <summary class="cursor-pointer font-bold text-indigo-700 hover:text-indigo-900 flex items-center justify-between">
+            <span>📖 הרחבה והסבר מעמיק לשאלה 9</span>
+            <span class="text-xs">▼</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-200 text-slate-700 space-y-2 leading-relaxed">
+            <p><strong>הרעיון המנחה:</strong> מתקפת הסקה (Inference Attack) על מאגר נתונים סטטיסטי.</p>
+            <p><strong>ניתוח מעמיק:</strong> שאילתות סטטיסטיות חוקיות לכאורה (כגון ממוצעים או ספירות) יכולות לחשוף ערך פרטני של אדם יחיד באמצעות הצלבת חיתוכי קבוצות שונות (Inference).</p>
+            <p><strong>שורה תחתונה:</strong> מתקפת היסק מאפשרת חילוץ מידע אישי סודי מתוך שאילתות מצרפיות מותרות.</p>
+        </div>
+    </details>
+</div>

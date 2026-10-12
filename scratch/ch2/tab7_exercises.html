@@ -1,0 +1,927 @@
+﻿<!-- ========================================================================= -->
+<!-- TAB 7: EXERCISES & SELF-ASSESSMENT (2.7 תרגילי חזרה ובחינה עצמית) -->
+<!-- ========================================================================= -->
+<section id="tab-exercises" class="tab-content animate-fade-in" hidden>
+    <div class="space-y-12">
+
+        <!-- HEADER BANNER -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 rounded-3xl p-8 md:p-10 text-white shadow-2xl border border-teal-500/30">
+            <div class="absolute -left-10 -bottom-10 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold border border-teal-500/30 mb-3">
+                        <span>📝</span>
+                        <span>שאלות חזרה ותרגול מעמיק</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-200 via-emerald-100 to-white mb-2">
+                        2.7 תרגילי חזרה, מפת פתרון ובחינה עצמית
+                    </h2>
+                    <p class="text-slate-300 text-base md:text-lg max-w-2xl leading-relaxed">
+                        שאלות אלו נועדו לתרגול מעמיק של מושגי היסוד, ניתוח פונקציות גיבוב, התפשטות שגיאות בצופני גוש ואלגוריתמיקה מודולרית. כל השאלות כוללות פתרונות מפורטים ומנומקים.
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-5 py-4 rounded-2xl border border-white/10 text-center">
+                    <div class="text-2xl font-black text-teal-300">12</div>
+                    <div class="text-xs text-slate-300 font-medium">תרגילי ליבה רשמיים</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISUAL EXAM ROADMAP & DECISION TREE -->
+        <div class="bg-slate-900 rounded-3xl p-6 md:p-8 text-white border-2 border-teal-500/40 shadow-xl space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-wider">עזר גרפי אנליטי 2.7.1</span>
+                    <h3 class="text-xl md:text-2xl font-black text-white">מפת הדרכים הקריפטוגרפית: עץ החלטות לפתרון שאלות בבחינה</h3>
+                </div>
+                <span class="px-3 py-1 bg-teal-500/20 text-teal-300 text-xs font-mono rounded-full border border-teal-500/30">Exam Decision Tree</span>
+            </div>
+
+            <p class="text-slate-300 text-sm leading-relaxed">
+                כיצד מזהים מיד במבחן איזה כלי קריפטוגרפי נדרש עבור כל תרחיש? עקבו אחר שאלת היעד המרכזית:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- NODE 1 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-blue-300">סודיות בנפח גבוה (Bulk)</span>
+                            <span class="text-lg">🔒</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            הצפנת קבצים, תקשורת רשת מהירה או מסדי נתונים.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-blue-950/70 border border-blue-700/60 rounded-xl text-center font-bold text-xs text-blue-200">
+                        צופן סימטרי: AES (מוד CBC או CTR)
+                    </div>
+                </div>
+
+                <!-- NODE 2 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-indigo-300">החלפת מפתחות בערוץ ציבורי</span>
+                            <span class="text-lg">🔑</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            שני צדדים שמעולם לא נפגשו צריכים להסכים על מפתח משותף.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-indigo-950/70 border border-indigo-700/60 rounded-xl text-center font-bold text-xs text-indigo-200">
+                        הצפנה א-סימטרית: RSA (עם OAEP) או Diffie-Hellman
+                    </div>
+                </div>
+
+                <!-- NODE 3 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-teal-300">שלמות ואימות סימטריים</span>
+                            <span class="text-lg">🛡️</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            הבטחה שהודעה לא שובשה בין צדדים החולקים מפתח סודי.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-teal-950/70 border border-teal-700/60 rounded-xl text-center font-bold text-xs text-teal-200">
+                        CBC-MAC (שרשור בלוקים, אסור ECB!) או HMAC
+                    </div>
+                </div>
+
+                <!-- NODE 4 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-purple-300">שלמות + אי-התכחשות משפטית</span>
+                            <span class="text-lg">✍️</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            הוכחה שגורם ספציפי שלח מסמך ואינו יכול להכחיש זאת בבית משפט.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-purple-950/70 border border-purple-700/60 rounded-xl text-center font-bold text-xs text-purple-200">
+                        חתימה דיגיטלית: Hash-and-Sign עם מפתח פרטי (PR)
+                    </div>
+                </div>
+
+                <!-- NODE 5 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-emerald-300">אימות זהות מול מפתחות מזויפים</span>
+                            <span class="text-lg">🏛️</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            מניעת התקפת אדם-באמצע ואימות שבעל המפתח הוא האתר האמיתי.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-emerald-950/70 border border-emerald-700/60 rounded-xl text-center font-bold text-xs text-emerald-200">
+                        תעודת X.509 חתומה ע"י CA + אימות ובדיקת CRL
+                    </div>
+                </div>
+
+                <!-- NODE 6 -->
+                <div class="p-4 bg-slate-800/90 rounded-2xl border border-slate-700 flex flex-col justify-between space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-amber-300">בטיחות פונקציית גיבוב</span>
+                            <span class="text-lg">🎂</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            ניתוח עמידות בפני היפוך, זיוף והתנגשויות במרחב של $n$ סיביות.
+                        </p>
+                    </div>
+                    <div class="p-2.5 bg-amber-950/70 border border-amber-700/60 rounded-xl text-center font-bold text-xs text-amber-200">
+                        מקור: $2^n$ | התנגשות: $2^{n/2}$ (פרדוקס ימי ההולדת)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                                <!-- VISUAL AID 2.7a: COLLISION GENERATION ON FLAWED LINEAR HASH FUNCTION -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-rose-950 to-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rose-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 flex items-center justify-center text-xl font-bold">2.7א</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-rose-400 tracking-wider uppercase">עזר חזותי 2.7א • ניתוח שאלת בחינה קלאסית</span>
+                                        <h4 class="text-2xl font-black text-white">מנגנון ייצור התנגשות ב-$O(1)$ בפונקציית גיבוב ליניארית / אינבולוטיבית</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-bold">
+                                    Algebraic Collision Exploit
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                בשאלות בחינה רבות מוצגת פונקציית גיבוב היפותטית בעלת תכונות אלגבריות (כגון ליניאריות $h(x \oplus y) = h(x) \oplus h(y)$ או אינבולוציה $h(h(x)) = x$). התרשים הבא ממחיש כיצד תכונות כאלו <strong>שוברות לחלוטין את החסינות להתנגשויות</strong> ומאפשרות לתוקף לייצר התנגשות מיידית ב-$O(1)$ ללא כל חיפוש ממצה:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-ok-h" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-bad-h" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/>
+                                        </linearGradient>
+                                        <filter id="f-h7" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: SECURE NON-LINEAR HASH (AVALANCHE) -->
+                                    <g transform="translate(30, 20)" filter="url(#f-h7)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-ok-h)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-ok-h)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">✓ פונקציית גיבוב תקנית (אי-ליניארית ומערבלת)</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <rect width="374" height="110" rx="8" fill="#1e293b" stroke="#047857" stroke-width="1.2"/>
+                                            <text x="15" y="20" fill="#6ee7b7" font-size="10.5" font-weight="bold">תכונת "קופסה שחורה" בלתי ניתנת לחיזוי</text>
+                                            <text x="15" y="38" fill="#cbd5e1" font-size="8.5">• אין קשר אלגברי פשוט בין $h(x)$, $h(y)$ לבין $h(x \oplus y)$.</text>
+                                            <text x="15" y="52" fill="#cbd5e1" font-size="8.5">• אפקט המפולת (Avalanche): שינוי ביט יחיד משנה 50% מהפלט.</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="8.5">• אי-אפשר לבודד משתנים או להנדס קלטים שיתאימו לפלט מסוים.</text>
+                                            
+                                            <rect x="15" y="76" width="344" height="24" rx="4" fill="#064e3b"/>
+                                            <text x="172" y="92" fill="#a7f3d0" font-size="9" font-family="monospace" text-anchor="middle">מציאת התנגשות: מחייבת חיפוש ממצה של 2^(m/2)</text>
+
+                                            <!-- Visual flow -->
+                                            <g transform="translate(0, 120)">
+                                                <rect width="374" height="205" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+                                                <text x="15" y="22" fill="#a7f3d0" font-size="10" font-weight="bold">מדוע היא עמידה?</text>
+                                                
+                                                <g transform="translate(15, 34)">
+                                                    <rect width="344" height="55" rx="6" fill="#0f172a" stroke="#059669"/>
+                                                    <text x="10" y="20" fill="#cbd5e1" font-size="8.5">קלט A: "Transfer $100"</text>
+                                                    <text x="10" y="40" fill="#6ee7b7" font-size="8.5" font-family="monospace">Hash A: 0x9b3e...f8a1 (256 bits)</text>
+                                                </g>
+
+                                                <g transform="translate(15, 98)">
+                                                    <rect width="344" height="55" rx="6" fill="#0f172a" stroke="#059669"/>
+                                                    <text x="10" y="20" fill="#cbd5e1" font-size="8.5">קלט B: "Transfer $101" (ביט בודד שונה)</text>
+                                                    <text x="10" y="40" fill="#fcd34d" font-size="8.5" font-family="monospace">Hash B: 0x2c71...03d4 (שונה לחלוטין!)</text>
+                                                </g>
+
+                                                <text x="187" y="185" fill="#fef08a" font-size="9" font-weight="bold" text-anchor="middle">אפס קורלציה מתמטית בין הקלטים לפלטים!</text>
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: FLAWED LINEAR/INVOLUTORY HASH COLLAPSE -->
+                                    <g transform="translate(480, 20)" filter="url(#f-h7)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-bad-h)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-bad-h)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">❌ פונקציה פגומה עם ליניאריות (קריסה ב-O(1))</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- The Flaw Definition -->
+                                            <rect width="374" height="75" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+                                            <text x="15" y="18" fill="#fca5a5" font-size="10" font-weight="bold">תנאי השאלה בבחינה: h שומרת ליניאריות ב-XOR</text>
+                                            <text x="15" y="34" fill="#cbd5e1" font-size="8.5">נתון שמתקיים: <span class="font-mono text-amber-300 font-bold">h(x ⊕ y) = h(x) ⊕ h(y)</span> לכל x, y.</text>
+                                            <text x="15" y="48" fill="#fecdd3" font-size="8">או נתון אינבולוציה: <span class="font-mono text-amber-300 font-bold">h(h(x)) = x</span> (הפעלת הפונקציה פעמיים מחזירה לקלט).</text>
+                                            <text x="15" y="62" fill="#fca5a5" font-size="8.5" font-weight="bold">המשמעות: המבנה האלגברי אינו הרסני אלא הפיך וצפוי!</text>
+
+                                            <!-- Step-by-step Attack Construction -->
+                                            <g transform="translate(0, 85)">
+                                                <rect width="374" height="240" rx="8" fill="#1e293b" stroke="#dc2626" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#fca5a5" font-size="10" font-weight="bold">אלגוריתם התוקף לייצור התנגשות מיידית ב-O(1):</text>
+
+                                                <!-- Step 1 -->
+                                                <g transform="translate(15, 28)">
+                                                    <rect width="344" height="42" rx="4" fill="#0f172a" stroke="#7f1d1d"/>
+                                                    <text x="10" y="16" fill="#fde68a" font-size="8.5" font-weight="bold">שלב 1: בחירת קלטים שרירותיים A ו-B</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">התוקף בוחר שני ערכים שונים $A \neq B$ ומחשב $h(A)$ ו-$h(B)$.</text>
+                                                </g>
+
+                                                <!-- Step 2 -->
+                                                <g transform="translate(15, 78)">
+                                                    <rect width="344" height="60" rx="4" fill="#450a0a" stroke="#b91c1c"/>
+                                                    <text x="10" y="16" fill="#fca5a5" font-size="8.5" font-weight="bold">שלב 2: שימוש בליניאריות</text>
+                                                    <text x="10" y="30" fill="#ffffff" font-size="8.5" font-family="monospace">h(A ⊕ B) = h(A) ⊕ h(B)</text>
+                                                    <text x="10" y="44" fill="#cbd5e1" font-size="8">מאחר ש-$x \oplus x = 0$, הרי ש-$h(0) = h(x \oplus x) = h(x) \oplus h(x) = 0$!</text>
+                                                </g>
+
+                                                <!-- Step 3 -->
+                                                <g transform="translate(15, 146)">
+                                                    <rect width="344" height="68" rx="4" fill="#7f1d1d" stroke="#ef4444"/>
+                                                    <text x="10" y="18" fill="#ffffff" font-size="9" font-weight="bold">שלב 3: מציאת התנגשות $M_1 \neq M_2$ בעלות $O(1)$</text>
+                                                    <text x="10" y="34" fill="#fef08a" font-size="8.5" font-family="monospace">בחר M₁ = A ⊕ B, M₂ = C ⊕ D כך ש-h(A)⊕h(B) = h(C)⊕h(D)</text>
+                                                    <text x="10" y="50" fill="#a7f3d0" font-size="8">או פשוט: $h(M) = h(M \oplus K)$ כאשר $K \in \ker(h)$!</text>
+                                                    <text x="10" y="62" fill="#ffffff" font-size="8.5" font-weight="bold">💥 התנגשות מלאה ב-0 ניסיונות כוח גס!</text>
+                                                </g>
+
+                                                <text x="187" y="230" fill="#f87171" font-size="8.5" font-weight="bold" text-anchor="middle">ליניאריות הופכת פונקציית גיבוב לחסרת ערך קריפטוגרפי לחלוטין!</text>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-rose-950/70 border border-rose-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">💡</span>
+                                <div>
+                                    <strong class="text-rose-300 block text-sm mb-1">תובנת פתרון לבחינה: כיצד לזהות ולהוכיח שבירה של פונקציית גיבוב בשאלות מבחן?</strong>
+                                    <span class="text-slate-300">
+                                        בכל שאלה שמציגה הגדרה מתמטית ייחודית של $h(x)$, חפשו מיד <strong>תכונות שמורות</strong>: האם פעולת XOR על הקלטים שווה ל-XOR על הפלטים? האם הפעלת הפונקציה פעמיים היא מחזורית? אם כן &mdash; <em>אין צורך לבצע חיפוש ממצה</em>! הראו באמצעות הצבה אלגברית פשוטה של שני קלטים שונים כיצד הם מניבים את אותו פלט בדיוק ($M_1 \neq M_2$ אך $h(M_1) = h(M_2)$), והוכיחו כי סיבוכיות המציאה היא $O(1)$.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+        <!-- PART A: TEXTBOOK EXERCISES (QUESTIONS 1-6) -->
+        <div class="bg-white/80 backdrop-blur-md rounded-3xl p-8 border border-emerald-100 shadow-sm space-y-6">
+            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-black text-lg">א</span>
+                <span>אתגרים 1–6: תרגילי חזרה ובעיות יישומיות בקריפטוגרפיה</span>
+            </h3>
+
+            <p class="text-slate-700 leading-relaxed text-sm">
+                אנו מרכזים כאן תרגילי חזרה ובעיות יישומיות לבחינה עצמית מעמיקה בקריפטוגרפיה קלאסית, סימטרית וא-סימטרית:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2 font-bold text-slate-900 text-sm">
+                        <span class="text-indigo-600">📘</span>
+                        <span>נושאי קריפטוגרפיה קלאסית וסימטרית</span>
+                    </div>
+                    <ul class="space-y-2 text-slate-600">
+                        <li>• <strong>אתגר 1:</strong> הגדרות קריפטוגרפיות יסודיות, צפנים סימטריים קלאסיים (אתב"ש, אלב"ם, קיסר, ויז'נר) וטרנספוזיציה.</li>
+                        <li>• <strong>אתגר 2:</strong> ניתוח פנקס חד-פעמי (OTP), בטיחות מושלמת של שאנון והוכחת אסון השימוש החוזר.</li>
+                    </ul>
+                </div>
+
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2 font-bold text-slate-900 text-sm">
+                        <span class="text-indigo-600">📗</span>
+                        <span>נושאי צופני גושים ומודים</span>
+                    </div>
+                    <ul class="space-y-2 text-slate-600">
+                        <li>• <strong>אתגר 3:</strong> ארכיטקטורת רשת פייסטל, צופן DES (56 ביט), צופן 3DES, ומבנה 4 הטרנספורמציות ב-AES.</li>
+                        <li>• <strong>אתגר 4:</strong> השוואה בין מצבי פעולה (ECB, CBC, CFB, CTR) והתפשטות שגיאות שידור והצפנה.</li>
+                    </ul>
+                </div>
+
+                <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2 font-bold text-slate-900 text-sm">
+                        <span class="text-indigo-600">📙</span>
+                        <span>נושאי מפתח ציבורי, גיבוב ואימות</span>
+                    </div>
+                    <ul class="space-y-2 text-slate-600">
+                        <li>• <strong>אתגר 5:</strong> מהפכת המפתח הציבורי, דיפי-הלמן, אלגוריתם RSA וחישוב מפתחות מודולרי מלא.</li>
+                        <li>• <strong>אתגר 6:</strong> פונקציות גיבוב קריפטוגרפיות, פרדוקס ימי ההולדת, CBC-MAC, חתימה דיגיטלית ותעודות X.509/CRL.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+                                <!-- VISUAL AID 2.7b: SQUARE-AND-MULTIPLY FAST EXPONENTIATION ALGORITHM -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 border-2 border-teal-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-teal-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center justify-center text-xl font-bold">2.7ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-teal-400 tracking-wider uppercase">עזר חזותי 2.7ב • אלגוריתמיקה מודולרית לבחינה</span>
+                                        <h4 class="text-2xl font-black text-white">עץ חישוב חזקה מודולרית מהירה (Square-and-Multiply) ב-RSA</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-bold">
+                                    Complexity: O(log b)
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                העלאה נאיבית בחזקה $a^b \bmod n$ דורשת $b$ פעולות כפל &mdash; משימה בלתי אפשרית עבור מעריך בן מאות או אלפי ביטים. אלגוריתם <strong>Square-and-Multiply</strong> מפרק את המעריך לייצוג בינארי ומקטין את הסיבוכיות באופן דרמטי ל-$O(\log b)$ פעולות בלבד. התרשים הבא מדגים את עץ ההחלטות והמעקב המדויק:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-sq-mul" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#115e59"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-trace" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/>
+                                        </linearGradient>
+                                        <filter id="f-sq" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: ALGORITHM LOGIC & DECISION TREE -->
+                                    <g transform="translate(30, 20)" filter="url(#f-sq)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#0d9488" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-sq-mul)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-sq-mul)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">🌳 לוגיקת האלגוריתם ועץ ההחלטות לכל ביט</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- Step 1: Binary representation -->
+                                            <rect width="374" height="60" rx="8" fill="#1e293b" stroke="#0f766e" stroke-width="1.2"/>
+                                            <text x="15" y="18" fill="#5eead4" font-size="10" font-weight="bold">שלב 1: פירוק המעריך b לבסיס בינארי</text>
+                                            <text x="15" y="34" fill="#cbd5e1" font-size="8.5">כותבים את המעריך בסדרת ביטים: $b = (b_k b_{k-1} \dots b_1 b_0)_2$.</text>
+                                            <text x="15" y="48" fill="#fef08a" font-size="8.5">הסריקה מתבצעת מהביט השמאלי ביותר (MSB) אל הימני (LSB).</text>
+
+                                            <!-- Step 2: The Core Rule (Always Square, Multiply if 1) -->
+                                            <g transform="translate(0, 70)">
+                                                <rect width="374" height="145" rx="8" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.5"/>
+                                                <text x="15" y="20" fill="#ffffff" font-size="10.5" font-weight="bold">כלל הברזל לכל ביט i בסריקה:</text>
+
+                                                <!-- Square Box -->
+                                                <g transform="translate(15, 30)">
+                                                    <rect width="344" height="42" rx="6" fill="#0f172a" stroke="#10b981"/>
+                                                    <text x="10" y="17" fill="#34d399" font-size="9" font-weight="bold">1. העלאה בריבוע תמיד (Square Always):</text>
+                                                    <text x="10" y="32" fill="#a7f3d0" font-size="9" font-family="monospace">R = (R²) mod n</text>
+                                                </g>
+
+                                                <!-- Multiply Box -->
+                                                <g transform="translate(15, 80)">
+                                                    <rect width="344" height="52" rx="6" fill="#0f172a" stroke="#f59e0b"/>
+                                                    <text x="10" y="17" fill="#fcd34d" font-size="9" font-weight="bold">2. כפל בבסיס אך ורק אם הביט הנוכחי הוא 1 (Multiply if bit==1):</text>
+                                                    <text x="10" y="32" fill="#fef08a" font-size="9" font-family="monospace">R = (R × a) mod n</text>
+                                                    <text x="10" y="44" fill="#94a3b8" font-size="7.5">(אם הביט הוא 0 &mdash; מדלגים על שלב הכפל!)</text>
+                                                </g>
+                                            </g>
+
+                                            <!-- Complexity Victory Box -->
+                                            <g transform="translate(0, 225)">
+                                                <rect width="374" height="95" rx="8" fill="#1e293b" stroke="#047857" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#6ee7b7" font-size="10" font-weight="bold">🚀 הישג הסיבוכיות המופלא:</text>
+                                                <text x="15" y="38" fill="#cbd5e1" font-size="8.5">• עבור מעריך בן 2048 ביט:</text>
+                                                <text x="15" y="52" fill="#cbd5e1" font-size="8.5">במקום $2^{2048}$ כפלים &mdash; נדרשים רק כ-2048 העלאות בריבוע</text>
+                                                <text x="15" y="66" fill="#cbd5e1" font-size="8.5">ועוד כ-1024 כפלים (בממוצע חצי מהביטים הם 1).</text>
+                                                <text x="15" y="82" fill="#fef08a" font-size="9" font-weight="bold">סך הכל: כ-3,000 פעולות בלבד במקום יותר מחלקיקי היקום!</text>
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: COMPLETE NUMERICAL TRACE EXAMPLE -->
+                                    <g transform="translate(480, 20)" filter="url(#f-sq)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-trace)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-trace)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">🔢 מעקב חישוב מספרי מלא: 19⁵ mod 119</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- Problem statement -->
+                                            <rect width="374" height="50" rx="8" fill="#1e293b" stroke="#0284c7" stroke-width="1.2"/>
+                                            <text x="15" y="18" fill="#38bdf8" font-size="9.5" font-weight="bold">המטרה: חישוב C = 19⁵ mod 119 (הצפנת RSA)</text>
+                                            <text x="15" y="34" fill="#cbd5e1" font-size="8.5">הבסיס: a = 19 &nbsp;|&nbsp; המעריך: b = 5 = (101)₂ בבינארי &nbsp;|&nbsp; המודולוס: n = 119</text>
+
+                                            <!-- Step-by-step table trace -->
+                                            <g transform="translate(0, 60)">
+                                                <rect width="374" height="210" rx="8" fill="#0f172a" stroke="#0369a1" stroke-width="1.2"/>
+                                                
+                                                <!-- Row 1: Init / Bit 2 (MSB) -->
+                                                <g transform="translate(12, 12)">
+                                                    <rect width="350" height="55" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+                                                    <text x="10" y="16" fill="#93c5fd" font-size="9" font-weight="bold">ביט 1 שמאלי ביותר (b₂ = 1):</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">התחלה R=1 ➔ ריבוע: 1² = 1</text>
+                                                    <text x="10" y="44" fill="#6ee7b7" font-size="8.5" font-family="monospace">הביט הוא 1 ➔ כפל: R = (1 × 19) mod 119 = 19</text>
+                                                </g>
+
+                                                <!-- Row 2: Bit 1 (0) -->
+                                                <g transform="translate(12, 75)">
+                                                    <rect width="350" height="55" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+                                                    <text x="10" y="16" fill="#fcd34d" font-size="9" font-weight="bold">ביט אמצעי (b₁ = 0):</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">ריבוע: R = (19²) mod 119 = 361 mod 119 = 4 (כי 3×119 = 357)</text>
+                                                    <text x="10" y="44" fill="#94a3b8" font-size="8.5">הביט הוא 0 ➔ מדלגים על שלב הכפל! R נשאר 4.</text>
+                                                </g>
+
+                                                <!-- Row 3: Bit 0 (1) -->
+                                                <g transform="translate(12, 138)">
+                                                    <rect width="350" height="60" rx="6" fill="#064e3b" stroke="#10b981"/>
+                                                    <text x="10" y="16" fill="#a7f3d0" font-size="9" font-weight="bold">ביט אחרון LSB (b₀ = 1):</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">ריבוע: R = (4²) mod 119 = 16</text>
+                                                    <text x="10" y="44" fill="#fef08a" font-size="8.5" font-family="monospace">הביט הוא 1 ➔ כפל: R = (16 × 19) mod 119 = 304 mod 119 = 66!</text>
+                                                </g>
+                                            </g>
+
+                                            <!-- Final Result Badge -->
+                                            <g transform="translate(0, 280)">
+                                                <rect width="374" height="40" rx="8" fill="#1e3a8a" stroke="#60a5fa"/>
+                                                <text x="187" y="25" fill="#ffffff" font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">תוצאה סופית: 19⁵ mod 119 = 66 ⭐</text>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-teal-950/70 border border-teal-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">💡</span>
+                                <div>
+                                    <strong class="text-teal-300 block text-sm mb-1">תובנת מפתח פדגוגית לבחינה: כיצד לפתור חישוב חזקה מודולרית במבחן ללא טעויות?</strong>
+                                    <span class="text-slate-300">
+                                        בכל תרגיל חישוב במבחן: (1) המירו תמיד את המעריך למספר בינארי בראש הדף. (2) הקימו טבלת מעקב עם שתי עמודות: "ריבוע" ו"כפל". (3) <strong>בצעו מודולו מיד לאחר כל פעולה בודדת</strong> (אף פעם אל תתנו למספר לגדול למספרים ענקיים לפני המודולו!). שיטה זו מבטיחה פתרון מדויק ומהיר בפחות מ-60 שניות.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+
+        <!-- PART B: COMPREHENSIVE STUDY GUIDE QUESTIONS (QUESTIONS 7-12) WITH DETAILED ACCORDIONS -->
+        <div class="bg-white/80 backdrop-blur-md rounded-3xl p-8 border border-emerald-100 shadow-sm space-y-8">
+            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-black text-lg">ב</span>
+                <span>שאלות הבנה ואלגוריתמיקה 7–12 (עם פתרונות מלאים ומפורטים)</span>
+            </h3>
+
+            <!-- QUESTION 7 -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">7</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            השוואה בין צופן גושי (Block Cipher) לצופן זרם (Stream Cipher)
+                        </h4>
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            השוו בין צופן גושי לבין צופן זרם, ומנו את היתרונות ואת החסרונות של כל אחד מהם.
+                        </p>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג פתרון מלא וניתוח השוואתי</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse bg-white rounded-lg overflow-hidden border border-slate-200 text-xs">
+                                <thead>
+                                    <tr class="bg-teal-100/70 text-teal-950 font-bold border-b border-teal-200">
+                                        <th class="p-3">פרמטר</th>
+                                        <th class="p-3">צופן זרם (Stream Cipher)</th>
+                                        <th class="p-3">צופן גוש (Block Cipher)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="p-3 font-bold text-slate-900">אופן הפעולה</td>
+                                        <td class="p-3">מצפין סיבית או בית בודד בכל פעם באמצעות זרם מפתחות ($C_i = P_i \oplus K_i$).</td>
+                                        <td class="p-3">מצפין בלוק שלם באורך קבוע (למשל 64 או 128 סיביות) בבת אחת.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-emerald-700">יתרונות</td>
+                                        <td class="p-3">מהיר ביותר; צריכת זיכרון מינימלית; אין השהיית קליטה (עיבוד בזמן אמת); פשוט מאוד למימוש חומרתי.</td>
+                                        <td class="p-3">רב-תכליתי ביותר (תומך במגוון מודים כמו CBC, CTR); מספק פיזור ובלבול גבוהים; משמש גם כבסיס ל-MAC ו-Hash.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold text-rose-700">חסרונות</td>
+                                        <td class="p-3">רגיש ביותר לשימוש חוזר במפתח ($C_1 \oplus C_2 = P_1 \oplus P_2$); פגיע למניפולציות של ביטים ללא אימות שלמות; אין פיזור (Diffusion).</td>
+                                        <td class="p-3">איטי יותר; דורש צבירת בלוק מלא וריפוד (Padding); שגיאה בבלוק יחיד עלולה להרוס בלוקים שלמים (התפשטות שגיאות).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- QUESTION 8 -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">8</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            ההבדל בין חתימות דיגיטליות לחתימות אנושיות (ידניות)
+                        </h4>
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            הסבירו במה שונות חתימות דיגיטליות מחתימות אנושיות.
+                        </p>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג פתרון מלא</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <ul class="list-disc list-inside space-y-2">
+                            <li>
+                                <strong>תלות בתוכן המסמך:</strong> חתימה אנושית היא זהה פיזית עבור כל מסמך עליו האדם חותם (משכנתא, שיק או פתק). לעומת זאת, <strong>חתימה דיגיטלית תלויה באופן הדוק בתוכן המסמך הספציפי ($S = \text{Sign}(PR, H(M))$)</strong>. אם ישתנה ביט בודד במסמך – החתימה הדיגיטלית תהפוך לפסולה לחלוטין!
+                            </li>
+                            <li>
+                                <strong>העברה והעתקה (Cut & Paste):</strong> חתימה אנושית ניתן לגזור או לזייף ולהעתיק למסמך אחר. חתימה דיגיטלית אי אפשר להעתיק למסמך אחר, כי היא תלויה בגיבוב של המסמך המקורי בלבד.
+                            </li>
+                            <li>
+                                <strong>אימות אוטומטי ומוחלט:</strong> אימות חתימה אנושית מתבצע על ידי גרפולוג או השוואה בעין אנושית (סובייקטיבי ולא ודאי). אימות חתימה דיגיטלית מתבצע באמצעות אלגוריתם מתמטי חד-משמעי שאינו מותיר מקום לספק.
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+            <!-- QUESTION 9: EXACT STUDY GUIDE HASH PERMUTATION & COLLISION -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">9</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            ניתוח פונקציית גיבוב (HASH) מבוססת תמורת ביטים ויצירת התנגשויות
+                        </h4>
+                        <div class="text-slate-600 text-xs md:text-sm leading-relaxed space-y-2">
+                            <p>נתונה פונקציית ההמרה (HASH) הבאה (שאלה 9):</p>
+                            <ul class="list-disc list-inside space-y-1 text-slate-700">
+                                <li>ההודעה מחולקת לבתים: $b_1, b_2, \dots, b_k$.</li>
+                                <li>כל בית מחולק ל-8 ביטים: $x_1, x_2, \dots, x_8$.</li>
+                            </ul>
+                            <p>פונקציית ההמרה מוגדרת כך:</p>
+                            <div class="p-3 bg-slate-900 text-teal-300 font-mono text-xs rounded-xl space-y-1 text-left dir-ltr">
+                                f(x₁ ... x₈) = x₂ x₁ x₄ x₃ x₆ x₅ x₈ x₇ &nbsp;&nbsp;[החלפת כל זוג ביטים סמוכים]<br>
+                                C₁ = f(b₁)<br>
+                                Cᵢ = f(C_{i-1} ⊕ bᵢ)<br>
+                                H = C_k = f(C_{k-1} ⊕ b_k)
+                            </div>
+                            <p class="font-semibold text-rose-700">
+                                המשימה: הראו כיצד ניתן להשיג שתי הודעות שונות המתנגשות לאותו ערך HASH.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג פתרון מלא ויצירת התנגשות צעד-אחר-צעד</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <p><strong>ניתוח תכונות הפונקציה $f$:</strong></p>
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>$f$ היא <strong>תמורה (Permutation) הפיכה מעצמה (אינבולוציה):</strong> $f(f(x)) = x$. החלפה כפולה של כל זוג ביטים סמוכים מחזירה את הבית המקורי ללא שינוי.</li>
+                            <li>$f$ היא <strong>פונקציה ליניארית ביחס ל-XOR:</strong> כיוון ש-$f$ רק מחליפה מיקומי ביטים ולא משנה את ערכיהם, מתקיים לכל שני בתים $u, v$:
+                                <div class="my-1 p-2 bg-slate-100 rounded font-mono text-center dir-ltr text-xs">f(u ⊕ v) = f(u) ⊕ f(v)</div>
+                            </li>
+                        </ol>
+
+                        <p class="mt-2"><strong>פיתוח ערך הגיבוב עבור הודעה בת 2 בתים ($M = (b_1, b_2)$):</strong></p>
+                        <div class="p-3 bg-slate-900 text-teal-300 font-mono text-xs rounded-xl space-y-1 text-left dir-ltr">
+                            C₁ = f(b₁)<br>
+                            C₂ = f(C₁ ⊕ b₂) = f(f(b₁) ⊕ b₂) = f(f(b₁)) ⊕ f(b₂) = b₁ ⊕ f(b₂)
+                        </div>
+                        <p>כלומר, ערך הגיבוב הסופי של הודעה בת 2 בתים הוא: <strong class="text-teal-900">$H(b_1, b_2) = b_1 \oplus f(b_2)$</strong>!</p>
+
+                        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+                            <strong class="text-emerald-950 block">בניית שתי הודעות שונות המתנגשות לאותו ערך HASH:</strong>
+                            <p>נבחר הודעה ראשונה בת 2 בתים: $M = (b_1, b_2)$, למשל: $b_1 = 00000000_2$, $b_2 = 10000000_2$.</p>
+                            <p>נחשב את ערך ה-HASH שלה: היות ו-$b_2 = 10000000_2$, הפעלת $f$ מחליפה את הביט הראשון והשני ונקבל $f(b_2) = 01000000_2$. לכן:</p>
+                            <div class="font-mono text-xs p-1.5 bg-white rounded border border-emerald-200 text-center dir-ltr">H(M) = b₁ ⊕ f(b₂) = 00000000 ⊕ 01000000 = 01000000₂</div>
+                            <p>כעת נבחר בית שני שונה עבור הודעה חדשה $M' = (b'_1, b'_2)$, למשל: $b'_2 = 00000000_2$ (אזי $f(b'_2) = 00000000_2$).</p>
+                            <p>כדי לקבל את אותו ערך גיבוב בדיוק ($H(M') = H(M) = 01000000_2$), נדרוש:</p>
+                            <div class="font-mono text-xs p-1.5 bg-white rounded border border-emerald-200 text-center dir-ltr">b'₁ ⊕ f(b'₂) = 01000000₂ &rArr; b'₁ ⊕ 00000000 = 01000000₂ &rArr; b'₁ = 01000000₂</div>
+                            <p class="font-bold text-emerald-800">
+                                ✓ קיבלנו שתי הודעות שונות לחלוטין: $M = (00000000, 10000000) \neq M' = (01000000, 00000000)$, ששתיהן מניבות בדיוק את אותו ערך HASH: $01000000_2$!
+                            </p>
+                            <p class="text-xs text-slate-600">
+                                <em>דרך חלופית (עבור הודעה בת 3 בתים $M = (b_1, b_2, b_3)$):</em><br>
+                                $C_3 = f(b_1 \oplus f(b_2) \oplus b_3)$. מכיוון שפעולת XOR היא חילופית, החלפת סדר הבתים $b_1$ ו-$b_3$ ($M' = (b_3, b_2, b_1)$) מייצרת התנגשות מיידית באפס מאמץ: $H(b_1, b_2, b_3) = H(b_3, b_2, b_1)$!
+                            </p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- QUESTION 10 -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">10</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            העלאה מהירה בחזקה מודולרית (Fast Exponentiation / Algorithm fastexp)
+                        </h4>
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-2">
+                            האלגוריתם הבא (אלגוריתם fastexp - שאלה 10) מחשב ביעילות אקספוננט במודולו ($x = a^z \bmod n$). הסבירו את האלגוריתם ותנו דוגמה מספרית לשימוש בו (למשל עבור $3^{10} \pmod{11}$):
+                        </p>
+                        <div class="font-mono text-[11px] md:text-xs bg-slate-900 text-teal-300 p-4 rounded-xl dir-ltr text-left overflow-x-auto shadow-inner leading-relaxed">
+Algorithm fastexp (a, z, n)
+Begin
+    a1 := a; z1 := z;
+    x := 1;
+    while z1 ≠ 0 do
+    begin
+        while z1 mod 2 = 0 do
+        begin
+            z1 = z1 div 2;
+            a1 := (a1 * a1) mod n
+        end;
+        z1 := z1 - 1;
+        x := (x * a1) mod n
+    end;
+    fastexp := x
+end
+                        </div>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג טבלת מעקב מלאה</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <div class="space-y-2">
+                            <p><strong>קלט:</strong> $a = 3$, $z = 10$, $n = 11$. הייצוג הבינארי של המעריך $10$ הוא $(1010)_2$.</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-right border-collapse bg-white rounded-lg border border-slate-200 text-xs">
+                                    <tr class="bg-teal-100 text-teal-950 font-bold border-b">
+                                        <th class="p-2">איטרציה $i$</th>
+                                        <th class="p-2">מעריך $z_i$</th>
+                                        <th class="p-2">זוגי/אי-זוגי</th>
+                                        <th class="p-2">פעולה מבוצעת</th>
+                                        <th class="p-2">בסיס מעודכן $a_i$</th>
+                                        <th class="p-2">תוצאה מצטברת $x$</th>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-2">אתחול</td>
+                                        <td class="p-2 font-mono">10</td>
+                                        <td class="p-2">-</td>
+                                        <td class="p-2">קלט ראשוני</td>
+                                        <td class="p-2 font-mono">3</td>
+                                        <td class="p-2 font-mono">1</td>
+                                    </tr>
+                                    <tr class="border-b bg-teal-50/30">
+                                        <td class="p-2">1</td>
+                                        <td class="p-2 font-mono">5</td>
+                                        <td class="p-2">היה זוגי</td>
+                                        <td class="p-2">$z_1 = 10/2 = 5$, $a_1 = 3^2 \bmod 11 = 9$</td>
+                                        <td class="p-2 font-mono">9</td>
+                                        <td class="p-2 font-mono">1</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-2">2</td>
+                                        <td class="p-2 font-mono">4</td>
+                                        <td class="p-2">אי-זוגי</td>
+                                        <td class="p-2">$z_1 = 5-1 = 4$, $x = (1 \cdot 9) \bmod 11 = 9$</td>
+                                        <td class="p-2 font-mono">9</td>
+                                        <td class="p-2 font-mono">9</td>
+                                    </tr>
+                                    <tr class="border-b bg-teal-50/30">
+                                        <td class="p-2">3</td>
+                                        <td class="p-2 font-mono">2</td>
+                                        <td class="p-2">זוגי</td>
+                                        <td class="p-2">$z_1 = 4/2 = 2$, $a_1 = 9^2 = 81 \equiv 4 \pmod{11}$</td>
+                                        <td class="p-2 font-mono">4</td>
+                                        <td class="p-2 font-mono">9</td>
+                                    </tr>
+                                    <tr class="border-b bg-teal-50/30">
+                                        <td class="p-2">4</td>
+                                        <td class="p-2 font-mono">1</td>
+                                        <td class="p-2">זוגי</td>
+                                        <td class="p-2">$z_1 = 2/2 = 1$, $a_1 = 4^2 = 16 \equiv 5 \pmod{11}$</td>
+                                        <td class="p-2 font-mono">5</td>
+                                        <td class="p-2 font-mono">9</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-2">5</td>
+                                        <td class="p-2 font-mono">0</td>
+                                        <td class="p-2">אי-זוגי</td>
+                                        <td class="p-2">$z_1 = 1-1 = 0$, $x = (9 \cdot 5) = 45 \equiv 1 \pmod{11}$</td>
+                                        <td class="p-2 font-mono">5</td>
+                                        <td class="p-2 font-mono font-bold text-emerald-600">1</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="mt-2 text-xs font-bold text-emerald-800 text-center">
+                                פלט האלגוריתם: $x = 1$. תוצאה מדויקת (תואם למשפט פרמה: $3^{10} \equiv 1 \pmod{11}$)!
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- VISUAL ERROR PROPAGATION INFOGRAPHIC BEFORE QUESTION 11 -->
+            <div class="bg-gradient-to-r from-slate-900 to-teal-950 p-6 md:p-8 rounded-3xl border-2 border-teal-500/40 text-white space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-teal-400 uppercase tracking-wider">עזר גרפי אנליטי 2.7.2</span>
+                        <h4 class="text-xl font-bold text-white">מטריצת התפשטות שגיאות (Error Propagation) בצופני גוש</h4>
+                    </div>
+                    <span class="px-3 py-1 bg-teal-500/20 text-teal-300 text-xs font-mono rounded-full border border-teal-500/30">Modes Resilience</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 space-y-1">
+                        <strong class="text-amber-300 block">ECB</strong>
+                        <p class="text-slate-300">שגיאת שידור ב-$C_i$: הורסת <strong>בלוק יחיד בלבד ($P_i$)</strong>.</p>
+                        <p class="text-slate-400 text-[11px]">אפס התפשטות שגיאות לשאר הבלוקים!</p>
+                    </div>
+                    <div class="p-3 bg-slate-800/80 rounded-xl border border-teal-700 space-y-1">
+                        <strong class="text-teal-300 block">CBC</strong>
+                        <p class="text-slate-300">שגיאת שידור ב-$C_i$: הורסת את <strong>$P_i$ (ג'יבריש)</strong> ומשבשת ביטים ספציפיים ב-<strong>$P_{i+1}$</strong>.</p>
+                        <p class="text-emerald-400 text-[11px]">מתאושש לחלוטין מ-$P_{i+2}$ והלאה (2 בלוקים)!</p>
+                    </div>
+                    <div class="p-3 bg-slate-800/80 rounded-xl border border-indigo-700 space-y-1">
+                        <strong class="text-indigo-300 block">CFB</strong>
+                        <p class="text-slate-300">שגיאת שידור ביחידה $C_i$: משבשת את $P_i$ ונכנסת לאוגר ההזזה למשך $b/s$ שלבים.</p>
+                        <p class="text-indigo-400 text-[11px]">מתאושש לאחר ריקון האוגר!</p>
+                    </div>
+                    <div class="p-3 bg-slate-800/80 rounded-xl border border-emerald-700 space-y-1">
+                        <strong class="text-emerald-300 block">CTR</strong>
+                        <p class="text-slate-300">שגיאת שידור ב-$C_i$: הופכת אך ורק את <strong>אותו הביט ב-$P_i$</strong> ($P_i = C_i \oplus \text{Pad}$).</p>
+                        <p class="text-emerald-300 text-[11px] font-bold">אפס התפשטות! שגיאה מקומית בלבד.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUESTION 11 -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">11</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            התפשטות שגיאות (Error Propagation) במוד ECB ובמוד CBC
+                        </h4>
+                        <div class="text-slate-600 text-xs md:text-sm leading-relaxed space-y-2">
+                            <p>נתבונן בהצפנת DES במוד ECB ובמוד CBC. השיבו על ארבעת הסעיפים הבאים:</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
+                                <div class="p-2.5 bg-white rounded border border-slate-200"><strong>א.</strong> שגיאה בשידור בלוק מוצפן במוד ECB: כמה בלוקים מפוענחים יושפעו?</div>
+                                <div class="p-2.5 bg-white rounded border border-slate-200"><strong>ב.</strong> שגיאה בזמן הצפנת בלוק גלוי במוד ECB: כמה בלוקים מפוענחים יושפעו?</div>
+                                <div class="p-2.5 bg-white rounded border border-slate-200"><strong>ג.</strong> שגיאה בשידור בלוק מוצפן במוד CBC: כמה בלוקים מפוענחים יושפעו?</div>
+                                <div class="p-2.5 bg-white rounded border border-slate-200"><strong>ד.</strong> שגיאה בזמן הצפנת בלוק גלוי במוד CBC: כמה בלוקים מפוענחים יושפעו?</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג פתרון מלא לכל 4 הסעיפים</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-indigo-900 block mb-1">סעיף א' (שידור ב-ECB):</strong>
+                                <p>כל בלוק מפוענח באופן בלתי תלוי: $P_i = D_K(C_i)$. שגיאה בבלוק המשודר $C_i$ תהרוס לחלוטין את פענוח הבלוק ה-$i$ עקב אפקט המפולת, אך לא תשפיע כלל על שאר הבלוקים.</p>
+                                <div class="mt-2 font-bold text-indigo-700">✓ תשובה: בלוק יחיד בלבד ($P_i$).</div>
+                            </div>
+
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-indigo-900 block mb-1">סעיף ב' (הצפנה ב-ECB):</strong>
+                                <p>אם חלה שגיאה בבלוק הגלוי $P_i$ לפני ההצפנה, הבלוק המוצפן $C_i$ ייווצר שגוי, אך היות ואין תלות בין הבלוקים, שאר הבלוקים יוצפנו תקין.</p>
+                                <div class="mt-2 font-bold text-indigo-700">✓ תשובה: בלוק יחיד בלבד ($P_i$).</div>
+                            </div>
+
+                            <div class="p-3 bg-teal-50 rounded-xl border border-teal-200">
+                                <strong class="text-teal-950 block mb-1">סעיף ג' (שידור ב-CBC):</strong>
+                                <p>נוסחת הפענוח ב-CBC היא: $P_j = D_K(C_j) \oplus C_{j-1}$. נניח שחלה שגיאת שידור בבלוק $C_i$:</p>
+                                <ul class="list-disc list-inside mt-1 space-y-1">
+                                    <li><strong>בבלוק $P_i$:</strong> $P_i = D_K(C_i) \oplus C_{i-1}$. כיוון ש-$C_i$ פגום, הפענוח $D_K(C_i)$ נהרס לחלוטין עקב אפקט המפולת &larr; $P_i$ כולו יפוענח כג'יבריש.</li>
+                                    <li><strong>בבלוק $P_{i+1}$ הבא:</strong> $P_{i+1} = D_K(C_{i+1}) \oplus C_i$. כיוון ש-$C_{i+1}$ שודר תקין, הפענוח $D_K(C_{i+1})$ תקין, ורק פעולת ה-XOR עם $C_i$ הפגום תהפוך בדיוק את אותם ביטים ספציפיים ששובשו.</li>
+                                    <li><strong>בבלוק $P_{i+2}$ והלאה:</strong> $P_{i+2} = D_K(C_{i+2}) \oplus C_{i+1}$ &larr; שני הבלוקים הללו שודרו ללא שגיאה, ולכן $P_{i+2}$ יפוענח תקין לחלוטין!</li>
+                                </ul>
+                                <div class="mt-2 font-bold text-teal-900">
+                                    ✓ מסקנה: שגיאת שידור ב-CBC פוגעת ב-<strong>שני בלוקים בלבד ($P_i$ ו-$P_{i+1}$)</strong>, והמערכת מתאוששת מעצמה (Self-synchronizing)!
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+                                <strong class="text-rose-950 block mb-1">סעיף ד' (הצפנה ב-CBC):</strong>
+                                <p>נוסחת ההצפנה ב-CBC היא: $C_j = E_K(P_j \oplus C_{j-1})$. אם חלה שגיאה בבלוק $P_i$ <em>בעת ההצפנה</em>:</p>
+                                <p>הבלוק $C_i$ ייווצר שגוי לחלוטין. כעת, $C_i$ משמש כקלט להצפנת $P_{i+1}$, מה שיהפוך את $C_{i+1}$ לשגוי, וכך הלאה עד סוף ההודעה!</p>
+                                <div class="mt-2 font-bold text-rose-900">
+                                    ⚠️ מסקנה: שגיאה בזמן ההצפנה מתפשטת קדימה ללא גבול, ופוגעת ב-<strong>כל הבלוקים מהבלוק ה-$i$ ועד הבלוק האחרון $m$ ($m - i + 1$ בלוקים)!</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- QUESTION 12 -->
+            <div class="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 hover:bg-white transition-all space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm shrink-0 mt-0.5">12</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-900 text-base md:text-lg mb-1">
+                            בטיחות של הטיות בפונקציות HASH (הסרת/הוספת ביטים)
+                        </h4>
+                        <div class="text-slate-600 text-xs md:text-sm leading-relaxed space-y-2">
+                            <p>שני סטודנטים יצרו פונקציות HASH חדשות המבוססות על פונקציית HASH קיימת וטובה $H$:</p>
+                            <div class="p-3 bg-slate-900 text-teal-300 font-mono text-xs rounded-xl text-center dir-ltr">
+                                H1(x) = H(x1 x2 ... xn-1) &nbsp;&nbsp;[הסרת הביט האחרון]<br>
+                                H2(x) = H(x || 0) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[הוספת הביט 0 בסוף]
+                            </div>
+                            <p>ענו לגבי כל פונקציה: האם היא חד-כיוונית (Preimage), והאם היא חסינת התנגשויות (Collision)?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="group border border-teal-200 rounded-xl bg-teal-50/40 p-4 transition-all">
+                    <summary class="cursor-pointer font-bold text-xs md:text-sm text-teal-900 flex items-center justify-between list-none">
+                        <span class="flex items-center gap-2">
+                            <span>💡</span>
+                            <span>הצג פתרון מלא לכל 4 הסעיפים (א, ב, ג, ד)</span>
+                        </span>
+                        <span class="text-teal-600 group-open:rotate-180 transition-transform font-mono text-sm">▼</span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-teal-200 text-xs md:text-sm text-slate-700 space-y-3 leading-relaxed">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- H1 -->
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2">
+                                <h5 class="font-bold text-indigo-900 text-sm border-b pb-1">ניתוח הפונקציה $H_1$ (הסרת ביט אחרון)</h5>
+                                <div class="text-xs space-y-2">
+                                    <p>
+                                        <strong>סעיף א' (חד-כיווניות):</strong> <strong>כן, $H_1$ חד-כיוונית!</strong> בהינתן ערך $h = H_1(x) = H(x_1\dots x_{n-1})$, מציאת קלט מקור מחייבת למצוא קלט ל-$H$ המקורי שמניב $h$. היות ו-$H$ מקיימת Preimage Resistance, קשה חישובית למצוא מקור ל-$H$, ולכן גם ל-$H_1$.
+                                    </p>
+                                    <div class="p-2 bg-rose-50 border border-rose-200 rounded text-rose-950 font-medium">
+                                        <strong>סעיף ב' (חסינות להתנגשויות):</strong> <strong>לא! $H_1$ אינה חסינת התנגשויות כלל!</strong> קל למצוא התנגשות מיידית ב-0 מאמץ: ניקח כל מחרוזת $w$ באורך $n-1$, ונגדיר $x = w \parallel 0$ ו-$y = w \parallel 1$. המחרוזות שונות ($x \neq y$), אך $H_1$ מסירה את הביט האחרון ולכן $H_1(x) = H(w) = H_1(y)$!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- H2 -->
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-2">
+                                <h5 class="font-bold text-teal-900 text-sm border-b pb-1">ניתוח הפונקציה $H_2$ (שרשור הביט 0)</h5>
+                                <div class="text-xs space-y-2">
+                                    <p>
+                                        <strong>סעיף ג' (חד-כיווניות):</strong> <strong>כן, $H_2$ חד-כיוונית!</strong> בהינתן $h = H_2(x) = H(x \parallel 0)$, מציאת $y$ כך ש-$H_2(y) = h$ שקולה למציאת מקור עבור $H$ המסתיים ב-0, משימה שקשה חישובית לפחות כמו מציאת מקור ל-$H$.
+                                    </p>
+                                    <div class="p-2 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 font-medium">
+                                        <strong>סעיף ד' (חסינות להתנגשויות):</strong> <strong>כן, $H_2$ שומרת על חסינות להתנגשויות!</strong> נניח בשלילה שמצאנו $x \neq y$ כך ש-$H_2(x) = H_2(y)$. אזי $H(x \parallel 0) = H(y \parallel 0)$. כיוון ש-$x \neq y$, הרי שגם $x \parallel 0 \neq y \parallel 0$, ומצאנו התנגשות ב-$H$, בסתירה לכך ש-$H$ חסינת התנגשויות!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+
+        <!-- FOOTER NAVIGATION -->
+        <div class="flex justify-between items-center pt-4">
+            <button class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2 cursor-pointer" onclick="showTab('tab-auth')">
+                <span class="rotate-180 inline-block font-mono">➜</span>
+                <span>חזרה ל-2.6 אימות, שלמות ותעודות</span>
+            </button>
+            <a href="chapter_3.html" class="px-6 py-2.5 rounded-xl bg-teal-600 text-white font-bold hover:bg-teal-700 transition-all shadow-md shadow-teal-600/20 flex items-center gap-2 cursor-pointer">
+                <span>מעבר לפרק 3: בקרת כניסה ואימות זהות</span>
+                <span class="inline-block font-mono">➜</span>
+            </a>
+        </div>
+
+    </div>
+</section>

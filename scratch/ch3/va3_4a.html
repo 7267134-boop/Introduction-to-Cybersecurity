@@ -1,0 +1,161 @@
+<!-- VISUAL AID 3.4A: SMART CARD HARDWARE & 512-BIT CHALLENGE-RESPONSE -->
+<div class="my-8 rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 text-white shadow-xl border border-indigo-500/30">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+        <div class="flex items-center gap-3">
+            <span class="p-2.5 rounded-2xl bg-indigo-500/20 text-indigo-400 text-xl border border-indigo-500/30">💳</span>
+            <div>
+                <h4 class="text-lg font-black text-indigo-300">המחשה גרפית 3.4א: ארכיטקטורת כרטיס חכם ופרוטוקול אתגר-מענה 512 ביט</h4>
+                <p class="text-xs text-slate-400">חומרה מוגנת (Tamper-Resistant SoC) מול מנגנון הריבוע והסתרת שוליים למניעת חילוץ מפתח</p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-mono border border-indigo-500/30 font-bold">HW-3.4A</span>
+    </div>
+
+    <!-- Responsive SVG Diagram -->
+    <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 920 440" class="w-full h-auto min-w-[760px] select-none font-sans" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="g-chip-34a" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4338ca" stop-opacity="0.3"/>
+                    <stop offset="1%" stop-color="#1e1b4b" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="g-math-34a" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0f766e" stop-opacity="0.3"/>
+                    <stop offset="1%" stop-color="#042f2e" stop-opacity="0.5"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Container -->
+            <rect width="920" height="440" rx="16" fill="#0f172a" fill-opacity="0.75"/>
+
+            <!-- LEFT PANEL: SMART CARD HARDWARE ANATOMY -->
+            <g transform="translate(25, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-chip-34a)" stroke="#6366f1" stroke-width="1.5"/>
+                <rect x="15" y="12" width="280" height="26" rx="6" fill="#312e81" fill-opacity="0.6"/>
+                <text x="25" y="30" fill="#c7d2fe" font-size="12" font-weight="bold">💻 ארכיטקטורת החומרה: מחשב זעיר מוגן (SoC)</text>
+
+                <!-- Chip Visual Layout -->
+                <g transform="translate(25, 52)">
+                    <rect width="370" height="150" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                    <text x="185" y="22" fill="#a5b4fc" font-size="11" font-weight="bold" text-anchor="middle">רכיב סיליקון מוגן בחומרה (Secure Enclave)</text>
+
+                    <!-- CPU / Crypto Engine -->
+                    <rect x="15" y="35" width="160" height="45" rx="6" fill="#1e1b4b" stroke="#6366f1"/>
+                    <text x="95" y="55" fill="#e0e7ff" font-size="10" font-weight="bold" text-anchor="middle">מעבד CPU + מאיץ</text>
+                    <text x="95" y="70" fill="#a5b4fc" font-size="8.5" text-anchor="middle">חישובים מודולריים וכפל</text>
+
+                    <!-- RAM volatile -->
+                    <rect x="195" y="35" width="160" height="45" rx="6" fill="#1e293b" stroke="#64748b"/>
+                    <text x="275" y="55" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">זיכרון עבודה RAM</text>
+                    <text x="275" y="70" fill="#94a3b8" font-size="8.5" text-anchor="middle">חישוב ביניים נמחק בכיבוי</text>
+
+                    <!-- ROM OS -->
+                    <rect x="15" y="90" width="160" height="48" rx="6" fill="#1e293b" stroke="#64748b"/>
+                    <text x="95" y="110" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">זיכרון קבוע ROM</text>
+                    <text x="95" y="125" fill="#94a3b8" font-size="8.5" text-anchor="middle">מערכת הפעלה ייעודית (COS)</text>
+
+                    <!-- EEPROM Secure Key Storage -->
+                    <rect x="195" y="90" width="160" height="48" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+                    <text x="275" y="110" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">EEPROM מוגן (סודי!)</text>
+                    <text x="275" y="125" fill="#f87171" font-size="8.5" font-family="monospace" text-anchor="middle">מפתח K (512 ביט) צרוב</text>
+                </g>
+
+                <!-- Tamper Resistance Security Properties -->
+                <g transform="translate(25, 215)">
+                    <rect width="370" height="110" rx="8" fill="#1e1b4b" stroke="#4f46e5"/>
+                    <text x="15" y="20" fill="#a5b4fc" font-size="11" font-weight="bold">🛡️ מנגנוני הגנה פיזיים (Tamper Resistance):</text>
+                    <text x="15" y="40" fill="#e2e8f0" font-size="10">• <tspan font-weight="bold">רשת חיישנים עילית:</tspan> מחיקת מפתחות אם השבב נפתח או נסרק</text>
+                    <text x="15" y="60" fill="#e2e8f0" font-size="10">• <tspan font-weight="bold">בידוד מוחלט:</tspan> המפתח K לעולם אינו משודר החוצה!</text>
+                    <text x="15" y="80" fill="#e2e8f0" font-size="10">• <tspan font-weight="bold">הגנה מפני שכפול (Cloning):</tspan> בניגוד לכרטיס מגנטי שאינו מעבד</text>
+                    <text x="15" y="98" fill="#38bdf8" font-size="9" font-family="monospace">הכרטיס מוכיח ידע באמצעות חישוב, מבלי למסור את הסוד.</text>
+                </g>
+
+                <!-- Comparison strip -->
+                <rect x="25" y="335" width="370" height="45" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
+                <text x="185" y="354" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">📼 כרטיס מגנטי ישן: זיכרון פסיבי בלבד ← נפרץ ע"י Skimmer בשניות!</text>
+                <text x="185" y="369" fill="#94a3b8" font-size="9" text-anchor="middle">💳 כרטיס חכם: מחשב עצמאי ← חסין שכפול פיזי</text>
+            </g>
+
+            <!-- RIGHT PANEL: 512-BIT CHALLENGE-RESPONSE MATHEMATICS -->
+            <g transform="translate(475, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-math-34a)" stroke="#14b8a6" stroke-width="1.5"/>
+                <rect x="15" y="12" width="290" height="26" rx="6" fill="#0f766e" fill-opacity="0.6"/>
+                <text x="25" y="30" fill="#5eead4" font-size="12" font-weight="bold">🔐 פרוטוקול אתגר-מענה 512 ביט (ליבת הסילבוס)</text>
+
+                <!-- Step 1: Challenge -->
+                <g transform="translate(20, 52)">
+                    <rect width="380" height="60" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+                    <text x="15" y="20" fill="#7dd3fc" font-size="11" font-weight="bold">שלב 1: שיגור האתגר (Host ➔ Card)</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">המחשב המארח מגריל אתגר אקראי חדש: <tspan fill="#fde047" font-family="monospace">C (512 ביטים)</tspan></text>
+                    <text x="15" y="52" fill="#94a3b8" font-size="9">האתגר נשלח אל הכרטיס בערוץ הגלוי.</text>
+                </g>
+
+                <!-- Step 2: Mixing with Secret Key K -->
+                <g transform="translate(20, 120)">
+                    <rect width="380" height="65" rx="8" fill="#1e293b" stroke="#10b981"/>
+                    <text x="15" y="20" fill="#6ee7b7" font-size="11" font-weight="bold">שלב 2: שילוב עם המפתח הסודי K</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">מעבד הכרטיס שולף את המפתח הסודי <tspan fill="#f87171" font-family="monospace">K (512 ביטים)</tspan></text>
+                    <text x="15" y="55" fill="#a7f3d0" font-size="10" font-family="monospace">X = Combine(C, K)  [מספר משולב בן 512 ביט]</text>
+                </g>
+
+                <!-- Step 3: Squaring X^2 (1024 bits) -->
+                <g transform="translate(20, 193)">
+                    <rect width="380" height="75" rx="8" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.2"/>
+                    <text x="15" y="20" fill="#2dd4bf" font-size="11" font-weight="bold">שלב 3: העלאה בריבוע וכפל לא-ליניארי</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="10">הכרטיס מחשב את הריבוע: <tspan fill="#fde047" font-family="monospace">Y = X² (באורך 1,024 ביטים!)</tspan></text>
+                    <text x="15" y="55" fill="#99f6e4" font-size="9.5">פעולת הכפל יוצרת פיזור מקסימלי (Diffusion) של כל ביט וביט.</text>
+                    <text x="15" y="68" fill="#a7f3d0" font-size="9">הביטים המרכזיים מושפעים מכל ביטי ה-K וה-C יחד.</text>
+                </g>
+
+                <!-- Step 4: Truncation & Return -->
+                <g transform="translate(20, 276)">
+                    <rect width="380" height="105" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+                    <text x="15" y="20" fill="#fde047" font-size="11" font-weight="bold">שלב 4: חיתוך המרכז והשמטת השוליים (סוד האבטחה!)</text>
+                    
+                    <!-- 1024 bit bar representation -->
+                    <g transform="translate(15, 28)">
+                        <rect width="100" height="24" rx="4" fill="#334155"/>
+                        <text x="50" y="44" fill="#94a3b8" font-size="8" text-anchor="middle">256b גבוהים (נזרקים!)</text>
+
+                        <rect x="105" width="140" height="24" rx="4" fill="#059669" stroke="#34d399" stroke-width="1.5"/>
+                        <text x="175" y="44" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle">512 ביטים מרכזיים (נשלחים!)</text>
+
+                        <rect x="250" width="100" height="24" rx="4" fill="#334155"/>
+                        <text x="300" y="44" fill="#94a3b8" font-size="8" text-anchor="middle">256b נמוכים (נזרקים!)</text>
+                    </g>
+
+                    <text x="15" y="75" fill="#e2e8f0" font-size="9.5">ללא 512 הביטים שנזרקו ← <tspan fill="#f87171" font-weight="bold">בלתי אפשרי להוציא שורש ריבועי!</tspan></text>
+                    <text x="15" y="92" fill="#a7f3d0" font-size="9.5">המארח שמכיר את K מחשב בדיוק אותו דבר ב-O(1) ומשווה.</text>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Analytical Pedagogical Callout Box -->
+    <div class="mt-6 p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/30 text-xs md:text-sm space-y-3">
+        <div class="flex items-center gap-2 text-indigo-400 font-bold text-sm">
+            <span>💡</span>
+            <span>עקרונות כרטיסים חכמים ומלכודות בחינה קריטיות (Smart Card Standard):</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-300">
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-indigo-300 block font-semibold text-xs">🧠 1. מדוע זורקים את השוליים בריבוע?</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    אילו הכרטיס היה מחזיר את כל 1,024 הביטים של $X^2$, תוקף שמצותת לערוץ היה מחשב פשוט שורש ריבועי רגיל $\sqrt{Y} = X$ ומחלץ את המפתח $K$ מתוך $C$! השמטת השוליים שוברת את הפיכות הפעולה.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-indigo-300 block font-semibold text-xs">🔬 2. כרטיס מגנטי מול כרטיס חכם</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    בכרטיס מגנטי המידע סטטי (נאגר) ולכן קל לשכפול (Cloning). בכרטיס חכם המידע אינו נמסר לעולם; הוא מוגן במעבד המבצע אימות דינמי באמצעות אתגר-מענה.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-amber-500/40 space-y-1">
+                <strong class="text-amber-300 block font-semibold text-xs">⚠️ 3. מלכודת מבחן: מפתח סימטרי מול א-סימטרי</strong>
+                <p class="text-amber-100/90 leading-relaxed text-xs">
+                    בפרוטוקול זה המפתח $K$ משותף (סימטרי) לכרטיס ולשרת המארח. המארח חייב להחזיק בעותק של $K$ כדי לחשב בעצמו את $X^2$ ולהשוות את 512 הביטים המרכזיים.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-vectors-container');
     if (!container) return;
 
@@ -54,9 +54,9 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative">
+            <div class="bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/20 rounded-2xl shadow-sm border-2 border-emerald-200 text-slate-800 font-sans p-6 overflow-hidden relative">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); border-color: rgba(255,255,255,0.3); cursor: pointer; }
                     .card-active { border-color: #60a5fa !important; box-shadow: 0 0 15px rgba(96, 165, 250, 0.5) !important; background: rgba(30, 64, 175, 0.3) !important; }
                     .card-active-threat { border-color: #f43f5e !important; box-shadow: 0 0 15px rgba(244, 63, 94, 0.5) !important; background: rgba(159, 18, 57, 0.3) !important; }
@@ -101,72 +101,72 @@
                     }
                 </style>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                <div class="flex justify-between items-center mb-2.5 border-b border-slate-200 pb-2">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fas fa-project-diagram text-purple-500"></i> שרשרת התקיפה: בניית וקטורים
                     </h3>
-                    <div class="flex gap-4">
-                        <button id="vec-btn-reset" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg text-sm transition-colors">
-                            <i class="fas fa-redo mr-2"></i> אפס מעבדה
+                    <div class="flex gap-2">
+                        <button id="vec-btn-reset" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs transition-colors">
+                            <i class="fas fa-redo mr-1"></i> אפס מעבדה
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[600px] relative" id="vec-workspace">
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 h-[340px] relative" id="vec-workspace">
                     
                     <!-- SVG Overlay for Lines -->
                     <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" id="vec-svg"></svg>
 
                     <!-- Threats -->
-                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20">
-                        <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2 flex items-center gap-2">
-                            <span class="bg-slate-800 text-slate-400 w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                    <div class="glass-panel rounded-xl p-2.5 flex flex-col z-20">
+                        <h4 class="font-bold text-slate-600 mb-1.5 border-b border-slate-200 pb-1 flex items-center gap-1.5 text-xs">
+                            <span class="bg-slate-100 text-slate-500 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">1</span>
                             איומים (Threats)
                         </h4>
-                        <p class="text-[10px] text-slate-400 mb-4">בחר את הגורם התוקף הפוטנציאלי.</p>
-                        <div class="space-y-3 flex-1 overflow-y-auto" id="vec-threats-container"></div>
+                        <p class="text-[9px] text-slate-500 mb-2">בחר את הגורם התוקף הפוטנציאלי.</p>
+                        <div class="space-y-2 flex-1 overflow-y-auto" id="vec-threats-container"></div>
                     </div>
 
                     <!-- Attack Vector (The Action) -->
-                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20 bg-slate-900/80">
-                        <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2 flex items-center gap-2">
-                            <span class="bg-slate-800 text-slate-400 w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                    <div class="glass-panel rounded-xl p-2.5 flex flex-col z-20 bg-slate-900/80">
+                        <h4 class="font-bold text-slate-600 mb-1.5 border-b border-slate-200 pb-1 flex items-center gap-1.5 text-xs">
+                            <span class="bg-slate-100 text-slate-500 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">2</span>
                             וקטור תקיפה (Vector)
                         </h4>
-                        <p class="text-[10px] text-slate-400 mb-4">כיצד האיום מגיע לחולשה? (בחר איום וחולשה כדי לגלות).</p>
+                        <p class="text-[9px] text-slate-500 mb-2">כיצד האיום מגיע לחולשה? (בחר איום וחולשה).</p>
                         <div class="flex-1 flex flex-col items-center justify-center" id="vec-vector-container">
-                            <div class="text-slate-600 italic text-sm text-center">המתן לבחירת איום וחולשה תואמים...</div>
+                            <div class="text-slate-600 italic text-xs text-center">המתן לבחירת איום וחולשה תואמים...</div>
                         </div>
                     </div>
 
                     <!-- Vulnerabilities -->
-                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20">
-                        <h4 class="font-bold text-slate-300 mb-4 border-b border-slate-700 pb-2 flex items-center gap-2">
-                            <span class="bg-slate-800 text-slate-400 w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span>
+                    <div class="glass-panel rounded-xl p-2.5 flex flex-col z-20">
+                        <h4 class="font-bold text-slate-600 mb-1.5 border-b border-slate-200 pb-1 flex items-center gap-1.5 text-xs">
+                            <span class="bg-slate-100 text-slate-500 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">3</span>
                             חולשות (Vulnerabilities)
                         </h4>
-                        <p class="text-[10px] text-slate-400 mb-4">נקודות התורפה של הנכס הנבחר.</p>
-                        <div class="space-y-3 flex-1 overflow-y-auto" id="vec-vulns-container">
-                            <div class="text-slate-600 italic text-sm text-center mt-10">אנא בחר נכס קודם...</div>
+                        <p class="text-[9px] text-slate-500 mb-2">נקודות התורפה של הנכס הנבחר.</p>
+                        <div class="space-y-2 flex-1 overflow-y-auto" id="vec-vulns-container">
+                            <div class="text-slate-600 italic text-xs text-center mt-6">אנא בחר נכס קודם...</div>
                         </div>
                     </div>
 
                     <!-- Assets -->
-                    <div class="glass-panel rounded-xl p-4 flex flex-col z-20 bg-emerald-950/20 border-emerald-500/30">
-                        <h4 class="font-bold text-emerald-300 mb-4 border-b border-emerald-900/50 pb-2 flex items-center gap-2">
-                            <span class="bg-emerald-900/50 text-emerald-300 w-6 h-6 rounded-full flex items-center justify-center text-xs">4</span>
+                    <div class="glass-panel rounded-xl p-2.5 flex flex-col z-20 bg-emerald-950/20 border-emerald-500/30">
+                        <h4 class="font-bold text-emerald-300 mb-1.5 border-b border-emerald-900/50 pb-1 flex items-center gap-1.5 text-xs">
+                            <span class="bg-emerald-900/50 text-emerald-300 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">4</span>
                             נכסים (Assets)
                         </h4>
-                        <p class="text-[10px] text-emerald-200/60 mb-4">הדבר שעליו אנו מגינים. התחל מכאן.</p>
-                        <div class="space-y-3 flex-1 overflow-y-auto" id="vec-assets-container"></div>
+                        <p class="text-[9px] text-emerald-200/60 mb-2">הדבר שעליו אנו מגינים. התחל מכאן.</p>
+                        <div class="space-y-2 flex-1 overflow-y-auto" id="vec-assets-container"></div>
                     </div>
 
                 </div>
 
                 <!-- Console / Status Bar -->
-                <div class="mt-6 bg-black rounded-xl border border-slate-700 p-4 font-mono text-xs h-32 flex flex-col">
-                    <div class="text-slate-500 mb-2 border-b border-slate-800 pb-1">מערכת דיווח (Security Operations Center)</div>
-                    <div id="vec-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-1"></div>
+                <div class="mt-2.5 bg-black rounded-xl border border-slate-700 p-2.5 font-mono text-xs h-20 flex flex-col">
+                    <div class="text-slate-500 mb-1 border-b border-slate-800 pb-0.5 text-[10px]">מערכת דיווח (Security Operations Center)</div>
+                    <div id="vec-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-0.5 text-[11px]"></div>
                 </div>
 
             </div>
@@ -209,16 +209,16 @@
         ASSETS.forEach(asset => {
             const isActive = state.selectedAsset === asset.id;
             const el = document.createElement('div');
-            el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active' : 'bg-slate-800 border-slate-700 card-hover'}`;
+            el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active' : 'bg-slate-100 border-slate-700 card-hover'}`;
             el.id = `ui-asset-${asset.id}`;
             el.innerHTML = `
                 <div class="flex items-center gap-3 mb-2">
                     <div class="w-10 h-10 rounded-full bg-${asset.color}-500/20 text-${asset.color}-400 flex items-center justify-center text-lg">
                         <i class="fas ${asset.icon}"></i>
                     </div>
-                    <div class="font-bold text-sm ${isActive ? 'text-white' : 'text-slate-300'}">${asset.name}</div>
+                    <div class="font-bold text-sm ${isActive ? 'text-white' : 'text-slate-600'}">${asset.name}</div>
                 </div>
-                <div class="text-[10px] text-slate-400">${asset.desc}</div>
+                <div class="text-[10px] text-slate-500">${asset.desc}</div>
             `;
             el.addEventListener('click', () => {
                 if (state.animationRunning) return;
@@ -237,16 +237,16 @@
         THREATS.forEach(threat => {
             const isActive = state.selectedThreat === threat.id;
             const el = document.createElement('div');
-            el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active-threat' : 'bg-slate-800 border-slate-700 card-hover'}`;
+            el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active-threat' : 'bg-slate-100 border-slate-700 card-hover'}`;
             el.id = `ui-threat-${threat.id}`;
             el.innerHTML = `
                 <div class="flex items-center gap-3 mb-2">
                     <div class="w-10 h-10 rounded-full bg-slate-900 text-rose-500 border border-rose-900/50 flex items-center justify-center text-lg">
                         <i class="fas ${threat.icon}"></i>
                     </div>
-                    <div class="font-bold text-sm ${isActive ? 'text-white' : 'text-slate-300'}">${threat.name}</div>
+                    <div class="font-bold text-sm ${isActive ? 'text-white' : 'text-slate-600'}">${threat.name}</div>
                 </div>
-                <div class="text-[10px] text-slate-400">${threat.desc}</div>
+                <div class="text-[10px] text-slate-500">${threat.desc}</div>
             `;
             el.addEventListener('click', () => {
                 if (state.animationRunning) return;
@@ -286,18 +286,18 @@
                         <div class="w-8 h-8 rounded bg-emerald-900/50 text-emerald-500 flex items-center justify-center">
                             <i class="fas fa-shield-alt"></i>
                         </div>
-                        <div class="font-bold text-xs text-slate-300 line-through">${vuln.name}</div>
+                        <div class="font-bold text-xs text-slate-600 line-through">${vuln.name}</div>
                     </div>
                 `;
             } else {
-                el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active-vuln' : 'bg-slate-800 border-slate-700 card-hover'}`;
+                el.className = `p-3 rounded-xl border transition-all ${isActive ? 'card-active-vuln' : 'bg-slate-100 border-slate-700 card-hover'}`;
                 el.id = `ui-vuln-${vuln.id}`;
                 el.innerHTML = `
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-8 h-8 rounded bg-amber-900/30 text-amber-500 flex items-center justify-center">
                             <i class="fas ${vuln.icon}"></i>
                         </div>
-                        <div class="font-bold text-xs ${isActive ? 'text-white' : 'text-slate-300'}">${vuln.name}</div>
+                        <div class="font-bold text-xs ${isActive ? 'text-white' : 'text-slate-600'}">${vuln.name}</div>
                     </div>
                     <button class="mt-2 w-full py-1.5 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 rounded border border-emerald-500/30 text-[10px] transition-colors" onclick="event.stopPropagation(); patchVuln('${vuln.id}')">
                         <i class="fas fa-wrench mr-1"></i> תקן חולשה
@@ -339,7 +339,7 @@
             dom.vector.innerHTML = `
                 <div class="text-center p-4">
                     <i class="fas fa-times-circle text-slate-500 text-3xl mb-2"></i>
-                    <div class="text-sm text-slate-400">האיום הזה אינו מנצל את החולשה הזו.</div>
+                    <div class="text-sm text-slate-500">האיום הזה אינו מנצל את החולשה הזו.</div>
                     <div class="text-[10px] text-slate-500 mt-2">(למשל, תוכנת כופר אוטומטית לא מבצעת הנדסה חברתית).</div>
                 </div>
             `;
@@ -354,7 +354,7 @@
                     <i class="fas fa-bolt"></i>
                 </div>
                 <div class="text-[10px] font-bold text-rose-400 uppercase tracking-widest mb-1">${validVector.type}</div>
-                <h5 class="font-bold text-white text-lg mb-4">${validVector.name}</h5>
+                <h5 class="font-bold text-slate-900 text-lg mb-4">${validVector.name}</h5>
                 <button id="vec-btn-attack" class="px-6 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition-colors w-full shadow-lg">
                     הדגם מתקפה <i class="fas fa-play ml-2"></i>
                 </button>
@@ -468,7 +468,7 @@
         const d = new Date();
         const timeStr = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
         
-        let color = 'text-slate-300';
+        let color = 'text-slate-600';
         if (type === 'error') color = 'text-rose-500 font-bold';
         if (type === 'success') color = 'text-emerald-400';
         if (type === 'warn') color = 'text-amber-400';

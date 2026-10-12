@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-asym-container') || document.getElementById('deep-sim-asymmetric-container');
     if (!container) return;
 
@@ -52,123 +52,123 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative min-h-[700px] flex flex-col">
+            <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl shadow-xl border border-slate-700 text-slate-700 font-medium font-sans p-3.5 md:p-4 overflow-hidden relative min-h-[460px] h-[480px] flex flex-col">
                 <style>
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
-                    .network-line { position: absolute; height: 2px; background: #475569; z-index: 1; top: 150px; left: 20%; right: 20%; border-top: 2px dashed #475569; background: transparent; }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+                    .network-line { position: absolute; height: 2px; background: #475569; z-index: 1; top: 110px; left: 25%; right: 25%; border-top: 2px dashed #475569; background: transparent; }
                     
-                    .packet { position: absolute; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px; z-index: 10; opacity: 0; pointer-events: none; }
+                    .packet { position: absolute; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; z-index: 10; opacity: 0; pointer-events: none; }
                     .packet.pub { background: #3b82f6; color: white; border: 1px solid #60a5fa; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
                     .packet.msg { background: #f59e0b; color: black; border: 1px solid #fbbf24; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
                     
-                    @keyframes moveRight { 0% { left: 20%; opacity: 1; } 50% { left: 50%; opacity: 1; transform: scale(1.2); } 100% { left: 80%; opacity: 0; } }
-                    @keyframes moveLeft { 0% { left: 80%; opacity: 1; } 50% { left: 50%; opacity: 1; transform: scale(1.2); } 100% { left: 20%; opacity: 0; } }
-                    @keyframes dropDown { 0% { top: 150px; opacity: 1; } 100% { top: 250px; opacity: 0; transform: scale(0.5); } }
+                    @keyframes moveRight { 0% { left: 25%; opacity: 1; } 50% { left: 50%; opacity: 1; transform: scale(1.15); } 100% { left: 75%; opacity: 0; } }
+                    @keyframes moveLeft { 0% { left: 75%; opacity: 1; } 50% { left: 50%; opacity: 1; transform: scale(1.15); } 100% { left: 25%; opacity: 0; } }
+                    @keyframes dropDown { 0% { top: 110px; opacity: 1; } 100% { top: 180px; opacity: 0; transform: scale(0.5); } }
                 </style>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4 shrink-0">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
-                        <i class="fas fa-key text-emerald-400"></i> הצפנה א-סימטרית (מפתח ציבורי ופרטי)
+                <div class="flex justify-between items-center mb-2 border-b border-slate-700 pb-1.5 shrink-0">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-key text-emerald-900 font-bold text-sm"></i> הצפנה א-סימטרית (מפתח ציבורי ופרטי)
                     </h3>
-                    <button id="asym-btn-reset" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-sm">
+                    <button id="asym-btn-reset" class="px-3 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded transition-colors text-xs">
                         <i class="fas fa-undo mr-1"></i> התחל מחדש
                     </button>
                 </div>
                 
-                <div class="text-center mb-4">
-                    <h4 class="font-bold text-amber-400 text-lg" id="asym-status-title">שלב 1: יצירת זוג מפתחות</h4>
-                    <p class="text-sm text-slate-400" id="asym-status-desc">בוב צריך לייצר זוג מפתחות (ציבורי ופרטי) כדי שאליס תוכל לשלוח לו הודעה בטוחה.</p>
+                <div class="text-center mb-2">
+                    <h4 class="font-bold text-amber-900 font-bold text-sm" id="asym-status-title">שלב 1: יצירת זוג מפתחות</h4>
+                    <p class="text-xs text-slate-600" id="asym-status-desc">בוב צריך לייצר זוג מפתחות (ציבורי ופרטי) כדי שאליס תוכל לשלוח לו הודעה בטוחה.</p>
                 </div>
 
-                <div class="flex-1 relative mt-8">
+                <div class="flex-1 relative mt-2">
                     <!-- Network Line -->
                     <div class="network-line"></div>
                     
                     <!-- EVE (Attacker in middle) -->
-                    <div class="absolute left-1/2 top-[120px] transform -translate-x-1/2 w-48 text-center z-20">
-                        <div class="w-16 h-16 mx-auto bg-rose-900/50 rounded-full flex items-center justify-center border border-rose-500/50 text-rose-500 text-3xl mb-2 shadow-[0_0_15px_rgba(244,63,94,0.3)]">
+                    <div class="absolute left-1/2 top-[80px] transform -translate-x-1/2 w-44 text-center z-20">
+                        <div class="w-12 h-12 mx-auto bg-rose-900/50 rounded-full flex items-center justify-center border border-rose-500/50 text-rose-500 text-2xl mb-1 shadow-[0_0_12px_rgba(244,63,94,0.3)]">
                             <i class="fas fa-user-ninja"></i>
                         </div>
-                        <div class="font-bold text-rose-400">איב (התוקפת)</div>
-                        <div class="text-[10px] text-slate-400 mb-2">מאזינה לתעבורה ברשת</div>
+                        <div class="font-bold text-rose-400 text-xs">איב (התוקפת)</div>
+                        <div class="text-[9px] text-slate-600 mb-1">מאזינה לתעבורה ברשת</div>
                         
-                        <div class="bg-black/50 rounded border border-rose-900 p-2 min-h-[60px] flex flex-col justify-center">
-                            <div class="text-[9px] text-slate-500 mb-1">מידע שיורט:</div>
-                            <div id="asym-eve-intel" class="font-mono text-xs text-rose-300 break-all italic">אין מידע</div>
+                        <div class="bg-black/50 rounded border border-rose-900 p-1.5 min-h-[46px] flex flex-col justify-center">
+                            <div class="text-[9px] text-slate-500 mb-0.5">מידע שיורט:</div>
+                            <div id="asym-eve-intel" class="font-mono text-[11px] text-rose-300 break-all italic">אין מידע</div>
                         </div>
                     </div>
 
                     <!-- ALICE (Left) -->
-                    <div class="absolute left-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-teal-500/30 p-4 flex flex-col">
-                        <div class="flex items-center gap-3 border-b border-teal-900/50 pb-2 mb-4">
-                            <div class="w-12 h-12 rounded-full bg-teal-900/50 text-teal-400 flex items-center justify-center text-2xl border border-teal-500/30">
+                    <div class="absolute left-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-teal-500/30 p-3 flex flex-col">
+                        <div class="flex items-center gap-2 border-b border-teal-900/50 pb-1.5 mb-2">
+                            <div class="w-10 h-10 rounded-full bg-teal-900/50 text-teal-900 font-bold flex items-center justify-center text-xl border border-teal-500/30">
                                 <i class="fas fa-user-astronaut"></i>
                             </div>
                             <div>
-                                <div class="font-bold text-teal-400">אליס</div>
-                                <div class="text-[10px] text-slate-400">רוצה לשלוח הודעה לבוב</div>
+                                <div class="font-bold text-teal-900 font-bold text-xs">אליס</div>
+                                <div class="text-[9px] text-slate-600">שולחת הודעה לבוב</div>
                             </div>
                         </div>
                         
-                        <div class="flex-1 space-y-3">
-                            <div class="bg-slate-800 rounded p-2 border border-slate-700">
-                                <div class="text-[10px] text-slate-400 mb-1">המפתח הציבורי של בוב:</div>
-                                <div id="asym-alice-pub" class="font-mono text-xs text-teal-300 h-5">- לא התקבל -</div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-slate-700">
+                                <div class="text-[9px] text-slate-600 mb-0.5">המפתח הציבורי של בוב:</div>
+                                <div id="asym-alice-pub" class="font-mono text-[11px] text-teal-300 h-4">- לא התקבל -</div>
                             </div>
                             
-                            <div class="bg-slate-800 rounded p-2 border border-slate-700">
-                                <div class="text-[10px] text-slate-400 mb-1">הודעה (Plaintext):</div>
-                                <input type="text" id="asym-alice-input" value="MEET AT NOON" class="w-full bg-black border border-slate-600 rounded px-2 py-1 text-white font-mono text-xs" disabled>
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-slate-700">
+                                <div class="text-[9px] text-slate-600 mb-0.5">הודעה (Plaintext):</div>
+                                <input type="text" id="asym-alice-input" value="MEET AT NOON" class="w-full bg-black border border-slate-600 rounded px-1.5 py-0.5 text-white font-mono text-xs" disabled>
                             </div>
                             
-                            <div class="bg-slate-800 rounded p-2 border border-slate-700">
-                                <div class="text-[10px] text-slate-400 mb-1">טקסט מוצפן (Ciphertext):</div>
-                                <div id="asym-alice-cipher" class="font-mono text-xs text-emerald-400 h-5"></div>
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-slate-700">
+                                <div class="text-[9px] text-slate-600 mb-0.5">טקסט מוצפן (Ciphertext):</div>
+                                <div id="asym-alice-cipher" class="font-mono text-[11px] text-emerald-900 font-bold h-4"></div>
                             </div>
                         </div>
                         
-                        <div class="mt-4" id="asym-alice-actions">
+                        <div class="mt-2" id="asym-alice-actions">
                             <!-- Actions injected by state -->
                         </div>
                     </div>
 
                     <!-- BOB (Right) -->
-                    <div class="absolute right-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-emerald-900/50 p-4 flex flex-col">
-                        <div class="flex items-center gap-3 border-b border-emerald-900/50 pb-2 mb-4">
-                            <div class="w-12 h-12 rounded-full bg-emerald-900/50 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/30">
+                    <div class="absolute right-0 top-0 bottom-0 w-[30%] glass-panel rounded-xl border-emerald-900/50 p-3 flex flex-col">
+                        <div class="flex items-center gap-2 border-b border-emerald-900/50 pb-1.5 mb-2">
+                            <div class="w-10 h-10 rounded-full bg-emerald-900/50 text-emerald-900 font-bold flex items-center justify-center text-xl border border-emerald-500/30">
                                 <i class="fas fa-user-tie"></i>
                             </div>
                             <div>
-                                <div class="font-bold text-emerald-400">בוב</div>
-                                <div class="text-[10px] text-slate-400">מחכה לקבל הודעה מאליס</div>
+                                <div class="font-bold text-emerald-900 font-bold">בוב</div>
+                                <div class="text-[10px] text-slate-600">מחכה לקבל הודעה מאליס</div>
                             </div>
                         </div>
                         
-                        <div class="flex-1 space-y-3">
-                            <div class="bg-slate-800 rounded p-2 border border-emerald-700/50">
-                                <div class="text-[10px] text-slate-400 mb-1 flex justify-between">
+                        <div class="flex-1 space-y-1.5">
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-emerald-700/50">
+                                <div class="text-[9px] text-slate-600 mb-0.5 flex justify-between">
                                     <span>מפתח ציבורי:</span>
                                     <span class="text-emerald-500"><i class="fas fa-globe"></i> פומבי</span>
                                 </div>
-                                <div id="asym-bob-pub" class="font-mono text-xs text-emerald-300 h-5"></div>
+                                <div id="asym-bob-pub" class="font-mono text-[11px] text-emerald-300 h-4"></div>
                             </div>
                             
-                            <div class="bg-slate-800 rounded p-2 border border-rose-700/50 relative overflow-hidden">
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-rose-700/50 relative overflow-hidden">
                                 <div class="absolute inset-0 bg-rose-900/10 pointer-events-none"></div>
-                                <div class="text-[10px] text-slate-400 mb-1 flex justify-between relative z-10">
+                                <div class="text-[9px] text-slate-600 mb-0.5 flex justify-between relative z-10">
                                     <span>מפתח פרטי:</span>
                                     <span class="text-rose-500"><i class="fas fa-lock"></i> סודי!</span>
                                 </div>
-                                <div id="asym-bob-priv" class="font-mono text-xs text-rose-400 h-5 relative z-10 font-bold"></div>
+                                <div id="asym-bob-priv" class="font-mono text-[11px] text-rose-400 h-4 relative z-10 font-bold"></div>
                             </div>
                             
-                            <div class="bg-slate-800 rounded p-2 border border-slate-700">
-                                <div class="text-[10px] text-slate-400 mb-1">הודעה שהתקבלה:</div>
-                                <div id="asym-bob-in" class="font-mono text-xs text-amber-400 h-5"></div>
+                            <div class="bg-slate-100 text-slate-800 border border-slate-200 rounded p-1.5 border border-slate-700">
+                                <div class="text-[9px] text-slate-600 mb-0.5">הודעה שהתקבלה:</div>
+                                <div id="asym-bob-in" class="font-mono text-[11px] text-amber-900 font-bold h-4"></div>
                             </div>
                         </div>
                         
-                        <div class="mt-4" id="asym-bob-actions">
+                        <div class="mt-2" id="asym-bob-actions">
                             <!-- Actions injected by state -->
                         </div>
                     </div>
@@ -245,7 +245,7 @@
                 dom.animPacketEve.style.display = 'block';
                 dom.animPacketEve.style.animation = 'dropDown 1s forwards ease-in';
                 
-                dom.eveIntel.innerHTML = `<span class="text-teal-400">מפתח ציבורי:</span> ${state.eve.interceptedPubKey}`;
+                dom.eveIntel.innerHTML = `<span class="text-teal-900 font-bold">מפתח ציבורי:</span> ${state.eve.interceptedPubKey}`;
             }, 1000);
             
             setTimeout(() => {
@@ -282,7 +282,7 @@
                 
                 dom.eveIntel.innerHTML = `
                     <span class="text-blue-400">מפתח ציבורי:</span> ${state.eve.interceptedPubKey}<br>
-                    <span class="text-emerald-400">הודעה מוצפנת:</span> ${state.eve.interceptedCipher}<br>
+                    <span class="text-emerald-900 font-bold">הודעה מוצפנת:</span> ${state.eve.interceptedCipher}<br>
                     <span class="text-rose-500 font-bold mt-1 block"><i class="fas fa-times-circle"></i> חסר מפתח פרטי לפענוח!</span>
                 `;
             }, 1000);
@@ -314,10 +314,10 @@
         
         if (state.bob.receivedCipher && state.step < 5) {
             dom.bobIn.innerText = state.bob.receivedCipher;
-            dom.bobIn.className = 'font-mono text-xs text-amber-400 h-5';
+            dom.bobIn.className = 'font-mono text-xs text-amber-900 font-bold h-5';
         } else if (state.step === 5) {
             dom.bobIn.innerText = state.bob.decryptedMsg;
-            dom.bobIn.className = 'font-mono text-sm text-emerald-400 font-bold h-5';
+            dom.bobIn.className = 'font-mono text-sm text-emerald-900 font-bold font-bold h-5';
         } else {
             dom.bobIn.innerText = "";
         }
@@ -355,7 +355,7 @@
             dom.bobActions.innerHTML = `<button onclick="asymAction('bob_dec')" class="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white rounded font-bold transition-colors"><i class="fas fa-unlock mr-2"></i> פענח באמצעות מפתח פרטי</button>`;
         }
         else if (state.step === 5) {
-            dom.statusTitle.innerHTML = `<span class="text-emerald-400"><i class="fas fa-check-circle mr-2"></i> תהליך הושלם בהצלחה!</span>`;
+            dom.statusTitle.innerHTML = `<span class="text-emerald-900 font-bold"><i class="fas fa-check-circle mr-2"></i> תהליך הושלם בהצלחה!</span>`;
             dom.statusDesc.innerText = "ההודעה הועברה בבטחה. איב ראתה את המפתח הציבורי ואת ההודעה המוצפנת, אבל נשארה חסרת אונים.";
         }
     }

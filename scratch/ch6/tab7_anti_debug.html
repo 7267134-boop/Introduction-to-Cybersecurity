@@ -1,0 +1,320 @@
+            <!-- TAB 7: Reverse Engineering & Anti-Debugging -->
+            <section id="tab-anti-debug" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-600 mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 py-1 px-3 rounded-full">פרק 6 • יחידה 6.7</span>
+                            <span>מרוץ החימוש: ניתוח קוד מול הגנה אקטיבית</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-2">הנדסה לאחור ו-Anti-Debugging (Reverse Engineering)</h2>
+                        <p class="text-slate-500 text-lg">כלי ניפוי שגיאות (Debuggers), זיהוי דגל PEB.BeingDebugged, חריגות מכוונות (Exceptions), וטכניקת ריסוס הערימה (Heap Spraying).</p>
+                    </header>
+
+                    <!-- Mandatory Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 border-2 border-emerald-500/50 p-6 rounded-2xl mb-8 shadow-xl text-white relative overflow-hidden">
+                        <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl">🧠</div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-200">
+                                מודל מנטלי ועיקרון מנחה: מרוץ החימוש – ריגול מול לוחמת הטעיה
+                            </h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-4">
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                                <span class="font-bold text-emerald-300 block mb-1">💡 האנלוגיה המוחשית</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    סוכן חשאי המציץ דרך החלון לבסיס צבאי. אם השומרים מכבים מיד את האור וצורחים באזעקה, הסוכן מבין בדיוק היכן המידע החשוב ומחליף עמדה. מפקד מתוחכם ישאיר את האור דולק ויציג במכוון מפות מזויפות שיוליכו את הסוכן למבוי סתום!
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                                <span class="font-bold text-teal-300 block mb-1">⚖️ חוק הברזל הפדגוגי</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    לתוקפים אין גישה לקוד המקור אלא לקובץ הבינארי בלבד. הם משתמשים ב-Debuggers כדי להבין את לוגיקת המערכת ולמצוא חולשות. מנגד, מפתחים משתילים מנגנוני זיהוי כדי להקשות על הניתוח.
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-amber-300 block mb-1">🎯 ריסוס ערימה (Heap Spraying)</span>
+                                <p class="text-slate-200 text-xs leading-relaxed">
+                                    כאשר תוקף אינו יודע את כתובת ה-Shellcode המדויקת, הוא מציף את ה-Heap במיליוני פקודות סרק (NOP Sleds), כך שכל קפיצה אקראית של המעבד תנחת בבטחה במטען הזדוני.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Continuous Story Narrative: The Binary Battlefield -->
+                    <div class="space-y-6 text-slate-700 leading-relaxed text-base">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>1.</span> הסיפור הגדול: שדה הקרב הבינארי – הנדסה לאחור (Reverse Engineering)
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">כיצד חוקרים תוכנה כאשר קוד המקור אינו זמין?</p>
+                        </div>
+
+                        <p>
+                            לאורך כל פרק 6 ראינו כיצד פגיעויות תוכנה נולדות, מנוצלות ונחסמות. אך קיים פער מהותי בין התיאוריה שעל הלוח לבין המציאות בשטח:
+                            במרבית תרחישי התקיפה, לתוקף אין גישה לקוד המקור (Source Code) של התוכנה. כל מה שבידיו הוא <strong>קובץ ההרצה הבינארי הסופי (Executable Binary)</strong> – רצף עצום של מיליוני בתים, פקודות אסמבלי וכתובות זיכרון.
+                        </p>
+                        <p>
+                            מצב זהה מתרחש גם בכיוון ההפוך: כאשר חוקר אבטחה או מגן סייבר מקבל לידיו תוכנה חשודה או נוזקה (Malware) שתקפה את הארגון, מחבר הנוזקה לא השאיר לו הערות או קוד מקור.
+                            כדי להבין מה התוכנית מבצעת, כיצד היא בנויה והיכן מסתתרות נקודות התורפה שלה, שני הצדדים נדרשים להשתמש באומנות ה-<strong>Reverse Engineering (הנדסה לאחור)</strong>.
+                        </p>
+                        <p>
+                            החוקר נעזר בשלוש משפחות של כלי עבודה מרכזיים:
+                        </p>
+                        <ul class="list-disc list-inside space-y-2 pr-2 text-slate-700 text-sm">
+                            <li><strong>מפענחי שפת מכונה (Disassemblers):</strong> כלים (כדוגמת IDA Pro או Ghidra) הקוראים את הבתים הבינאריים של הקובץ ומתרגמים אותם בחזרה להוראות אסמבלי קריאות (כגון <code>mov</code>, <code>jmp</code>, <code>call</code>).</li>
+                            <li><strong>מהדרים לאחור (Decompilers):</strong> כלים מתקדמים המנסים לשחזר מהאסמבלי קוד פסאודו-C עילי עם לולאות ותנאים.</li>
+                            <li><strong>כלי ניפוי שגיאות דינמיים (Dynamic Debuggers):</strong> כלים (כדוגמת x64dbg, OllyDbg או GDB) המריצים את התוכנית בפועל תחת פיקוח מלא. הדיבאגר מאפשר לחוקר לעצור את ביצוע המעבד בכל רגע, לבחון את תכולת האוגרים והמחסנית, ולצעוד צעד-אחר-צעד (Single Stepping) בין הוראות המכונה.</li>
+                        </ul>
+
+                        <!-- Concept Section 2: Anti-Debugging Techniques -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>2.</span> מנגנוני הגנה אקטיביים: טכניקות Anti-Debugging
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">כיצד תוכנה מזהה שחוקרים אותה ומכשילה את ניסיונות הניתוח?</p>
+                        </div>
+
+                        <p>
+                            כאשר מפתחי תוכנה מעוניינים להגן על קניין רוחני (כגון אלגוריתמים סודיים או מנגנוני רישוי), או כאשר כותבי נוזקות מנסים להתחמק מאנליסטים של חברות אנטי-וירוס, הם מטמיעים בתוכנה מנגנוני <strong>Anti-Debugging</strong>:
+                            בדיקות פנימיות חבויות שנועדו לזהות האם התהליך רץ תחת כלי ניפוי שגיאות.
+                        </p>
+                        <p>
+                            בסילבוס הקורס מוגדרות ארבע שיטות זיהוי מרכזיות:
+                        </p>
+
+                        <!-- VISUAL AID 1: Anti-Debugging Techniques Matrix (Light, Soft Palette) -->
+                        <div class="my-8 p-6 md:p-8 bg-gradient-to-br from-slate-50 via-teal-50/40 to-indigo-50/20 rounded-3xl border-2 border-teal-200/90 shadow-sm text-slate-800">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-teal-200/80 pb-4 mb-6 gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-teal-800 uppercase tracking-wider mb-1">עזר גרפי 6.7 א' • מטריצת טכניקות מעמיקה</div>
+                                    <h4 class="text-xl md:text-2xl font-black text-slate-900">ארבע שיטות ליבה לזיהוי דיבאגר ומלחמת ההטעיה (Anti-Debugging Matrix)</h4>
+                                </div>
+                                <span class="bg-teal-100 text-teal-800 text-xs px-3.5 py-1.5 rounded-full border border-teal-300 font-bold self-start sm:self-auto shrink-0">
+                                    Debugger Detection
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 font-sans">
+                                <!-- Method 1: PEB -->
+                                <div class="p-5 rounded-2xl bg-white border-2 border-emerald-100 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-emerald-100 pb-2">
+                                            <h5 class="font-bold text-emerald-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>🚩</span> 1. דגל ה-PEB ו-IsDebuggerPresent
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs rounded-full font-bold border border-emerald-200">בדיקת קרנל</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-3">
+                                            ב-Windows, כל תהליך מחזיק מבנה <strong>PEB (Process Environment Block)</strong> המכיל את השדה <code>BeingDebugged</code>. כאשר דיבאגר מתחבר, מערכת ההפעלה מעלה דגל זה אוטומטית ל-1.
+                                        </p>
+                                    </div>
+                                    <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-950 font-mono text-xs md:text-sm">
+                                        בדיקה ישירה: FS:[0x30] &rarr; PEB.BeingDebugged == 1
+                                    </div>
+                                </div>
+
+                                <!-- Method 2: Software Breakpoints -->
+                                <div class="p-5 rounded-2xl bg-white border-2 border-teal-100 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-teal-100 pb-2">
+                                            <h5 class="font-bold text-teal-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>🛑</span> 2. זיהוי נקודות עצירה (0xCC / INT 3)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-teal-50 text-teal-700 text-xs rounded-full font-bold border border-teal-200">סריקת זיכרון</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-3">
+                                            דיבאגר שותל נקודת עצירה ע"י דריסת הבית הראשון של הפקודה באופקוד <strong><code>0xCC</code> (INT 3)</strong>. התוכנית סורקת את קוד המקור שלה בזיכרון ומאתרת האם הושתלו בתים אלו.
+                                        </p>
+                                    </div>
+                                    <div class="p-3 bg-teal-50 rounded-xl border border-teal-200 text-teal-950 font-mono text-xs md:text-sm">
+                                        סריקת מקטע קוד: if (*code_ptr == 0xCC) TrapFound!
+                                    </div>
+                                </div>
+
+                                <!-- Method 3: Timing Checks -->
+                                <div class="p-5 rounded-2xl bg-white border-2 border-indigo-100 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-indigo-100 pb-2">
+                                            <h5 class="font-bold text-indigo-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>⏱️</span> 3. בדיקות תזמון מעבד (פקודת RDTSC)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-full font-bold border border-indigo-200">שעון חומרה</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-3">
+                                            פקודת <strong><code>RDTSC</code></strong> סופרת מחזורי שעון מעבד. מעבר שגרתי אורך ננו-שניות, אך כאשר חוקר אנושי צועד בדיבאגר חולפות שניות תמימות (מיליארדי מחזורים).
+                                        </p>
+                                    </div>
+                                    <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-indigo-950 font-mono text-xs md:text-sm">
+                                        חישוב הפרש: Delta_Cycles = T2 - T1 &gt; Threshold
+                                    </div>
+                                </div>
+
+                                <!-- Method 4: Exceptions -->
+                                <div class="p-5 rounded-2xl bg-white border-2 border-amber-100 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-amber-100 pb-2">
+                                            <h5 class="font-bold text-amber-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>⚡</span> 4. שימוש מכוון בחריגות (SEH)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs rounded-full font-bold border border-amber-200">טיפול חריגות</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-3">
+                                            התוכנית מייצרת במתכוון חריגת מעבד (כמו חלוקה באפס). דיבאגר מחובר לוכד את החריגה ראשון (First-Chance). אם שגרת הטיפול המקורית לא הופעלה – התוכנית יודעת שהיא מנוטרת!
+                                        </p>
+                                    </div>
+                                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-950 font-mono text-xs md:text-sm">
+                                        First-Chance Exception: דיבאגר בולע את האירוע
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subsection 3: The Attacker's Weapon - Heap Spraying -->
+                        <div class="border-b border-slate-200 pb-3 mt-10">
+                            <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                <span>3.</span> נשק הנגד של התוקפים: טכניקת ריסוס הערימה (Heap Spraying)
+                            </h3>
+                            <p class="text-slate-500 text-sm mt-1">כיצד עוקפים את חוסר הוודאות של ASLR באמצעות הצפת זיכרון מסיבית?</p>
+                        </div>
+
+                        <p>
+                            נחזור כעת למבט העל על מרוץ החימוש: כפי שלמדנו ביחידה 6.1 ו-6.2, מנגנון ASLR משנה את כתובות הזיכרון באקראי בכל הרצה, מה שהופך את חיזוי כתובת ה-Shellcode למשימה קשה ביותר. אם תוקף יקפוץ לכתובת אקראית, הסיכוי שינחת בדיוק בבית הראשון של ה-Shellcode שלו קרוב לאפס.
+                        </p>
+                        <p>
+                            כדי להתגבר על מכשול זה, פותחה טכניקת <strong>ריסוס הערימה (Heap Spraying)</strong>:
+                            התוקף משתמש בסקריפט (למשל JavaScript הרץ בדפדפן או לולאת הקצאות בתוכנית) כדי להקצות מאות מגה-בייטים של זיכרון ב-Heap.
+                        </p>
+                        <p>
+                            הסוד של הטכניקה נעוץ במבנה של כל בלוק מוקצה:
+                            התוקף אינו מקצה רק Shellcode, אלא מרפד כל בלוק ב<strong>מגלשת NOP (NOP Sled)</strong> ענקית – רצף עצום של אלפי פקודות "אין-פעולה" (כגון אופקוד <code>0x90</code>), שבקצהו שוכן ה-Shellcode.
+                        </p>
+                        <p>
+                            כאשר 90% מכלל מרחב ה-Heap מוצף במגלשות אלו, התוקף אינו צריך לדעת את הכתובת המדויקת! די לו לבצע קפיצה עיוורת לכתובת צפויה ב-Heap (כגון <code>0x0c0c0c0c</code>). כמעט בוודאות מוחלטת, המעבד ינחת באחד ממיליוני תאי ה-NOP, "יחליק" במורד המגלשה מבלי לעשות דבר, ויגיע בבטחה ישירות להרצת ה-Shellcode!
+                        </p>
+
+                        <!-- VISUAL AID 2: Heap Spraying & NOP Sled Architecture (Light, Soft Palette) -->
+                        <div class="my-8 p-6 md:p-8 bg-gradient-to-br from-slate-50 via-purple-50/30 to-indigo-50/20 rounded-3xl border-2 border-purple-200/90 shadow-sm text-slate-800">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-purple-200/80 pb-4 mb-6 gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-1">עזר גרפי 6.7 ב' • תרשים ארכיטקטוני מעמיק</div>
+                                    <h4 class="text-xl md:text-2xl font-black text-slate-900">אנטומיה של מתקפת ריסוס ערימה (Heap Spraying) ומגלשת ה-NOP</h4>
+                                </div>
+                                <span class="bg-purple-100 text-purple-800 text-xs px-3.5 py-1.5 rounded-full border border-purple-300 font-bold self-start sm:self-auto shrink-0">
+                                    Heap Spraying &amp; NOP Sled
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 font-sans">
+                                <!-- Chunk Anatomy -->
+                                <div class="bg-white border-2 border-purple-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-purple-100 pb-2">
+                                            <h5 class="font-bold text-purple-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>🧬</span> מבנה הבלוק המוקצה בערימה (Allocated Chunk)
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-xs rounded-full font-bold border border-purple-200">מבנה בלוק</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed">
+                                            התוקף מרפד כל בלוק באלפי הוראות NOP (אופקוד <code>0x90</code>) שבסופן מושתל ה-Shellcode:
+                                        </p>
+                                        <div class="space-y-2">
+                                            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 text-purple-950 font-mono text-xs md:text-sm text-center font-bold">
+                                                [NOP Sled - 0x90 0x90 0x90 0x90...] &darr;
+                                                <span class="block text-[11px] text-purple-700 font-sans mt-1">מגלשה עצומה: המעבד מחליק במורדה ללא שום פעולה</span>
+                                            </div>
+                                            <div class="p-3 bg-rose-50 rounded-xl border-2 border-rose-300 text-rose-950 font-mono text-xs md:text-sm text-center font-black">
+                                                [Shellcode Execution Target] 💥
+                                                <span class="block text-[11px] text-rose-700 font-sans mt-1">יעד הסיום: פתיחת מעטפת ושליטה במערכת</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 p-3 bg-purple-50/70 rounded-xl text-xs md:text-sm text-purple-950 border border-purple-200">
+                                        📌 <strong>נחיתה גמישה:</strong> נחיתה בכל נקודה שהיא לאורך מגלשת ה-NOP מובילה בסופו של דבר להרצת ה-Shellcode!
+                                    </div>
+                                </div>
+
+                                <!-- Probability & ASLR Bypass -->
+                                <div class="bg-white border-2 border-indigo-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3 border-b border-indigo-100 pb-2">
+                                            <h5 class="font-bold text-indigo-900 text-sm md:text-base flex items-center gap-1.5">
+                                                <span>🎯</span> עקיפת אי-הוודאות של ASLR
+                                            </h5>
+                                            <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-full font-bold border border-indigo-200">קפיצה עיוורת</span>
+                                        </div>
+                                        <p class="text-slate-600 text-xs md:text-sm mb-4 leading-relaxed">
+                                            כיצד הצפה סטטיסטית מאפשרת לפגוע במטרה גם כשכתובות הזיכרון אקראיות:
+                                        </p>
+                                        <div class="space-y-2 text-xs md:text-sm">
+                                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                                <strong class="text-slate-700 block mb-1">1. הצפת זיכרון מסיבית:</strong>
+                                                הקצאת מאות מגה-בייטים של מגלשות NOP תופסת למעלה מ-90% ממרחב ה-Heap.
+                                            </div>
+                                            <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-200 text-indigo-950">
+                                                <strong class="text-indigo-900 block mb-1">2. קפיצה לכתובת קבועה:</strong>
+                                                התוקף מכוון את בקרת הזרימה לכתובת שרירותית כגון <code>0x0c0c0c0c</code>.
+                                            </div>
+                                            <div class="p-3 bg-emerald-50 rounded-xl border-2 border-emerald-300 text-emerald-950 font-bold">
+                                                🛡️ <strong>3. ודאות סטטיסטית:</strong>
+                                                ההסתברות שהכתובת <code>0x0c0c0c0c</code> תיפול בתוך מגלשת NOP קרובה ל-100%!
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 p-3 bg-indigo-50/70 rounded-xl text-xs md:text-sm text-indigo-950 border border-indigo-200">
+                                        💡 <strong>הערה קריטית:</strong> ריסוס ערימה אינו פגיעות עצמאית, אלא כלי עזר להבטחת אמינות הפגיעה בסביבת ASLR.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Simulation Launch Box -->
+                        <div class="concept-box relative bg-gradient-to-r from-emerald-50 via-teal-50 to-slate-50 border-2 border-emerald-300 p-6 rounded-2xl my-6 shadow-sm">
+                            <button onclick="openSingleSim('sim-wrapper-6-7', '🛠️ מעבדת הנדסה לאחור, Anti-Debugging וריסוס ערימה')"
+                                class="absolute top-4 left-4 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                title="פתח מעבדה אינטראקטיבית">
+                                <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                            </button>
+                            <h4 class="font-bold text-emerald-950 text-lg mb-2 flex items-center gap-2">
+                                <span>🕹️</span> מעבדת Anti-Debugging, בדיקות תזמון וריסוס ערימה
+                            </h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-4 pl-14">
+                                לחצו על כפתור המעבדה כדי להתנסות בהפעלת מנגנוני זיהוי דיבאגר בזמן אמת (דגל PEB, פסיקת 0xCC ומדידת מחזורי RDTSC), ולצפות בהדמיה ויזואלית חיה של ריסוס ה-Heap במגלשות NOP וקפיצה עיוורת אליהן!
+                            </p>
+                        </div>
+
+                        <!-- Grand Synthesis & Forward Bridge to Chapter 7 -->
+                        <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 border-2 border-emerald-500/60 p-8 rounded-3xl my-10 text-white shadow-2xl relative overflow-hidden">
+                            <div class="flex items-center gap-3 mb-4 border-b border-emerald-800/60 pb-4">
+                                <span class="text-3xl">🏆</span>
+                                <div>
+                                    <h4 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-lime-200">
+                                        סיכום מסע פרק 6: פגיעויות התוכנה כמנוע המלחמה של הסייבר
+                                    </h4>
+                                    <p class="text-xs text-emerald-300 mt-1">מבאגים בודדים בזיכרון – אל עולם התוכנות הזדוניות האוטונומיות</p>
+                                </div>
+                            </div>
+                            <p class="text-slate-200 text-sm leading-relaxed mb-4">
+                                בפרק 6 עברנו מסע מעמיק שהשלים את התמונה הכוללת של עולם אבטחת המידע:
+                                למדנו כיצד חולשת זיכרון במחסנית (BOF) מאפשרת דריסת כתובת חזרה, כיצד הגנת DEP/NX אילצה את התוקפים לפתח שימוש חוזר בקוד (ROP), כיצד עלייה ברמת ההפשטה יצרה חולשות תיווך הרסניות בשורת הפקודה (Command Injection), בבסיסי הנתונים (SQLi) ובדפדפנים (XSS), וכיצד מהנדסי תוכנה מיישמים קוד בטוח ומנגנוני Anti-Debugging.
+                            </p>
+                            <p class="text-slate-200 text-sm leading-relaxed">
+                                <strong>ומהו השלב הבא?</strong>
+                                כאשר תוקפים מאגדים את כל כלי הנשק הללו יחד – גלישות חוצץ לחדירה, ROP לעקיפת הגנות, ו-Anti-Debugging להתחמקות מחוקרים – ומשלבים בהם מנגנוני הפצה ושכפול אוטונומיים, אנו חוצים את הקו מפגיעויות בודדות אל עולם ה-<strong>Malware (תוכנות זדוניות)</strong>: וירוסים, תולעים, סוסים טרויאניים, כופרות ורוטקיטים.
+                                זהו בדיוק שדה הקרב שבו נצלול לעומק ב<strong>פרק 7</strong>!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Tab Navigation Bar -->
+                    <div class="mt-12 pt-6 border-t border-slate-200 flex items-center justify-between">
+                        <button onclick="showTab('tab-secure-code')" class="py-2.5 px-6 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm shadow-xs transition-all flex items-center gap-2 cursor-pointer">
+                            <span class="font-mono text-base">→</span>
+                            <span>ליחידה הקודמת: 6.6 כתיבת קוד בטוח ואינטראקציה</span>
+                        </button>
+                        <a href="chapter_7.html" class="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer">
+                            <span>לפרק הבא: פרק 7 - תוכנות זדוניות (Malware)</span>
+                            <span class="font-mono text-base">←</span>
+                        </a>
+                    </div>
+                </div>
+            </section>

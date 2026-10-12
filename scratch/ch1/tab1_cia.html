@@ -1,0 +1,921 @@
+﻿<section id="tab-cia" class="tab-content active">
+                <!-- THE BIG PICTURE / COURSE JOURNEY MAP -->
+                <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 border-2 border-emerald-500/40 rounded-3xl p-8 mb-10 shadow-2xl text-white relative overflow-hidden">
+                    <div class="flex items-center gap-3 mb-4 border-b border-emerald-800/60 pb-4">
+                        <span class="text-3xl">🗺️</span>
+                        <div>
+                            <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-lime-200">
+                                התמונה הגדולה: מפת המסע של הקורס
+                            </h3>
+                            <p class="text-xs text-emerald-300 mt-1">איך שמונת פרקי הקורס מתחברים לסיפור הגנה שלם אחד</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed text-sm mb-6">
+                        אבטחת המרחב המקוון אינה אוסף של נושאים מנותקים – אלא <strong>סיפור מתח מתמשך</strong> של מאבק בין תוקף ומגן. כל פרק בקורס נולד כמענה מדויק לסדק או לאתגר שהפרק הקודם הציף:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
+                            <span class="text-emerald-400 font-bold block mb-1">📍 פרק 1: שדה הקרב</span>
+                            <span class="text-slate-300">הגדרת היעדים: מה מגינים? (משולש ה-CIA), מי תוקף, ואיך מנהלים סיכונים.</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-teal-500/40 shadow-sm">
+                            <span class="text-teal-400 font-bold block mb-1">🔐 פרק 2: המגן המתמטי</span>
+                            <span class="text-slate-300">קריפטוגרפיה: איך מעבירים מידע סודי מבלי שאיש יוכל להאזין לו או לשנותו?</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-emerald-500/40 shadow-sm">
+                            <span class="text-emerald-400 font-bold block mb-1">🪪 פרק 3: שער הכניסה</span>
+                            <span class="text-slate-300">אימות זהות (Authentication): מפתח הוא רק ביטים – מי עומד פיזית מאחורי המקלדת?</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-amber-500/40 shadow-sm">
+                            <span class="text-amber-400 font-bold block mb-1">🚪 פרק 4: השומר הפנימי</span>
+                            <span class="text-slate-300">בקרת גישה (Authorization): אימתנו מי אתה – מה בכלל מותר לך לראות ולבצע?</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-cyan-500/40 shadow-sm">
+                            <span class="text-cyan-400 font-bold block mb-1">💻 פרק 5: הבסיס הפיזי</span>
+                            <span class="text-slate-300">הגנה במערכות הפעלה: מי אוכף את ההרשאות הללו בחומרה, בלינוקס וב-Windows?</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-rose-500/40 shadow-sm">
+                            <span class="text-rose-400 font-bold block mb-1">💥 פרק 6: הסדק בחומה</span>
+                            <span class="text-slate-300">פגיעות תוכנה (Vulnerabilities): מה קורה כשהתוכניות שרצות בקרנל מכילות באגי זיכרון?</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-red-500/40 shadow-sm">
+                            <span class="text-red-400 font-bold block mb-1">🦠 פרק 7: הנשק האוטונומי</span>
+                            <span class="text-slate-300">תוכנות זדוניות (Malware): וירוסים, תולעים וכופרות שחיים ומשתכפלים במערכת.</span>
+                        </div>
+                        <div class="bg-slate-900/85 p-4 rounded-xl border border-teal-500/40 shadow-sm">
+                            <span class="text-teal-400 font-bold block mb-1">🌐 פרק 8: שדה הקרב הגלובלי</span>
+                            <span class="text-slate-300">רשתות ואינטרנט: חומות אש, IDS, הצפות DoS, מנהרות IPsec ו-TLS עולמי.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">מבוא לאבטחת מחשבים</h2>
+                    </header>
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>שלום! אני שמח מאוד שהצטרפתם אליי. כדי באמת להבין את עולם אבטחת המידע, לא מספיק לשנן מושגים יבשים כמו תוכי. המטרה שלנו כאן היא להבין את ה"למה" ואת ה"איך" שמאחורי כל מנגנון. בואו ניכנס לעובי הקורה של המושגים הראשונים, נפרק את התיאוריה שמרכיבה את אבטחת המידע, ונבנה מודל מנטלי שילווה אותנו בהמשך הדרך.</p>
+                        
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 עיקרון מנחה ומודל מנטלי</h3>
+                            <p class="text-amber-800">לפני שנדבר על מערכות מחשוב, תחשבו על הבית שלכם. אם אתם רוצים לאבטח את הבית, אתם שואלים את עצמכם 3 שאלות פשוטות:</p>
+                            <ol class="list-decimal list-inside mt-4 space-y-2 font-medium">
+                                <li><strong>מה אני מנסה לאבטח?</strong> (הטלוויזיה, התכשיטים, החיים שלכם) = <em>הנכסים</em>.</li>
+                                <li><strong>מי מאיים עליי ואיך?</strong> (פורץ עלול לשבור את החלון, גנב עלול להעתיק את המפתח) = <em>האיומים</em>.</li>
+                                <li><strong>איך אני אתגונן?</strong> (התקנת סורגים, החלפת מנעול, התקנת אזעקה) = <em>אמצעי הנגד</em>.</li>
+                            </ol>
+                        </div>
+                        
+                        <p>בדיוק באותו האופן, כשאנחנו ניגשים לאבטח מערכת מידע - רשת של מחשבים, אפליקציה, או מסד נתונים - בבסיס העבודה שלנו תמיד יעמדו שלוש השאלות האלו. אנחנו חייבים למפות את <strong>הנכסים שלנו</strong>, לזהות אילו <strong>איומים</strong> קיימים עבורם, וליישם <strong>אמצעי נגד (Countermeasures)</strong> מתאימים כדי להתמודד עם אותם איומים.</p>
+                        
+                            <!-- HIGH-FIDELITY SVG DIAGRAM: ORGANIZATIONAL DEFENSE LIFECYCLE -->
+                            <div class="w-full overflow-x-auto py-2">
+                                <svg viewBox="0 0 880 260" class="w-full h-auto min-w-[750px] font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="grad-assets" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#3b82f6"/>
+                                            <stop offset="100%" stop-color="#1d4ed8"/>
+                                        </linearGradient>
+                                        <linearGradient id="grad-threats" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/>
+                                            <stop offset="100%" stop-color="#b91c1c"/>
+                                        </linearGradient>
+                                        <linearGradient id="grad-controls" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/>
+                                            <stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <linearGradient id="grad-monitor" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#8b5cf6"/>
+                                            <stop offset="100%" stop-color="#6d28d9"/>
+                                        </linearGradient>
+                                        <linearGradient id="grad-incident" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#f59e0b"/>
+                                            <stop offset="100%" stop-color="#d97706"/>
+                                        </linearGradient>
+                                        <filter id="shadow-card" x="-10%" y="-10%" width="120%" height="130%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity="0.15"/>
+                                        </filter>
+                                        <marker id="arrow-flow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                                        </marker>
+                                        <marker id="arrow-return" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+                                        </marker>
+                                    </defs>
+
+                                    <!-- STEP 1: ASSETS -->
+                                    <g transform="translate(30, 40)" filter="url(#shadow-card)">
+                                        <rect width="145" height="110" rx="14" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+                                        <rect width="145" height="34" rx="14" fill="url(#grad-assets)"/>
+                                        <rect y="20" width="145" height="14" fill="url(#grad-assets)"/>
+                                        <text x="72" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">1. מיפוי נכסים</text>
+                                        <text x="72" y="60" fill="#1e293b" font-size="12" font-weight="600" text-anchor="middle">Assets Identification</text>
+                                        <text x="72" y="80" fill="#64748b" font-size="10" text-anchor="middle">חומרה, תוכנה, נתונים</text>
+                                        <text x="72" y="98" fill="#3b82f6" font-size="10" font-weight="bold" text-anchor="middle">מה מנסים לאבטח?</text>
+                                    </g>
+
+                                    <!-- ARROW 1 -> 2 -->
+                                    <path d="M 175 95 L 205 95" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+
+                                    <!-- STEP 2: THREAT MODELING -->
+                                    <g transform="translate(205, 40)" filter="url(#shadow-card)">
+                                        <rect width="145" height="110" rx="14" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+                                        <rect width="145" height="34" rx="14" fill="url(#grad-threats)"/>
+                                        <rect y="20" width="145" height="14" fill="url(#grad-threats)"/>
+                                        <text x="72" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">2. מידול איומים</text>
+                                        <text x="72" y="60" fill="#1e293b" font-size="12" font-weight="600" text-anchor="middle">Threat Modeling</text>
+                                        <text x="72" y="80" fill="#64748b" font-size="10" text-anchor="middle">חולשות, תוקפים, וקטורים</text>
+                                        <text x="72" y="98" fill="#ef4444" font-size="10" font-weight="bold" text-anchor="middle">מי מאיים וכיצד?</text>
+                                    </g>
+
+                                    <!-- ARROW 2 -> 3 -->
+                                    <path d="M 350 95 L 380 95" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+
+                                    <!-- STEP 3: COUNTERMEASURES -->
+                                    <g transform="translate(380, 40)" filter="url(#shadow-card)">
+                                        <rect width="145" height="110" rx="14" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="145" height="34" rx="14" fill="url(#grad-controls)"/>
+                                        <rect y="20" width="145" height="14" fill="url(#grad-controls)"/>
+                                        <text x="72" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">3. אמצעי נגד</text>
+                                        <text x="72" y="60" fill="#1e293b" font-size="12" font-weight="600" text-anchor="middle">Countermeasures</text>
+                                        <text x="72" y="80" fill="#64748b" font-size="10" text-anchor="middle">הצפנה, בקרת גישה, FW</text>
+                                        <text x="72" y="98" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">איך מתגוננים בפועל?</text>
+                                    </g>
+
+                                    <!-- ARROW 3 -> 4 -->
+                                    <path d="M 525 95 L 555 95" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+
+                                    <!-- STEP 4: MONITORING -->
+                                    <g transform="translate(555, 40)" filter="url(#shadow-card)">
+                                        <rect width="145" height="110" rx="14" fill="#ffffff" stroke="#8b5cf6" stroke-width="2"/>
+                                        <rect width="145" height="34" rx="14" fill="url(#grad-monitor)"/>
+                                        <rect y="20" width="145" height="14" fill="url(#grad-monitor)"/>
+                                        <text x="72" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">4. ניטור רציף 24/7</text>
+                                        <text x="72" y="60" fill="#1e293b" font-size="12" font-weight="600" text-anchor="middle">Continuous Audit</text>
+                                        <text x="72" y="80" fill="#64748b" font-size="10" text-anchor="middle">יומני לוגים, SIEM, SOC</text>
+                                        <text x="72" y="98" fill="#8b5cf6" font-size="10" font-weight="bold" text-anchor="middle">זיהוי חריגות ואירועים</text>
+                                    </g>
+
+                                    <!-- ARROW 4 -> 5 -->
+                                    <path d="M 700 95 L 730 95" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+
+                                    <!-- STEP 5: INCIDENT RESPONSE -->
+                                    <g transform="translate(730, 40)" filter="url(#shadow-card)">
+                                        <rect width="125" height="110" rx="14" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+                                        <rect width="125" height="34" rx="14" fill="url(#grad-incident)"/>
+                                        <rect y="20" width="125" height="14" fill="url(#grad-incident)"/>
+                                        <text x="62" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">5. תגובה לאירוע</text>
+                                        <text x="62" y="60" fill="#1e293b" font-size="12" font-weight="600" text-anchor="middle">Incident Response</text>
+                                        <text x="62" y="80" fill="#64748b" font-size="10" text-anchor="middle">בידוד, הכלה, שחזור</text>
+                                        <text x="62" y="98" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">בלימת הנזק המיידי</text>
+                                    </g>
+
+                                    <!-- FEEDBACK LOOP PATH FROM STEP 5 BACK TO STEP 2 -->
+                                    <path d="M 792 150 C 792 230, 277 230, 277 155" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-return)"/>
+                                    
+                                    <!-- BADGE ON FEEDBACK PATH -->
+                                    <g transform="translate(430, 205)">
+                                        <rect x="-110" y="-14" width="220" height="28" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+                                        <text x="0" y="5" fill="#1d4ed8" font-size="11" font-weight="bold" text-anchor="middle">🔄 לולאת משוב, הפקת לקחים וחיזוק מודל האיומים</text>
+                                    </g>
+                                </svg>
+                            </div>
+                            <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">כפי שניתן לראות בתרשים המורכב שלמעלה, המודל אינו ליניארי אלא <strong>מעגלי</strong>. לאחר בחירת אמצעי הנגד (השכבה הכחולה), המערכת נכנסת לניטור מתמיד. במידה ומתגלה פרצה (Incident Response), התובנות חוזרות אחורה לשלב מיפוי האיומים (Threat Modeling) כדי לחזק את המערכת.</p>
+
+                        <div class="bg-blue-50 p-6 border-r-4 border-blue-500 rounded-l-lg mt-8 shadow-sm">
+                            <h3 class="font-bold text-blue-900 mb-2">איך מתחילים?</h3>
+                            <p class="text-blue-800">כדי לענות על השאלות הללו בצורה מסודרת, המכון הלאומי לתקנים וטכנולוגיה של ארה"ב (NIST) מגדיר אבטחת מחשבים כך: <strong>אוסף של אמצעים ובקרות שמבטיחים את הסודיות, השלמות והזמינות של נכסי מערכת המידע, כולל חומרה, תוכנה, קושחה (Firmware) והמידע עצמו.</strong></p>
+                            <p class="text-blue-800 mt-2">שימו לב למילים המודגשות - סודיות, שלמות, וזמינות. אלו שלושת עמודי התווך שנצלול לתוכם כעת!</p>
+                        </div>
+                    </section>
+                </div>
+
+                        <!-- Summary Takeaway & Narrative Bridge to Tab 1.2 -->
+                        <div class="mt-8 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-6 rounded-l-2xl shadow-xs">
+                            <h4 class="font-black text-emerald-950 text-base mb-2 flex items-center gap-2">
+                                <span>🎯</span>
+                                <span>סיכום היחידה והגשר לסעיף 1.2 (עולם האיומים ושיטות חדירה)</span>
+                            </h4>
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                לאחר שהגדרנו את יעדי האבטחה (משולש ה-CIA והנגזרות שלו) וראינו כיצד דרישות אלו מתנגשות עם ביצועים, פתיחות עסקית ופרטיות, עולה השאלה הקריטית: <strong>מי עומד בצד השני של המתרס ומנסה לנפץ את שיווי המשקל הזה?</strong> בסעיף הבא נכיר את שדה הקרב: ארבעת נכסי המערכת, ארבע הסכנות המרכזיות, שמונה שיטות החדירה, ומקרה הבוחן המכונן של תולעת <strong>Stuxnet</strong> שהמחישה כיצד תוקפים עוקפים אפילו בידוד פיזי מוחלט (Air-Gap).
+                            </p>
+                        </div>
+
+<div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-12 w-full opacity-75 border-2 border-dashed">
+                
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-12">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">משולש ה-CIA: לב ליבה של אבטחת המידע</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>המושג המוכר ביותר, הראשון שתלמדו בכל קורס סייבר, הוא משולש ה-CIA. כל אמצעי אבטחה בעולם קיים כדי להגן על לפחות אחד מהקודקודים האלו. בואו נפרק את המושגים הללו לתתי-קטגוריות כדי להבין מה באמת קורה מתחת למכסה המנוע של המושג הזה, ולמה הם כל כך קריטיים לנו כמתכנני מערכות.</p>
+                        
+                                                <!-- GUIDING PRINCIPLE & MENTAL MODEL FOR CIA TRIAD -->
+                        <div class="bg-indigo-50/80 border-r-4 border-indigo-500 p-6 rounded-l-2xl shadow-sm my-6">
+                            <h3 class="font-bold text-indigo-950 mb-2 text-xl flex items-center gap-2">
+                                <span>🧠</span> עיקרון מנחה ומודל מנטלי למשולש ה-CIA
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-3">
+                                <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-xs">
+                                    <strong class="text-indigo-900 block mb-1">עיקרון מנחה (שלושת עמודי התווך):</strong>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        כל מערכת מידע מאובטחת חייבת לקיים איזון עדין בין סודיות (מי רשאי לקרוא), שלמות (מי רשאי לשנות) וזמינות (מתי המערכת שמישה למשתמש). פגיעה אנושה בכל אחד מקודקודים אלה עלולה למוטט את המערכת כולה.
+                                    </p>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-xs">
+                                    <strong class="text-indigo-900 block mb-1">מודל מנטלי – כספת בנקאית:</strong>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        אם ננעל כספת במאה בריחים ונקבור אותה במעמקי האדמה – השגנו סודיות ושלמות מוחלטות, אך הזמינות תהיה אפס. מנגד, אם נשאיר את הכספת פתוחה לרווחה ברחוב, הזמינות תהיה מקסימלית אך הסודיות והשלמות יושמדו. המטרה שלנו היא לתכנן את שיווי המשקל המדויק.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- GRAPHICAL CIA TRIAD TRIANGLE COMPONENT -->
+                        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/30 rounded-2xl p-6 md:p-8 mb-10 shadow-2xl relative overflow-hidden">
+                            <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                            
+                            <div class="text-center mb-6 relative z-10">
+                                <span class="px-3 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-full text-xs font-bold tracking-wider uppercase">טריאדת היסוד • Foundation Model</span>
+                                <h3 class="text-2xl md:text-3xl font-black text-white mt-2">תרשים גרפי: משולש ה-CIA (עמודי התווך של אבטחת מידע)</h3>
+                                <p class="text-slate-300 text-sm max-w-2xl mx-auto mt-1">כל תפיסת הגנה, פרוטוקול ומנגנון סייבר נשענים על האיזון המושלם בין שלושת הקודקודים:</p>
+                            </div>
+
+                            <div class="w-full flex justify-center items-center py-4 relative z-10 overflow-x-auto">
+                                <svg viewBox="0 0 720 540" class="w-full max-w-[660px] h-auto font-sans filter drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="cia-bg-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.15"/>
+                                            <stop offset="50%" stop-color="#059669" stop-opacity="0.1"/>
+                                            <stop offset="100%" stop-color="#d97706" stop-opacity="0.15"/>
+                                        </linearGradient>
+                                        <linearGradient id="edge-c-i" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#6366f1"/>
+                                            <stop offset="100%" stop-color="#10b981"/>
+                                        </linearGradient>
+                                        <linearGradient id="edge-i-a" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#10b981"/>
+                                            <stop offset="100%" stop-color="#f59e0b"/>
+                                        </linearGradient>
+                                        <linearGradient id="edge-a-c" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#f59e0b"/>
+                                            <stop offset="100%" stop-color="#6366f1"/>
+                                        </linearGradient>
+                                        <filter id="cia-glow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="6" result="blur"/>
+                                            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                                        </filter>
+                                        <filter id="node-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity="0.35"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- INNER FILL TRIANGLE -->
+                                    <polygon points="360,95 610,410 110,410" fill="url(#cia-bg-glow)" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.8"/>
+
+                                    <!-- THICK EDGES -->
+                                    <line x1="360" y1="95" x2="610" y2="410" stroke="url(#edge-c-i)" stroke-width="5" stroke-linecap="round"/>
+                                    <line x1="610" y1="410" x2="110" y2="410" stroke="url(#edge-i-a)" stroke-width="5" stroke-linecap="round"/>
+                                    <line x1="110" y1="410" x2="360" y2="95" stroke="url(#edge-a-c)" stroke-width="5" stroke-linecap="round"/>
+
+                                    <!-- CENTER SHIELD / BALANCE CORE -->
+                                    <g transform="translate(360, 290)" filter="url(#node-shadow)">
+                                        <circle cx="0" cy="0" r="54" fill="#0f172a" stroke="#818cf8" stroke-width="2.5"/>
+                                        <circle cx="0" cy="0" r="46" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3,2"/>
+                                        <text x="0" y="-10" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">🎯 הליבה</text>
+                                        <text x="0" y="8" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle">איזון אופטימלי</text>
+                                        <text x="0" y="24" fill="#94a3b8" font-size="9.5" text-anchor="middle">בקרת סיכונים</text>
+                                    </g>
+
+                                    <!-- EDGE 1 LABEL: C to I -->
+                                    <g transform="translate(515, 235)">
+                                        <rect x="-65" y="-14" width="130" height="28" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+                                        <text x="0" y="4" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">אימון והגנה על תוכן</text>
+                                    </g>
+
+                                    <!-- EDGE 2 LABEL: I to A -->
+                                    <g transform="translate(360, 435)">
+                                        <rect x="-70" y="-14" width="140" height="28" rx="14" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                                        <text x="0" y="4" fill="#fde68a" font-size="10" font-weight="bold" text-anchor="middle">שרידות ושירות אמין</text>
+                                    </g>
+
+                                    <!-- EDGE 3 LABEL: A to C -->
+                                    <g transform="translate(205, 235)">
+                                        <rect x="-65" y="-14" width="130" height="28" rx="14" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                                        <text x="0" y="4" fill="#c7d2fe" font-size="10" font-weight="bold" text-anchor="middle">נגישות מבוקרת ופרטית</text>
+                                    </g>
+
+                                    <!-- VERTEX 1: TOP - CONFIDENTIALITY -->
+                                    <g transform="translate(360, 80)" filter="url(#node-shadow)">
+                                        <circle cx="0" cy="0" r="50" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+                                        <circle cx="0" cy="0" r="42" fill="#312e81"/>
+                                        <text x="0" y="-12" fill="#c7d2fe" font-size="20" text-anchor="middle">🔒</text>
+                                        <text x="0" y="8" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">סודיות</text>
+                                        <text x="0" y="24" fill="#a5b4fc" font-size="9.5" font-weight="bold" text-anchor="middle">Confidentiality</text>
+                                    </g>
+
+                                    <!-- VERTEX 2: BOTTOM RIGHT - INTEGRITY -->
+                                    <g transform="translate(620, 420)" filter="url(#node-shadow)">
+                                        <circle cx="0" cy="0" r="50" fill="#064e3b" stroke="#10b981" stroke-width="3"/>
+                                        <circle cx="0" cy="0" r="42" fill="#047857"/>
+                                        <text x="0" y="-12" fill="#a7f3d0" font-size="20" text-anchor="middle">🛡️</text>
+                                        <text x="0" y="8" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">שלמות</text>
+                                        <text x="0" y="24" fill="#6ee7b7" font-size="9.5" font-weight="bold" text-anchor="middle">Integrity</text>
+                                    </g>
+
+                                    <!-- VERTEX 3: BOTTOM LEFT - AVAILABILITY -->
+                                    <g transform="translate(100, 420)" filter="url(#node-shadow)">
+                                        <circle cx="0" cy="0" r="50" fill="#78350f" stroke="#f59e0b" stroke-width="3"/>
+                                        <circle cx="0" cy="0" r="42" fill="#b45309"/>
+                                        <text x="0" y="-12" fill="#fde68a" font-size="20" text-anchor="middle">⚡</text>
+                                        <text x="0" y="8" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">זמינות</text>
+                                        <text x="0" y="24" fill="#fcd34d" font-size="9.5" font-weight="bold" text-anchor="middle">Availability</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-5xl mx-auto overflow-hidden">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">תרשים עץ מורחב: משולש ה-CIA ותתי-הקטגוריות</h3>
+                            <div id="diagram-cia-tree" class="w-full overflow-x-auto py-2">
+                                <svg viewBox="0 0 950 420" class="w-full h-auto min-w-[850px] font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="tree-root-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#1e1b4b"/>
+                                            <stop offset="100%" stop-color="#312e81"/>
+                                        </linearGradient>
+                                        <linearGradient id="tree-c-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#4f46e5"/>
+                                            <stop offset="100%" stop-color="#3730a3"/>
+                                        </linearGradient>
+                                        <linearGradient id="tree-i-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#059669"/>
+                                            <stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <linearGradient id="tree-a-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#d97706"/>
+                                            <stop offset="100%" stop-color="#b45309"/>
+                                        </linearGradient>
+                                        <filter id="tree-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                                            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.12"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- ROOT NODE -->
+                                    <g transform="translate(375, 15)" filter="url(#tree-shadow)">
+                                        <rect width="200" height="50" rx="14" fill="url(#tree-root-grad)" stroke="#6366f1" stroke-width="2"/>
+                                        <text x="100" y="31" fill="#ffffff" font-size="15" font-weight="bold" text-anchor="middle">משולש ה-CIA (עמודי התווך)</text>
+                                    </g>
+
+                                    <!-- CONNECTIONS FROM ROOT TO 3 BRANCHES -->
+                                    <path d="M 475 65 L 475 90 L 155 90 L 155 120" stroke="#818cf8" stroke-width="2.5" fill="none"/>
+                                    <path d="M 475 65 L 475 120" stroke="#34d399" stroke-width="2.5" fill="none"/>
+                                    <path d="M 475 65 L 475 90 L 795 90 L 795 120" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+
+                                    <!-- BRANCH 1: CONFIDENTIALITY -->
+                                    <g transform="translate(60, 120)" filter="url(#tree-shadow)">
+                                        <rect width="190" height="46" rx="12" fill="url(#tree-c-grad)" stroke="#818cf8" stroke-width="2"/>
+                                        <text x="95" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">סודיות (Confidentiality)</text>
+                                        <text x="95" y="38" fill="#c7d2fe" font-size="10" text-anchor="middle">הגנה מקריאה וגישה לא מורשית</text>
+                                    </g>
+
+                                    <!-- BRANCH 2: INTEGRITY -->
+                                    <g transform="translate(380, 120)" filter="url(#tree-shadow)">
+                                        <rect width="190" height="46" rx="12" fill="url(#tree-i-grad)" stroke="#34d399" stroke-width="2"/>
+                                        <text x="95" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">שלמות (Integrity)</text>
+                                        <text x="95" y="38" fill="#a7f3d0" font-size="10" text-anchor="middle">שמירה על תקינות ודיוק המידע</text>
+                                    </g>
+
+                                    <!-- BRANCH 3: AVAILABILITY -->
+                                    <g transform="translate(700, 120)" filter="url(#tree-shadow)">
+                                        <rect width="190" height="46" rx="12" fill="url(#tree-a-grad)" stroke="#fbbf24" stroke-width="2"/>
+                                        <text x="95" y="22" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">זמינות (Availability)</text>
+                                        <text x="95" y="38" fill="#fde68a" font-size="10" text-anchor="middle">מערכת שמישה, זמני תגובה ואמינות</text>
+                                    </g>
+
+                                    <!-- CONNECTIONS TO SUB-CATEGORIES -->
+                                    <!-- C SUB -->
+                                    <path d="M 155 166 L 155 190 L 80 190 L 80 210" stroke="#818cf8" stroke-width="2" fill="none"/>
+                                    <path d="M 155 166 L 155 190 L 230 190 L 230 210" stroke="#818cf8" stroke-width="2" fill="none"/>
+
+                                    <!-- I SUB -->
+                                    <path d="M 475 166 L 475 190 L 400 190 L 400 210" stroke="#34d399" stroke-width="2" fill="none"/>
+                                    <path d="M 475 166 L 475 190 L 550 190 L 550 210" stroke="#34d399" stroke-width="2" fill="none"/>
+
+                                    <!-- A SUB -->
+                                    <path d="M 795 166 L 795 190 L 720 190 L 720 210" stroke="#fbbf24" stroke-width="2" fill="none"/>
+                                    <path d="M 795 166 L 795 190 L 870 190 L 870 210" stroke="#fbbf24" stroke-width="2" fill="none"/>
+
+                                    <!-- SUB CATEGORY CARDS (WHITE LAYER) -->
+                                    <!-- C1: Data Confidentiality -->
+                                    <g transform="translate(15, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#312e81" font-size="11" font-weight="bold" text-anchor="middle">סודיות נתונים</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">הגנה על קבצים ומסדים</text>
+                                    </g>
+                                    <!-- C2: Privacy -->
+                                    <g transform="translate(165, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#312e81" font-size="11" font-weight="bold" text-anchor="middle">פרטיות האדם</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">שליטה במידע שנאסף</text>
+                                    </g>
+
+                                    <!-- I1: Data Integrity -->
+                                    <g transform="translate(335, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#064e3b" font-size="11" font-weight="bold" text-anchor="middle">שלמות נתונים</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">שינוי אך ורק בהרשאה</text>
+                                    </g>
+                                    <!-- I2: System Integrity -->
+                                    <g transform="translate(485, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#064e3b" font-size="11" font-weight="bold" text-anchor="middle">שלמות מערכת</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">פעולה תקינה ללא זיוף</text>
+                                    </g>
+
+                                    <!-- A1: Resource & Latency -->
+                                    <g transform="translate(655, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#78350f" font-size="11" font-weight="bold" text-anchor="middle">הקצאת משאבים</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">זמני תגובה סבירים</text>
+                                    </g>
+                                    <!-- A2: Reliability & Recovery -->
+                                    <g transform="translate(805, 210)" filter="url(#tree-shadow)">
+                                        <rect width="130" height="60" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
+                                        <text x="65" y="24" fill="#78350f" font-size="11" font-weight="bold" text-anchor="middle">אמינות והתאוששות</text>
+                                        <text x="65" y="42" fill="#64748b" font-size="9" text-anchor="middle">התאוששות ממהרת מתקלות</text>
+                                    </g>
+
+                                    <!-- CONNECTIONS TO THREATS (DASHED RED LINES) -->
+                                    <path d="M 80 270 L 80 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+                                    <path d="M 230 270 L 230 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+                                    <path d="M 400 270 L 400 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+                                    <path d="M 550 270 L 550 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+                                    <path d="M 720 270 L 720 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+                                    <path d="M 870 270 L 870 310" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+
+                                    <!-- THREAT LABELS (DASHED RED BOXES) -->
+                                    <g transform="translate(15, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">יירוט, האזנה (Sniffing)</text>
+                                    </g>
+                                    <g transform="translate(165, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">דליפת מאגרים ו-GDPR</text>
+                                    </g>
+                                    <g transform="translate(335, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">שינוי זדוני (Tampering)</text>
+                                    </g>
+                                    <g transform="translate(485, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">נוזקות, וירוסים, ROP</text>
+                                    </g>
+                                    <g transform="translate(655, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">הצפות DoS / DDoS</text>
+                                    </g>
+                                    <g transform="translate(805, 310)">
+                                        <rect width="130" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                        <text x="65" y="20" fill="#991b1b" font-size="10" font-weight="bold" text-anchor="middle">⚠️ איום ישיר:</text>
+                                        <text x="65" y="36" fill="#b91c1c" font-size="9" text-anchor="middle">קריסת חומרה, שריפה</text>
+                                    </g>
+                                </svg>
+                            </div>
+                            <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">שימו לב למבנה העץ: כל עקרון אבטחה בסיסי (השכבה הצבעונית) נפרט לתת-קטגוריות (השכבה הלבנה), ולכל קטגוריה ישנו איום רלוונטי שמנסה לפגוע בה (מסגרות מקווקוות באדום).</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-8 mt-8">
+                            <!-- 1. CONFIDENTIALITY -->
+                            <div class="bg-indigo-50 border-t-4 border-indigo-500 shadow-sm rounded-b-xl p-6">
+                                <div class="flex items-center justify-between border-b border-indigo-200 pb-3 mb-4">
+                                    <h3 class="text-2xl font-bold text-indigo-800">1. סודיות (Confidentiality)</h3>
+                                    <span class="text-xs font-semibold px-2.5 py-1 bg-indigo-200 text-indigo-900 rounded-full">עקרון יסוד 1</span>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-indigo-200 shadow-sm mb-4">
+                                    <strong class="text-indigo-950 block text-base mb-1">הגדרת היסוד האקדמית:</strong>
+                                    <p class="text-slate-700 text-sm leading-relaxed">
+                                        <strong>הגנה מפני קריאה לא מורשית, כולל גישה לא מורשית לתוכניות או חלקי מערכת שונים.</strong> סודיות חלה לא רק על קבצים פאסיביים אלא גם על מניעת גישה, צפייה והרצה של קוד ותהליכים פנימיים.
+                                    </p>
+                                </div>
+                                <p class="mb-3 text-slate-700 font-medium">המושג מתחלק לשני רבדים משלימים:</p>
+                                <ul class="space-y-3">
+                                    <li class="bg-white p-4 rounded-lg shadow-sm border border-indigo-100">
+                                        <strong class="text-indigo-900 block mb-1">א. סודיות נתונים (Data Confidentiality):</strong>
+                                        המובן הקלאסי של סודיות: וידוא שמידע פרטי או רגיש לא ייחשף או יהיה זמין לאנשים או לתהליכים שאינם מורשים לכך.
+                                        <br><span class="text-indigo-600 text-xs">דוגמה: הצפנת קובץ סיסמאות ומסדי נתונים כך שרק מנהל מורשה יוכל לקרוא ולפענח אותם.</span>
+                                    </li>
+                                    <li class="bg-white p-4 rounded-lg shadow-sm border border-indigo-100">
+                                        <strong class="text-indigo-900 block mb-1">ב. פרטיות (Privacy):</strong>
+                                        להבדיל מסודיות נתונים שמתמקדת במידע עצמו, פרטיות מתמקדת באדם: ההבטחה שלאנשים יש שליטה והשפעה על איזה מידע נאסף עליהם, מי רשאי לשמור אותו, למי מותר לחשוף אותו וכיצד נעשה בו שימוש (חוקי הגנת הפרטיות, GDPR).
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- 2. INTEGRITY -->
+                            <div class="bg-emerald-50 border-t-4 border-emerald-500 shadow-sm rounded-b-xl p-6">
+                                <div class="flex items-center justify-between border-b border-emerald-200 pb-3 mb-4">
+                                    <h3 class="text-2xl font-bold text-emerald-800">2. שלמות (Integrity)</h3>
+                                    <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-200 text-emerald-900 rounded-full">עקרון יסוד 2</span>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm mb-4">
+                                    <strong class="text-emerald-950 block text-base mb-1">הגדרת היסוד האקדמית:</strong>
+                                    <p class="text-slate-700 text-sm leading-relaxed">
+                                        <strong>שמירה על תקינות המידע הנמצא בבסיסי נתונים או קבצי יישומים או של המידע העובר ברשת.</strong> המידע חייב להישאר אמין, עקבי ומדויק בכל שלבי האחסון והשידור.
+                                    </p>
+                                </div>
+                                <p class="mb-3 text-slate-700 font-medium">המושג נחלק לשני רבדים קריטיים:</p>
+                                <ul class="space-y-3">
+                                    <li class="bg-white p-4 rounded-lg shadow-sm border border-emerald-100">
+                                        <strong class="text-emerald-900 block mb-1">א. שלמות נתונים (Data Integrity):</strong>
+                                        מנגנון המבטיח שמידע ותוכניות מחשב משתנים אך ורק באופן מוגדר ומורשה מראש, ושגורם זר לא ביצע שינויים או שיבוש בנתונים.
+                                        <br><span class="text-emerald-600 text-xs">דוגמה: הוראת תשלום לבנק על סך 100 ₪ נשמרת מפני שינוי בלתי מורשה ל-1,000,000 ₪.</span>
+                                    </li>
+                                    <li class="bg-white p-4 rounded-lg shadow-sm border border-emerald-100">
+                                        <strong class="text-emerald-900 block mb-1">ב. שלמות מערכת (System Integrity):</strong>
+                                        ההבטחה שהמערכת מבצעת את תפקידה המקורי באופן תקין, ללא הפרעות, וללא מניפולציות זדוניות או שגיאות מקריות שיגרמו לה לסטות מייעודה.
+                                        <br><span class="text-emerald-600 text-xs">דוגמה: וירוס המשתלט על שרת ומאלץ אותו להריץ פקודות עוינות פוגע בשלמות המערכת.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- 3. AVAILABILITY -->
+                            <div class="bg-orange-50 border-t-4 border-orange-500 shadow-sm rounded-b-xl p-6">
+                                <div class="flex items-center justify-between border-b border-orange-200 pb-3 mb-4">
+                                    <h3 class="text-2xl font-bold text-orange-800">3. זמינות (Availability)</h3>
+                                    <span class="text-xs font-semibold px-2.5 py-1 bg-orange-200 text-orange-900 rounded-full">עקרון יסוד 3</span>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-orange-200 shadow-sm mb-4">
+                                    <strong class="text-orange-950 block text-base mb-1">הגדרת היסוד המקצועית:</strong>
+                                    <p class="text-slate-700 text-sm leading-relaxed">
+                                        <strong>הבטחה שהמערכת תהיה זמינה ושמישה לכל משתמש מורשה בעת הצורך, ותבטיח זמן תגובה סביר, הקצאה הוגנת של משאבים, שרידות ואמינות.</strong>
+                                    </p>
+                                </div>
+                                <p class="mb-3 text-slate-700 font-medium">ששת אילוצי הזמינות המחייבים בתכנון מערכת:</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">⏱️ 1. זמן תגובה סביר (Response Time):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">מערכת המגיבה בשיהוי של דקות ארוכות לפעולה שגרתית מפרה את דרישת הזמינות גם אם השרת לא קרס פיזית.</span>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">⚖️ 2. הקצאת משאבים הוגנת (Fair Allocation):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">חלוקה שוויונית של רוחב פס, מעבד וזיכרון, ומניעת מצב שבו תהליך יחיד מרעיב תהליכים של משתמשים אחרים.</span>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">🛡️ 3. שרידות מול כשלים (Fault Tolerance):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">יכולת המערכת להמשיך לתפקד בצורה מדורגת (Graceful Degradation) גם בעת נפילת שרת, דיסק או ספק תקשורת.</span>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">🚫 4. מניעת חסימת שירות (DoS Prevention):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">מניעת תרחישים שבהם תוקף או עומס חיצוני חוסמים גישה לפונקציות חיוניות במערכת עבור משתמשים מורשים.</span>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">👥 5. בקרת משתמשים במקביל (Concurrency Control):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">ניהול גישה סימולטנית של אלפי משתמשים לאותם נתונים ללא נעילות ממושכות או התנגשויות נתונים.</span>
+                                    </div>
+                                    <div class="bg-white p-3.5 rounded-lg shadow-xs border border-orange-100">
+                                        <strong class="text-orange-900 block mb-1">🔒 6. מניעת קיפאון (Deadlock Prevention):</strong>
+                                        <span class="text-slate-600 text-xs leading-relaxed">מניעת מצב שבו שני תהליכים ממתינים זה לזה בהחזקת משאבים ומשתקים את פעילות הליבה של השרת.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CONCEPT BOX: CIA TRADE-OFFS & CONTEXTUAL LAUNCH BUTTON -->
+                        <div class="mt-8 concept-box relative bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white p-6 md:p-8 rounded-3xl border-2 border-emerald-500/40 shadow-2xl overflow-hidden">
+                            <!-- Contextual Launch Button (Computational Models Paradigm) -->
+                            <button onclick="openSingleSim('sim-wrapper-cia', 'מעבדה 1.1: ניהול משולש ה-CIA ואיזון פשרות (Trade-offs)')"
+                                class="absolute top-5 left-5 w-12 h-12 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-full flex items-center justify-center shadow-lg border border-emerald-400/50 transition-all hover:scale-110 z-10 group cursor-pointer"
+                                title="פתח מעבדה אינטראקטיבית: משולש ה-CIA">
+                                <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                            </button>
+
+                            <div class="max-w-3xl">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider bg-emerald-900/60 px-2.5 py-0.5 rounded-full border border-emerald-500/30">איזון פשרות מערכתי</span>
+                                    <span class="text-xs text-slate-400">• לחצו על 🕹️ להפעלת המעבדה</span>
+                                </div>
+                                <h3 class="text-2xl font-black text-white mb-3">משולש ה-CIA ואיזון פשרות (Trade-offs)</h3>
+                                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                    אבטחת מידע היא אמנות ניהול הפשרות. אי אפשר למקסם את שלושת הקודקודים בו-זמנית בעלות אפסית:
+                                    הצפנה כבדה ובקרות כניסה מרובות מגנות על <strong>הסודיות</strong>, אך דורשות כוח עיבוד וזמן חישוב שעלולים להאט את זמני התגובה ולפגוע ב<strong>זמינות</strong>.
+                                    מנגד, פתיחת גישה מהירה ללא אימות מגדילה את הזמינות אך חושפת את המערכת לפגיעה הרסנית ב<strong>שלמות</strong> ובסודיות.
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                    <div class="bg-slate-900/80 p-3 rounded-xl border border-indigo-500/30">
+                                        <strong class="text-indigo-400 block mb-1">סודיות (C)</strong>
+                                        <span class="text-slate-300">הצפנה חזקה ובקרות גישה מצמצמות חשיפה אך מייצרות עומס חישובי.</span>
+                                    </div>
+                                    <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/30">
+                                        <strong class="text-emerald-400 block mb-1">שלמות (I)</strong>
+                                        <span class="text-slate-300">חתימות דיגיטליות ואימותי גיבוב מונעים זיוף אך מאריכים כל טרנזקציה.</span>
+                                    </div>
+                                    <div class="bg-slate-900/80 p-3 rounded-xl border border-amber-500/30">
+                                        <strong class="text-amber-400 block mb-1">זמינות (A)</strong>
+                                        <span class="text-slate-300">זמני תגובה מיידיים ויתירות דורשים משאבים ותקציב ומאתגרים סנכרון מאובטח.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-12 w-full opacity-75 border-2 border-dashed">
+                
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-12">
+                    <header class="mb-10 border-b pb-6">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="p-2.5 bg-emerald-100 text-emerald-800 rounded-2xl text-xl">🛡️</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">מאפיינים נלווים: אימות ואחריותיות</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">שני הנדבכים המשלימים את משולש ה-CIA להבטחת אמון ושיוך פעולות במערכת המידע</p>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>
+                            משולש ה-CIA מגדיר את שלושת יעדי העל, אך בעולם האמיתי של מערכות מבוזרות ורשתות תקשורת, נדרשים שני מאפיינים יסודיים נוספים שבלעדיהם לא ניתן לקיים הגנה בת-קיימא: <strong>אימות ומהימנות (Authenticity)</strong> לצד <strong>אחריותיות (Accountability)</strong>.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+                            <!-- Authenticity Card -->
+                            <div class="bg-gradient-to-br from-emerald-50/90 to-teal-50/90 border-2 border-emerald-300 p-6 rounded-2xl shadow-sm relative overflow-hidden">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">🪪</span>
+                                        <h3 class="text-xl font-bold text-emerald-950">אימות ומהימנות (Authenticity)</h3>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-emerald-200 text-emerald-900 rounded-full text-xs font-bold">אימות מקור</span>
+                                </div>
+                                <div class="bg-white/90 p-4 rounded-xl border border-emerald-200 mb-3 text-sm">
+                                    <strong class="text-emerald-900 block mb-1">הגדרה אקדמית:</strong>
+                                    התכונה המבטיחה כי ישות (משתמש, תוכנה, הודעה) היא אכן מי שהיא טוענת שהיא, וכי מקור הנתונים אמיתי ואינו מזויף.
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    גם אם הודעה הועברה בסודיות מוחלטת וללא שינוי (שלמות), אם השולח התחזה לאדם אחר – המערכת נפרצה. אימות מוודא את זהות המקור באמצעות סיסמאות, תעודות דיגיטליות וחתימות קריפטוגרפיות.
+                                </p>
+                                <div class="text-xs text-emerald-800 bg-emerald-100/70 p-2.5 rounded-lg border border-emerald-200">
+                                    <strong>💡 דוגמה מהקורס:</strong> קבלת הוראת העברה בנקאית ממנכ"ל – חובה לאמת קריפטוגרפית שהיא אכן נחתמה בידיו ולא בידי תוקף מתחזה.
+                                </div>
+                            </div>
+
+                            <!-- Accountability Card -->
+                            <div class="bg-gradient-to-br from-teal-50/90 to-cyan-50/90 border-2 border-teal-300 p-6 rounded-2xl shadow-sm relative overflow-hidden">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">📜</span>
+                                        <h3 class="text-xl font-bold text-teal-950">אחריותיות (Accountability)</h3>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-teal-200 text-teal-900 rounded-full text-xs font-bold">שיוך ואי-התכחשות</span>
+                                </div>
+                                <div class="bg-white/90 p-4 rounded-xl border border-teal-200 mb-3 text-sm">
+                                    <strong class="text-teal-900 block mb-1">הגדרה אקדמית:</strong>
+                                    היכולת לייחס כל פעולה ואירוע במערכת לישות ספציפית באופן חד-משמעי שאינו ניתן להכחשה (Non-Repudiation).
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    במקרה של פריצה, שינוי קובץ או מעילה כספית, הארגון חייב להיות מסוגל לשחזר בדיוק מי ביצע את הפעולה, מתי וכיצד. אחריותיות נשענת על זיהוי אישי קפדני ויומני ביקורת (Audit Logs) מוגנים.
+                                </p>
+                                <div class="text-xs text-teal-800 bg-teal-100/70 p-2.5 rounded-lg border border-teal-200">
+                                    <strong>💡 דוגמה מהקורס:</strong> תיעוד חסין מחיקה של כל הוראת מחיקה במסד הנתונים, המונע מעובד להכחיש כי ביצע שינוי זדוני.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-12 w-full opacity-75 border-2 border-dashed">
+
+                <!-- 10 COMPLEMENTARY SECURITY PRINCIPLES -->
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-12">
+                    <header class="mb-10 border-b pb-6">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="p-2.5 bg-emerald-100 text-emerald-800 rounded-2xl text-xl">⚖️</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">10 עקרונות ההגנה המשלימים (OECD)</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">עקרונות היסוד התפיסתיים והניהוליים המנחים תכנון מדיניות אבטחת מידע ארגונית שלמה</p>
+                    </header>
+                    <section class="space-y-6 text-slate-700 leading-relaxed">
+                        <p class="text-lg">
+                            מעבר למשולש ה-CIA הטכני, ארגון ה-OECD מגדיר עשרה עקרונות הנחיה משלימים המהווים מצפן ניהולי ומערכתי שלם, ומשלבים בין טכנולוגיה, משפט, אתיקה וניהול ארגוני:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-6">
+                            <!-- Principle 1 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+                                    <h4 class="font-bold text-slate-900 text-base">אחריותיות (Accountability)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    לכל משתמש, מפתח ומנהל יש אחריות מוגדרת על פעולותיו במערכת, וקיימת יכולת טכנולוגית לייחס כל פעולה למבצעה.
+                                </p>
+                            </div>
+
+                            <!-- Principle 2 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+                                    <h4 class="font-bold text-slate-900 text-base">מודעות (Awareness)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    כלל הגורמים בארגון חייבים להכיר את איומי האבטחה, את חשיבות הנתונים ואת הנהלים הנדרשים למניעת פגיעות.
+                                </p>
+                            </div>
+
+                            <!-- Principle 3 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">3</span>
+                                    <h4 class="font-bold text-slate-900 text-base">אתיקה (Ethics)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    מערכות מידע ובקרות אבטחה חייבות לכבד את זכויותיהם החוקיות והמוסריות של המשתמשים ולא לפעול בשרירותיות.
+                                </p>
+                            </div>
+
+                            <!-- Principle 4 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">4</span>
+                                    <h4 class="font-bold text-slate-900 text-base">רב-תחומיות (Multidisciplinary)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    אבטחת מידע אינה רק בעיה הנדסית: היא דורשת שילוב בין מדעי המחשב, ניהול, משפטים, פסיכולוגיה והתנהגות ארגונית.
+                                </p>
+                            </div>
+
+                            <!-- Principle 5 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">5</span>
+                                    <h4 class="font-bold text-slate-900 text-base">מידתיות (Proportionality)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    עלות וסרבול אמצעי האבטחה חייבים לעמוד ביחס ישר לערך הנכס המוגן ולרמת הסיכון (אין להשקיע מיליון דולר בהגנה על נכס ששוויו אלף).
+                                </p>
+                            </div>
+
+                            <!-- Principle 6 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">6</span>
+                                    <h4 class="font-bold text-slate-900 text-base">אינטגרציה (Integration)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    אמצעי האבטחה אינם עומדים כטלאים נפרדים, אלא משתלבים זה בזה בהרמוניה ליצירת שכבות הגנה הדדיות ומשלימות.
+                                </p>
+                            </div>
+
+                            <!-- Principle 7 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">7</span>
+                                    <h4 class="font-bold text-slate-900 text-base">אי-התכחשות (Non-Repudiation)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    מניעת היכולת של שולח או מקבל להתכחש למשלוח הודעה, לחתימה על חוזה או לביצוע טרנזקציה עסקית.
+                                </p>
+                            </div>
+
+                            <!-- Principle 8 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">8</span>
+                                    <h4 class="font-bold text-slate-900 text-base">עיתוי ותגובה (Timeliness)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    מערכות הגנה חייבות לזהות אירועים, להתריע ולהגיב במהירות בזמן אמת, בטרם הנזק יהפוך לקטסטרופלי ובלתי-הפיך.
+                                </p>
+                            </div>
+
+                            <!-- Principle 9 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">9</span>
+                                    <h4 class="font-bold text-slate-900 text-base">הערכה מחדש (Reassessment)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    אבטחה אינה מצב סטטי אלא תהליך מחזורי: חובה לבצע בדיקות חדירה, סקרי סיכונים ועדכוני מדיניות שוטפים מול איומים חדשים.
+                                </p>
+                            </div>
+
+                            <!-- Principle 10 -->
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-emerald-300 transition-colors">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">10</span>
+                                    <h4 class="font-bold text-slate-900 text-base">דמוקרטיה ופרטיות (Democracy & Privacy)</h4>
+                                </div>
+                                <p class="text-slate-600 text-xs leading-relaxed">
+                                    אמצעי פיקוח ואבטחה חייבים לפעול תוך כיבוד זכויות יסוד דמוקרטיות של עובדים ואזרחים, מבלי להפוך למעקב טוטליטרי חודרני.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-12 w-full opacity-75 border-2 border-dashed">
+
+                <!-- SYSTEM CONFLICTS & INHERENT TRADE-OFFS -->
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-12">
+                    <header class="mb-10 border-b pb-6">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="p-2.5 bg-amber-100 text-amber-800 rounded-2xl text-xl">⚔️</span>
+                            <h2 class="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">קונפליקטים מובנים ופשרות מערכתיות</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">המתחים התמידיים שעימם מתמודד כל ארכיטקט אבטחה בבואו לתכנן מערכת מידע</p>
+                    </header>
+                    <section class="space-y-6 text-slate-700 leading-relaxed text-lg">
+                        <p>
+                            בתכנון מערכת מחשב מאובטחת, אין פתרונות קסם. כל החלטת אבטחה כרוכה בפשרה (Trade-off) מול יעדים עסקיים, תפעוליים וטכנולוגיים. כמגינים וכארכיטקטים של מערכות, אנו נתקלים בארבעה קונפליקטים מובנים מרכזיים:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+                            <!-- Conflict 1: Usability vs Security -->
+                            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 p-6 rounded-2xl shadow-sm">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-amber-950 text-xl">1. נוחות שימוש מול הגנה (Usability vs. Security)</h4>
+                                    <span class="text-2xl">🛋️🔐</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    ככל שמנגנוני האבטחה קפדניים יותר (דרישה לסיסמאות של 20 תווים, אימות דו-שלבי בכל פעולה, נעילת מסך כל שתי דקות), כך חוויית המשתמש נפגעת והתסכול גובר.
+                                </p>
+                                <div class="bg-white/90 p-3 rounded-xl border border-amber-200 text-xs text-amber-900">
+                                    <strong>⚠️ הסכנה בפועל:</strong> עובדים מתוסכלים עוקפים את ההגנה (כותבים סיסמאות על פתק, משתפים חשבונות, או שולחים מידע סודי למייל הפרטי כדי "לעבוד בנוחות").
+                                </div>
+                            </div>
+
+                            <!-- Conflict 2: Functionality vs Security -->
+                            <div class="bg-gradient-to-br from-rose-50 to-pink-50 border-2 border-rose-200 p-6 rounded-2xl shadow-sm">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-rose-950 text-xl">2. פונקציונליות מול הגנה (Functionality vs. Security)</h4>
+                                    <span class="text-2xl">⚙️🛑</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    מערכות מתקדמות מספקות פיצ'רים עשירים (שיתוף קבצים דינמי, הרצת סקריפטים, גישה מרחוק). אולם כל פיצ'ר תוכנתי מרחיב את שטח הפנים של המתקפה (Attack Surface) ומייצר חולשות פוטנציאליות.
+                                </p>
+                                <div class="bg-white/90 p-3 rounded-xl border border-rose-200 text-xs text-rose-900">
+                                    <strong>💡 מסקנה תכנונית:</strong> כיבוי תכונות מיותרות והגבלת שירותים (Hardening) מפחיתים סיכון אך עלולים לפגוע בגמישות הפיתוח והשירות.
+                                </div>
+                            </div>
+
+                            <!-- Conflict 3: Open vs Closed System -->
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 p-6 rounded-2xl shadow-sm">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-blue-950 text-xl">3. מערכת פתוחה מול סגורה (Openness vs. Closedness)</h4>
+                                    <span class="text-2xl">🌐🏰</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    האינטרנט ופרוטוקוליו נבנו כמערכת פתוחה לשיתוף מידע ופתיחות עסקית. ארגון שמבודד את עצמו לחלוטין מוגן יותר, אך מאבד קישוריות ללקוחות, לשותפים ולשווקים גלובליים.
+                                </p>
+                                <div class="bg-white/90 p-3 rounded-xl border border-blue-200 text-xs text-blue-900">
+                                    <strong>💡 הדילמה:</strong> מציאת שיווי משקל המאפשר שיתוף עסקי מבוקר תוך שמירה על גבולות הגנה פנימיים.
+                                </div>
+                            </div>
+
+                            <!-- Conflict 4: E-Commerce Trade-offs -->
+                            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 p-6 rounded-2xl shadow-sm">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-emerald-950 text-xl">4. דילמות במסחר אלקטרוני (E-Commerce Dilemma)</h4>
+                                    <span class="text-2xl">🛒🕵️</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                    בעולם הפיזי, קונה יכול לשלם במזומן בעילום שם מוחלט (שמירה על פרטיות). במסחר אלקטרוני, קנייה אנונימית כזו מונעת מהמוכר להוכיח שההזמנה בוצעה, למנוע הונאות, או לגבות תשלום בעת מחלוקת.
+                                </p>
+                                <div class="bg-white/90 p-3 rounded-xl border border-emerald-200 text-xs text-emerald-900">
+                                    <strong>⚖️ ההתנגשות היסודית:</strong> דרישת הלקוח לפרטיות (Privacy) מתנגשת ישירות בדרישת הסוחר לאי-התכחשות (Non-Repudiation) ואחריותיות (Accountability).
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                
+
+
+
+
+</div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <a class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" href="index.html">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </a>
+                    <button class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-md shadow-emerald-600/20 flex items-center gap-2" onclick="showTab('tab-threats')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: THREATS (איומים ותקיפות) -->
+            

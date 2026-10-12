@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
     const container = document.getElementById('deep-sim-cia-container');
     if (!container) return;
 
@@ -62,128 +62,128 @@
 
     function renderBaseUI() {
         container.innerHTML = `
-            <div class="bg-slate-900 rounded-2xl shadow-2xl border border-slate-700 text-slate-200 font-sans p-6 overflow-hidden relative">
+            <div class="bg-gradient-to-br from-slate-50 via-emerald-50/40 to-teal-50/20 rounded-2xl shadow-sm border-2 border-emerald-200 text-slate-800 font-sans p-3.5 md:p-4 overflow-hidden relative">
                 <style>
                     @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } }
                     .alert-pulse { animation: pulse-red 2s infinite; }
-                    .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+                    .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
                     .progress-smooth { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s; }
                     .hex-bg { background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 23.09l-9.55-5.5v-11L20 1.09l9.55 5.5v11zM10.45 28.59l9.55 5.5 9.55-5.5M20 4.28L12.45 8.64v8.72L20 21.72l7.55-4.36V8.64z' fill='%23ffffff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E"); }
                 </style>
                 
                 <!-- Game Over Overlay -->
-                <div id="cia-game-over" class="absolute inset-0 bg-black/90 z-50 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-1000">
-                    <h2 class="text-5xl font-black text-rose-500 mb-4 tracking-wider" id="cia-go-title">SYSTEM FAILURE</h2>
-                    <p class="text-xl text-slate-300 mb-8 text-center max-w-lg" id="cia-go-reason">אחד מעקרונות ה-CIA קרס לחלוטין. המערכת הושבתה.</p>
+                <div id="cia-game-over" class="absolute inset-0 bg-white/95 border-2 border-rose-300 shadow-2xl text-slate-900 z-50 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-1000">
+                    <h2 class="text-4xl font-black text-rose-500 mb-2 tracking-wider" id="cia-go-title">SYSTEM FAILURE</h2>
+                    <p class="text-base text-slate-600 mb-6 text-center max-w-lg" id="cia-go-reason">אחד מעקרונות ה-CIA קרס לחלוטין. המערכת הושבתה.</p>
                     <div class="flex gap-4">
-                        <div class="glass-panel p-4 rounded-xl text-center">
-                            <div class="text-sm text-slate-400">ימים שרדת</div>
-                            <div class="text-3xl font-bold text-white" id="cia-go-days">0</div>
+                        <div class="glass-panel p-3 rounded-xl text-center">
+                            <div class="text-xs text-slate-500">ימים שרדת</div>
+                            <div class="text-2xl font-bold text-slate-900" id="cia-go-days">0</div>
                         </div>
-                        <div class="glass-panel p-4 rounded-xl text-center">
-                            <div class="text-sm text-slate-400">ציון סופי</div>
-                            <div class="text-3xl font-bold text-emerald-400" id="cia-go-score">0</div>
+                        <div class="glass-panel p-3 rounded-xl text-center">
+                            <div class="text-xs text-slate-500">ציון סופי</div>
+                            <div class="text-2xl font-bold text-emerald-400" id="cia-go-score">0</div>
                         </div>
                     </div>
-                    <button id="cia-btn-restart" class="mt-8 px-8 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-full font-bold text-white transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(16,185,129,0.5)]">
+                    <button id="cia-btn-restart" class="mt-6 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-full font-bold text-slate-900 text-sm transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(16,185,129,0.5)]">
                         אתחל שרת והתחל מחדש
                     </button>
                 </div>
 
-                <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
-                    <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                <div class="flex justify-between items-center mb-3 border-b border-slate-200 pb-2">
+                    <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fas fa-server text-emerald-400"></i> סימולציית הגנת סייבר: משולש ה-CIA
                     </h3>
-                    <div class="flex gap-4 items-center">
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-emerald-400 border border-emerald-500/30">
-                            <i class="fas fa-calendar-alt mr-2"></i> יום <span id="cia-val-day">1</span>
+                    <div class="flex gap-2 items-center">
+                        <div class="bg-slate-100 px-3 py-1 rounded-lg font-mono text-emerald-400 border border-emerald-500/30 text-xs">
+                            <i class="fas fa-calendar-alt mr-1"></i> יום <span id="cia-val-day">1</span>
                         </div>
-                        <div class="bg-slate-800 px-4 py-2 rounded-lg font-mono text-amber-400 border border-amber-500/30">
-                            <i class="fas fa-dollar-sign mr-2"></i> <span id="cia-val-money">5,000</span>
+                        <div class="bg-slate-100 px-3 py-1 rounded-lg font-mono text-amber-400 border border-amber-500/30 text-xs">
+                            <i class="fas fa-dollar-sign mr-1"></i> <span id="cia-val-money">5,000</span>
                         </div>
-                        <button id="cia-btn-start" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-md shadow-emerald-900/40">
-                            התחל משחק <i class="fas fa-play ml-2"></i>
+                        <button id="cia-btn-start" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-bold text-xs transition-colors shadow-md shadow-emerald-900/40">
+                            התחל משחק <i class="fas fa-play ml-1"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[600px]">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 h-[450px]">
                     
                     <!-- Left Panel: Status & Alerts -->
-                    <div class="lg:col-span-4 flex flex-col gap-6">
+                    <div class="lg:col-span-4 flex flex-col gap-2.5">
                         <!-- CIA Triad Status -->
-                        <div class="glass-panel rounded-xl p-5 flex-1 relative overflow-hidden">
+                        <div class="glass-panel rounded-xl p-3 flex-1 relative overflow-hidden">
                             <div class="absolute inset-0 hex-bg opacity-50 pointer-events-none"></div>
-                            <h4 class="font-bold text-white mb-4 border-b border-slate-700 pb-2 relative z-10"><i class="fas fa-heartbeat text-rose-400 ml-2"></i> בריאות המערכת</h4>
+                            <h4 class="font-bold text-slate-900 mb-2 border-b border-slate-200 pb-1 text-xs relative z-10"><i class="fas fa-heartbeat text-rose-400 ml-1"></i> בריאות המערכת</h4>
                             
-                            <div class="space-y-6 relative z-10">
+                            <div class="space-y-2 relative z-10">
                                 <!-- Confidentiality -->
                                 <div>
-                                    <div class="flex justify-between mb-1">
-                                        <span class="text-sm font-bold text-blue-300">סודיות (Confidentiality)</span>
-                                        <span class="text-xs text-blue-200" id="cia-pct-c">100%</span>
+                                    <div class="flex justify-between mb-0.5">
+                                        <span class="text-xs font-bold text-blue-300">סודיות (Confidentiality)</span>
+                                        <span class="text-[10px] text-blue-200" id="cia-pct-c">100%</span>
                                     </div>
-                                    <div class="h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-700">
                                         <div id="cia-bar-c" class="h-full bg-blue-500 progress-smooth w-full"></div>
                                     </div>
-                                    <p class="text-[10px] text-slate-400 mt-1">מניעת דליפת נתונים וגישה לא מורשית.</p>
+                                    <p class="text-[9px] text-slate-500 mt-0.5">מניעת דליפת נתונים וגישה לא מורשית.</p>
                                 </div>
                                 
                                 <!-- Integrity -->
                                 <div>
-                                    <div class="flex justify-between mb-1">
-                                        <span class="text-sm font-bold text-emerald-300">שלמות (Integrity)</span>
-                                        <span class="text-xs text-emerald-200" id="cia-pct-i">100%</span>
+                                    <div class="flex justify-between mb-0.5">
+                                        <span class="text-xs font-bold text-emerald-300">שלמות (Integrity)</span>
+                                        <span class="text-[10px] text-emerald-200" id="cia-pct-i">100%</span>
                                     </div>
-                                    <div class="h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-700">
                                         <div id="cia-bar-i" class="h-full bg-emerald-500 progress-smooth w-full"></div>
                                     </div>
-                                    <p class="text-[10px] text-slate-400 mt-1">מניעת שינוי או השחתת מידע בזדון.</p>
+                                    <p class="text-[9px] text-slate-500 mt-0.5">מניעת שינוי או השחתת מידע בזדון.</p>
                                 </div>
                                 
                                 <!-- Availability -->
                                 <div>
-                                    <div class="flex justify-between mb-1">
-                                        <span class="text-sm font-bold text-amber-300">זמינות (Availability)</span>
-                                        <span class="text-xs text-amber-200" id="cia-pct-a">100%</span>
+                                    <div class="flex justify-between mb-0.5">
+                                        <span class="text-xs font-bold text-amber-300">זמינות (Availability)</span>
+                                        <span class="text-[10px] text-amber-200" id="cia-pct-a">100%</span>
                                     </div>
-                                    <div class="h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-700">
                                         <div id="cia-bar-a" class="h-full bg-amber-500 progress-smooth w-full"></div>
                                     </div>
-                                    <p class="text-[10px] text-slate-400 mt-1">שמירה על השרת באוויר ותגובתי למשתמשים.</p>
+                                    <p class="text-[9px] text-slate-500 mt-0.5">שמירה על השרת באוויר ותגובתי.</p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Active Alerts -->
-                        <div class="glass-panel rounded-xl p-5 flex-1 flex flex-col">
-                            <h4 class="font-bold text-rose-400 mb-2 border-b border-slate-700 pb-2"><i class="fas fa-exclamation-triangle ml-2"></i> התראות פעילות</h4>
-                            <div id="cia-alerts-container" class="flex-1 overflow-y-auto space-y-2 pr-2 custom-scroll">
-                                <div class="text-center text-slate-500 text-sm mt-4 italic">אין איומים פעילים כרגע.</div>
+                        <div class="glass-panel rounded-xl p-3 flex-1 flex flex-col">
+                            <h4 class="font-bold text-rose-400 mb-1 border-b border-slate-200 pb-1 text-xs"><i class="fas fa-exclamation-triangle ml-1"></i> התראות פעילות</h4>
+                            <div id="cia-alerts-container" class="flex-1 overflow-y-auto space-y-1.5 pr-1 custom-scroll">
+                                <div class="text-center text-slate-500 text-xs mt-3 italic">אין איומים פעילים כרגע.</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Middle Panel: Upgrades Shop -->
-                    <div class="lg:col-span-5 glass-panel rounded-xl p-5 flex flex-col">
-                        <h4 class="font-bold text-white mb-4 border-b border-slate-700 pb-2"><i class="fas fa-store text-purple-400 ml-2"></i> שדרוגי אבטחה</h4>
-                        <p class="text-xs text-slate-400 mb-4">רכוש טכנולוגיות כדי לחזק את עקרונות ה-CIA. שים לב! שיפור קודקוד אחד עלול לפגוע בקודקוד אחר.</p>
+                    <div class="lg:col-span-5 glass-panel rounded-xl p-3 flex flex-col">
+                        <h4 class="font-bold text-slate-900 mb-1 border-b border-slate-200 pb-1 text-xs"><i class="fas fa-store text-purple-400 ml-1"></i> שדרוגי אבטחה</h4>
+                        <p class="text-[10px] text-slate-500 mb-2">רכוש טכנולוגיות כדי לחזק את עקרונות ה-CIA. שים לב! שיפור קודקוד אחד עלול לפגוע בקודקוד אחר.</p>
                         
-                        <div id="cia-shop-container" class="flex-1 overflow-y-auto pr-2 custom-scroll space-y-3">
+                        <div id="cia-shop-container" class="flex-1 overflow-y-auto pr-1 custom-scroll space-y-2">
                             <!-- Populated by JS -->
                         </div>
                     </div>
 
                     <!-- Right Panel: Console -->
-                    <div class="lg:col-span-3 bg-black rounded-xl border border-slate-700 p-4 flex flex-col font-mono text-xs relative">
+                    <div class="lg:col-span-3 bg-black rounded-xl border border-slate-700 p-3 flex flex-col font-mono text-xs relative">
                         <div class="absolute top-2 left-2 flex gap-1">
-                            <div class="w-3 h-3 rounded-full bg-rose-500"></div>
-                            <div class="w-3 h-3 rounded-full bg-amber-500"></div>
-                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
                         </div>
-                        <div class="text-slate-500 text-center mb-4 border-b border-slate-800 pb-2">Terminal /var/log/syslog</div>
+                        <div class="text-slate-500 text-center mb-2 border-b border-slate-800 pb-1 text-[10px]">Terminal /var/log/syslog</div>
                         
-                        <div id="cia-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-1">
+                        <div id="cia-console" class="flex-1 overflow-y-auto text-left direction-ltr space-y-0.5 text-[11px]">
                             <!-- Populated by JS -->
                         </div>
                     </div>
@@ -231,10 +231,10 @@
             const isLocked = upg.req && !state.purchasedUpgrades.includes(upg.req);
             const canAfford = state.money >= upg.cost;
             
-            const btnClass = isPurchased ? 'bg-slate-800 border-emerald-500/50 text-slate-400' :
-                             isLocked ? 'bg-slate-800/50 border-slate-700 text-slate-600 opacity-60' :
-                             canAfford ? 'bg-slate-800 border-slate-600 hover:bg-slate-700 hover:border-blue-400 cursor-pointer' :
-                             'bg-slate-800 border-rose-900/50 text-slate-500';
+            const btnClass = isPurchased ? 'bg-slate-100 border-emerald-500/50 text-slate-500' :
+                             isLocked ? 'bg-slate-100/50 border-slate-700 text-slate-600 opacity-60' :
+                             canAfford ? 'bg-slate-100 border-slate-600 hover:bg-slate-700 hover:border-blue-400 cursor-pointer' :
+                             'bg-slate-100 border-rose-900/50 text-slate-500';
 
             const effectHtml = `
                 <div class="flex gap-2 text-[10px] mt-2">
@@ -249,12 +249,12 @@
             btn.innerHTML = `
                 <div class="flex justify-between items-start">
                     <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded bg-slate-900 flex items-center justify-center ${isPurchased ? 'text-emerald-500' : 'text-slate-400'}">
+                        <div class="w-8 h-8 rounded bg-slate-900 flex items-center justify-center ${isPurchased ? 'text-emerald-500' : 'text-slate-500'}">
                             <i class="fas ${isLocked ? 'fa-lock' : upg.icon}"></i>
                         </div>
                         <div>
-                            <div class="font-bold text-sm ${isPurchased ? 'text-emerald-400' : isLocked ? 'text-slate-500' : 'text-slate-200'}">${upg.name}</div>
-                            <div class="text-[10px] text-slate-400 max-w-[200px] leading-tight mt-1">${upg.desc}</div>
+                            <div class="font-bold text-sm ${isPurchased ? 'text-emerald-400' : isLocked ? 'text-slate-500' : 'text-slate-700'}">${upg.name}</div>
+                            <div class="text-[10px] text-slate-500 max-w-[200px] leading-tight mt-1">${upg.desc}</div>
                             ${effectHtml}
                         </div>
                     </div>
@@ -509,7 +509,7 @@
         const d = new Date();
         const timeStr = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
         
-        let color = 'text-slate-300';
+        let color = 'text-slate-600';
         if (type === 'error') color = 'text-rose-500 font-bold';
         if (type === 'success') color = 'text-emerald-400';
         if (type === 'warn') color = 'text-amber-400';

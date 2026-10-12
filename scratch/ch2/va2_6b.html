@@ -1,0 +1,168 @@
+                        <!-- VISUAL AID 2.6b: DIGITAL SIGNATURES, X.509 CERTIFICATES & PKI CHAIN -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center justify-center text-xl font-bold">2.6ב</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-indigo-400 tracking-wider uppercase">עזר חזותי 2.6ב • אימות ואי-הכחשה</span>
+                                        <h4 class="text-2xl font-black text-white">חתימה דיגיטלית (Hash-and-Sign), תעודות X.509 ושרשרת אמון (PKI)</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-xs font-bold">
+                                    Non-Repudiation & Trust Anchors
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                חתימה דיגיטלית מעניקה <strong>אימות מקור, שלמות נתונים ואי-הכחשה (Non-Repudiation)</strong>. תעודות דיגיטליות לפי תקן X.509 ושרשרת הסמכה (PKI) פותרות את עקב האכילס של הצפנה א-סימטרית &mdash; זיוף מפתחות ציבוריים על ידי תוקף אדם באמצע (MitM):
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-sign" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-pki" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0369a1"/>
+                                        </linearGradient>
+                                        <filter id="f-auth" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: DIGITAL SIGNATURE (HASH-AND-SIGN) -->
+                                    <g transform="translate(30, 20)" filter="url(#f-auth)">
+                                        <rect width="420" height="395" rx="16" fill="#0f172a" stroke="#6366f1" stroke-width="2"/>
+                                        <rect width="420" height="34" rx="16" fill="url(#g-sign)"/>
+                                        <rect y="18" width="420" height="16" fill="url(#g-sign)"/>
+                                        <text x="210" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">✍️ תהליך החתימה והאימות (Hash-and-Sign)</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- Step 1: Signing -->
+                                            <rect width="384" height="145" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.2"/>
+                                            <text x="15" y="20" fill="#c7d2fe" font-size="10" font-weight="bold">1. תהליך יצירת החתימה (השולחת: Alice)</text>
+                                            
+                                            <g transform="translate(15, 30)">
+                                                <!-- Message to Hash -->
+                                                <rect width="105" height="26" rx="4" fill="#0f172a" stroke="#475569"/>
+                                                <text x="52" y="17" fill="#cbd5e1" font-size="8.5" text-anchor="middle">הודעה מקורית M</text>
+                                                
+                                                <text x="115" y="18" fill="#818cf8" font-size="10">➔</text>
+                                                
+                                                <!-- Hash Function -->
+                                                <rect x="130" width="80" height="26" rx="4" fill="#1e293b" stroke="#818cf8"/>
+                                                <text x="170" y="17" fill="#a5b4fc" font-size="8.5" font-weight="bold" text-anchor="middle">Hash H(M)</text>
+                                                
+                                                <text x="220" y="18" fill="#818cf8" font-size="10">➔</text>
+                                                
+                                                <!-- Private Key Encrypt -->
+                                                <rect x="235" width="110" height="26" rx="4" fill="#4338ca"/>
+                                                <text x="290" y="17" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle">הצפנה ב-PR_Alice</text>
+                                            </g>
+
+                                            <rect x="15" y="68" width="354" height="24" rx="4" fill="#312e81"/>
+                                            <text x="177" y="84" fill="#fef08a" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">Signature: S = E(PR_A, H(M))</text>
+
+                                            <text x="15" y="106" fill="#cbd5e1" font-size="8">השולחת משדרת בערוץ הפתוח את <strong>צמד הרכיבים: ההודעה M + החתימה S</strong>.</text>
+                                            <text x="15" y="120" fill="#a7f3d0" font-size="8">💡 חותמים על ה-Hash ולא על כל ההודעה כדי להבטיח מהירות שיא!</text>
+                                            <text x="15" y="134" fill="#67e8f9" font-size="8" font-weight="bold">אי-הכחשה: רק אליס מחזיקה ב-PR_A, ולכן אינה יכולה להתכחש להודעה!</text>
+
+                                            <!-- Step 2: Verification -->
+                                            <g transform="translate(0, 155)">
+                                                <rect width="384" height="150" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#a7f3d0" font-size="10" font-weight="bold">2. תהליך אימות החתימה (המקבל: Bob)</text>
+                                                
+                                                <g transform="translate(15, 30)">
+                                                    <rect width="160" height="34" rx="4" fill="#0f172a" stroke="#10b981"/>
+                                                    <text x="80" y="15" fill="#cbd5e1" font-size="8" text-anchor="middle">ענף 1: חישוב ישיר</text>
+                                                    <text x="80" y="27" fill="#6ee7b7" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">h₁ = H(M)</text>
+
+                                                    <rect x="180" width="174" height="34" rx="4" fill="#0f172a" stroke="#38bdf8"/>
+                                                    <text x="267" y="15" fill="#cbd5e1" font-size="8" text-anchor="middle">ענף 2: פענוח החתימה</text>
+                                                    <text x="267" y="27" fill="#38bdf8" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">h₂ = D(PU_A, S)</text>
+                                                </g>
+
+                                                <!-- Comparison -->
+                                                <rect x="15" y="74" width="354" height="32" rx="4" fill="#134e4a" stroke="#34d399"/>
+                                                <text x="177" y="94" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="middle">השוואה קריטית: האם h₁ == h₂?</text>
+
+                                                <text x="15" y="122" fill="#a7f3d0" font-size="8">✓ <strong>אם זהים:</strong> ההודעה אותנטית ב-100% ולא שונתה אפילו בביט בודד!</text>
+                                                <text x="15" y="136" fill="#fca5a5" font-size="8">❌ <strong>אם שונים:</strong> ההודעה זויפה, שובשה ברשת, או נחתמה ע"י מתחזה.</text>
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: X.509 CERTIFICATES, PKI CHAIN & CRL -->
+                                    <g transform="translate(470, 20)" filter="url(#f-auth)">
+                                        <rect width="420" height="395" rx="16" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+                                        <rect width="420" height="34" rx="16" fill="url(#g-pki)"/>
+                                        <rect y="18" width="420" height="16" fill="url(#g-pki)"/>
+                                        <text x="210" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">📜 תעודות X.509, שרשרת אמון ושלילה (CRL)</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- Why PKI is needed -->
+                                            <rect width="384" height="65" rx="8" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+                                            <text x="15" y="18" fill="#fde68a" font-size="9.5" font-weight="bold">הבעיה: כיצד בוב יודע ש-PU_A באמת שייך לאליס?</text>
+                                            <text x="15" y="34" fill="#cbd5e1" font-size="8">תוקף MitM (איב) יכול לפרסם מפתח משלו ולטעון: "אני אליס!".</text>
+                                            <text x="15" y="48" fill="#fef08a" font-size="8.5" font-weight="bold">הפתרון: גורם מאשר מהימן (CA) כובל זהות למפתח בתעודה!</text>
+
+                                            <!-- X.509 Structure -->
+                                            <g transform="translate(0, 75)">
+                                                <rect width="384" height="95" rx="8" fill="#1e293b" stroke="#0284c7" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#38bdf8" font-size="10" font-weight="bold">מבנה תעודה דיגיטלית לפי תקן X.509:</text>
+                                                
+                                                <g transform="translate(15, 28)" font-size="8" fill="#cbd5e1">
+                                                    <text y="14">• <strong>Subject Identity:</strong> שם בעל התעודה (דומיין / אדם / ארגון).</text>
+                                                    <text y="28">• <strong>Subject Public Key:</strong> המפתח הציבורי המאומת של בעל התעודה.</text>
+                                                    <text y="42">• <strong>Issuer (CA):</strong> שם הגורם המאשר החותם על התעודה.</text>
+                                                    <text y="56">• <strong>Validity:</strong> תאריכי תוקף (Not Before / Not After).</text>
+                                                </g>
+                                                <rect x="15" y="70" width="354" height="18" rx="4" fill="#0c4a6e"/>
+                                                <text x="177" y="83" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="middle">חתימת ה-CA: Sign_CA(Hash(Certificate_Data))</text>
+                                            </g>
+
+                                            <!-- Trust Chain & CRL -->
+                                            <g transform="translate(0, 180)">
+                                                <rect width="384" height="125" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#93c5fd" font-size="10" font-weight="bold">שרשרת אמון (Trust Chain) ושלילת תעודות (CRL):</text>
+
+                                                <!-- Hierarchy nodes -->
+                                                <g transform="translate(15, 30)">
+                                                    <rect width="100" height="26" rx="4" fill="#1e3a8a" stroke="#60a5fa"/>
+                                                    <text x="50" y="17" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">Root CA (עוגן)</text>
+
+                                                    <text x="110" y="18" fill="#60a5fa" font-size="10">➔</text>
+
+                                                    <rect x="125" width="115" height="26" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+                                                    <text x="182" y="17" fill="#93c5fd" font-size="8" text-anchor="middle">Intermediate CA</text>
+
+                                                    <text x="248" y="18" fill="#38bdf8" font-size="10">➔</text>
+
+                                                    <rect x="260" width="94" height="26" rx="4" fill="#064e3b" stroke="#34d399"/>
+                                                    <text x="307" y="17" fill="#a7f3d0" font-size="8" font-weight="bold" text-anchor="middle">משתמש קצה</text>
+                                                </g>
+
+                                                <!-- CRL Revocation Box -->
+                                                <g transform="translate(15, 68)">
+                                                    <rect width="354" height="48" rx="4" fill="#450a0a" stroke="#ef4444"/>
+                                                    <text x="10" y="16" fill="#fca5a5" font-size="8.5" font-weight="bold">🚫 רשימת שלילה (CRL - Certificate Revocation List):</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">אם מפתח פרטי נגנב או נחשף &mdash; ה-CA מוסיף את המספר הסידורי ל-CRL.</text>
+                                                    <text x="10" y="42" fill="#fecdd3" font-size="8">הדפדפן בודק את ה-CRL כדי למנוע התחזות עוד לפני שתוקף התעודה פג!</text>
+                                                </g>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-indigo-950/70 border border-indigo-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">💡</span>
+                                <div>
+                                    <strong class="text-indigo-300 block text-sm mb-1">תובנת מפתח פדגוגית לבחינה: מאיפה נובע האמון ב-Root CA?</strong>
+                                    <span class="text-slate-300">
+                                        תעודת Root CA היא <strong>חתומה בעצמה (Self-Signed)</strong>. אין גורם גבוה יותר שמאמת אותה. האמון נשען על כך שהתעודות של ה-Root CAs המובילים בעולם (כמו DigiCert או Let's Encrypt) <strong>מוטמעות מראש (Pre-installed)</strong> בתוך מערכת ההפעלה (Windows, Linux, macOS) או הדפדפן בתהליך ייצור קפדני ומוגן. הן מהוות את "עוגן האמון" (Trust Anchor) שממנו נגזר כל אימות האינטרנט.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>

@@ -1,0 +1,360 @@
+            <!-- TAB 3: 8.3 מערכות גילוי ומניעת חדירות (IDS/IPS) -->
+            <section id="tab-ids" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.3</span>
+                            <span>ניטור, גילוי ובלימה</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-2">מערכות גילוי ומניעת חדירות (IDS / IPS)</h2>
+                        <p class="text-slate-600 text-lg">ארבע דרישות הליבה, HIDS מול NIDS, חתימה מול אנומליה, פרדוקס שיעור הבסיס (משפט בייס) ומיקום חיישנים אלחוטיים.</p>
+                    </header>
+
+                    <!-- Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 border-2 border-emerald-400/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-300">
+                                מודל מנטלי ועיקרון מנחה: שומר המגדל ופרדוקס התראות השווא
+                            </h3>
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-3">
+                            <strong>העיקרון המנחה:</strong> חומת אש מסננת חבילות על פי חוקים יבשים של כתובות ופורטים, אך אינה יודעת האם התוכן הפנימי הוא פקודה לגיטימית או ניסיון חדירה ערמומי. מערכת גילוי חדירות (IDS) פועלת כמו "מצלמת אבטחה חכמה" המנתחת את תוכן והתנהגות התעבורה בזמן אמת.
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>האנלוגיה המוחשית: כלב שמירה הנובח על כל עלה נושר.</strong>
+                            אם כלב השמירה נובח על כל חתול או עלה שזז בחצר, בעלי הבית ילמדו מהר מאוד להתעלם מנביחותיו – וביום שבו יגיע פורץ אמיתי, איש לא יתעורר. זהו האתגר הקריטי ביותר ב-IDS: מאחר שתעבורה זדונית היא נדירה מאוד ביחס לתעבורה שגרתית (שיעור בסיס נמוך), דיוק חייב להיות קרוב ל-100% כדי למנוע הצפה של התראות שווא (False Positives).
+                        </p>
+                    </div>
+
+                    <!-- Section 1: 4 Core Requirements -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">1. ארבע הדרישות ההכרחיות ממערכת IDS</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            כדי שמערכת גילוי חדירות תהיה ישימה ואמינה בארגון, מוגדרות ארבע דרישות יסוד מחייבות:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-base mb-3">⏱️</div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">פעולה רציפה</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">פועלת באופן רציף 24/7 תוך התערבות אנושית מינימלית בלבד, ללא צורך בהשגחה מתמדת.</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-black text-base mb-3">🔄</div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">התאוששות מנפילות</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">עמידות לתקלות (Fault Tolerance) ויכולת התאוששות מהירה מקריסות מערכת ללא אובדן נתוני ניטור.</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-base mb-3">🛡️</div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">הגנה עצמית</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">מערכת ה-IDS חייבת להגן על עצמה מפני מתקפות המכוונות ישירות להשבתתה או לעקיפתה.</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center font-black text-base mb-3">⚡</div>
+                                <h4 class="font-bold text-slate-900 text-sm mb-1">מינימום משאבים</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">דרישת כמות משאבים מינימלית (מעבד, זיכרון ונפח תקשורת) כדי לא להעמיס על המערכות המנוטרות.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: HIDS vs NIDS -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-teal-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">2. סוגי מערכות: HIDS לעומת NIDS</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            קיימים שני סוגים עיקריים של מערכות גילוי חדירות, הנבדלים במיקום ההתקנה ובאופי הנתונים הנבדקים:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- HIDS -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs">
+                                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+                                    <h4 class="font-black text-slate-900 text-base">HIDS (Host-based IDS)</h4>
+                                    <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">רמת המארח</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    מותקן ישירות במחשב או בשרת ספציפי ומנטר את הפעילויות והאירועים הפנימיים המתבצעים בו.
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                    <li>מדידת ממוצע ושונות של התנהגות משתמשים (שעות התחברות, כמות פקודות שמריץ המשתמש).</li>
+                                    <li>קביעת מדדים להתנהגות חריגה (כגון מספר גבוה של ניסיונות חיבור כושלים בדקה).</li>
+                                    <li>ניטור קריאות מערכת (Syscalls) ושינויים בקובצי מערכת רגישים.</li>
+                                </ul>
+                            </div>
+
+                            <!-- NIDS -->
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs">
+                                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+                                    <h4 class="font-black text-slate-900 text-base">NIDS (Network-based IDS)</h4>
+                                    <span class="text-xs bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded">רמת הרשת</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    בוחן את הפקטות ברשת בעת מעברן בתווך, במטרה לאתר פעילות חשודה עוד בטרם הגיעה ליעדה.
+                                </p>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                    <li>זיהוי פקטות ממקורות זדוניים מוכרים או רשתות בוטנט.</li>
+                                    <li>בדיקת פקטות "משובשות" המנסות לנצל פגיעות ידועה בשרת (כגון גלישת חוצץ).</li>
+                                    <li>איתור תעבורה חריגה בהיקפה (כגון הצפות DoS וסריקות פורטים).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-4 text-teal-950 text-xs leading-relaxed">
+                            <strong>🤝 סינרגיה מושלמת בין NIDS ל-HIDS:</strong> ניתן לחשוב על השילוב ביניהם כהגנה בשני מעגלים: <strong>NIDS</strong> מנסה לאתר את החדירה ברשת בטרם עוד הגיעה למחשב, בעוד ש-<strong>HIDS</strong> מנסה לאתר חדירה שכבר הצליחה לחדור למחשב ולהתבסס בו.
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Signature vs Anomaly & Evasion & CONTEXTUAL LAUNCHER -->
+                    <div class="mb-10 relative bg-gradient-to-br from-slate-50 via-indigo-50/25 to-emerald-50/20 border-2 border-indigo-200 rounded-3xl p-6 md:p-8 shadow-xs">
+                        <!-- Contextual Launch Button (Computational Models / Chapter 7 Paradigm) -->
+                        <button onclick="openSingleSim('sim-wrapper-ids', 'מעבדה 8.3: מערכות גילוי ומניעת חדירות (IDS / IPS) - חתימות מול אנומליה')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: גילוי חדירות וחסימת תקיפות בזמן אמת">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="max-w-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">מעבדה מקושרת</span>
+                                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-slate-900 mb-3">3. גישות לגילוי: חתימה (Signature) מול אנומליה (Anomaly) והתחמקות</h3>
+                            <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                                קיימות שתי אסכולות מובילות לזיהוי מתקפות ברשת:
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                    <span>🔍</span>
+                                    גישה מבוססת חתימה (Signature-based)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    חיפוש אוסף פעולות או דפוסי בתים האופייניים להתקפה ספציפית מוכרת (כמו "טביעת אצבע").<br>
+                                    <strong>יתרון:</strong> דיוק גבוה ביותר עבור תקיפות ידועות וכמות אפסית של התראות שווא.<br>
+                                    <strong>חיסרון:</strong> חוסר יכולת מוחלט לזהות התקפות חדשות (Zero-Day) או התקפות שעברו שינוי קל.
+                                </p>
+                                <div class="p-2.5 bg-slate-100 rounded-xl text-slate-700 text-xs border border-slate-200">
+                                    <strong>דוגמה קנונית:</strong> מערכת <strong>Snort</strong> הפופולרית והחינמית, המיישמת התאמת דפוסים יעילה מול מאגר חוקים סטטיים וחתימות תקיפה מוכרות.
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs">
+                                <h4 class="font-black text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                    <span>📊</span>
+                                    גישה מבוססת אנומליה (Anomaly-based)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                                    איסוף סטטיסטיקות על התנהגות שגרתית לאורך זמן, וחיפוש חריגות ממדדים ידועים (ממוצע, סטיית תקן).<br>
+                                    <strong>יתרון:</strong> מסוגלת לזהות התקפות חדשות לחלוטין שאינן מופיעות באף מאגר חתימות.<br>
+                                    <strong>חיסרון:</strong> שיעור גבוה של התראות שווא (False Positives) עקב התנהגות לגיטימית אך בלתי שגרתית.
+                                </p>
+                                <div class="p-2.5 bg-indigo-50 rounded-xl text-indigo-900 text-xs border border-indigo-200">
+                                    <strong>אתגר מרכזי:</strong> כיוונון עדין של סף החריגה (Threshold) כדי לאזן בין זיהוי לבין מניעת עומס התראות.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evasion Technique -->
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 text-xs text-amber-950 leading-relaxed">
+                            <h4 class="font-black text-amber-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🥷</span>
+                                שיטת ההתחמקות ממערכת מבוססת אנומליה (Statistical Evasion)
+                            </h4>
+                            <p class="mb-2">
+                                מאחר שהמערכת מגדירה "התנהגות רגילה" על בסיס איסוף סטטיסטיקות, תוקף מתוחכם שכבר חדר למערכת יכול <strong>לשנות לאט ובהדרגה את המדדים</strong>. הוא עושה זאת על ידי ביצוע פעולות שאינן חורגות מסף ההתראה, אך מזיזות במקצת את הממוצע לכיוון הרצוי לו.
+                            </p>
+                            <p>
+                                <strong>דוגמה מספרית:</strong> נניח שממוצע הרצת קבצים של משתמש הוא $100$ קבצים ביום עם סטיית תקן של $10$. תוקף שיבצע ביום הראשון $110$ הרצות לא יקפיץ התראה (נמצא בתוך סטיית התקן). לאחר מספר ימים, מדדי המערכת יתעדכנו והממוצע החדש יעלה ל-$105$. כעת יוכל התוקף לבצע $115$ הרצות ביום, וכך הלאה בהדרגה עד שיוכל להריץ מאות קבצים מבלי לעורר חשד.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Base-Rate Fallacy and Bayes (Taxi Problem 8.8) -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-rose-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">4. פרדוקס כשל שיעור הבסיס ומשפט בייס (בעיית המונית 8.8)</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            כדי להבין מדוע דיוק ה-IDS כה קריטי ליעילותו, נפתור את <strong>בעיית המונית הקלאסית (בעיה 8.8)</strong> המיישמת את נוסחת בייס:
+                        </p>
+
+                        <!-- Taxi Problem Box -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs mb-6 text-xs leading-relaxed">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>🚕</span>
+                                ניתוח מתמטי: בעיית המונית וה-IDS
+                            </h4>
+                            <p class="text-slate-700 mb-3">
+                                <strong>נתוני הבעיה:</strong> בעיר מסוימת $75\%$ מהמוניות הן ירוקות ו-$25\%$ מהמוניות הן כחולות. עד ראייה (המתפקד כמו חיישן IDS) טוען שראה מונית כחולה מעורבת בתאונה. נתון כי רמת המהימנות של העד היא $80\%$ (כלומר כאשר המונית כחולה הוא מזהה אותה ככזו ב-$80\%$ מהמקרים, וכאשר היא ירוקה הוא יטעה ויגיד שהיא כחולה ב-$20\%$ מהמקרים). מהו הסיכוי שהמונית אכן הייתה כחולה?
+                            </p>
+                            <p class="text-slate-700 mb-3">
+                                נגדיר $W$ את האירוע שבו העד זיהה את המונית ככחולה. על פי נוסחת בייס ונוסחת ההסתברות השלמה:
+                            </p>
+                            <div class="p-4 bg-slate-950 rounded-xl text-emerald-400 font-mono text-center overflow-x-auto my-3 text-xs md:text-sm" dir="ltr">
+P(Blue | W) = [P(W | Blue) * P(Blue)] / [P(W | Blue) * P(Blue) + P(W | Green) * P(Green)]
+= [0.8 * 0.25] / [0.8 * 0.25 + 0.2 * 0.75]
+= 0.20 / [0.20 + 0.15] = 0.20 / 0.35 = 0.57 (57%)
+                            </div>
+                            <p class="text-slate-700 mb-3">
+                                <strong>התוצאה המפתיעה:</strong> למרות שהעד צודק ב-$80\%$ מהמקרים, הסיכוי שהמונית אכן כחולה הוא <strong>57% בלבד</strong>!
+                            </p>
+                            <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-950">
+                                <strong>מה קורה כאשר התקיפות נדירות עוד יותר?</strong><br>
+                                אם נשנה את הנתונים כך ש-$85\%$ מהמוניות הן ירוקות ורק $15\%$ כחולות, נציב ונקבל:
+                                $$\frac{0.8 \times 0.15}{0.8 \times 0.15 + 0.2 \times 0.85} = \frac{0.12}{0.12 + 0.17} = \frac{0.12}{0.29} \approx 41\%$$
+                                כלומר, עד שצודק ב-$80\%$ יטעה יותר פעמים מאשר יצדק!
+                            </div>
+                            <p class="mt-3 text-slate-900 font-bold mb-4">
+                                🎯 הלקח ההנדסי הבלתי מתפשר: ברשת מחשבים אמיתית, פקטות זדוניות מהוות פחות מ-$0.01\%$ מסך התעבורה. אם מידת הדיוק של ה-IDS אינה קרובה ל-100% באופן כמעט מוחלט, המערכת תייצר הרים של אזעקות שווא (False Positives) שישתקו את אנשי האבטחה ויגרמו להם להשבית את המערכת.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Wireless NIDS Sensor Placement -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-cyan-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">5. עקרונות הצבת חיישני Wireless NIDS</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            בעיית בחירת המיקומים לחיישני NIDS ברשת אלחוטית (WLAN) שונה מהותית מרשת חוטית מסורתית:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed mb-6">
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">📡 ניטור כל תחום התדרים (RF Spectrum)</strong>
+                                יש להציב חיישנים שינטרו את כל תחום תדרי הרדיו של הארגון, כולל אזורים שבהם כלל לא אמורה להיות פעילות אלחוטית (כדי לאתר נקודות גישה פיראטיות - Rogue APs).
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">🏢 הצבה במקומות פתוחים ואבטחה פיזית</strong>
+                                החיישנים מוצבים לרוב במקומות פתוחים (תקרות מסדרון, חדרי ישיבות) לכיסוי מיטבי, ויש לדאוג לאבטחתם הפיזית (כגון מצלמות) כדי למנוע חבלה בחיישן עצמו.
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">🔄 חפיפת כיסוי של 20% לפחות</strong>
+                                החיישנים חייבים להיות מוצבים כך שתהיה חפיפה של <strong>20% לפחות</strong> ביכולת הכיסוי ביניהם, כדי להבטיח רציפות גילוי ולמנוע שטחים מתים.
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">🚶 שילוב חיישנים קבועים וניידים</strong>
+                                שיקולי עלות-תועלת: הצבת חיישנים קבועים באזורים קריטיים, וביצוע בדיקות סקר תקופתיות באזורים משתנים באמצעות חיישנים ניידים (Mobile Monitors).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 6: NIPS 5 Methods Table (Problem 3) -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-emerald-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">6. מערכות מניעת חדירות (NIPS): חמש השיטות (טבלת בעיה 3)</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                            מערכת NIPS אינה רק מדווחת, אלא מבצעת פעולות מנע אקטיביות (חסימת פקטות בזמן אמת). להלן חמש השיטות ויתרונותיהן וחסרונותיהן:
+                        </p>
+
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200/90 shadow-xs mb-8">
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-100 text-slate-800 font-black border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3.5 w-1/4">שיטת פעולה ב-NIPS</th>
+                                        <th class="p-3.5 w-3/8 text-emerald-950 font-black">יתרונות (Pros)</th>
+                                        <th class="p-3.5 w-3/8 text-rose-950 font-black">חסרונות (Cons)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">התאמת תבניות (Pattern matching)</td>
+                                        <td class="p-3.5">מזהה התקפות ידועות; מספקת מידע מדויק לניתוח ותגובה.</td>
+                                        <td class="p-3.5">עלולה ליצור אזעקות שווא; דורשת עדכוני חתימות תדירים; קלה לעקיפה ע"י שינוי קוד.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">התאמה מודעת-מצב (Stateful matching)</td>
+                                        <td class="p-3.5">מזהה תקיפות ידועות; מזהה חתימות המתפרסות על פני מספר פקטות שונות ברצף.</td>
+                                        <td class="p-3.5">אזעקות שווא; דורשת עדכוני טבלאות תדירים; התקפות יכולות להשתנות כדי לחמוק מגילוי.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">אנומליה בפרוטוקול (Protocol anomaly)</td>
+                                        <td class="p-3.5">יכולה לזהות התקפות ללא חתימה; מפחיתה אזעקות שווא בפרוטוקולים מוגדרים היטב.</td>
+                                        <td class="p-3.5">עלולה להוביל לאזעקות שווא והחמצות בפרוטוקולים מורכבים; פיתוח מודולים לוקח זמן רב.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">אנומליה בתעבורה (Traffic anomaly)</td>
+                                        <td class="p-3.5">מזהה התקפות לא מוכרות והצפות DoS; מגלה חריגות נפח.</td>
+                                        <td class="p-3.5">קשה מאוד לכוונון מדויק; דורשת הבנה מושלמת של סביבת התעבורה השגרתית.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 font-bold text-slate-900 bg-slate-50/50">אנומליה סטטיסטית (Statistical anomaly)</td>
+                                        <td class="p-3.5">יכולה לזהות תקיפות לא מוכרות והצפות DoS על בסיס מודלים הסתברותיים.</td>
+                                        <td class="p-3.5">קשה לתזמון וכיול מדויקים; מחייבת פרופיל תעבורה שגרתית מוגדר ונטול סטיות.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section 7: Honeypots (מלכודות דבש) - Curriculum Essential -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-amber-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">7. מלכודות דבש (Honeypots): מערכות פיתיון ואיסוף מודיעין</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            <strong>מלכודות דבש (Honeypots)</strong> הן מערכות מחשב מכוונות המשמשות כפיתיון לתוקפים. מטרתן המרכזית היא להסיט את התוקפים מהמטרות ה"אמיתיות" והקריטיות של הארגון, ובמקביל לאסוף מידע עשיר על התנהגותם, הטקטיקות שלהם וכלי הפריצה שבהם הם משתמשים.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-2xl border-2 border-amber-200 p-5 shadow-xs">
+                                <h4 class="font-black text-amber-950 text-base mb-2 flex items-center gap-2">
+                                    <span>🍯</span>
+                                    תפקיד הפיתיון וההסטה
+                                </h4>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    המלכודת מציגה שירותים הנראים פגיעים ומזמינים (למשל שרת Web או מסד נתונים לכאורה בעל חולשות ידועות). התוקף מקדיש זמן, אנרגיה ומשאבים לתקיפת המלכודת, ובכך נשמרים השרתים האמיתיים של הארגון בטוחים.
+                                </p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs">
+                                <h4 class="font-black text-emerald-950 text-base mb-2 flex items-center gap-2">
+                                    <span>🎯</span>
+                                    עקרון הזהב: אפס אזעקות שווא (Zero False Positives)
+                                </h4>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    בניגוד לשרת אמיתי, למלכודת דבש <strong>אין שום שימוש לגיטימי</strong> ואף משתמש ארגוני אינו אמור לפנות אליה לעולם. לכן: <strong>כל פנייה למלכודת דבש היא בהכרח פעילות זדונית או סריקה עוינת!</strong> כל התראה הנוצרת ממנה היא חד-משמעית ומהימנה.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Takeaway Box -->
+                    <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-5 rounded-l-2xl mb-8">
+                        <h4 class="font-black text-emerald-950 text-base mb-1">🎯 סיכום היחידה ומעבר לחומות אש</h4>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            הבנו את ארבע דרישות היסוד מ-IDS, את השילוב בין HIDS ל-NIDS, את בעיית המונית ומלכודות הדבש. ביחידה הבאה נבחן את קו ההגנה הסטטי והדינמי של הרשת – חומות אש (Firewalls) וטבלאות חוקי הסינון הקנוניות.
+                        </p>
+                    </div>
+
+                    <!-- Navigation Footer (Matching Chapter 7 Standard) -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+                        <button onclick="showTab('tab-dos')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+                            <span class="font-mono">→</span>
+                            <span>לסעיף הקודם: 8.2 מתקפות מניעת שירות (DoS)</span>
+                        </button>
+                        <button onclick="showTab('tab-firewall')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+                            <span>לסעיף הבא: 8.4 חומות אש ומדיניות סינון</span>
+                            <span class="font-mono">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

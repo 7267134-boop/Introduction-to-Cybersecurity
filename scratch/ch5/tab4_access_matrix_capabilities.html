@@ -1,0 +1,472 @@
+            <!-- ========================================================================= -->
+            <!-- TAB 4: 5.4 מודל מטריצת הגישה ו-Capabilities                               -->
+            <!-- ========================================================================= -->
+            <section id="tab-matrix-caps" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 lg:p-10 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    
+                    <!-- Header -->
+                    <header class="mb-8 border-b border-slate-200 pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-600 mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 py-1 px-3 rounded-full">פרק 5 • סעיף 5.4</span>
+                            <span>מודלים תיאורטיים ומבני נתונים</span>
+                        </div>
+                        <h2 class="text-3xl lg:text-4xl font-black text-slate-800 tracking-tight mb-2">מודל מטריצת הגישה ורשימות יכולת (Access Matrix & Capabilities)</h2>
+                        <p class="text-slate-600 text-base lg:text-lg">תחומי הגנה (Protection Domains), עמודות (ACL) מול שורות (C-Lists), כרטיסי יכולת, מניעת זיוף, בעיית ה-TOCTTOU, ושלילת זכויות.</p>
+                    </header>
+
+                    <!-- GUIDING PRINCIPLE & MENTAL MODEL BANNER -->
+                    <div class="concept-box relative bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-50 border-2 border-emerald-300 rounded-3xl p-7 shadow-sm mb-10 overflow-hidden">
+                        <button onclick="openSingleSim('sim-wrapper-5-4', 'מעבדת מטריצת הגישה, Capabilities ושלילת זכויות')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדת סימולציה אינטראקטיבית">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-950">מודל מנטלי ועיקרון מנחה: רשימת שמות על הדלת (ACL) מול כרטיס ביד (Capability)</h3>
+                        </div>
+
+                        <p class="text-slate-800 text-sm lg:text-base leading-relaxed mb-4">
+                            <strong>חוק הברזל:</strong> מטריצת הגישה הפורמלית ענקית ודלילה מכדי להישמר כולה בזיכרון. פיצולה לאורך העמודות מייצר <strong>רשימות בקרת גישה (ACL)</strong> התלויות על העצם; פיצולה לרוחב השורות מייצר <strong>רשימות יכולת (Capability Lists / C-Lists)</strong> הנמסרות לידי התהליך. בעוד שב-ACL קל לבטל הרשאה לעצם אך קיימת סכנת <strong>TOCTTOU</strong>, ב-Capabilities הבדיקה מיידית וחלקה אך שלילת זכויות (Revocation) היא אתגר הנדסי מורכב הנפתר באמצעות הצבעה עקיפה (Indirection).
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-medium">
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">🏛️ תחום הגנה (Domain)</span>
+                                הצירוף של נושא עם כלל הרשאותיו ברגע נתון. מעבר בין תחומים מתרחש ב-SVC.
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">⏱️ מלכודת TOCTTOU</span>
+                                פער זמנים בין בדיקת ההרשאה לפתיחה לבין השימוש בקובץ בפועל.
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-xl border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1">🔗 שלילה באינדירקציה</span>
+                                מחיקת מצביע מתווך בטבלת סגמנטים (SWARD) מבטלת הרשאות מכל המחזיקים.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 1: THE ACCESS MATRIX MODEL & PROTECTION DOMAINS -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">1</span>
+                            <h3 class="text-2xl font-black text-slate-800">מודל מטריצת הגישה ותחומי הגנה (Protection Domains)</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            המודל הפורמלי של בקרת גישה מגדיר מטריצה דו-ממדית שבה כל שורה מייצגת נושא (Subject - תהליך או משתמש), וכל עמודה מייצגת עצם (Object - קובץ, מדפסת, זיכרון).
+                        </p>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 mb-6">
+                            <h4 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🌐</span> מושג "תחום ההגנה" (Protection Domain) ומעבר תחומים (Domain Switch):
+                            </h4>
+                            <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                                <strong>תחום הגנה</strong> הוא הצירוף המדויק של הנושא יחד עם כלל הרשאותיו ברגע נתון. תהליך אינו קשור לתחום יחיד לנצח; במהלך ריצתו הוא עשוי לעבור בין תחומי הגנה שונים (<strong>Domain Switch</strong>).
+                            </p>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                לדוגמה: כאשר תהליך משתמש מבצע קריאת מערכת מבוקרת (SVC), הוא עובר מתחום הגנה מוגבל (User-mode) לתחום הגנה מיוחס (Supervisor-mode). במערכות מבוססות סגמנטים, מעבר תחום מאפשר הרחבת זכויות מבוקרת רק לנקודות כניסה מוגנות (Protected Entry Points).
+                            </p>
+                        </div>
+
+                        </div>
+
+                        <!-- VISUAL AID 4.1: ACCESS MATRIX 2D SLICING (ACL VS CAPABILITIES) -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-indigo-950/10 via-cyan-900/5 to-emerald-900/10 border-2 border-indigo-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-indigo-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">📊</span>
+                                    <h4 class="text-base lg:text-lg font-black text-slate-900">תרשים חזותי: פיצול מטריצת למפסון (Lampson Matrix) – עמודות (ACL) מול שורות (C-Lists)</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full font-bold border border-indigo-300">אביזר גרפי 5.4א</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                המחשה גיאומטרית של שתי פרדיגמות היישום: חיתוך אנכי לפי עצמים מייצר רשימת בקרת גישה (ACL), בעוד חיתוך אופקי לפי נושאים מייצר רשימת יכולות (Capability List).
+                            </p>
+
+                            <div class="bg-white rounded-2xl p-5 border border-indigo-200 shadow-sm">
+                                <div class="flex justify-center my-2">
+                                    <svg viewBox="0 0 520 230" class="w-full h-auto max-w-[500px]" style="font-family: system-ui, sans-serif;">
+                                        <!-- Matrix Outer Box -->
+                                        <rect x="80" y="30" width="420" height="150" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+
+                                        <!-- Header Objects (Cols) -->
+                                        <text x="145" y="22" text-anchor="middle" fill="#0284C7" font-size="9" font-weight="bold">קובץ 1 (FileA)</text>
+                                        <text x="245" y="22" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">קובץ 2 (FileB)</text>
+                                        <text x="345" y="22" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">מדפסת (Printer)</text>
+                                        <text x="445" y="22" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">זיכרון (RAM)</text>
+
+                                        <!-- Header Subjects (Rows) -->
+                                        <text x="70" y="65" text-anchor="end" fill="#059669" font-size="9" font-weight="bold">תהליך 1 (Alice)</text>
+                                        <text x="70" y="115" text-anchor="end" fill="#475569" font-size="9" font-weight="bold">תהליך 2 (Bob)</text>
+                                        <text x="70" y="165" text-anchor="end" fill="#475569" font-size="9" font-weight="bold">תהליך 3 (Charlie)</text>
+
+                                        <!-- Grid lines -->
+                                        <line x1="80" y1="80" x2="500" y2="80" stroke="#E2E8F0"/>
+                                        <line x1="80" y1="130" x2="500" y2="130" stroke="#E2E8F0"/>
+                                        <line x1="190" y1="30" x2="190" y2="180" stroke="#E2E8F0"/>
+                                        <line x1="290" y1="30" x2="290" y2="180" stroke="#E2E8F0"/>
+                                        <line x1="390" y1="30" x2="390" y2="180" stroke="#E2E8F0"/>
+
+                                        <!-- Column Slice: ACL (FileA) - Highlighted in Blue/Cyan -->
+                                        <rect x="95" y="32" width="90" height="146" rx="4" fill="#E0F2FE" fill-opacity="0.6" stroke="#0284C7" stroke-width="2" stroke-dasharray="4"/>
+                                        <text x="140" y="63" text-anchor="middle" fill="#0369A1" font-size="8" font-weight="bold">{ Read, Write }</text>
+                                        <text x="140" y="113" text-anchor="middle" fill="#0369A1" font-size="8" font-weight="bold">{ Read }</text>
+                                        <text x="140" y="163" text-anchor="middle" fill="#94A3B8" font-size="8">Ø</text>
+
+                                        <!-- Row Slice: Capability List (Alice) - Highlighted in Emerald -->
+                                        <rect x="82" y="35" width="416" height="42" rx="4" fill="#D1FAE5" fill-opacity="0.6" stroke="#059669" stroke-width="2"/>
+                                        
+                                        <!-- Other cells content -->
+                                        <text x="240" y="63" text-anchor="middle" fill="#047857" font-size="8" font-weight="bold">{ Read }</text>
+                                        <text x="340" y="63" text-anchor="middle" fill="#047857" font-size="8" font-weight="bold">{ Print }</text>
+                                        <text x="440" y="63" text-anchor="middle" fill="#94A3B8" font-size="8">Ø</text>
+
+                                        <text x="240" y="113" text-anchor="middle" fill="#475569" font-size="8">{ Read, Write }</text>
+                                        <text x="340" y="113" text-anchor="middle" fill="#94A3B8" font-size="8">Ø</text>
+                                        <text x="440" y="113" text-anchor="middle" fill="#94A3B8" font-size="8">Ø</text>
+
+                                        <text x="240" y="163" text-anchor="middle" fill="#94A3B8" font-size="8">Ø</text>
+                                        <text x="340" y="163" text-anchor="middle" fill="#475569" font-size="8">{ Print }</text>
+                                        <text x="440" y="163" text-anchor="middle" fill="#475569" font-size="8">{ Execute }</text>
+
+                                        <!-- Annotations -->
+                                        <!-- ACL Badge & Arrow -->
+                                        <path d="M 140 180 L 140 205" stroke="#0284C7" stroke-width="2"/>
+                                        <rect x="80" y="205" width="120" height="20" rx="4" fill="#0284C7"/>
+                                        <text x="140" y="218" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="bold">עמודה: ACL של FileA</text>
+
+                                        <!-- C-List Badge & Arrow -->
+                                        <path d="M 500 56 L 515 56 L 515 100" stroke="#059669" stroke-width="2"/>
+                                        <rect x="420" y="195" width="95" height="25" rx="4" fill="#059669"/>
+                                        <text x="467" y="208" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="bold">שורה: C-List של</text>
+                                        <text x="467" y="217" text-anchor="middle" fill="#D1FAE5" font-size="6.5">תהליך Alice</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 2: ACL & THE TOCTTOU PROBLEM -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">2</span>
+                            <h3 class="text-2xl font-black text-slate-800">גישת העמודות: רשימות בקרת גישה (ACL) ובעיית ה-TOCTTOU</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            בגישת ה-ACL, המטריצה נחתכת לעמודותיה: ליד כל עצם (קובץ) מוצמדת רשימה מפורטת של כל הנושאים המורשים לגשת אליו וסוג הגישה המותר להם.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="font-bold text-emerald-900 block mb-1 text-sm">✅ יתרונות ה-ACL:</span>
+                                <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                                    <li>• <strong>ניהול עצם פשוט:</strong> קל מאוד לבדוק, להוסיף או לשלול הרשאות לקובץ נתון על ידי עריכת ה-ACL שלו בלבד.</li>
+                                    <li>• <strong>חיסכון בזיכרון:</strong> אם לעצם אין פניות כרגע, אין צורך לטעון את ה-ACL שלו לזיכרון ה-RAM הפעיל.</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+                                <span class="font-bold text-rose-900 block mb-1 text-sm">❌ חסרונות ה-ACL:</span>
+                                <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                                    <li>• <strong>ביטול משתמש יקר ומורכב:</strong> שלילת כלל ההרשאות של עובד שעזב את הארגון דורשת סריקה יקרה של כלל ה-ACLs במערכת הקבצים כולה!</li>
+                                    <li>• <strong>רשימות ארוכות:</strong> במערכות מרובות משתמשים נדרשים קיצורים כגון Wild-cards או שיוך לפי תפקידים (Roles).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- THE TOCTTOU FLAW DETAILED -->
+                        <div class="p-6 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 mb-4">
+                            <h4 class="text-base font-bold text-rose-900 mb-2 flex items-center gap-2">
+                                <span>⚠️</span> כשל האבטחה הקלאסי: בעיית ה-TOCTTOU (Time Of Check To Time Of Use)
+                            </h4>
+                            <p class="text-xs lg:text-sm leading-relaxed mb-3">
+                                במערכות מבוססות ACL, בדיקת ההרשאה מתבצעת לרוב <strong>פעם אחת בלבד בעת פתיחת הקובץ (`Open`)</strong>, ולא בכל קריאה או כתיבה עוקבת, כדי למנוע ירידה חדה בביצועים. הדבר יוצר חולשת תזמון קריטית (Race Condition):
+                            </p>
+                            <div class="bg-white p-4 rounded-xl border border-rose-200 text-xs text-slate-700 leading-relaxed space-y-2">
+                                <p><strong>1. שלב הבדיקה (Check):</strong> תוכנית מיוחסת בודקת האם למשתמש יש הרשאה לכתוב לקובץ זמני תמים <code class="font-mono bg-slate-100 px-1 rounded">/tmp/user_data</code>. ה-ACL מאשר את הפעולה.</p>
+                                <p><strong>2. חלון הפגיעות (The Gap):</strong> בפרק הזמן שבין הבדיקה לבין הכתיבה בפועל, תוקף מוחק את הקובץ התמים ויוצר במקומו <strong>קישור סימבולי (Symlink) לקובץ הסיסמאות המוגן</strong> <code class="font-mono bg-slate-100 px-1 rounded">/etc/passwd</code>!</p>
+                                <p><strong>3. שלב השימוש (Use):</strong> התוכנית המיוחסת ניגשת לכתוב לנתב הקובץ שכבר אושר, ודורסת את קובץ הסיסמאות הרגיש של המערכת! הבדיקה הייתה חוקית, אך השימוש הפך לזדוני עקב שינוי מצב העצם במרווח הזמן.</p>
+                        </div>
+
+                        <!-- VISUAL AID 4.2: TOCTTOU RACE CONDITION DUAL TIMELINE -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-rose-950/10 via-amber-900/5 to-slate-900/10 border-2 border-rose-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-rose-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">⏱️</span>
+                                    <h4 class="text-base lg:text-lg font-black text-slate-900">תרשים זרימה: ציר הזמן של כשל TOCTTOU (מרווח הפגיעות שבין הבדיקה לשימוש)</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-rose-100 text-rose-800 rounded-full font-bold border border-rose-300">אביזר גרפי 5.4ב</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                המחשה של מירוץ תהליכים (Race Condition) ב-ACL: כיצד פער הזמן בין בדיקת ההרשאה לפתיחת הקובץ מאפשר לתוקף להחליף את העצם בקישור סימבולי זדוני ולדרוס קובץ מערכת.
+                            </p>
+
+                            <div class="bg-white rounded-2xl p-5 border border-rose-200 shadow-sm mb-4">
+                                <div class="flex justify-center my-2">
+                                    <svg viewBox="0 0 540 200" class="w-full h-auto max-w-[520px]" style="font-family: system-ui, sans-serif;">
+                                        <!-- Time Axis -->
+                                        <line x1="30" y1="100" x2="510" y2="100" stroke="#CBD5E1" stroke-width="2"/>
+                                        <polygon points="515,100 505,95 505,105" fill="#94A3B8"/>
+                                        <text x="500" y="115" text-anchor="middle" fill="#64748B" font-size="8" font-weight="bold">ציר הזמן (t)</text>
+
+                                        <!-- Track 1: Privileged Process (Top) -->
+                                        <text x="35" y="30" fill="#1E40AF" font-size="8.5" font-weight="bold">תהליך מיוחס (Root)</text>
+                                        
+                                        <!-- Step 1: Check -->
+                                        <rect x="50" y="40" width="120" height="40" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+                                        <text x="110" y="56" text-anchor="middle" fill="#1E3A8A" font-size="8" font-weight="bold">t₀: בדיקה (Check)</text>
+                                        <text x="110" y="69" text-anchor="middle" fill="#2563EB" font-size="7" font-family="monospace">access("/tmp/log", W_OK)</text>
+                                        <line x1="110" y1="80" x2="110" y2="100" stroke="#2563EB" stroke-dasharray="2"/>
+
+                                        <!-- The Race Gap Area -->
+                                        <rect x="180" y="35" width="160" height="130" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4"/>
+                                        <text x="260" y="50" text-anchor="middle" fill="#DC2626" font-size="8" font-weight="bold">⚡ חלון המירוץ (The Vulnerability Gap)</text>
+
+                                        <!-- Track 2: Attacker Exploit (Bottom, inside Gap) -->
+                                        <rect x="195" y="115" width="130" height="42" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                                        <text x="260" y="130" text-anchor="middle" fill="#991B1B" font-size="8" font-weight="bold">t₁: החלפת עצם זדונית!</text>
+                                        <text x="260" y="142" text-anchor="middle" fill="#B91C1C" font-size="6.5" font-family="monospace">rm /tmp/log</text>
+                                        <text x="260" y="152" text-anchor="middle" fill="#B91C1C" font-size="6.5" font-family="monospace">ln -s /etc/passwd /tmp/log</text>
+                                        <line x1="260" y1="100" x2="260" y2="115" stroke="#DC2626"/>
+
+                                        <!-- Step 3: Use (Top) -->
+                                        <rect x="350" y="40" width="130" height="40" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+                                        <text x="415" y="56" text-anchor="middle" fill="#991B1B" font-size="8" font-weight="bold">t₂: שימוש (Use - דריסה!)</text>
+                                        <text x="415" y="69" text-anchor="middle" fill="#DC2626" font-size="7" font-family="monospace">open("/tmp/log", O_WRONLY)</text>
+                                        <line x1="415" y1="80" x2="415" y2="100" stroke="#DC2626" stroke-dasharray="2"/>
+
+                                        <!-- Exploit Outcome callout -->
+                                        <path d="M 480 60 L 510 60 L 510 140 L 460 140" stroke="#DC2626" stroke-width="1.5" fill="none"/>
+                                        <rect x="345" y="125" width="145" height="30" rx="5" fill="#7F1D1D" stroke="#EF4444"/>
+                                        <text x="417" y="138" text-anchor="middle" fill="#FECACA" font-size="7.5" font-weight="bold">💥 קובץ הסיסמאות נדרס!</text>
+                                        <text x="417" y="148" text-anchor="middle" fill="#FFFFFF" font-size="6.5">ההרשאה נבדקה לקובץ תמים אך מומשה על קובץ רגיש</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-slate-700 leading-relaxed">
+                                💡 <strong>כיצד מונעים TOCTTOU?</strong> ביצוע פעולות אטומיות באמצעות ידית קובץ (File Descriptor) כגון `open()` עם דגלי <code class="font-mono bg-white px-1">O_NOFOLLOW | O_CREAT | O_EXCL</code>, או מעבר למודל <strong>Capabilities</strong> שבו הכרטיס מצביע ישירות לעצם ואינו מושפע מהחלפת שמות בספרייה!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 3: CAPABILITY LISTS (C-LISTS) -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">3</span>
+                            <h3 class="text-2xl font-black text-slate-800">גישת השורות: רשימות יכולת (Capability Lists / C-Lists)</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            בגישת ה-C-Lists, המטריצה נחתכת לשורותיה: לכל נושא (תהליך) מוצמדת רשימת ה"יכולות" שלו.
+                            <strong>יכולת (Capability)</strong> היא כרטיס כניסה בלתי ניתן לזיוף, המוגדר כזוג $(X, R)$ – כאשר $X$ הוא העצם ו-$R$ הוא סוג הגישה המותרת עליו.
+                        </p>
+
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 mb-6 text-xs text-slate-700 leading-relaxed">
+                            <h4 class="font-bold text-slate-900 text-sm mb-2">💎 יתרונות ייחודיים של מודל ה-Capabilities:</h4>
+                            <ul class="space-y-2">
+                                <li>• <strong>גרעיניות הגנה עדינה במיוחד (Fine-Grained):</strong> ניתן להגדיר יכולת גישה עד רמת מילת זיכרון בודדת או פונקציה מסוימת.</li>
+                                <li>• <strong>העברה ושיתוף טבעיים:</strong> תהליך יכול להעביר יכולת לתהליך אחר כפרמטר לפרוצדורה (טבעי ביותר לתכנות מונחה-עצמים ול-Abstract Data Types).</li>
+                                <li>• <strong>ביטול משתמש קל:</strong> השמדת ה-C-list של המשתמש מבטלת באבחה אחת את כל הרשאותיו במערכת כולה!</li>
+                            </ul>
+                        </div>
+
+                        <!-- FORGERY PREVENTION -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="font-bold text-slate-900 block mb-1">🏷️ הגנה בחומרה: ארכיטקטורה מתויגת (Tagged Architecture)</span>
+                                במערכות כגון <strong>HYDRA</strong> ו-<strong>Cambridge CAP</strong>, הוקצה ביט חומרה נסתר לכל מילת זיכרון. ביט זה הבדיל בין נתון רגיל לבין Capability, כך שמשתמש לא יכול היה לזייף כרטיס או לערוך את זכויותיו בריצה.
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="font-bold text-slate-900 block mb-1">🔐 הגנה קריפטוגרפית במערכות מבוזרות (Amoeba)</span>
+                                במערכת <strong>Amoeba</strong>, כרטיס ה-Capability כולל חתימה המופקת באמצעות פונקציה חד-כיוונית: $f(\text{objects}, \text{rights}, \text{check})$, כאשר ערך ה-`check` הוא מספר אקראי סודי השמור בטבלה הפנימית של השרת. תוקף אינו יכול לשנות את הזכויות כי לא יידע לחשב את החתימה התואמת!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 4: REVOCATION OF RIGHTS IN CAPABILITIES -->
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">4</span>
+                            <h3 class="text-2xl font-black text-slate-800">אתגר שלילת הזכויות (Revocation of Rights) ב-Capabilities</h3>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            החיסרון הקשה ביותר במערכות מבוססות יכולות נעוץ בעובדה שברגע שתהליך מחזיק בכרטיס, הוא יכול להעביר עותקים שלו לתהליכי-בן. שליטה על התפשטות הכרטיסים הופכת למורכבת מאוד. כיצד ניתן לשלול זכות שכבר הוענקה?
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 text-xs text-slate-700">
+                            <!-- Method 1 -->
+                            <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                                <span class="font-bold text-emerald-950 block mb-2 text-sm">1. שלילה באמצעות יכולת מתווכת חדשה</span>
+                                <p class="leading-relaxed mb-2">בעת מתן הזכות, המערכת מייצרת Capability חדש ועקיף המצביע אל העצם המקורי.</p>
+                                <p class="leading-relaxed font-semibold text-emerald-900"><strong>אופן השלילה:</strong> השמדת העותק המתווך שוברת את הגישה מיידית לכל מי שהחזיק בו, מבלי לפגוע בעצם המקורי.</p>
+                            </div>
+
+                            <!-- Method 2: SWARD -->
+                            <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-200">
+                                <span class="font-bold text-blue-950 block mb-2 text-sm">2. שלילה באינדירקציה דרך טבלת סגמנטים (SWARD)</span>
+                                <p class="leading-relaxed mb-2">ה-Capability אינו מצביע ישירות לזיכרון, אלא מהווה מצביע לא ישיר לתוך <strong>טבלת הסגמנטים</strong> המרכזית של המערכת.</p>
+                                <p class="leading-relaxed font-semibold text-blue-900"><strong>אופן השלילה:</strong> מחיקת הפוינטר מטבלת הסגמנטים שוללת באבחה אחת את הגישה מכלל התהליכים שמחזיקים בכרטיס המקושר!</p>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL AID 4.3: CAPABILITY REVOCATION VIA INDIRECTION TABLE (SWARD) -->
+                        <div class="my-8 p-6 rounded-3xl bg-gradient-to-br from-indigo-950/10 via-teal-900/5 to-slate-900/10 border-2 border-teal-200/80 shadow-md">
+                            <div class="flex items-center justify-between mb-4 border-b border-teal-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">🔗</span>
+                                    <h4 class="text-base lg:text-lg font-black text-slate-900">תרשים ארכיטקטורה: שלילת זכויות ב-Capabilities באמצעות אינדירקציה (מודל SWARD)</h4>
+                                </div>
+                                <span class="text-[11px] px-3 py-1 bg-teal-100 text-teal-800 rounded-full font-bold border border-teal-300">אביזר גרפי 5.4ג</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-6 leading-relaxed">
+                                פתרון בעיית ההפצה הבלתי נשלטת: הצבעה עקיפה דרך טבלת סגמנטים מרכזית מאפשרת לבטל גישה מיידית מכל מחזיקי הכרטיס במערכת באבחה אחת – על ידי איפוס רשומה בודדת.
+                            </p>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                                <!-- Col 1: Indirection SVG (7 cols) -->
+                                <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-teal-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-black text-xs text-teal-950">ארכיטקטורת הצבעה עקיפה: שבירת הפוינטר המרכזי</span>
+                                        <span class="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded font-mono font-bold">Indirection Table</span>
+                                    </div>
+                                    <div class="my-2 flex justify-center">
+                                        <svg viewBox="0 0 400 210" class="w-full h-auto max-w-[380px]" style="font-family: system-ui, sans-serif;">
+                                            <!-- Process 1 (Alice) -->
+                                            <rect x="15" y="20" width="110" height="42" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+                                            <text x="70" y="36" text-anchor="middle" fill="#15803D" font-size="8.5" font-weight="bold">תהליך 1 (Alice)</text>
+                                            <text x="70" y="49" text-anchor="middle" fill="#166534" font-size="7" font-family="monospace">Capability [ Slot 4 ]</text>
+
+                                            <!-- Process 2 (Bob) -->
+                                            <rect x="15" y="145" width="110" height="42" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+                                            <text x="70" y="161" text-anchor="middle" fill="#1E40AF" font-size="8.5" font-weight="bold">תהליך 2 (Bob)</text>
+                                            <text x="70" y="174" text-anchor="middle" fill="#1D4ED8" font-size="7" font-family="monospace">Capability [ Slot 4 ]</text>
+
+                                            <!-- Arrows from processes to Indirection Table -->
+                                            <path d="M 125 41 L 180 90" stroke="#16A34A" stroke-width="2"/>
+                                            <path d="M 125 166 L 180 110" stroke="#2563EB" stroke-width="2"/>
+
+                                            <!-- Central Indirection Table -->
+                                            <rect x="180" y="30" width="110" height="150" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                                            <text x="235" y="47" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="bold">טבלת אינדירקציה</text>
+                                            <text x="235" y="58" text-anchor="middle" fill="#64748B" font-size="7">(Segment Table)</text>
+
+                                            <!-- Slots -->
+                                            <rect x="190" y="68" width="90" height="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+                                            <text x="235" y="80" text-anchor="middle" fill="#94A3B8" font-size="7">Slot 3: Object B</text>
+
+                                            <!-- Target Slot 4: Under Revocation -->
+                                            <rect x="190" y="90" width="90" height="25" rx="3" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+                                            <text x="235" y="103" text-anchor="middle" fill="#991B1B" font-size="8" font-weight="bold">Slot 4: NULL ✗</text>
+                                            <text x="235" y="112" text-anchor="middle" fill="#DC2626" font-size="6.5">הרשומה נמחקה!</text>
+
+                                            <rect x="190" y="120" width="90" height="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+                                            <text x="235" y="132" text-anchor="middle" fill="#94A3B8" font-size="7">Slot 5: Object C</text>
+
+                                            <!-- Cut Arrow to Target Object -->
+                                            <path d="M 280 102 L 315 102" stroke="#DC2626" stroke-width="2" stroke-dasharray="3"/>
+                                            <line x1="298" y1="92" x2="308" y2="112" stroke="#DC2626" stroke-width="2.5"/>
+                                            <line x1="308" y1="92" x2="298" y2="112" stroke="#DC2626" stroke-width="2.5"/>
+
+                                            <!-- Target Object -->
+                                            <rect x="320" y="70" width="70" height="65" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                                            <text x="355" y="95" text-anchor="middle" fill="#92400E" font-size="8.5" font-weight="bold">העצם הפיזי</text>
+                                            <text x="355" y="107" text-anchor="middle" fill="#B45309" font-size="7">קובץ / זיכרון</text>
+                                            <text x="355" y="122" text-anchor="middle" fill="#047857" font-size="6.5">מוגן מגישה!</text>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- Col 2: Explanation (5 cols) -->
+                                <div class="lg:col-span-5 space-y-3">
+                                    <div class="p-3.5 rounded-xl bg-white border border-teal-200 shadow-xs">
+                                        <div class="font-bold text-teal-950 text-xs mb-1">
+                                            🎯 בעיית השלילה הישירה
+                                        </div>
+                                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                                            אם כרטיס Capability מצביע ישירות לכתובת פיזית, שלילת הגישה מחייבת לסרוק את כל מרחבי הזיכרון של כל התהליכים במערכת – פעולה בלתי אפשרית!
+                                        </p>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 shadow-xs">
+                                        <div class="font-bold text-emerald-950 text-xs mb-1">
+                                            ⚡ עוצמת ה-Indirection
+                                        </div>
+                                        <p class="text-[11px] text-slate-700 leading-relaxed">
+                                            במודל SWARD, הכרטיסים מצביעים למספר חריץ (Slot) בטבלה מרכזית. ברגע שהבעלים מאפס את הרשומה בטבלה, <strong>כל מחזיקי הכרטיס נחסמים בו-זמנית</strong>, ללא צורך בסריקה כלל!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBSECTION 5: SUMMARY COMPARISON TABLE -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">5</span>
+                            <h3 class="text-2xl font-black text-slate-800">טבלת השוואה מקיפה: ACL מול Capabilities</h3>
+                        </div>
+
+                        <div class="overflow-x-auto mb-6">
+                            <table class="w-full text-right border-collapse text-xs lg:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white">
+                                        <th class="p-3.5 rounded-tr-xl">קריטריון להשוואה</th>
+                                        <th class="p-3.5">רשימות גישה (ACL) – גישת העמודות</th>
+                                        <th class="p-3.5 rounded-tl-xl">רשימות יכולת (C-Lists) – גישת השורות</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 border border-slate-200">
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">המיקום במערכת</td>
+                                        <td class="p-3 text-slate-700">צמוד לעצם (הקובץ בדיסק או במתאר).</td>
+                                        <td class="p-3 text-emerald-900 font-semibold">צמוד לנושא (התהליך בריצה).</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">גרעיניות ההגנה</td>
+                                        <td class="p-3 text-slate-700">גסה יחסית: ברמת קובץ או ספרייה שלמה.</td>
+                                        <td class="p-3 text-emerald-900 font-semibold">עדינה ביותר: עד רמת מילת זיכרון בודדת.</td>
+                                    </tr>
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">ביטול משתמש מהמערכת</td>
+                                        <td class="p-3 text-rose-800 font-bold">קשה ויקר: סריקה של כלל ה-ACLs במערכת.</td>
+                                        <td class="p-3 text-emerald-800 font-bold">קל ומיידי: מחיקת ה-C-List של המשתמש.</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">שלילת זכויות לעצם בודד</td>
+                                        <td class="p-3 text-emerald-800 font-bold">קל ופשוט: עריכת ה-ACL של העצם.</td>
+                                        <td class="p-3 text-rose-800 font-bold">מורכב: מצריך אינדירקציה ושבירת מצביעים.</td>
+                                    </tr>
+                                    <tr class="bg-white hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">פגיעות ל-TOCTTOU</td>
+                                        <td class="p-3 text-rose-800">פגיע מאוד (הבדיקה מתבצעת רק ב-Open).</td>
+                                        <td class="p-3 text-emerald-800">חסין: הצגת הכרטיס מלווה כל גישה בפועל.</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/60 hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-900">מימוש מודרני בעולם האמיתי</td>
+                                        <td class="p-3 text-slate-700">נפוץ ביותר במערכות הפעלה מסחריות (Windows, Linux).</td>
+                                        <td class="p-3 text-slate-700">מומש במערכות מחקר; בעל דמיון ל-Access Token ב-Windows-NT.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- IN-TAB NAVIGATION STRIP (BOTTOM) -->
+                    <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2 cursor-pointer" onclick="showTab('tab-windows')">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                            <span>הקודם: 5.3 בקרת גישה ב-Windows-NT</span>
+                        </button>
+                        <button class="px-6 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-sm flex items-center gap-2 cursor-pointer" onclick="showTab('tab-trusted-hardening')">
+                            <span>הבא: 5.5 מערכות אמינות והקשחה</span>
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

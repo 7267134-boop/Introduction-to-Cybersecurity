@@ -1,0 +1,160 @@
+<!-- VISUAL AID 3.3B: NONCE VS TIME-SYNCHRONIZED HARDWARE TOKEN -->
+<div class="my-8 rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 text-white shadow-xl border border-blue-500/30">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+        <div class="flex items-center gap-3">
+            <span class="p-2.5 rounded-2xl bg-blue-500/20 text-blue-400 text-xl border border-blue-500/30">⏱️</span>
+            <div>
+                <h4 class="text-lg font-black text-blue-300">המחשה גרפית 3.3ב: מנגנוני אתגר-מענה (Nonce) מול טוקן חומרה מסונכרן זמנים (TOTP)</h4>
+                <p class="text-xs text-slate-400">השוואה מערכתית: אתגר מפורש ברשת מול שעון חומרה אוטונומי, חלון סבילות (Clock Drift) ושריפת קודים</p>
+            </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-mono border border-blue-500/30 font-bold">ARCH-3.3B</span>
+    </div>
+
+    <!-- Responsive SVG Diagram -->
+    <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 920 440" class="w-full h-auto min-w-[760px] select-none font-sans" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="g-blue-33b" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.25"/>
+                    <stop offset="1%" stop-color="#1d4ed8" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="g-cyan-33b" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0891b2" stop-opacity="0.25"/>
+                    <stop offset="1%" stop-color="#0e7490" stop-opacity="0.45"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Background -->
+            <rect width="920" height="440" rx="16" fill="#0f172a" fill-opacity="0.75"/>
+
+            <!-- LEFT PANEL: NONCE CHALLENGE-RESPONSE -->
+            <g transform="translate(25, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-blue-33b)" stroke="#3b82f6" stroke-width="1.5"/>
+                <rect x="15" y="12" width="270" height="26" rx="6" fill="#1d4ed8" fill-opacity="0.5"/>
+                <text x="25" y="30" fill="#93c5fd" font-size="12" font-weight="bold">🔄 שיטה א': אתגר-תגובה מבוסס Nonce מפורש</text>
+
+                <!-- Client & Server Boxes -->
+                <g transform="translate(20, 52)">
+                    <rect width="170" height="40" rx="6" fill="#1e293b" stroke="#60a5fa"/>
+                    <text x="85" y="25" fill="#e0e7ff" font-size="11" font-weight="bold" text-anchor="middle">לקוח (משתמש)</text>
+
+                    <rect x="210" width="170" height="40" rx="6" fill="#1e293b" stroke="#3b82f6"/>
+                    <text x="295" y="25" fill="#e0e7ff" font-size="11" font-weight="bold" text-anchor="middle">שרת האימות</text>
+                </g>
+
+                <!-- Flow Step 1 -->
+                <g transform="translate(20, 105)">
+                    <rect width="380" height="60" rx="8" fill="#1e1b4b" stroke="#4f46e5"/>
+                    <text x="15" y="20" fill="#a5b4fc" font-size="11" font-weight="bold">1. שרת שולח אתגר אקראי R (Nonce)</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="9.5">השרת מגריל מספר אקראי טרי שמעולם לא שודר בעבר.</text>
+                    <text x="15" y="52" fill="#818cf8" font-size="9" font-family="monospace">Server ➔ Client: Nonce R</text>
+                </g>
+
+                <!-- Flow Step 2 -->
+                <g transform="translate(20, 175)">
+                    <rect width="380" height="70" rx="8" fill="#1e293b" stroke="#3b82f6"/>
+                    <text x="15" y="20" fill="#93c5fd" font-size="11" font-weight="bold">2. הלקוח מחשב מענה מוצפן/מגובב</text>
+                    <text x="15" y="38" fill="#cbd5e1" font-size="9.5">הלקוח מערבב את הסוד המשותף K עם ה-Nonce:</text>
+                    <text x="15" y="55" fill="#67e8f9" font-size="10" font-family="monospace" font-weight="bold">Response = H(K ∥ R)  או  E_K(R)</text>
+                </g>
+
+                <!-- Flow Step 3 -->
+                <g transform="translate(20, 255)">
+                    <rect width="380" height="60" rx="8" fill="#064e3b" stroke="#10b981"/>
+                    <text x="15" y="20" fill="#6ee7b7" font-size="11" font-weight="bold">3. אימות מיידי וחד-פעמיות מוחלטת</text>
+                    <text x="15" y="38" fill="#d1fae5" font-size="9.5">השרת מבצע חישוב מקביל ומשווה. ה-R נמחק לעולם!</text>
+                    <text x="15" y="52" fill="#a7f3d0" font-size="9">האזנה ל-Response חסרת תועלת כי R הבא יהיה שונה.</text>
+                </g>
+
+                <!-- Pros & Cons -->
+                <rect x="20" y="325" width="380" height="55" rx="8" fill="#0f172a" stroke="#64748b"/>
+                <text x="30" y="344" fill="#93c5fd" font-size="10" font-weight="bold">✅ יתרון: ללא תלות בשעונים | ❌ חיסרון: דורש שני מעברי רשת</text>
+                <text x="30" y="362" fill="#94a3b8" font-size="9">מחייב תקשורת דו-כיוונית רציפה לקבלת האתגר לפני מענה.</text>
+            </g>
+
+            <!-- RIGHT PANEL: TIME-SYNCHRONIZED HARDWARE TOKEN -->
+            <g transform="translate(475, 20)">
+                <rect width="420" height="395" rx="14" fill="url(#g-cyan-33b)" stroke="#06b6d4" stroke-width="1.5"/>
+                <rect x="15" y="12" width="290" height="26" rx="6" fill="#0891b2" fill-opacity="0.5"/>
+                <text x="25" y="30" fill="#a5f3fc" font-size="12" font-weight="bold">⏱️ שיטה ב': טוקן חומרה מסונכרן זמן (בן-גוריון / TOTP)</text>
+
+                <!-- Hardware Token Physical Anatomy -->
+                <g transform="translate(20, 52)">
+                    <rect width="380" height="90" rx="8" fill="#082f49" stroke="#38bdf8"/>
+                    <text x="15" y="20" fill="#7dd3fc" font-size="11" font-weight="bold">📟 רכיב החומרה הייעודי (Autonomous Token)</text>
+                    
+                    <!-- Token Screen Simulation -->
+                    <rect x="15" y="30" width="120" height="48" rx="6" fill="#02131e" stroke="#0284c7" stroke-width="1.5"/>
+                    <text x="75" y="55" fill="#38bdf8" font-size="18" font-family="monospace" font-weight="bold" text-anchor="middle">742 819</text>
+                    <text x="75" y="70" fill="#94a3b8" font-size="8" text-anchor="middle">מתחלף כל 60 שניות</text>
+
+                    <!-- Components text -->
+                    <text x="150" y="44" fill="#e2e8f0" font-size="9.5">• שעון זמן-אמת פנימי (RTC) וסוללה</text>
+                    <text x="150" y="58" fill="#e2e8f0" font-size="9.5">• מפתח סודי K צרוב בשבב המאובטח</text>
+                    <text x="150" y="72" fill="#fde047" font-size="9" font-weight="bold">• הזמן הנוכחי משמש כאתגר המרומז!</text>
+                </g>
+
+                <!-- Clock Drift & Tolerance Window -->
+                <g transform="translate(20, 152)">
+                    <rect width="380" height="85" rx="8" fill="#1e293b" stroke="#06b6d4"/>
+                    <text x="15" y="20" fill="#67e8f9" font-size="11" font-weight="bold">חלון הסבילות לסטיית שעון (Tolerance Window):</text>
+                    
+                    <!-- 3 Time Intervals -->
+                    <rect x="15" y="30" width="105" height="42" rx="6" fill="#0f172a" stroke="#64748b"/>
+                    <text x="67" y="48" fill="#94a3b8" font-size="9" text-anchor="middle">T - 1 (דקה קודמת)</text>
+                    <text x="67" y="64" fill="#cbd5e1" font-size="9" font-family="monospace" text-anchor="middle">סבילות פיגור</text>
+
+                    <rect x="135" y="30" width="110" height="42" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="190" y="48" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">T (זמן נוכחי)</text>
+                    <text x="190" y="64" fill="#a7f3d0" font-size="9" font-family="monospace" text-anchor="middle">התאמה מושלמת</text>
+
+                    <rect x="260" y="30" width="105" height="42" rx="6" fill="#0f172a" stroke="#64748b"/>
+                    <text x="312" y="48" fill="#94a3b8" font-size="9" text-anchor="middle">T + 1 (דקה הבאה)</text>
+                    <text x="312" y="64" fill="#cbd5e1" font-size="9" font-family="monospace" text-anchor="middle">סבילות הקדמה</text>
+                </g>
+
+                <!-- Burned Token Defense -->
+                <g transform="translate(20, 247)">
+                    <rect width="380" height="70" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+                    <text x="15" y="20" fill="#fca5a5" font-size="11" font-weight="bold">🔥 מנגנון שריפת קודים (Token Burning):</text>
+                    <text x="15" y="38" fill="#fecaca" font-size="9.5">קוד שנקלט ואושר מסומן מיד בשרת כמשומש (Used).</text>
+                    <text x="15" y="55" fill="#f87171" font-size="9" font-weight="bold">תוקף שמשדר שוב את הקוד בתוך אותה דקה יידחה מיידית!</text>
+                </g>
+
+                <!-- Bottom Pros -->
+                <rect x="20" y="327" width="380" height="53" rx="8" fill="#0f172a" stroke="#64748b"/>
+                <text x="30" y="346" fill="#67e8f9" font-size="10" font-weight="bold">✅ יתרון: שידור חד-כיווני מיידי ללא אתגר רשת מוקדם</text>
+                <text x="30" y="364" fill="#94a3b8" font-size="9">עובד גם במנותק מהרשת (אפליקציית Authenticator / כרטיס חומרה).</text>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Analytical Pedagogical Callout Box -->
+    <div class="mt-6 p-4 rounded-2xl bg-slate-900/90 border border-blue-500/30 text-xs md:text-sm space-y-3">
+        <div class="flex items-center gap-2 text-blue-300 font-bold text-sm">
+            <span>💡</span>
+            <span>תובנות הנדסיות ומלכודות בחינה קריטיות (Challenge-Response & TOTP):</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-300">
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-blue-300 block font-semibold text-xs">🧠 1. מדוע הזמן משמש כאתגר?</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    במקום שהשרת יבזבז הודעת שידור לשליחת Nonce, שני הצדדים מסתכלים על השעון. מכיוון שהזמן מתקדם ללא הרף בכיוון אחד, הוא משמש כ-Nonce טבעי המבטיח טריות.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
+                <strong class="text-blue-300 block font-semibold text-xs">🔬 2. שריפת קודים ומניעת Replay</strong>
+                <p class="text-slate-300 leading-relaxed text-xs">
+                    חלון תוקף של 60 שניות יוצר לכאורה פירצה של דקה שלמה לשידור חוזר. שרת האימות מנטרל זאת ע"י שמירת טבלת קודים מנוצלים אחרונים ודחיית כל קוד שמופיע שנית.
+                </p>
+            </div>
+            <div class="p-3 bg-slate-800/60 rounded-xl border border-amber-500/40 space-y-1">
+                <strong class="text-amber-300 block font-semibold text-xs">⚠️ 3. מלכודת מבחן: סחיפת קוורץ (Clock Drift)</strong>
+                <p class="text-amber-100/90 leading-relaxed text-xs">
+                    שעוני קוורץ זולים עלולים לצבור שגיאה של 1-2 שניות בחודש. ללא בדיקת חלון הסבילות ($t \pm 1$), טוקן פיזי היה הופך לבלתי שמיש לאחר מספר חודשים ללא אפשרות כוונון.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

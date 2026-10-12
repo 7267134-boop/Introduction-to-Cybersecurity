@@ -1,0 +1,318 @@
+            <!-- TAB 6: 8.6 פרוטוקולי אבטחה בשכבות התובלה והרשת -->
+            <section id="tab-protocols" class="tab-content animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-8 border-b pb-6">
+                        <div class="flex items-center gap-3 text-sm font-bold text-emerald-800 mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold py-1 px-3 rounded-full border border-emerald-300/60 shadow-xs">פרק 8 • סעיף 8.6</span>
+                            <span>הגנה בשכבות התקשורת</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-900 tracking-tight mb-2">אבטחת תובלה ורשת: SSL/TLS, דיפי-הלמן ו-IPsec</h2>
+                        <p class="text-slate-600 text-lg">פרוטוקול SSL (יתרונות, חסרונות ו-4 שלבי Handshake), מבנה רשומת SSL Record, מתמטיקת דיפי-הלמן ו-Forward Secrecy, וארכיטקטורת IPsec.</p>
+                    </header>
+
+                    <!-- Mental Model & Guiding Principle Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 border-2 border-emerald-400/40 p-6 rounded-2xl mb-8 shadow-xl text-white">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="text-xl font-black text-emerald-300">
+                                מודל מנטלי ועיקרון מנחה: צינור אפליקטיבי מול מנהרת תשתית שקופה
+                            </h3>
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-3">
+                            <strong>העיקרון המנחה:</strong> ההחלטה באיזו שכבה במודל להפעיל אבטחה מגדירה את גבולות ההגנה. הגנה בשכבת התובלה (SSL/TLS) תופרת צינור מאובטח בין שתי אפליקציות ספציפיות אך משאירה את כתובות הניתוב חשופות; מנגד, הגנה בשכבת הרשת (IPsec) מייצרת "מנהרה תת-קרקעית" (Tunnel) שקופה לחלוטין שדרכה כל תעבורת ה-IP זורמת בביטחון.
+                        </p>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            <strong>האנלוגיה המוחשית: שליח סודי מול מנהרת רכבת משוריינת.</strong>
+                            ב-SSL/TLS, הדפדפן והשרת מדברים ביניהם בקוד מוצפן דרך רשת הטלפון הרגילה (כל המרכזיות רואות מאין ולאן השיחה, אך אינן מבינות את המילים). ב-IPsec Tunnel Mode, אנו מקימים מנהרה פיזית משוריינת בין שני בסיסים צבאיים (שרתי VPN); כל מי שעומד מחוץ למנהרה רואה רק קצה אחד וקצה שני, ואינו יכול לדעת כמה רכבים נעים בפנים ומה יעדם הפנימי.
+                        </p>
+                    </div>
+
+                    <!-- Layer 2 Minimal Note (Curriculum Conformance) -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-8 text-xs text-slate-700 leading-relaxed flex items-start gap-3">
+                        <span class="text-base">ℹ️</span>
+                        <div>
+                            <strong class="text-slate-900 block mb-0.5 font-bold">הערת תשתית לשכבה 2 (Data Link):</strong>
+                            פרוטוקול אבטחה בשכבה זאת מספק סודיות, שלמות ואימות השולח ברמת ה-MAC על גבי התווך המקומי. הפרוטוקול תלוי במפרטי חומרה פיזיים, בעוד שבמוקד הארכיטקטורה שלנו נעמיק בפרוטוקולי האבטחה של שכבות הרשת, התובלה והיישום.
+                        </div>
+                    </div>
+
+                    <!-- Section 1: SSL/TLS & CONTEXTUAL SIMULATION LAUNCHER -->
+                    <div class="mb-10 relative bg-gradient-to-br from-slate-50 via-teal-50/25 to-emerald-50/20 border-2 border-emerald-300/80 rounded-3xl p-6 md:p-8 shadow-xs">
+                        <!-- Contextual Launch Button (Computational Models / Chapter 7 Paradigm) -->
+                        <button onclick="openSingleSim('sim-wrapper-ssl', 'מעבדה 8.6: פרוטוקול SSL/TLS ו-IPsec - חקר לחיצת היד, רשומות וחלון הזזה')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-full flex items-center justify-center shadow-md border border-emerald-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: חקר שלבי Handshake, רשומת SSL וחלון הזזה">
+                            <span class="text-xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="max-w-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">מעבדה מקושרת</span>
+                                <span class="text-xs text-slate-600 font-medium">• לחצו על 🕹️ להפעלת הסימולציה</span>
+                            </div>
+                            <h3 class="text-2xl font-black text-emerald-950 mb-3">1. פרוטוקול SSL/TLS: ארכיטקטורה, יתרונות וחסרונות</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            פרוטוקול <strong>SSL (Secure Socket Layer)</strong>, שהתפתח לתקן <strong>TLS (Transport Layer Security)</strong>, פותח במקור ב-1994 על ידי חברת Netscape כדי לאבטח את עולם המסחר האלקטרוני. הפרוטוקול שוכן בין שכבת האפליקציה לשכבת התובלה (TCP).
+                        </p>
+
+                        <!-- Pros & Cons Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 text-xs">
+                            <div class="p-5 rounded-2xl bg-white border-2 border-emerald-300 shadow-xs">
+                                <h4 class="font-black text-emerald-950 text-base mb-3 flex items-center gap-2">
+                                    <span>✅</span>
+                                    יתרונות מרכזיים של SSL/TLS
+                                </h4>
+                                <ul class="space-y-2 text-slate-700 list-disc list-inside leading-relaxed">
+                                    <li><strong>עצמאות אפליקטיבית:</strong> האפליקציה פטורה לחלוטין מיישום מנגנוני אבטחה מורכבים בעצמה.</li>
+                                    <li><strong>תאימות אוניברסלית:</strong> מתאים לכל סוגי האפליקציות ברשת (HTTP &rarr; HTTPS על פורט 443, FTP &rarr; FTPS, דוא"ל ועוד).</li>
+                                    <li><strong>הסתמכות על אמינות TCP:</strong> נשען על מנגנוני השידור החוזר ובקרת הזרימה המובנים של פרוטוקול TCP.</li>
+                                    <li><strong>תאימות מלאה לחומות אש (Packet Filtering):</strong> מכיוון שכותרות ה-TCP וה-IP אינן מוצפנות, חומות אש סטנדרטיות יכולות לנתב ולסנן את התעבורה ללא קושי.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-white border-2 border-rose-300 shadow-xs">
+                                <h4 class="font-black text-rose-950 text-base mb-3 flex items-center gap-2">
+                                    <span>❌</span>
+                                    חיסרון קריטי ומלכודת מבחן
+                                </h4>
+                                <div class="p-4 bg-rose-50 rounded-xl border border-rose-200 text-rose-950 leading-relaxed">
+                                    <strong>אינו מגן מפני התקפות על שכבות TCP/IP!</strong><br>
+                                    מכיוון ש-SSL/TLS שוכן מעל TCP, כותרות ה-IP וה-TCP <strong>נשארות חשופות לחלוטין בטקסט גלוי</strong>. לפיכך, SSL/TLS אינו מספק שום הגנה מפני התקפות כגון <strong>IP Spoofing</strong> (זיוף כתובת מקור) או <strong>TCP SYN Flood</strong> (הצפת חיבורים).
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4-Phase Handshake -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-6 shadow-xs mb-8">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>🤝</span>
+                                תהליך לחיצת היד הקלאסי בארבעה מחזורים (SSL Handshake Protocol)
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                בטרם מועברים נתונים, השרת והלקוח מנהלים דיאלוג בארבעה מחזורים קבועים כדי לאמת זהויות ולהסכים על מפתחות הצפנה:
+                            </p>
+
+                            <div class="space-y-3 text-xs leading-relaxed">
+                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1">מחזור ראשון: שלום ואקראיות (Hello Phase)</strong>
+                                    הלקוח שולח הודעת <code class="font-mono bg-white px-1 py-0.5 rounded border border-slate-300 font-bold">CLIENT-HELLO</code> הכוללת רשימת אלגוריתמי הצפנה נתמכים (Cipher Suites), מזהה התקשרות (Session ID), ומספר אקראי רענן.
+                                </div>
+                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1">מחזור שני: תעודת שרת ובחירת אלגוריתם (Server Authentication)</strong>
+                                    השרת משיב בהודעת <code class="font-mono bg-white px-1 py-0.5 rounded border border-slate-300 font-bold">SERVER-HELLO</code> המאשרת את האלגוריתם שנבחר, שולח את תעודת ה-X.509 שלו החתומה ע"י CA, שולח הודעת <code class="font-mono font-bold">EXCHANGE_KEY_SERVER</code>, ובמידת הצורך דורש תעודה גם מהלקוח.
+                                </div>
+                                <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-300">
+                                    <strong class="text-emerald-950 block mb-1 font-bold">מחזור שלישי: ייצור המפתח הסימטרי ע"י הלקוח (Client Key Exchange)</strong>
+                                    הלקוח מאמת את תעודת השרת באמצעות המפתח הציבורי של ה-CA. לאחר מכן, <strong>הלקוח מייצר סוד סימטרי ארעי (Pre-master secret), מצפין אותו באמצעות המפתח הציבורי של השרת שנלקח מהתעודה</strong>, ושולח אותו בהודעת <code class="font-mono font-bold">EXCHANGE_KEY_CLIENT</code>. (מדוע הלקוח מייצר את המפתח? כדי להבטיח שרק שרת המחזיק במפתח הפרטי המתאים יוכל לקרוא את הסוד).
+                                </div>
+                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1">מחזור רביעי: אימות סופי וסיום (Finished)</strong>
+                                    השרת מפענח את הסוד באמצעות המפתח הפרטי שלו, שני הצדדים גוזרים את מפתחות השיחה הסימטריים, מחליפים הודעות אישור, ונפתח ערוץ תקשורת מאובטח להעברת נתונים.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Record Protocol Structure -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-8 text-xs text-slate-800 leading-relaxed">
+                            <h4 class="font-black text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span>📋</span>
+                                מבנה פרוטוקול הרשומות (SSL Record Protocol)
+                            </h4>
+                            <p class="mb-4">
+                                לאחר סיום שלב לחיצת היד, כל המידע נארז ונשלח במסגרת רשומות SSL. כל רשומה מורכבת מ<strong>שלושה שדות עיקריים</strong>:
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-slate-900 font-bold block mb-1">1. MAC-DATA (אימות שלמות)</strong>
+                                    ערך הגיבוב (Hash) של הודעת המקור בתוספת מפתח האימות, הריפוד והמספר הסידורי. אורך שדה זה הוא <strong>128 ביט</strong>. מבטיח שלמות ואימות מקור.
+                                </div>
+                                <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-slate-900 font-bold block mb-1">2. ACTUAL-DATA (תוכן ההודעה)</strong>
+                                    שדה הנתונים המקורי המכיל את תוכן ההודעה שהאפליקציה מעבירה (מוצפן בעת שידור מאובטח).
+                                </div>
+                                <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                    <strong class="text-slate-900 font-bold block mb-1">3. PADDING-DATA (ריפוד)</strong>
+                                    תוספת ריפוד הנדרשת כאשר נעשה שימוש בצופן בלוקים (כגון AES או DES) כדי להשלים את גודל ההודעה לכפולה מדויקת של גודל הבלוק.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Diffie-Hellman & Forward Secrecy -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-teal-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">2. אלגוריתם דיפי-הלמן (Diffie-Hellman) וסודיות קדימה (Forward Secrecy)</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            אלגוריתם דיפי-הלמן (DH) מאפשר לשני צדדים ליצור מפתח סודי משותף מעל ערוץ בלתי מאובטח, מבלי שהמפתח עצמו יישלח אי פעם ברשת.
+                        </p>
+
+                        <!-- Math and Primitive Root Box -->
+                        <div class="bg-white rounded-2xl border-2 border-teal-200 p-6 shadow-xs mb-6 text-xs leading-relaxed">
+                            <h4 class="font-black text-teal-950 text-base mb-3 flex items-center gap-2">
+                                <span>📐</span>
+                                המתמטיקה של הפרוטוקול: שורש פרימיטיבי ולוגריתם דיסקרטי
+                            </h4>
+                            <p class="text-slate-700 mb-3">
+                                בטיחות הפרוטוקול נשענת על הקושי החישובי בפתרון בעיית <strong>הלוגריתם הדיסקרטי</strong> בשדות סופיים גדולים.
+                                מספר $a$ מוגדר כ<strong>שורש פרימיטיבי</strong> (יוצר החבורה הכפלית) של מספר ראשוני $P$, אם סדרת החזקות שלו מודולו $P$:
+                                $$a \bmod P, \; a^2 \bmod P, \; a^3 \bmod P, \; \dots, \; a^{P-1} \bmod P$$
+                                מניבה את <strong>כל השלמים בין $1$ ל-$P-1$</strong> (בסדר כלשהו).
+                            </p>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 mb-3">
+                                <strong>דוגמה מספרית:</strong> נבחר $P=7$.<br>
+                                אם נבחר $a=3$:
+                                $$3 \bmod 7 = 3, \; 3^2 \bmod 7 = 2, \; 3^3 \bmod 7 = 6, \; 3^4 \bmod 7 = 4, \; 3^5 \bmod 7 = 5, \; 3^6 \bmod 7 = 1$$
+                                קיבלנו את כל המספרים $3, 2, 6, 4, 5, 1$ (כל השלמים מ-1 עד 6). לכן $a=3$ הוא <strong>שורש פרימיטיבי</strong>.<br>
+                                לעומת זאת, אם נבחר $a=2$:
+                                $$2 \bmod 7 = 2, \; 2^2 \bmod 7 = 4, \; 2^3 \bmod 7 = 1, \; 2^4 \bmod 7 = 2, \; 2^5 \bmod 7 = 4, \; 2^6 \bmod 7 = 1$$
+                                מתקבלים רק המספרים $\{1, 2, 4\}$ – לכן $a=2$ <strong>אינו</strong> שורש פרימיטיבי!
+                            </div>
+                        </div>
+
+                        <!-- Forward Secrecy Narrative -->
+                        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 mb-6 text-xs text-indigo-950 leading-relaxed">
+                            <h4 class="font-black text-indigo-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🛡️</span>
+                                מדוע Forward Secrecy היא תכונה כה מהפכנית?
+                            </h4>
+                            <p class="mb-2">
+                                נניח שתוקף "מקליט" את כל התעבורה המוצפנת העוברת בין לקוח לשרת ושומר אותה אצלו. חודשים רבים לאחר מכן, התוקף מצליח להשיג גישה למפתח הפרטי הקבוע של השרת.<br>
+                                ב-SSL קלאסי שבו הלקוח הצפין את המפתח הסימטרי במפתח הציבורי של השרת, <strong>התוקף יכול כעת לפענח בדיעבד את כל שיחות העבר שהקליט!</strong>
+                            </p>
+                            <p>
+                                <strong>הפתרון: סודיות קדימה (Forward Secrecy) באמצעות Diffie-Hellman ארעי (Ephemeral DH).</strong><br>
+                                כאשר משתמשים ב-DH ליצירת מפתח השיחה, שני הצדדים מייצרים יחד מפתח חד-פעמי שאינו תלוי במפתח הפרטי הקבוע של השרת, והמפתח אינו מועבר ברשת. לכן, גם אם המפתח הפרטי של השרת ייפרץ בעתיד, התוקף לעולם לא יוכל לשחזר את מפתחות השיחה או לפענח את תעבורת העבר!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: IPsec (Network Layer) -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-cyan-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">3. אבטחה בשכבת הרשת: פרוטוקול IPsec</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-6 text-base">
+                            פרוטוקול <strong>IPsec (IP Security)</strong> מספק מענה כולל ברמת שכבת הרשת (IP). ערוץ IPsec מוקם אך ורק בין מכונות שיש ביניהן אמון הדדי (הנשען על החלפת מפתחות ארוכי טווח או תעודות).
+                        </p>
+
+                        <!-- Architecture Databases -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">SAD (Security Association Database)</strong>
+                                בסיס נתונים המכיל את פרמטרי ההתקשרות המאובטחת עבור כל חיבור (אלגוריתם, מפתחות, מצב הפעלה). כל רשומה נקראת <strong>SA (Security Association)</strong> ומזוהה ע"י אינדקס הנקרא <strong>SPI (Security Parameter Index)</strong>.
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 text-sm font-bold">SPD (Security Policy Database)</strong>
+                                בסיס נתונים המגדיר את מדיניות האבטחה עבור חבילות נכנסות ויוצאות: האם להפעיל IPsec, להעביר ללא שינוי (Bypass), או לחסום ולזרוק את החבילה (Discard).
+                            </div>
+                        </div>
+
+                        <!-- AH vs ESP -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-6">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <strong class="text-slate-900 block mb-1 font-bold">1. Authentication Header (AH)</strong>
+                                מספק <strong>שלמות נתונים ואימות מקור</strong> (Origin Authentication). מגן מפני שינויים וזיופים, אך <strong>אינו מספק סודיות</strong> (התוכן אינו מוצפן!).
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <strong class="text-slate-900 block mb-1 font-bold">2. Encapsulating Security Payload (ESP)</strong>
+                                מספק <strong>סודיות באמצעות הצפנה</strong> של תוכן החבילה, ויכול לספק בנוסף גם אימות שלמות אופציונלי.
+                            </div>
+                        </div>
+
+                        <!-- Table 8.3: Transport Mode vs Tunnel Mode -->
+                        <div class="overflow-x-auto rounded-2xl border-2 border-slate-200/90 shadow-xs mb-6">
+                            <div class="bg-slate-100 p-3.5 border-b border-slate-200 font-black text-slate-900 text-sm">
+                                טבלה 8.3: השוואת תפקודי Transport Mode לעומת Tunnel Mode ב-IPsec
+                            </div>
+                            <table class="w-full text-right text-xs">
+                                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 w-1/4">מודול אבטחה</th>
+                                        <th class="p-3 w-3/8 text-teal-950 font-black">Transport Mode SA (מצב תובלה - Host-to-Host)</th>
+                                        <th class="p-3 w-3/8 text-indigo-950 font-black">Tunnel Mode SA (מצב מנהרה - VPN / Gateway)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">AH</td>
+                                        <td class="p-3">מאמת את ה-IP Payload וחלקים נבחרים מכותרת ה-IP המקורית.</td>
+                                        <td class="p-3">מאמת את כל חבילת ה-IP הפנימית בשלמותה (Inner Header + Payload) וחלקים מהכותרת החיצונית.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">ESP</td>
+                                        <td class="p-3">מצפין אך ורק את ה-IP Payload של החבילה המקורית.</td>
+                                        <td class="p-3 font-bold text-emerald-700">מצפין את כל חבילת ה-IP הפנימית המקורית בשלמותה!</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50">
+                                        <td class="p-3 font-bold bg-slate-50/50">ESP עם אימות</td>
+                                        <td class="p-3">מצפין ומאמת את ה-IP Payload (אינו מאמת את כותרת ה-IP).</td>
+                                        <td class="p-3">מצפין ומאמת את כל חבילת ה-IP הפנימית במלואה.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Anti-Replay Algorithm (Problem 22.4) -->
+                        <div class="bg-white rounded-2xl border-2 border-slate-200/90 p-5 shadow-xs mb-6 text-xs text-slate-800 leading-relaxed">
+                            <h4 class="font-black text-slate-900 text-sm mb-2 flex items-center gap-2">
+                                <span>🔄</span>
+                                אלגוריתם חלון ההזזה להגנה משידור חוזר ב-IPsec (בעיה 22.4)
+                            </h4>
+                            <p class="mb-2">כאשר מתקבלת חבילת IPsec הנושאת מספר סידורי (Sequence Number):</p>
+                            <ol class="space-y-1.5 list-decimal list-inside text-slate-700">
+                                <li><strong>החבילה נופלת בתוך החלון וטרם נראתה:</strong> בודקים את שדה ה-MAC; אם החבילה מאומתת בהצלחה, מסמנים את התא המתאים בחלון.</li>
+                                <li><strong>החבילה נופלת מימין לחלון (מספר סידורי גבוה יותר):</strong> בודקים את ה-MAC; אם מאומתת, מקדמים את החלון ימינה כך שהחבילה היא הימנית ביותר, ומסמנים את התא.</li>
+                                <li><strong>החבילה נופלת משמאל לחלון (חבילה ישנה שפגה) או שהאימות נכשל:</strong> <strong>החבילה נזרקת מיד!</strong> הפעולה נרשמת ביומן האירועים (Log).</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Triple Comparison SSH vs SSL vs IPsec -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-2.5 h-6 bg-indigo-500 rounded-full"></span>
+                            <h3 class="text-2xl font-bold text-slate-900">4. השוואה משולשת: SSH לעומת SSL/TLS לעומת IPsec</h3>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed mb-4 text-base">
+                            שלושת הפרוטוקולים נותנים מענה בשכבות שונות לחלוטין במודל הרשת:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700 leading-relaxed mb-6">
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 font-bold text-sm">SSH (Secure Shell)</strong>
+                                פועל ב<strong>שכבת האפליקציה</strong>. נועד לספק מסוף פקודות מאובטח (Shell) ולהחליף את Telnet הפרוץ. מגן על אפליקציית ניהול ספציפית.
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 font-bold text-sm">SSL / TLS</strong>
+                                פועל ב<strong>שכבת התובלה</strong> (מעל TCP). מאבטח ערוץ ספציפי עבור אפליקציות Web, דואר ומסחר אלקטרוני. תלוי באפליקציה.
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs">
+                                <strong class="text-slate-900 block mb-1 font-bold text-sm">IPsec</strong>
+                                פועל ב<strong>שכבת הרשת</strong> (IP). שקוף לחלוטין לכלל האפליקציות, ומאבטח את כל תעבורת ה-IP העוברת בין שתי מכונות או בין שני סניפים (VPN).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Takeaway Box -->
+                    <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-r-4 border-emerald-500 p-5 rounded-l-2xl mb-8">
+                        <h4 class="font-black text-emerald-950 text-base mb-1">🎯 סיכום היחידה ומעבר ל-Web ומסחר אלקטרוני</h4>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            הבנו את 4 שלבי ה-SSL Handshake, את מתמטיקת ה-Diffie-Hellman, ואת מצבי ה-Transport וה-Tunnel ב-IPsec. ביחידה האחרונה של הפרק נבחן את אבטחת ה-Web, פרטיות, עוגיות, דואר אלקטרוני מבוזר (PGP) ועולם המסחר האלקטרוני והבלוקצ'יין.
+                        </p>
+                    </div>
+
+                    <!-- ניווט בין סעיפים (Chapter 7 Navigation Standard) -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-200 mt-10">
+                        <button onclick="showTab('tab-kerberos-pki')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all hover:translate-x-0.5 cursor-pointer">
+                            <span class="font-mono">→</span><span>לסעיף הקודם: 8.5 אימות זהות (Kerberos ו-PKI)</span>
+                        </button>
+                        <button onclick="showTab('tab-web-ecommerce')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-xs transition-all hover:-translate-x-0.5 cursor-pointer">
+                            <span>לסעיף הבא: 8.7 אבטחת Web ומסחר אלקטרוני</span><span class="font-mono">←</span>
+                        </button>
+                    </div>
+                </div>
+            </section>

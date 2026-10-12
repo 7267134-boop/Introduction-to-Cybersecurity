@@ -1,0 +1,293 @@
+            <!-- ========================================================================= -->
+            <!-- TAB 4: DISCRETIONARY ACCESS CONTROL (DAC) & ROLE-BASED ACCESS CONTROL (RBAC) -->
+            <!-- ========================================================================= -->
+            <section id="tab-rbac" class="tab-content animate-fade-in" hidden>
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-12 pb-12 pt-8 rounded-3xl shadow-xl border border-slate-200">
+
+                    <!-- HEADER -->
+                    <header class="mb-10 border-b-2 border-emerald-100 pb-6 text-center">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold mb-3 shadow-xs">
+                            <span>👥</span>
+                            <span>חטיבת מודלים מתקדמים: בקרת גישה מבוססת תפקידים</span>
+                        </div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">4.4 בקרת גישה DAC ומודל RBAC</h2>
+                        <p class="text-slate-600 text-base max-w-3xl mx-auto leading-relaxed">
+                            כיצד מנהלים הרשאות בארגונים מודרניים עם עשרות אלפי עובדים? נבחן את מגבלות ה-DAC, את שבירת המיפוי הישיר על ידי מודל RBAC (Role-Based Access Control), ארבע רמות המודל (RBAC0-3), וביזור אדמיניסטרציה בארגונים גדולים.
+                        </p>
+                    </header>
+
+                    <!-- מודל מנטלי ועיקרון מנחה מרכזי -->
+                    <div class="mb-10 p-6 md:p-8 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl shadow-xl border border-indigo-500/30 space-y-4 relative overflow-hidden">
+                        <div class="absolute -left-10 -bottom-10 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">🧠</span>
+                            <h3 class="text-xl md:text-2xl font-black text-indigo-300">מודל מנטלי ועיקרון מנחה: ניתוק המיפוי הישיר – מתחזוקה כאוטית לגורם מתווך (Role)</h3>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+                            במודל DAC מסורתי, הרשאות מחוברות ישירות לזהות המשתמש ($\text{User} \leftrightarrow \text{Permission}$). כשעובד מחליף תפקיד או עוזב את החברה, נדרש לשנות אלפי רשומות. מודל RBAC שובר את הקשר הישיר ומכניס את התפקיד כגורם מתווך מרכזי:
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-indigo-300 block font-bold text-sm">1. שבירת הקשר הישיר</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    הרשאות מוצמדות לתפקידים ($\text{Permissions} \leftrightarrow \text{Roles}$), ומשתמשים משויכים לתפקידים ($\text{Users} \leftrightarrow \text{Roles}$). שינוי תפקיד של עובד דורש עדכון של שיוך יחיד בלבד!
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-teal-300 block font-bold text-sm">2. מניעת שגיאות דרך Session</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    המשתמש אינו פועל תמיד עם מלוא הרשאותיו. מושג ה-Session מאפשר להפעיל רק תת-קבוצה של תפקידים רלוונטית למשימה, ומממש את עקרון הזכות המינימלית.
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/10 rounded-2xl border border-white/10 space-y-1.5">
+                                <strong class="text-amber-300 block font-bold text-sm">3. ביזור אדמיניסטרציה ב-RBAC</strong>
+                                <p class="text-slate-300 leading-relaxed">
+                                    בארגון ענק, קצין אבטחה בודד (CSO) אינו מסוגל לנהל הכל. מודל RBAC מנהל את עצמו: מגדירים תפקידי אדמיניסטרציה המאפשרים למנהלי מחלקות למפות עובדים לתפקידים מקומיים.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONCEPT BOX WITH MODAL LAUNCHER BUTTON -->
+                    <div class="concept-box relative bg-indigo-50/70 border-2 border-indigo-200 rounded-3xl p-7 mb-10 shadow-sm">
+                        <!-- CIRCULAR LAUNCH BUTTON -->
+                        <button onclick="openSingleSim('sim-rbac', 'מעבדה אינטראקטיבית: מודל RBAC, תפקידים, היררכיה ו-Sessions')"
+                            class="absolute top-5 left-5 w-12 h-12 bg-white hover:bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center shadow-md border border-indigo-300 transition-all hover:scale-110 z-10 group cursor-pointer"
+                            title="פתח מעבדה אינטראקטיבית: RBAC">
+                            <span class="text-2xl transform group-hover:rotate-12 transition-transform">🕹️</span>
+                        </button>
+
+                        <div class="pr-2">
+                            <h4 class="text-xl font-bold text-indigo-950 mb-2 flex items-center gap-2">
+                                <span>🏛️</span> מעבדת חקר: מודל RBAC, היררכיית תפקידים וניהול Sessions
+                            </h4>
+                            <p class="text-indigo-900 text-sm leading-relaxed max-w-3xl mb-3">
+                                התנסו בבניית היררכיית תפקידים ארגונית, שיוך משתמשים לתפקידים, הפעלת והשבתת תפקידים בתוך Sessions פעילים, ובחינת אילוצי הפרדת תפקידים (Separation of Duties).
+                            </p>
+                            <p class="text-indigo-800 text-xs leading-relaxed max-w-3xl">
+                                💡 <em>לחצו על כפתור הג'ויסטיק משמאל להפעלת הסימולציה במודל מוקדש.</em>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 1. DAC RECAP & ITS INHERENT FLAW -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base font-black">1</span>
+                            <span>בקרת גישה מוגדרת-משתמש (DAC) והכשל האינהרנטי של זרימת מידע</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            במודל <strong>DAC (Discretionary Access Control)</strong>, הבעלים של המשאב הוא הקובע הבלעדי של ההרשאות עליו, לפי שיקול דעתו הפרטני (על בסיס עקרון "הצורך לדעת"). המודל נפוץ במערכות הפעלה מסחריות כגון Windows ו-Linux.
+                        </p>
+
+                        <!-- THE TROJAN HORSE / INFORMATION FLOW VULNERABILITY -->
+                        <div class="p-6 md:p-8 bg-amber-50 border-2 border-amber-300 rounded-3xl space-y-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl">🐎</span>
+                                <h4 class="text-xl font-black text-amber-950">החולשה המבנית של DAC: פגיעות מוחלטת לסוסים טרויאניים וזליגת מידע</h4>
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-800 leading-relaxed">
+                                במודל דיסקרטי, <strong>אין שום בקרה על זרימת המידע לאחר קריאתו</strong>. נניח את התרחיש המפורסם:
+                            </p>
+                            <div class="p-4 bg-white/90 rounded-2xl border border-amber-200 space-y-2 text-xs md:text-sm">
+                                <ul class="list-disc list-inside space-y-1.5 text-slate-700 pr-2">
+                                    <li>לאליס יש הרשאת <strong>קריאה</strong> בקובץ מסווג $File_A$. לבוב <strong>אסור</strong> לקרוא את $File_A$.</li>
+                                    <li>בנוסף, ישנו קובץ משותף $File_B$ שלאליס יש בו הרשאת <strong>כתיבה</strong> ולבוב יש בו הרשאת <strong>קריאה</strong>.</li>
+                                    <li>תוכנית זדונית (סוס טרויאני) המופעלת בשמה של אליס, מנצלת את הרשאותיה החוקיות: היא קוראת את המידע המסווג מ-$File_A$ וכותבת אותו מיד לתוך $File_B$!</li>
+                                    <li>כעת בוב ניגש ל-$File_B$ וקורא את המידע המסווג &mdash; <strong>מדיניות הארגון הופרה לחלוטין, מבלי שמנגנון ה-DAC יזהה שום פעולה חריגה!</strong></li>
+                                </ul>
+                            </div>
+                            <p class="text-xs text-amber-900 font-bold">
+                                💡 לקח: DAC אינו מסוגל להגן מפני תוכנות זדוניות הפועלות בשם המשתמש. לשם כך נדרשת מדיניות מנדטורית (Mandatory) ובקרת זרימת מידע.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. RBAC FOUNDATIONS -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base font-black">2</span>
+                            <span>עקרונות הליבה של מודל RBAC (Role-Based Access Control)</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            מודל RBAC (שנוסח ע"י Sandhu, Coyne, Feinstein & Youman ב-1996) מבסס את הגישה על <strong>תפקידים פונקציונליים (Roles)</strong> בארגון ולא על אנשים בודדים:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="p-6 bg-slate-50 border border-slate-200 rounded-3xl space-y-2">
+                                <span class="text-2xl">🎯</span>
+                                <h4 class="font-bold text-slate-900 text-sm">1. מתן הרשאות מינימלי</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    כל תפקיד מקבל אך ורק את חבילת ההרשאות הנחוצה למילוי הגדרת התפקיד שלו, ללא עודפים אישיים.
+                                </p>
+                            </div>
+                            <div class="p-6 bg-slate-50 border border-slate-200 rounded-3xl space-y-2">
+                                <span class="text-2xl">⚖️</span>
+                                <h4 class="font-bold text-slate-900 text-sm">2. הפרדה בין תפקידים</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    חלוקת תחומי אחריות כדי למנוע מאדם בודד לרכז כוח מופרז המוביל למעילה או שגיאה הרסנית.
+                                </p>
+                            </div>
+                            <div class="p-6 bg-slate-50 border border-slate-200 rounded-3xl space-y-2">
+                                <span class="text-2xl">🧱</span>
+                                <h4 class="font-bold text-slate-900 text-sm">3. הפשטת נתונים (Data Abstraction)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    הגדרת פעולות ברמת האפליקציה (כמו `IssueCredit`, `ApproveLoan`) ולא רק פקודות מערכת גנריות (Read/Write).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. THE FOUR RBAC MODELS (RBAC0 - RBAC3) -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base font-black">3</span>
+                            <span>ארבע רמות המודל: מ-RBAC0 ועד RBAC3</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            התקן האקדמי מחלק את מודל ה-RBAC לארבע רמות מורכבות היררכיות:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <!-- RBAC0 -->
+                            <div class="p-6 bg-slate-50 border-2 border-indigo-200 rounded-3xl space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-indigo-950 text-base">RBAC0 &mdash; מודל הליבה (Core RBAC)</h4>
+                                    <span class="font-mono text-xs bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-md font-bold">Core</span>
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    מבחין בין <strong>משתמשים ($U$)</strong>, <strong>תפקידים ($R$)</strong>, <strong>הרשאות ($P$)</strong>, ו-<strong>Sessions</strong>. אין קשר ישיר בין משתמש להרשאה, אלא רק דרך התפקיד.
+                                </p>
+                                <div class="p-3 bg-white rounded-xl border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+                                    <strong>מושג ה-Session:</strong> מאפשר למשתמש להפעיל בו-זמנית רק תת-קבוצה מוגדרת של תפקידיו. למשל: מנהל מערכת פועל כמשתמש רגיל ביומיום כדי לא למחוק בטעות קבצים קריטיים, ומפעיל את הרשאות האדמין רק בעת הצורך.
+                                </div>
+                            </div>
+
+                            <!-- RBAC1 -->
+                            <div class="p-6 bg-slate-50 border-2 border-indigo-200 rounded-3xl space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-indigo-950 text-base">RBAC1 &mdash; היררכיית תפקידים (Hierarchical RBAC)</h4>
+                                    <span class="font-mono text-xs bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-md font-bold">Hierarchy</span>
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    מוסיף יחס סדר חלקי של ירושה בין תפקידים. תפקיד בכיר יורש אוטומטית את כל ההרשאות של התפקידים הכפופים לו, בנוסף להרשאותיו הייחודיות.
+                                </p>
+                                <div class="p-3 bg-white rounded-xl border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+                                    <strong>תפקידים פרטיים (Private Roles):</strong> מנגנון המאפשר להגביל את היקף הירושה. הרשאות המשויכות לתפקיד פרטי <em>אינן מחלחלות</em> במעלה ההיררכיה, כדי למנוע הצטברות כוח מופרז אצל מנהלים.
+                                </div>
+                            </div>
+
+                            <!-- RBAC2 -->
+                            <div class="p-6 bg-slate-50 border-2 border-indigo-200 rounded-3xl space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-indigo-950 text-base">RBAC2 &mdash; אילוצים (Constrained RBAC)</h4>
+                                    <span class="font-mono text-xs bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-md font-bold">Constraints</span>
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    מגדיר אילוצים ומגבלות על הקצאת תפקידים למשתמשים ועל הקצאת הרשאות לתפקידים, למימוש עקרון <strong>הפרדת התפקידים (Separation of Duties)</strong>:
+                                </p>
+                                <div class="p-3 bg-white rounded-xl border border-indigo-200 text-xs text-indigo-950 leading-relaxed space-y-1">
+                                    <p>• <strong>הפרדה סטטית (Static SoD):</strong> משתמש אינו רשאי להיות משויך כלל לשני תפקידים סותרים (כגון מבקש הלוואה ומאשר הלוואה).</p>
+                                    <p>• <strong>הפרדה דינמית (Dynamic SoD):</strong> משתמש רשאי להחזיק בשני התפקידים, אך אינו יכול להפעיל את שניהם באותו Session במקביל.</p>
+                                </div>
+                            </div>
+
+                            <!-- RBAC3 -->
+                            <div class="p-6 bg-slate-50 border-2 border-indigo-200 rounded-3xl space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-bold text-indigo-950 text-base">RBAC3 &mdash; המודל המאוחד (Unified RBAC)</h4>
+                                    <span class="font-mono text-xs bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-md font-bold">Unified</span>
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    מאגד את כל היכולות של RBAC1 ושל RBAC2 במודל אחד כולל &mdash; מכיל הן היררכיית ירושת תפקידים מלאה והן מערכת אילוצי הפרדת תפקידים מורכבת.
+                                </p>
+                                <div class="p-3 bg-white rounded-xl border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+                                    מודל זה מייצג את המערכות הארגוניות המתקדמות ביותר בתעשייה הפיננסית, הבריאותית והביטחונית.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. ADMINISTRATION OF RBAC & DECENTRALIZATION (CSO & OSBORN) -->
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base font-black">4</span>
+                            <span>אדמיניסטרציה של RBAC: מ-CSO יחיד ועד ביזור ניהולי (מחקרי אוסבורן)</span>
+                        </h3>
+                        <p class="text-slate-700 text-sm md:text-base leading-relaxed mb-6">
+                            ניהול ואדמיניסטרציה של תפקידים כוללים משימות כבדות: הוספה ומחיקה של משתמשים והרשאות, מיפוי והסרת מיפוי, ותחזוקת היררכיות ואילוצים. כיצד מתמודדים עם העומס?
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="p-6 bg-slate-50 border border-slate-300 rounded-3xl space-y-3">
+                                <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                    <span>🏢</span> מערכת קטנה: אדמיניסטרציה מרוכזת (CSO)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    כל האדמיניסטרציה מבוצעת על ידי אדם אחד &mdash; <strong>קצין אבטחה ראשי (Chief Security Officer - CSO)</strong>. מודל פשוט וישיר, אך יוצר צוואר בקבוק כשהארגון צומח.
+                                </p>
+                            </div>
+                            <div class="p-6 bg-indigo-50/80 border-2 border-indigo-300 rounded-3xl space-y-3">
+                                <h4 class="font-bold text-indigo-950 text-base flex items-center gap-2">
+                                    <span>🌐</span> מערכת גדולה: ביזור באמצעות RBAC עצמו!
+                                </h4>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    משתמשים במודל ה-RBAC כדי לנהל את האדמיניסטרטורים: יוצרים היררכיה של תפקידי ניהול, המאפשרת לסגני ה-CSO לנהל משתמשים ותפקידים מקומיים, בעוד ה-CSO שומר על שליטה בתבניות-העל. מחקרי סילביה אוסבורן (Sylvia Osborn) הגדירו אלגוריתמים פורמליים לשינוי גרף התפקידים ללא שבירת חוקי בטיחות.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 8 BENEFITS OF RBAC -->
+                        <div class="p-6 bg-slate-900 text-white rounded-3xl shadow-xl border border-slate-700 space-y-4">
+                            <h4 class="text-lg font-black text-indigo-300">שמונת היתרונות המרכזיים של מודל RBAC</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">1. שיקוף מושגי הארגון:</strong>
+                                    <p class="text-slate-300">מושגי האבטחה מתאימים אחד לאחד למבנה הארגוני האמיתי.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">2. גמישות אדמיניסטרטיבית:</strong>
+                                    <p class="text-slate-300">יכולת לרכז או לבזר משימות ניהול בהתאם לצורכי הארגון.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">3. קביעה ואכיפה מהירה:</strong>
+                                    <p class="text-slate-300">שינוי מדיניות נעשה במהירות ברמת התפקיד וחל מיד על כל חבריו.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">4. ירושת הרשאות חסכונית:</strong>
+                                    <p class="text-slate-300">הגדרת הרשאה בתפקיד בסיס מחלחלת אוטומטית לכל התפקידים הבכירים.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">5. ביטול מיפוי ישיר:</strong>
+                                    <p class="text-slate-300">העברת עובד לתפקיד חדש דורשת פעולה אחת בלבד, וניתן לתחקר בקלות את כל הרשאות התפקיד.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">6. מניעת טעויות אנוש:</strong>
+                                    <p class="text-slate-300">רעיון ה-Session מאפשר לעבוד בפועל עם מינימום הרשאות פעילות.</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">7. תמיכה רחבה באבטחה:</strong>
+                                    <p class="text-slate-300">מימוש טבעי ומובנה של Least Privilege והפרדת תפקידים (SoD).</p>
+                                </div>
+                                <div class="p-3 bg-slate-800 rounded-xl space-y-1">
+                                    <strong class="text-emerald-400 block font-bold">8. הרשאות אפליקטיביות עשירות:</strong>
+                                    <p class="text-slate-300">תמיכה בהרשאות עסקיות מותאמות (Debit, Credit) ולא רק קריאה וכתיבה קשיחות.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NAVIGATION BAR: PREV / NEXT SUB-CHAPTER -->
+                    <div class="mt-12 pt-8 border-t border-slate-200 flex items-center justify-between">
+                        <button onclick="showTab('tab-takegrant')" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all flex items-center gap-2 group cursor-pointer border border-slate-300/80">
+                            <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                            <span>4.3 מודל הגרפים Take-Grant</span>
+                        </button>
+                        <button onclick="showTab('tab-blp')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-3 group cursor-pointer">
+                            <span>המשך לתת-פרק 4.5: מודל בל-לפדולה (BLP סודיות)</span>
+                            <span class="text-base group-hover:-translate-x-1 transition-transform">←</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>

@@ -1,0 +1,133 @@
+                        <!-- VISUAL AID 2.7a: COLLISION GENERATION ON FLAWED LINEAR HASH FUNCTION -->
+                        <div class="my-10 bg-gradient-to-br from-slate-900 via-rose-950 to-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 md:p-8 shadow-2xl text-white relative overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rose-800/60 pb-4 mb-6">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 flex items-center justify-center text-xl font-bold">2.7א</span>
+                                    <div>
+                                        <span class="text-xs font-bold text-rose-400 tracking-wider uppercase">עזר חזותי 2.7א • ניתוח שאלת בחינה קלאסית</span>
+                                        <h4 class="text-2xl font-black text-white">מנגנון ייצור התנגשות ב-$O(1)$ בפונקציית גיבוב ליניארית / אינבולוטיבית</h4>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-bold">
+                                    Algebraic Collision Exploit
+                                </span>
+                            </div>
+
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                בשאלות בחינה רבות מוצגת פונקציית גיבוב היפותטית בעלת תכונות אלגבריות (כגון ליניאריות $h(x \oplus y) = h(x) \oplus h(y)$ או אינבולוציה $h(h(x)) = x$). התרשים הבא ממחיש כיצד תכונות כאלו <strong>שוברות לחלוטין את החסינות להתנגשויות</strong> ומאפשרות לתוקף לייצר התנגשות מיידית ב-$O(1)$ ללא כל חיפוש ממצה:
+                            </p>
+
+                            <div class="w-full overflow-x-auto py-2 flex justify-center">
+                                <svg viewBox="0 0 920 440" class="w-full max-w-[880px] h-auto font-sans" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="g-ok-h" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <linearGradient id="g-bad-h" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/>
+                                        </linearGradient>
+                                        <filter id="f-h7" x="-10%" y="-10%" width="120%" height="120%">
+                                            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+                                        </filter>
+                                    </defs>
+
+                                    <!-- LEFT PANEL: SECURE NON-LINEAR HASH (AVALANCHE) -->
+                                    <g transform="translate(30, 20)" filter="url(#f-h7)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-ok-h)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-ok-h)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">✓ פונקציית גיבוב תקנית (אי-ליניארית ומערבלת)</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <rect width="374" height="110" rx="8" fill="#1e293b" stroke="#047857" stroke-width="1.2"/>
+                                            <text x="15" y="20" fill="#6ee7b7" font-size="10.5" font-weight="bold">תכונת "קופסה שחורה" בלתי ניתנת לחיזוי</text>
+                                            <text x="15" y="38" fill="#cbd5e1" font-size="8.5">• אין קשר אלגברי פשוט בין $h(x)$, $h(y)$ לבין $h(x \oplus y)$.</text>
+                                            <text x="15" y="52" fill="#cbd5e1" font-size="8.5">• אפקט המפולת (Avalanche): שינוי ביט יחיד משנה 50% מהפלט.</text>
+                                            <text x="15" y="66" fill="#cbd5e1" font-size="8.5">• אי-אפשר לבודד משתנים או להנדס קלטים שיתאימו לפלט מסוים.</text>
+                                            
+                                            <rect x="15" y="76" width="344" height="24" rx="4" fill="#064e3b"/>
+                                            <text x="172" y="92" fill="#a7f3d0" font-size="9" font-family="monospace" text-anchor="middle">מציאת התנגשות: מחייבת חיפוש ממצה של 2^(m/2)</text>
+
+                                            <!-- Visual flow -->
+                                            <g transform="translate(0, 120)">
+                                                <rect width="374" height="205" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+                                                <text x="15" y="22" fill="#a7f3d0" font-size="10" font-weight="bold">מדוע היא עמידה?</text>
+                                                
+                                                <g transform="translate(15, 34)">
+                                                    <rect width="344" height="55" rx="6" fill="#0f172a" stroke="#059669"/>
+                                                    <text x="10" y="20" fill="#cbd5e1" font-size="8.5">קלט A: "Transfer $100"</text>
+                                                    <text x="10" y="40" fill="#6ee7b7" font-size="8.5" font-family="monospace">Hash A: 0x9b3e...f8a1 (256 bits)</text>
+                                                </g>
+
+                                                <g transform="translate(15, 98)">
+                                                    <rect width="344" height="55" rx="6" fill="#0f172a" stroke="#059669"/>
+                                                    <text x="10" y="20" fill="#cbd5e1" font-size="8.5">קלט B: "Transfer $101" (ביט בודד שונה)</text>
+                                                    <text x="10" y="40" fill="#fcd34d" font-size="8.5" font-family="monospace">Hash B: 0x2c71...03d4 (שונה לחלוטין!)</text>
+                                                </g>
+
+                                                <text x="187" y="185" fill="#fef08a" font-size="9" font-weight="bold" text-anchor="middle">אפס קורלציה מתמטית בין הקלטים לפלטים!</text>
+                                            </g>
+                                        </g>
+                                    </g>
+
+                                    <!-- RIGHT PANEL: FLAWED LINEAR/INVOLUTORY HASH COLLAPSE -->
+                                    <g transform="translate(480, 20)" filter="url(#f-h7)">
+                                        <rect width="410" height="395" rx="16" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                                        <rect width="410" height="34" rx="16" fill="url(#g-bad-h)"/>
+                                        <rect y="18" width="410" height="16" fill="url(#g-bad-h)"/>
+                                        <text x="205" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">❌ פונקציה פגומה עם ליניאריות (קריסה ב-O(1))</text>
+
+                                        <g transform="translate(18, 48)">
+                                            <!-- The Flaw Definition -->
+                                            <rect width="374" height="75" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+                                            <text x="15" y="18" fill="#fca5a5" font-size="10" font-weight="bold">תנאי השאלה בבחינה: h שומרת ליניאריות ב-XOR</text>
+                                            <text x="15" y="34" fill="#cbd5e1" font-size="8.5">נתון שמתקיים: <span class="font-mono text-amber-300 font-bold">h(x ⊕ y) = h(x) ⊕ h(y)</span> לכל x, y.</text>
+                                            <text x="15" y="48" fill="#fecdd3" font-size="8">או נתון אינבולוציה: <span class="font-mono text-amber-300 font-bold">h(h(x)) = x</span> (הפעלת הפונקציה פעמיים מחזירה לקלט).</text>
+                                            <text x="15" y="62" fill="#fca5a5" font-size="8.5" font-weight="bold">המשמעות: המבנה האלגברי אינו הרסני אלא הפיך וצפוי!</text>
+
+                                            <!-- Step-by-step Attack Construction -->
+                                            <g transform="translate(0, 85)">
+                                                <rect width="374" height="240" rx="8" fill="#1e293b" stroke="#dc2626" stroke-width="1.2"/>
+                                                <text x="15" y="20" fill="#fca5a5" font-size="10" font-weight="bold">אלגוריתם התוקף לייצור התנגשות מיידית ב-O(1):</text>
+
+                                                <!-- Step 1 -->
+                                                <g transform="translate(15, 28)">
+                                                    <rect width="344" height="42" rx="4" fill="#0f172a" stroke="#7f1d1d"/>
+                                                    <text x="10" y="16" fill="#fde68a" font-size="8.5" font-weight="bold">שלב 1: בחירת קלטים שרירותיים A ו-B</text>
+                                                    <text x="10" y="30" fill="#cbd5e1" font-size="8">התוקף בוחר שני ערכים שונים $A \neq B$ ומחשב $h(A)$ ו-$h(B)$.</text>
+                                                </g>
+
+                                                <!-- Step 2 -->
+                                                <g transform="translate(15, 78)">
+                                                    <rect width="344" height="60" rx="4" fill="#450a0a" stroke="#b91c1c"/>
+                                                    <text x="10" y="16" fill="#fca5a5" font-size="8.5" font-weight="bold">שלב 2: שימוש בליניאריות</text>
+                                                    <text x="10" y="30" fill="#ffffff" font-size="8.5" font-family="monospace">h(A ⊕ B) = h(A) ⊕ h(B)</text>
+                                                    <text x="10" y="44" fill="#cbd5e1" font-size="8">מאחר ש-$x \oplus x = 0$, הרי ש-$h(0) = h(x \oplus x) = h(x) \oplus h(x) = 0$!</text>
+                                                </g>
+
+                                                <!-- Step 3 -->
+                                                <g transform="translate(15, 146)">
+                                                    <rect width="344" height="68" rx="4" fill="#7f1d1d" stroke="#ef4444"/>
+                                                    <text x="10" y="18" fill="#ffffff" font-size="9" font-weight="bold">שלב 3: מציאת התנגשות $M_1 \neq M_2$ בעלות $O(1)$</text>
+                                                    <text x="10" y="34" fill="#fef08a" font-size="8.5" font-family="monospace">בחר M₁ = A ⊕ B, M₂ = C ⊕ D כך ש-h(A)⊕h(B) = h(C)⊕h(D)</text>
+                                                    <text x="10" y="50" fill="#a7f3d0" font-size="8">או פשוט: $h(M) = h(M \oplus K)$ כאשר $K \in \ker(h)$!</text>
+                                                    <text x="10" y="62" fill="#ffffff" font-size="8.5" font-weight="bold">💥 התנגשות מלאה ב-0 ניסיונות כוח גס!</text>
+                                                </g>
+
+                                                <text x="187" y="230" fill="#f87171" font-size="8.5" font-weight="bold" text-anchor="middle">ליניאריות הופכת פונקציית גיבוב לחסרת ערך קריפטוגרפי לחלוטין!</text>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <div class="mt-6 p-4 bg-rose-950/70 border border-rose-500/40 rounded-2xl flex items-start gap-3 text-xs leading-relaxed">
+                                <span class="text-xl shrink-0">💡</span>
+                                <div>
+                                    <strong class="text-rose-300 block text-sm mb-1">תובנת פתרון לבחינה: כיצד לזהות ולהוכיח שבירה של פונקציית גיבוב בשאלות מבחן?</strong>
+                                    <span class="text-slate-300">
+                                        בכל שאלה שמציגה הגדרה מתמטית ייחודית של $h(x)$, חפשו מיד <strong>תכונות שמורות</strong>: האם פעולת XOR על הקלטים שווה ל-XOR על הפלטים? האם הפעלת הפונקציה פעמיים היא מחזורית? אם כן &mdash; <em>אין צורך לבצע חיפוש ממצה</em>! הראו באמצעות הצבה אלגברית פשוטה של שני קלטים שונים כיצד הם מניבים את אותו פלט בדיוק ($M_1 \neq M_2$ אך $h(M_1) = h(M_2)$), והוכיחו כי סיבוכיות המציאה היא $O(1)$.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
