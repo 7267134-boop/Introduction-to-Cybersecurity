@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 27</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for rendering LaTeX formulas -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        .code-term { @apply font-mono bg-slate-100 text-indigo-700 px-1.5 py-0.5 rounded text-sm border border-slate-200 shadow-sm mx-1; }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 27: מחשוב מהימן ואבטחה רב-שכבתית</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-blp')" id="btn-tab-blp" class="nav-btn active-nav"><span>🔒 27.1 מודל Bell-LaPadula</span></button>
+                <button onclick="showTab('tab-biba')" id="btn-tab-biba" class="nav-btn"><span>🛡️ 27.2 Biba והחומה הסינית</span></button>
+                <button onclick="showTab('tab-poly')" id="btn-tab-poly" class="nav-btn"><span>🗄️ 27.3 פולי-אינסטנציאציה</span></button>
+                <button onclick="showTab('tab-tpm')" id="btn-tab-tpm" class="nav-btn"><span>💻 27.4 אתחול מאומת ו-TPM</span></button>
+                <button onclick="showTab('tab-cc')" id="btn-tab-cc" class="nav-btn"><span>🎖️ 27.5 תקן Common Criteria</span></button>
+            </div>
+        </div>
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_26.html">
+                <svg class="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="appendix_a.html">
+                <span>הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB 1: BLP -->
+            <section id="tab-blp" class="tab-content active">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל Bell-LaPadula (BLP) ואבטחת סודיות</h2>
+                    </header>
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            עד כה עסקנו בהרשאות משתמשים "רגילות" (DAC - Discretionary Access Control), בהן הבעלים של הקובץ מחליט למי מותר לגשת אליו. אבל בצבאות ובארגונים רגישים אי אפשר לסמוך על שיקול דעת המשתמש; מערכת ההפעלה צריכה לאכוף מדיניות ברזל (MAC - Mandatory Access Control). כדי לעשות זאת, פותח מודל מתימטי קפדני בשם <strong>Bell-LaPadula (BLP)</strong>.
+                        </p>
+                        
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-indigo-900 mb-2 text-xl">איך זה עובד? "סודי ביותר" מול "בלתי מסווג"</h3>
+                            <p class="text-indigo-800 mb-3">במודל BLP לכל קובץ (אובייקט) ולכל משתמש (נושא) יש "סיווג ביטחוני" (כמו מדרג: Top Secret > Secret > Confidential > Unclassified). כדי לשמור שהסודות לא ידלפו החוצה, הוגדרו שני חוקים שאי אפשר לעקוף:</p>
+                            
+                            <div class="grid md:grid-cols-2 gap-4 mt-6">
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <h4 class="font-bold text-indigo-800 mb-2 text-center text-lg">🚫 No Read Up</h4>
+                                    <p class="text-sm text-center"><strong>"אין לקרוא למעלה"</strong><br>טוראי (Unclassified) לא יכול לקרוא קובץ של הרמטכ"ל (Top Secret).</p>
+                                    <div class="mt-2 text-center text-xs text-slate-500">מתמטית: <br><code class="code-term bg-slate-100">Clearance(User) ≥ Classification(Object)</code></div>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border-2 border-rose-200">
+                                    <h4 class="font-bold text-rose-800 mb-2 text-center text-lg">⭐ חוק הכוכב (No Write Down)</h4>
+                                    <p class="text-sm text-center"><strong>"אין לכתוב למטה"</strong><br>הרמטכ"ל קורא מסמך סודי ביותר, ובטעות שומר עותק שלו בתיקייה "ציבורית" של הטוראי. מודל ה-BLP <strong>יחסום את השמירה!</strong></p>
+                                    <div class="mt-2 text-center text-xs text-slate-500">מתמטית: <br><code class="code-term bg-slate-100">Clearance(User) ≤ Classification(Object)</code></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p>
+                            שימו לב ש<strong>"אין לכתוב למטה"</strong> אומר שלמשתמש מותר לכתוב נתונים <em>רק</em> לקבצים ברמת הסיווג שלו, <em>או גבוהה יותר</em> ("Write Up"). למה לכתוב למעלה מותר? כי כתיבה מעלה (למשל סוכן שטח שולח דיווח למפקדה העליונה) לא דולפת מידע.
+                        </p>
+
+                        <!-- SIMULATION 27.1 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-lock text-indigo-400 mr-2"></i> סימולציה 27.1: מעבדת בקרת הסודיות (BLP)</h3>
+                                <span class="bg-indigo-500/20 text-indigo-300 text-xs px-2 py-1 rounded border border-indigo-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                בחרו באיזו רמת סיווג ברצונכם להתחבר למערכת (Log in). לאחר מכן נסו לקרוא ולכתוב למסמכים בעלי סיווגים שונים וראו אילו חוקים חוסמים אתכם.
+                            </p>
+                            <div id="sim_container_27_1" class="relative w-full h-[550px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+                        
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-biba')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: BIBA & CW -->
+            <section id="tab-biba" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">Biba ו-Clark-Wilson: אבטחת שלמות המידע</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            בעוד ש-BLP שומר על "סודיות" הצבא, עולם העסקים לא תמיד מודאג מדליפת סודות, אלא <strong>משלמות הנתונים (Integrity)</strong>. למשל, בנק לא דואג שפקיד יראה יתרת לקוח (סודיות), אלא דואג שהפקיד <em>לא ישנה</em> את היתרה באופן בלתי חוקי! לשם כך פותחו מודלים הפוכים.
+                        </p>
+
+                        <div class="bg-emerald-50 border border-emerald-200 p-6 rounded-xl mt-6 shadow-sm">
+                            <h3 class="font-bold text-emerald-900 text-2xl mb-4"><i class="fas fa-shield-alt text-emerald-600 mr-2"></i> מודל Biba (שלמות נתונים)</h3>
+                            <p class="text-emerald-800 text-base mb-4">המודל של ביבא (Biba) שומר על אמינות המערכת. הוא מניח שלא כל תוכנה או משתמש הם "אמינים" באותה רמה (High Integrity לעומת Low Integrity). החוקים שלו הם מראה <strong>הפוכה לחלוטין</strong> למודל BLP:</p>
+                            
+                            <ul class="list-none space-y-4">
+                                <li class="bg-white p-4 rounded shadow-sm border-l-4 border-emerald-400">
+                                    <strong class="text-emerald-700">1. "אין לכתוב למעלה" (No Write Up):</strong> תהליך זדוני או לא-אמין (Low) לא יכול לכתוב נתונים לתוך קובץ מערכת קריטי (High). 
+                                    <br><span class="text-sm text-slate-500">*(אנו מכירים את זה כיום כ-MIC שראינו בפרק 26 - דפדפן לא יכול לכתוב לתיקיית Windows).*</span>
+                                </li>
+                                <li class="bg-white p-4 rounded shadow-sm border-l-4 border-rose-400">
+                                    <strong class="text-rose-700">2. "אין לקרוא למטה" (No Read Down):</strong> תהליך ליבה קריטי (High) שיקרא פקודות מאתר אינטרנט פרוץ (Low) יזדהם ויהפוך ללא אמין בעצמו! לכן קריאה למטה נחסמת.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- SIMULATION 27.2 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-check-circle text-emerald-400 mr-2"></i> סימולציה 27.2: בקרת השלמות של Biba</h3>
+                                <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-1 rounded border border-emerald-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                שחקו בתהליך מערכת קריטי המנסה לקרוא קבצים מהאינטרנט, ותהליך זדוני המנסה לכתוב לקבצי ליבה. צפו כיצד חוקי ה-Integrity בולמים את הזיהום.
+                            </p>
+                            <div id="sim_container_27_2" class="relative w-full h-[450px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-8">
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-slate-800 text-xl mb-3">מודל Clark-Wilson</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                    מודל המיועד למגזר העסקי המבוסס על "עסקאות מוגדרות היטב" (Transactions) והפרדת תפקידים.
+                                </p>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    במקום שפקיד ישנה יתרה ידנית במסד הנתונים, הפקיד מורשה להריץ <strong>רק תוכנה מאושרת (TP)</strong>. התוכנה היא זו שמוודאת את חוקיות הפעולה וכותבת לקובץ הנתונים (CDI). זה מונע מעילות וטעויות אנוש.
+                                </p>
+                            </div>
+                            
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-slate-800 text-xl mb-3">החומה הסינית (Chinese Wall)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                    מודל המיועד למניעת <strong>ניגוד עניינים (Conflict of Interest)</strong>, כמו במשרדי רואי חשבון או עורכי דין.
+                                </p>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    ברגע שעובד פותח תיק של חברת "פפסי", המערכת בונה אוטומטית 'חומה וירטואלית' שמונעת ממנו לנצח לקרוא או לפתוח תיקים של חברת "קוקה קולה".
+                                </p>
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-blp')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-poly')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: POLYINSTANTIATION -->
+            <section id="tab-poly" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בסיסי נתונים ופולי-אינסטנציאציה</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            אחד האתגרים הגדולים ביישום אבטחה רב-שכבתית (כדוגמת BLP) הוא בסיסי נתונים. מה קורה אם משתמש בסיווג 'סודי ביותר' מוסיף סוכן בשם "007" (עם מפתח ראשי 007) למסד הנתונים?
+                        </p>
+                        <p>
+                            כעת בא משתמש 'בלתי מסווג' ומנסה להוסיף רשומה משלו ונותן לה במקרה את המפתח הראשי 007. אם מסד הנתונים יזרוק לו שגיאת <em>"Duplicate Key Error"</em> – המשתמש הבלתי-מסווג יבין שמישהו כבר השתמש במספר הזה, וכך <strong>דלף מידע סודי בדרך עקיפה (Inference Channel)!</strong>
+                        </p>
+
+                        <div class="bg-blue-50 border-r-4 border-blue-500 p-6 rounded-l-lg mt-8 shadow-sm">
+                            <h4 class="font-bold text-blue-900 mb-2 text-xl">הפתרון: Polyinstantiation (ריבוי מופעים)</h4>
+                            <p class="text-sm text-blue-800 leading-relaxed">
+                                במקום לזרוק שגיאה שחושפת סודות, בסיס הנתונים שלנו פשוט ייצור <strong>את אותה רשומה פעמיים!</strong> רשומה אחת "שקרית/כיסוי" תשויך לסיווג הנמוך, ורשומה אחת אמיתית תשויך לסיווג הגבוה. מעתה והלאה, כל משתמש שיריץ שאילתת SELECT יראה מציאות אחרת לחלוטין התואמת את הסיווג שלו.
+                            </p>
+                        </div>
+
+                        <!-- SIMULATION 27.3 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-database text-blue-400 mr-2"></i> סימולציה 27.3: בסיס הנתונים של סוכנות הביון</h3>
+                                <span class="bg-blue-500/20 text-blue-300 text-xs px-2 py-1 rounded border border-blue-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                נסו ליצור זהויות (Cover) בתור משתמש בלתי-מסווג, וראו כיצד המערכת מסתירה את הסוכנים הסודיים באמת שמחזיקים באותו ה-ID.
+                            </p>
+                            <div id="sim_container_27_3" class="relative w-full h-[550px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                        <div class="bg-slate-800 text-white p-6 rounded-xl mt-8">
+                            <h4 class="font-bold text-slate-300 mb-2 border-b border-slate-700 pb-2">Reference Monitor (מוניטור הייחוס)</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-2">
+                                בין אם מדובר במערכת הפעלה או בבסיס נתונים רב-שכבתי, חייב להיות רכיב קטן, מוגן ומאומת במרכז המערכת שדרכו עוברות כלל הבקשות. רכיב זה נקרא מוניטור הייחוס, והוא חייב לעמוד בשלושה חוקי זהב (על פי מחלקת ההגנה של ארה"ב):
+                            </p>
+                            <ul class="list-disc list-inside text-sm text-slate-400 ml-2 space-y-1">
+                                <li><strong class="text-white">Tamperproof:</strong> אי אפשר לפרוץ או לשנות אותו מבחוץ.</li>
+                                <li><strong class="text-white">Always Invoked:</strong> אי אפשר לעקוף אותו (Complete Mediation). כל פקודה לקריאה/כתיבה עוברת דרכו.</li>
+                                <li><strong class="text-white">Small enough to be verified:</strong> הוא חייב להיות קוד קצר וברור שניתן להוכיח מתימטית שהוא חף מבאגים.</li>
+                            </ul>
+                        </div>
+                        
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-biba')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-tpm')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 4: TPM & TRUSTED COMPUTING -->
+            <section id="tab-tpm" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מחשוב מהימן ושבב ה-TPM</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            עד כה דיברנו על "תוכנה" ו"מערכת הפעלה" שמגינות על עצמן. אבל מה אם מערכת ההפעלה נדבקה בווירוס עוד בטרם עלתה? האקרים יכולים להחליף את קוד האתחול של המחשב ולעקוף את כל ההגנות (Rootkits). הפתרון לזה הוא חומרתי: <strong>ה-TPM (Trusted Platform Module)</strong> המותקן פיזית על לוח האם.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                            <div class="bg-amber-50 p-6 rounded-xl border border-amber-200 shadow-sm text-center">
+                                <div class="text-3xl text-amber-500 mb-3"><i class="fas fa-layer-group"></i></div>
+                                <h4 class="font-bold text-amber-900 mb-2">אתחול מאומת (Measured Boot)</h4>
+                                <p class="text-xs text-amber-800">בעת הדלקת המחשב, כל רכיב מודד ומחשב Hash של הרכיב שבא אחריו (למשל ה-BIOS מודד את מערכת ההפעלה), לפני שהוא מוסר לו את השליטה. ההאשים נשמרים בתוך ה-TPM במקום שאינו ניתן לשינוי.</p>
+                            </div>
+                            <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-200 shadow-sm text-center">
+                                <div class="text-3xl text-emerald-500 mb-3"><i class="fas fa-file-signature"></i></div>
+                                <h4 class="font-bold text-emerald-900 mb-2">הסמכה מרחוק (Attestation)</h4>
+                                <p class="text-xs text-emerald-800">ה-TPM יכול להדפיס דו"ח חתום חומרתית של כל ה-Hashes של מערכת ההפעלה ולשלוח לשרת של הארגון. השרת יוכל לדעת בוודאות שהמחשב הנייד שלכם לא נפרץ בעת האתחול, לפני שייתן לו גישה ל-VPN הארגוני.</p>
+                            </div>
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm text-center">
+                                <div class="text-3xl text-indigo-500 mb-3"><i class="fas fa-key"></i></div>
+                                <h4 class="font-bold text-indigo-900 mb-2">אחסון מוגן ו-Sealing</h4>
+                                <p class="text-xs text-indigo-800">ה-TPM יכול לשמור מפתחות הצפנה ולהסכים לשחרר אותם <strong>רק אם מערכת ההפעלה לא שונתה</strong>. אם האקר ישנה את מערכת ההפעלה כדי לפרוץ לכונן – שרשרת האתחול תשתנה, ה-TPM יזהה זאת ויסרב לשחרר את מפתח הפענוח.</p>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATION 27.4 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-microchip text-amber-400 mr-2"></i> סימולציה 27.4: אתחול מאומת ושחרור מפתח קריפטוגרפי</h3>
+                                <span class="bg-amber-500/20 text-amber-300 text-xs px-2 py-1 rounded border border-amber-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                נסו להריץ את שרשרת ה-Boot של המחשב במצב תקין, ולאחר מכן הקישו על כפתור התקיפה כדי "לזהם" את קוד ליבת מערכת ההפעלה. צפו כיצד ה-TPM מגיב.
+                            </p>
+                            <div id="sim_container_27_4" class="relative w-full h-[550px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-poly')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-cc')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: COMMON CRITERIA -->
+            <section id="tab-cc" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">תקן Common Criteria והסמכות EAL</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            איך אנחנו יודעים שהראוטר, חומת האש, או מערכת ההפעלה שקנינו באמת מאובטחים ולא מכילים דלתות אחוריות? בעולם קיימת הסכמה בינלאומית להערכת מוצרי חומרה ותוכנה הנקראת <strong>Common Criteria (ISO 15408)</strong>. מוסדות ממשלתיים וצבאות לא רוכשים מוצרים שלא עברו הסמכה מסודרת תחת התקן הזה.
+                        </p>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 shadow-sm mb-8">
+                            <h3 class="font-bold text-slate-800 text-xl mb-4 border-b pb-2">מילון המונחים של האודיטור</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 font-bold px-2 py-1 rounded ml-3 shrink-0 text-sm">TOE</span>
+                                    <span class="text-sm"><strong>(Target of Evaluation):</strong> המוצר עצמו שניגש למבחן (למשל, חומת האש החדשה של CheckPoint).</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 font-bold px-2 py-1 rounded ml-3 shrink-0 text-sm">PP</span>
+                                    <span class="text-sm"><strong>(Protection Profile):</strong> רשימת הדרישות של <em>הלקוח</em> (למשל, משרד ההגנה מפרסם "כך צריכה להתנהג חומת אש טובה").</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-blue-100 text-blue-800 font-bold px-2 py-1 rounded ml-3 shrink-0 text-sm">ST</span>
+                                    <span class="text-sm"><strong>(Security Target):</strong> המסמך של <em>היצרן</em> בו הוא טוען "הנה איך חומת האש שלי עונה במדויק על הדרישות של הלקוח ב-PP".</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-8 mb-4">רמות ה-EAL (Evaluation Assurance Level)</h3>
+                        <p class="mb-6">
+                            התקן מדרג את רמת הקפדנות של הבדיקה שנעשתה למוצר בין 1 (שטחית למדי) ל-7 (מוכחת מתימטית). הנה החלוקה:
+                        </p>
+
+                        <div class="space-y-2 mb-8">
+                            <div class="flex items-center p-3 rounded-lg bg-green-50 border border-green-200">
+                                <span class="font-bold text-green-700 w-20">EAL 1-3</span>
+                                <span class="text-sm text-green-900">בדיקות שחורות או אפורות בסיסיות למערכת. (מתאים למוצרי מדף זולים).</span>
+                            </div>
+                            <div class="flex items-center p-3 rounded-lg bg-blue-50 border border-blue-200 shadow-md transform scale-105 z-10 relative">
+                                <span class="font-bold text-blue-700 w-20">EAL 4</span>
+                                <span class="text-sm text-blue-900 font-bold">הסטנדרט התעשייתי (Commodity Standard). נדרשת בדיקת קוד מקור ומתודולוגיה מסודרת. מערכות כמו Windows או Linux מסווגות כאן.</span>
+                            </div>
+                            <div class="flex items-center p-3 rounded-lg bg-purple-50 border border-purple-200">
+                                <span class="font-bold text-purple-700 w-20">EAL 5-6</span>
+                                <span class="text-sm text-purple-900">דרישה לבדיקות "חצי-פורמליות". מתאים למערכות רגישות וממשלתיות. עולה המון כסף למפות מערכת מורכבת ברמה זו.</span>
+                            </div>
+                            <div class="flex items-center p-3 rounded-lg bg-red-50 border border-red-200">
+                                <span class="font-bold text-red-700 w-20">EAL 7</span>
+                                <span class="text-sm text-red-900 font-bold">הוכחה מתמטית פורמלית לכך שאין באגים במוצר. בלתי אפשרי במוצרים גדולים. ישים רק למיקרו-בקרים או כרטיסים חכמים זעירים.</span>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATION 27.5 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-clipboard-check text-rose-400 mr-2"></i> סימולציה 27.5: משחק האודיטור המסמיך</h3>
+                                <span class="bg-rose-500/20 text-rose-300 text-xs px-2 py-1 rounded border border-rose-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                כמנהל אבטחה לאומי, יש לך תקציב לבחון נתב תקשורת חדש עבור הצבא. החלט לאיזה ציון EAL אתה מכוון ובחן את ההשלכות התקציביות והטכניות שנדרשות ממפתח המוצר כדי להוכיח את מהימנותו.
+                            </p>
+                            <div id="sim_container_27_5" class="relative w-full h-[450px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-tpm')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <a class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" href="appendix_a.html">
+                        <span>סיום הפרקים - מעבר לנספח האקינג</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active-nav'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnId = 'btn-' + tabId;
+            const activeBtn = document.getElementById(btnId);
+            if(activeBtn) activeBtn.classList.add('active-nav');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Initialize simulation if exists for the tab
+            if (tabId === 'tab-blp' && window.initBlpSim) window.initBlpSim();
+            if (tabId === 'tab-biba' && window.initBibaSim) window.initBibaSim();
+            if (tabId === 'tab-poly' && window.initPolySim) window.initPolySim();
+            if (tabId === 'tab-tpm' && window.initTpmSim) window.initTpmSim();
+            if (tabId === 'tab-cc' && window.initCcSim) window.initCcSim();
+        }
+
+        window.addEventListener('load', () => {
+            showTab('tab-blp');
+        });
+    </script>
+    
+    <!-- Load Simulation Scripts -->
+    <script src="assets/js/sim_27_1_blp.js"></script>
+    <script src="assets/js/sim_27_2_biba.js"></script>
+    <script src="assets/js/sim_27_3_poly.js"></script>
+    <script src="assets/js/sim_27_4_tpm.js"></script>
+    <script src="assets/js/sim_27_5_cc.js"></script>
+</body>
+</html>

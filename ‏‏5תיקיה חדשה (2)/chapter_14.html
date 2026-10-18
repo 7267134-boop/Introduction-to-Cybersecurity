@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 14: ניהול אבטחת מידע והערכת סיכונים</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for rendering math equations if needed -->
+
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn-text { display: flex; align-items: center; gap: 0.5rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        .practice-btn { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border-radius: 9999px; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; transition: all 0.2s; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .practice-btn:hover { background-color: rgba(239, 68, 68, 0.5); color: #fff; transform: scale(1.1); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        
+        /* Modal Styles */
+        #practice-modal { display: none; position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+        #practice-modal.show { display: flex; opacity: 1; }
+        .modal-content { background-color: white; border-radius: 1rem; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s ease; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e2e8f0; }
+        #practice-modal.show .modal-content { transform: scale(1); }
+        .option-btn { width: 100%; text-align: right; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; margin-bottom: 0.75rem; transition: all 0.2s; cursor: pointer; background-color: #f8fafc; font-weight: 500; color: #334155; }
+        .option-btn:hover:not(:disabled) { border-color: #94a3b8; background-color: #f1f5f9; }
+        .option-btn.correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; font-weight: bold; }
+        .option-btn.wrong { border-color: #ef4444; background-color: #fef2f2; color: #b91c1c; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+        .explanation-box { display: none; padding: 1rem; border-radius: 0.75rem; margin-top: 1rem; font-size: 0.95rem; line-height: 1.5; }
+        .explanation-box.correct-exp { background-color: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+        .explanation-box.wrong-exp { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 14: ניהול אבטחת מידע והערכת סיכונים</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                
+                <div class="nav-btn-container relative">
+                    <button onclick="showTab('tab-14-1')" id="btn-tab-14-1" class="nav-btn active-nav">
+                        <div class="nav-btn-text"><span>⚙️</span> 14.1 ניהול אבטחה</div>
+
+                    </button>
+                </div>
+
+                <div class="nav-btn-container relative">
+                    <button onclick="showTab('tab-14-2')" id="btn-tab-14-2" class="nav-btn">
+                        <div class="nav-btn-text"><span>📋</span> 14.2 מדיניות אבטחה</div>
+
+                    </button>
+                </div>
+
+                <div class="nav-btn-container relative">
+                    <button onclick="showTab('tab-14-3')" id="btn-tab-14-3" class="nav-btn">
+                        <div class="nav-btn-text"><span>⚠️</span> 14.3 גישות להערכה</div>
+
+                    </button>
+                </div>
+
+                <div class="nav-btn-container relative">
+                    <button onclick="showTab('tab-14-4')" id="btn-tab-14-4" class="nav-btn">
+                        <div class="nav-btn-text"><span>🔍</span> 14.4 ניתוח סיכונים מפורט</div>
+
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_13.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_15.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 overflow-y-auto relative bg-slate-50" id="main-content-area">
+        <main class="max-w-5xl mx-auto my-8 bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+            <div class="p-8 md:p-12 space-y-16">
+                
+                <!-- Tab 1 -->
+                <div id="tab-14-1" class="tab-content active">
+                    <section class="mb-16">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 border-b-4 border-blue-200 pb-3 inline-block">14.1 ניהול אבטחת מידע</h2>
+                        
+                        <div class="content-wrapper space-y-6 text-lg text-slate-700 leading-relaxed mt-6">
+                            <p>שלום שוב! בואו נדבר על משהו שרבים חושבים שהוא משעמם, אבל בפועל הוא עמוד השדרה של כל מערך הגנה - <strong>ניהול אבטחת המידע (IT Security Management)</strong>. עד עכשיו צללנו לאלגוריתמים, להצפנות, לבקרות טכניות... אבל בלי ניהול נכון, כל הטכנולוגיה הזו היא כמו לקנות את המנעול הכי יקר בעולם, ולהשאיר את המפתח מתחת לשטיח בגלל שלא היה נוהל מסודר לשמירת מפתחות.</p>
+                            
+                            <p>בעשורים האחרונים, עם התלות הגוברת שלנו במערכות מרושתות, גופים בינלאומיים הבינו שחייבים ליישר קו. לכן, הם יצרו "Best Practices" – תקני זהב שאומרים לארגונים איך לנהל את האבטחה שלהם. בואו נסתכל על השחקנים המרכזיים.</p>
+
+                            <!-- Standards Grid -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-10">
+                                <div class="bg-teal-50 p-6 rounded-xl border border-teal-200 shadow-sm">
+                                    <h4 class="text-xl font-bold text-teal-800 mb-3 flex items-center gap-2">
+                                        <i class="fa-solid fa-globe text-teal-500"></i> סדרת תקני ISO 27000
+                                    </h4>
+                                    <p class="text-sm mb-4 text-teal-900">התקן הבינלאומי המוביל של ארגון ISO למערכות ניהול אבטחת מידע (ISMS).</p>
+                                    <ul class="list-disc list-inside space-y-2 text-teal-800 text-sm font-medium">
+                                        <li><strong>ISO 27000:</strong> השפה המשותפת - מילון המונחים ומושגי היסוד.</li>
+                                        <li><strong>ISO 27001:</strong> דרישות הליבה - מה *חובה* לעשות כדי להקים, לנטר ולשפר מערכת ניהול. ארגונים מתהדרים בתעודת 27001 כדי להוכיח שהם מאובטחים.</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm">
+                                    <h4 class="text-xl font-bold text-indigo-800 mb-3 flex items-center gap-2">
+                                        <i class="fa-solid fa-flag-usa text-indigo-500"></i> תקני ה-NIST (ארה"ב)
+                                    </h4>
+                                    <p class="text-sm mb-4 text-indigo-900">המכון הלאומי האמריקאי מספק מדריכים עמוקים ומפורטים ביותר שזכו להכרה גלובלית.</p>
+                                    <ul class="list-disc list-inside space-y-2 text-indigo-800 text-sm font-medium">
+                                        <li><strong>SP 800-18:</strong> איך לפתח תוכנית אבטחה.</li>
+                                        <li><strong>SP 800-30:</strong> המדריך המקיף לביצוע <em>הערכת סיכונים</em>.</li>
+                                        <li><strong>SP 800-53:</strong> קטלוג ענק של <em>בקרות אבטחה</em> מומלצות.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <p>מדוע התקנים האלו כל כך חשובים? כי כיום, רגולטורים ומבקרים חיצוניים (Auditors) לא מסתפקים ב"תסמכו עלינו, הכל מאובטח". הם דורשים לראות עמידה בתקנים אלו (Compliance) כדי לוודא שמשילות תאגידית (Corporate Governance) אכן מתקיימת.</p>
+
+                            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-10">
+                                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: תהליך החיים של האבטחה</h3>
+                                <p class="text-amber-800 leading-relaxed">
+                                    תחשבו על ניהול אבטחה לא כפרויקט שמתחיל ונגמר, אלא כמו כושר גופני. אי אפשר להתאמן פעם אחת ולקוות להישאר בכושר לנצח. זו חייבת להיות שגרה, תהליך מחזורי שחוזר על עצמו. 
+                                    <br><br>
+                                    ולכן, אנחנו עובדים לפי מחזור פשוט של ארבעה צעדים: <strong>PDCA</strong> - תכנן (Plan), בצע (Do), בדוק (Check), פעל לשיפור (Act). בכל פעם שאנחנו משלימים סיבוב, הארגון שלנו הופך לחזק ומאובטח יותר.
+                                </p>
+                            </div>
+
+                            <h3 class="text-2xl font-bold text-slate-800 mb-6">שבעת שלבי ניהול אבטחת המידע</h3>
+                            <p>כשאנחנו פורטים את מחזור ה-PDCA לשלבים מעשיים, אנחנו מקבלים תהליך בן 7 שלבים שכל ארגון חייב לעבור:</p>
+                            
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 my-6">
+                                <ol class="list-decimal list-inside space-y-4 font-medium text-slate-700">
+                                    <li><span class="text-blue-700 font-bold">קביעת היעדים:</span> מה אנחנו מנסים להשיג ומה המדיניות?</li>
+                                    <li><span class="text-blue-700 font-bold">הערכת סיכונים:</span> מה האיומים ומה הפגיעויות שלנו?</li>
+                                    <li><span class="text-blue-700 font-bold">בחירת בקרות:</span> אילו אמצעי הגנה נתקין כדי להתמודד עם הסיכונים?</li>
+                                    <li><span class="text-blue-700 font-bold">כתיבת נהלים:</span> איך בדיוק מיישמים את הבקרות שבחרנו?</li>
+                                    <li><span class="text-blue-700 font-bold">יישום והדרכה:</span> התקנת הבקרות בפועל והדרכת העובדים למודעות.</li>
+                                    <li><span class="text-blue-700 font-bold">ניטור ותחזוקה:</span> האם זה באמת עובד כמו שצריך?</li>
+                                    <li><span class="text-blue-700 font-bold">תגובה לאירועים:</span> טיפול בפריצות (כי מתישהו הן יקרו) ולמידה מהן.</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl my-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 bg-indigo-500 text-white px-4 py-1 text-sm font-bold rounded-bl-lg">התנסות מעשית</div>
+                                <h3 class="text-xl font-bold text-indigo-900 mt-4 mb-2">מחזור החיים של האבטחה (PDCA)</h3>
+                                <p class="text-indigo-800 mb-4 text-sm leading-relaxed">
+                                    בואו נראה איך התיאוריה עובדת בשטח. בסימולציה למטה תוכלו לנהל משבר סייבר (פריצה למסד נתונים) דרך כל ארבעת שלבי ה-PDCA.
+                                </p>
+                                <div class="bg-white/50 p-4 rounded-lg border border-indigo-100 mb-4 text-sm font-medium text-indigo-900">
+                                    <strong>איך משתמשים?</strong> 
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>לחצו על "הרצה אוטומטית" כדי לראות את כל המחזור רץ בצורה קולנועית, עם אנימציות.</li>
+                                        <li>או, השתמשו בכפתור "התקדם שלב מנטלי" כדי ללכת צעד-צעד בעצמכם ולהבין מה קורה בכל שלב בגלגל השיניים של הארגון.</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- SIMULATION 14.1 CONTAINER -->
+                                <div id="sim-container-14-1" dir="ltr" style="direction: ltr; min-height: 500px; width: 100%; position: relative; background: #0f172a; border-radius: 0.75rem; overflow: hidden; box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);">
+                                    <!-- JS will inject the simulation here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-end">
+                            <button onclick="showTab('tab-14-2')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                                <span>הבא</span>
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- Tab 2 -->
+                <div id="tab-14-2" class="tab-content">
+                    <section class="mb-16">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 border-b-4 border-blue-200 pb-3 inline-block">14.2 מדיניות אבטחה</h2>
+                        
+                        <div class="content-wrapper space-y-6 text-lg text-slate-700 leading-relaxed mt-6">
+                            <p>אנחנו מתקדמים! עכשיו כשאנחנו מבינים שניהול אבטחה הוא תהליך מתמשך, בואו נתמקד בשלב הראשון והקריטי ביותר: הגדרת המסגרת הארגונית. הכל מתחיל ונגמר ב<strong>מדיניות (Policy)</strong>. בלי מדיניות ברורה שמוכתבת מלמעלה, כל איש IT יעשה מה שנראה לו, וכאוס מוחלט ישלוט ברשת.</p>
+                            
+                            <p>כדי לעשות סדר, אנחנו מבחינים בין שלושה מושגים שנוטים להתבלבל ביניהם:</p>
+
+                            <div class="flex flex-col md:flex-row gap-6 my-10">
+                                <div class="flex-1 bg-white p-6 rounded-xl shadow-md border border-slate-100 hover:shadow-lg transition">
+                                    <h4 class="text-lg font-bold text-blue-900 mb-2 text-center bg-blue-50 py-2 rounded">🎯 יעדי אבטחה<br><span class="text-xs font-normal text-slate-500">(Objectives)</span></h4>
+                                    <p class="text-slate-600 mt-4 text-sm leading-relaxed font-medium"><strong>מה</strong> אנחנו רוצים להשיג? המטרה הסופית. למשל: "להבטיח שרק עובדים מורשים יקבלו גישה לנתוני שכר".</p>
+                                </div>
+                                <div class="flex-1 bg-white p-6 rounded-xl shadow-md border border-slate-100 hover:shadow-lg transition">
+                                    <h4 class="text-lg font-bold text-teal-900 mb-2 text-center bg-teal-50 py-2 rounded">🗺️ אסטרטגיה<br><span class="text-xs font-normal text-slate-500">(Strategies)</span></h4>
+                                    <p class="text-slate-600 mt-4 text-sm leading-relaxed font-medium"><strong>איך</strong> ברמה התיאורטית נשיג את היעד? הדרך. למשל: "ניישם בקרת גישה מבוססת תפקידים (RBAC)".</p>
+                                </div>
+                                <div class="flex-1 bg-white p-6 rounded-xl shadow-md border border-slate-100 hover:shadow-lg transition">
+                                    <h4 class="text-lg font-bold text-rose-900 mb-2 text-center bg-rose-50 py-2 rounded">📜 מדיניות<br><span class="text-xs font-normal text-slate-500">(Policies)</span></h4>
+                                    <p class="text-slate-600 mt-4 text-sm leading-relaxed font-medium"><strong>החוקים בפועל.</strong> המסמך הרשמי שאומר: "עובד מחלקת שיווק לא מורשה, תחת שום נסיבות, לפתוח קבצי Excel מתיקיית ה-HR".</p>
+                                </div>
+                            </div>
+
+                            <h3 class="text-2xl font-bold text-slate-800 mb-6">מרכיביה של מדיניות אבטחה מקיפה (לפי ISO)</h3>
+                            <p>מדיניות האבטחה הארגונית היא לא סתם המלצה - היא חוק פנים ארגוני. מסמך המדיניות חייב להיות חתום על ידי <strong>ההנהלה הבכירה (Management Buy-In)</strong>. למה? כי אם המנכ"ל לא תומך בזה, לא תקבלו תקציבים, וגרוע מכך - בכירי הארגון יהיו הראשונים להתעלם מהנהלים (למשל, מנהל שמתעקש להשתמש בסיסמה '1234' כי "אין לו זמן לזכור").</p>
+                            
+                            <p>המדיניות מפרטת שורה של נושאים קריטיים:</p>
+                            
+                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 my-8 text-sm font-medium">
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>הגדרת תפקידים ואחריות:</strong> מי אחראי על מה (למשל, קצין אבטחת מידע).</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>סיווג מידע (Classification):</strong> סודי ביותר, פנימי, ציבורי.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>סנקציות משמעתיות:</strong> מה קורה למי שעובר על הנהלים (עד כדי פיטורין).</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>גישת ניהול סיכונים:</strong> איך הארגון בוחר להעריך את סיכוניו (נלמד בהמשך).</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>הדרכה ומודעות:</strong> חובת קורס אבטחה שנתי לכלל העובדים.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-500 ml-2 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span><strong>המשכיות עסקית (BCP):</strong> נהלים למקרי אסון קורסים.</span>
+                                </li>
+                            </ul>
+
+                            <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl my-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 bg-indigo-500 text-white px-4 py-1 text-sm font-bold rounded-bl-lg">התנסות מעשית</div>
+                                <h3 class="text-xl font-bold text-indigo-900 mt-4 mb-2">אכיפת מדיניות: משחק ההרשאות</h3>
+                                <p class="text-indigo-800 mb-4 text-sm leading-relaxed">
+                                    בואו נראה איך מדיניות כתובה הופכת להגנה בפועל. בסימולציה תראו ארגון המורכב מבעלי תפקידים ונכסים. התפקיד שלכם הוא לראות מה קורה כשמדיניות קשוחה נאכפת, לעומת כאוס ללא מדיניות.
+                                </p>
+                                <div class="bg-white/50 p-4 rounded-lg border border-indigo-100 mb-4 text-sm font-medium text-indigo-900">
+                                    <strong>איך משתמשים?</strong> 
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>אתם יכולים ללחוץ על עובדים כדי לבדוק לאילו מסמכים הם מנסים לגשת.</li>
+                                        <li>שנו את "רמת הקשיחות של המדיניות" וראו כיצד המערכת חוסמת גישה לא מורשית למסמכים מסווגים, או איך (במצב פתוח) האקר יכול לחדור דרך איש שיווק תמים היישר לנתוני שכר סודיים!</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- SIMULATION 14.2 CONTAINER -->
+                                <div id="sim-container-14-2" dir="ltr" style="direction: ltr; min-height: 500px; width: 100%; position: relative; background: #0f172a; border-radius: 0.75rem; overflow: hidden; box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);">
+                                    <!-- JS will inject the simulation here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+                            <button onclick="showTab('tab-14-1')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                <span>הקודם</span>
+                            </button>
+                            <button onclick="showTab('tab-14-3')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                                <span>הבא</span>
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 3 -->
+                <div id="tab-14-3" class="tab-content">
+                    <section class="mb-16">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 border-b-4 border-blue-200 pb-3 inline-block">14.3 גישות להערכת סיכונים</h2>
+                        
+                        <div class="content-wrapper space-y-6 text-lg text-slate-700 leading-relaxed mt-6">
+                            <p>זוכרים את השלב השני ב-PDCA? עכשיו אנחנו צוללים לתוך <strong>הערכת סיכונים (Risk Assessment)</strong>. מדובר בלב הפועם של ניהול האבטחה. המטרה כאן היא לא "לחסום את כל האיומים שקיימים" - כי זה בלתי אפשרי ויעלה לנו יותר כסף מאשר שווי הארגון עצמו! המטרה היא לקבל החלטות מחושבות וכלכליות.</p>
+                            
+                            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: איזון בין נזק לעלות</h3>
+                                <p class="text-amber-800 leading-relaxed">
+                                    נניח שיש לכם אופניים ששווים 500 שקלים. האם תקנו מנעול שעולה 2,000 שקלים? כמובן שלא. העלות של ההגנה חייבת להיות ביחס ישר לשווי הנכס ולאיומים עליו. זה בדיוק מה שאנחנו עושים בהערכת סיכונים - מוודאים שאנחנו משקיעים נכון את התקציב שלנו.
+                                </p>
+                            </div>
+
+                            <p>ארגונים יכולים לבחור באחת מארבע גישות מרכזיות להערכת סיכונים. בואו נבין כל אחת מהן, ולמה הגישה הרביעית היא המומלצת ביותר:</p>
+
+                            <div class="space-y-6 my-8">
+                                <!-- Baseline -->
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute left-6 top-6 text-4xl text-slate-300 font-black">1</div>
+                                    <h4 class="text-xl font-bold text-indigo-700 mb-2">הגישה הבסיסית (Baseline Approach)</h4>
+                                    <p class="mb-3 font-medium text-slate-800">פשוט מיישמים קטלוג בקרות סטנדרטי (כמו ISO) על כל הארגון בלי לחשוב יותר מדי.</p>
+                                    <div class="text-sm">
+                                        <div class="text-emerald-700"><strong><i class="fa-solid fa-check"></i> יתרון:</strong> מהיר, זול ופשוט. מספק הגנת "ברירת מחדל" סבירה מאוד.</div>
+                                        <div class="text-rose-700 mt-1"><strong><i class="fa-solid fa-xmark"></i> חיסרון:</strong> אנחנו עלולים להשקיע יותר מדי כסף בהגנה על שרת לא חשוב, ולפספס הגנה חסרה על שרת קריטי.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Informal -->
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute left-6 top-6 text-4xl text-slate-300 font-black">2</div>
+                                    <h4 class="text-xl font-bold text-sky-700 mb-2">הגישה הלא-פורמלית (Informal Approach)</h4>
+                                    <p class="mb-3 font-medium text-slate-800">מסמכים על הידע והתחושות בטן של מנהל ה-IT וצוות האבטחה.</p>
+                                    <div class="text-sm">
+                                        <div class="text-emerald-700"><strong><i class="fa-solid fa-check"></i> יתרון:</strong> אין ביורוקרטיה. מזהים מהר את הבעיות הדחופות (ה"פילים בחדר").</div>
+                                        <div class="text-rose-700 mt-1"><strong><i class="fa-solid fa-xmark"></i> חיסרון:</strong> מאוד סובייקטיבי. מה קורה אם מנהל ה-IT עוזב? או אם הוא פשוט מפספס איום שהוא לא מכיר?</div>
+                                    </div>
+                                </div>
+
+                                <!-- Formal -->
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute left-6 top-6 text-4xl text-slate-300 font-black">3</div>
+                                    <h4 class="text-xl font-bold text-rose-700 mb-2">ניתוח מפורט (Formal Approach)</h4>
+                                    <p class="mb-3 font-medium text-slate-800">תהליך קפדני וארוך של סקירת כל נכס, חישוב הסתברות מתמטית לכל איום, ומיפוי כל פגיעות אפשרית.</p>
+                                    <div class="text-sm">
+                                        <div class="text-emerald-700"><strong><i class="fa-solid fa-check"></i> יתרון:</strong> רמת דיוק עליונה. מקבלים תמונת מצב אבסולוטית של הסיכונים.</div>
+                                        <div class="text-rose-700 mt-1"><strong><i class="fa-solid fa-xmark"></i> חיסרון:</strong> עולה המון כסף וגוזל חודשים של זמן. בדרך כלל שמור לתשתיות קריטיות (כמו תחנות כוח).</div>
+                                    </div>
+                                </div>
+
+                                <!-- Combined -->
+                                <div class="bg-emerald-50 p-6 rounded-xl border-2 border-emerald-400 shadow-md relative pl-16 overflow-hidden">
+                                    <div class="absolute top-0 right-0 bg-emerald-500 text-white px-4 py-1 text-sm font-bold rounded-bl-lg">המלצת התקן</div>
+                                    <div class="absolute left-6 top-6 text-4xl text-emerald-200 font-black">4</div>
+                                    <h4 class="text-xl font-bold text-emerald-900 mb-2 mt-2">הגישה המשולבת (Combined Approach)</h4>
+                                    <p class="mb-3 font-medium text-emerald-800">החכמה היא לשלב: מפעילים את הגישה ה"בסיסית" (Baseline) על כל מערכות המחשוב הרגילות (מחשבי פקידים, מדפסות), ומבצעים ניתוח "מפורט" (Formal) <strong>אך ורק</strong> עבור נכסי הליבה הקריטיים של הארגון (שרתי כרטיסי אשראי, קוד המקור).</p>
+                                    <div class="text-sm">
+                                        <div class="text-emerald-700"><strong><i class="fa-solid fa-check"></i> יתרון:</strong> יחס עלות-תועלת מנצח. הגנה מקסימלית איפה שצריך, בלי לבזבז כסף איפה שלא.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl my-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 bg-indigo-500 text-white px-4 py-1 text-sm font-bold rounded-bl-lg">התנסות מעשית</div>
+                                <h3 class="text-xl font-bold text-indigo-900 mt-4 mb-2">ניהול תקציב אבטחה: מלחמת הגישות</h3>
+                                <p class="text-indigo-800 mb-4 text-sm leading-relaxed">
+                                    כמנהלי אבטחה, יש לכם תקציב מוגבל של $100,000. איך תחלקו אותו? בסימולציה תראו ארגון עם 3 מחלקות: שיווק (רגיל), תפעול (רגיש), ופיתוח ליבה (קריטי).
+                                </p>
+                                <div class="bg-white/50 p-4 rounded-lg border border-indigo-100 mb-4 text-sm font-medium text-indigo-900">
+                                    <strong>איך משתמשים?</strong> 
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>בחרו בגישות שונות וראו איך התקציב שלכם נשרף או נשמר.</li>
+                                        <li>הריצו את <strong>המצב האוטומטי</strong> כדי לראות למה הגישה ה-Combined תמיד מנצחת ומספקת את מקסימום ההגנה למערכת הקריטית מבלי לחרוג מהתקציב.</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- SIMULATION 14.3 CONTAINER -->
+                                <div id="sim-container-14-3" dir="ltr" style="direction: ltr; min-height: 500px; width: 100%; position: relative; background: #0f172a; border-radius: 0.75rem; overflow: hidden; box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);">
+                                    <!-- JS will inject the simulation here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+                            <button onclick="showTab('tab-14-2')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                <span>הקודם</span>
+                            </button>
+                            <button onclick="showTab('tab-14-4')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                                <span>הבא</span>
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 4 -->
+                <div id="tab-14-4" class="tab-content">
+                    <section class="mb-16">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 border-b-4 border-blue-200 pb-3 inline-block">14.4 ניתוח סיכונים מפורט</h2>
+                        
+                        <div class="content-wrapper space-y-6 text-lg text-slate-700 leading-relaxed mt-6">
+                            <p>אז החלטנו להפעיל ניתוח מפורט (Formal) על מערכת הליבה שלנו. איך בדיוק עושים את זה? זהו תהליך מתודולוגי שמרגיש קצת כמו מדע מדויק. אנחנו מנסים להפוך "תחושות בטן" למספרים ולמטריצות. התהליך בנוי מחמישה שלבים עוקבים.</p>
+                            
+                            <!-- Custom 5 steps Flow -->
+                            <div class="my-10 flex flex-col items-center">
+                                <div class="bg-indigo-600 text-white w-full max-w-2xl rounded-xl p-4 text-center shadow-md border-b-4 border-indigo-800 text-lg font-bold">1. אפיון המערכת והגדרת ההקשר</div>
+                                <div class="h-6 w-1 bg-slate-300"></div>
+                                
+                                <div class="bg-blue-600 text-white w-full max-w-2xl rounded-xl p-4 text-center shadow-md border-b-4 border-blue-800 text-lg font-bold">2. זיהוי איומים, פגיעויות ונכסים</div>
+                                <div class="h-6 w-1 bg-slate-300"></div>
+                                
+                                <div class="bg-sky-600 text-white w-full max-w-2xl rounded-xl p-4 text-center shadow-md border-b-4 border-sky-800 text-lg font-bold">3. חישוב סבירות והשפעה (מטריצה)</div>
+                                <div class="h-6 w-1 bg-slate-300"></div>
+                                
+                                <div class="bg-teal-600 text-white w-full max-w-2xl rounded-xl p-4 text-center shadow-md border-b-4 border-teal-800 text-lg font-bold">4. רישום בפנקס סיכונים (Risk Register)</div>
+                                <div class="h-6 w-1 bg-slate-300"></div>
+                                
+                                <div class="bg-emerald-600 text-white w-full max-w-2xl rounded-xl p-4 text-center shadow-md border-b-4 border-emerald-800 text-lg font-bold">5. החלטה על טיפול וטיפול בסיכון</div>
+                            </div>
+
+                            <p>הקסם האמיתי קורה בשלב 3. איך אנחנו מחליטים שסכנה מסוימת היא "קריטית" ואחרת היא רק "נמוכה"? אנחנו משתמשים במשוואה פשוטה: <strong class="bg-yellow-100 px-2 py-1 rounded">סיכון = סבירות × השפעה</strong> (Risk = Likelihood × Impact).</p>
+                            
+                            <ul class="list-disc list-inside space-y-2 mt-4 font-medium ml-4">
+                                <li><strong>סבירות (Likelihood):</strong> מה הסיכוי שהאיום הזה אכן יתרחש וינצל את הפגיעות? האם זה קורה פעם בעשור או עשר פעמים ביום?</li>
+                                <li><strong>השפעה (Impact):</strong> אם זה יקרה, כמה נזק יגרם לארגון? (כספית, תדמיתית, או אובדן חיי אדם).</li>
+                            </ul>
+
+                            <p>לאחר שמחשבים את הסיכון ההתחלתי, אנחנו בוחרים ליישם בקרות (אמצעי נגד). הבקרות אמורות להוריד את הסבירות או את ההשפעה. מה שנשאר אחרי יישום הבקרה נקרא <strong>סיכון שאריתי (Residual Risk)</strong>. לעולם לא נגיע לסיכון אפס, אבל אנחנו חייבים לוודא שהסיכון השאריתי נמצא מתחת לסף שההנהלה מוכנה לספוג (נקרא Risk Appetite).</p>
+
+                            <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl my-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 bg-indigo-500 text-white px-4 py-1 text-sm font-bold rounded-bl-lg">התנסות מעשית</div>
+                                <h3 class="text-xl font-bold text-indigo-900 mt-4 mb-2">מטריצת הסיכונים והסיכון השאריתי</h3>
+                                <p class="text-indigo-800 mb-4 text-sm leading-relaxed">
+                                    בואו נראה איך זה עובד בפועל במטריצת 5x5 אמיתית.
+                                </p>
+                                <div class="bg-white/50 p-4 rounded-lg border border-indigo-100 mb-4 text-sm font-medium text-indigo-900">
+                                    <strong>איך משתמשים?</strong> 
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>אתם יכולים לגרור את הסליידרים כדי לשנות את ה"סבירות" ואת "עוצמת הנזק" של מתקפת כופר. ראו היכן הנקודה נופלת במטריצה הצבעונית.</li>
+                                        <li>לחצו על התקנת בקרת "גיבוי יומי מקורצף". צפו באנימציה שמראה כיצד הבקרה לא משנה את הסבירות שיתקפו אותנו, אבל <strong>חותכת את הנזק</strong> כמעט לאפס, ומעבירה אותנו לאזור הירוק של "סיכון שאריתי".</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- SIMULATION 14.4 CONTAINER -->
+                                <div id="sim-container-14-4" dir="ltr" style="direction: ltr; min-height: 500px; width: 100%; position: relative; background: #0f172a; border-radius: 0.75rem; overflow: hidden; box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);">
+                                    <!-- JS will inject the simulation here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+                            <button onclick="showTab('tab-14-3')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                <span>הקודם</span>
+                            </button>
+                            <button class="flex items-center gap-2 bg-slate-300 text-slate-500 px-6 py-3 rounded-xl font-bold cursor-not-allowed">
+                                <span>סוף הפרק</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+
+
+    <!-- Scripts -->
+    <script>
+        // Sidebar and Tabs UI logic
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnId = 'btn-' + tabId;
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.add('active-nav');
+            
+            const mainContent = document.getElementById('main-content-area');
+            mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Modal UI hooks (implemented fully in questions_14.js)
+        function openPracticeModal(section) {
+            if (window.initQuestionsForSection) {
+                window.initQuestionsForSection(section);
+                const modal = document.getElementById('practice-modal');
+                modal.classList.add('show');
+            } else {
+                alert("מערכת השאלות עדיין נטענת...");
+            }
+        }
+        
+        function closePracticeModal() {
+            const modal = document.getElementById('practice-modal');
+            modal.classList.remove('show');
+            
+            // Pause any playing videos or reset states if needed
+            if (window.resetQuestionsState) {
+                window.resetQuestionsState();
+            }
+        }
+    </script>
+    
+    <!-- Load External Assets -->
+
+    <script src="assets/js/sim_14_1_security_management.js"></script>
+    <script src="assets/js/sim_14_2_security_policy.js"></script>
+    <script src="assets/js/sim_14_3_risk_approaches.js"></script>
+    <script src="assets/js/sim_14_4_detailed_risk_analysis.js"></script>
+</body>
+</html>

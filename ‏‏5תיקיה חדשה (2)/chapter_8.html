@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פולשים ומערכות גילוי חדירות - פרקים 8.1 עד 8.9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+
+        /* Simulations Custom Styling */
+        .glass-panel { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sim-btn { transition: all 0.2s ease; }
+        .sim-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .sim-btn:active { transform: translateY(0); }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 8: פולשים ומערכות גילוי חדירות</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-8-1')" id="btn-tab-8-1" class="nav-btn active-nav"><span>🕵️ 8.1 פולשים והתנהגותם</span></button>
+                <button onclick="showTab('tab-8-2')" id="btn-tab-8-2" class="nav-btn"><span>🛡️ 8.2 עקרונות IDS</span></button>
+                <button onclick="showTab('tab-8-3')" id="btn-tab-8-3" class="nav-btn"><span>🔬 8.3 גישות ניתוח</span></button>
+                <button onclick="showTab('tab-8-4')" id="btn-tab-8-4" class="nav-btn"><span>💻 8.4 מערכות HIDS</span></button>
+                <button onclick="showTab('tab-8-5')" id="btn-tab-8-5" class="nav-btn"><span>🌐 8.5 מערכות NIDS</span></button>
+                <button onclick="showTab('tab-8-6')" id="btn-tab-8-6" class="nav-btn"><span>🔗 8.6 מערכות היברידיות</span></button>
+                <button onclick="showTab('tab-8-7')" id="btn-tab-8-7" class="nav-btn"><span>📝 8.7 פורמט IDMEF</span></button>
+                <button onclick="showTab('tab-8-8')" id="btn-tab-8-8" class="nav-btn"><span>🍯 8.8 מלכודות דבש</span></button>
+                <button onclick="showTab('tab-8-9')" id="btn-tab-8-9" class="nav-btn"><span>🐷 8.9 מערכת Snort</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_7.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_9.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto scroll-smooth bg-white/90 relative">
+        <div class="max-w-5xl mx-auto p-10 lg:p-16 pb-32">
+            
+            <div id="tab-8-1" class="tab-content active">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">פולשים (Intruders) - מי הם ואיך הם תוקפים?</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed">
+                        ברוכים הבאים לפרק 8. בפרק זה אנחנו הולכים להכיר את האויב מקרוב. אנחנו לא נדבר על תיאוריות באוויר, אלא נבין בדיוק מי הם הפולשים שמנסים לחדור למערכות שלנו, ומהם השלבים המדויקים (שרשרת התקיפה) שהם עוברים מרגע איסוף המידע הראשוני, דרך הפריצה עצמה, ועד לגניבת הנתונים וטשטוש העקבות. מוכנים? בואו נצלול פנימה.
+                    </p>
+                </header>
+                <section class="space-y-8">
+                    
+                    <div class="bg-blue-50 border-r-4 border-blue-500 p-6 rounded-lg mb-8">
+                        <h3 class="text-2xl font-bold text-blue-900 mb-2">המחשה: הפורץ השקט</h3>
+                        <p class="text-gray-800 text-lg">
+                            תחשבו על פריצה לרשת מחשבים בדיוק כמו על פריצה מתוכננת היטב לבנק. הפורץ המקצועי לא מגיע ביום בהיר אחד עם גרזן ומתחיל לירות לכל עבר. זה לא עובד ככה. <br><br>
+                            קודם כל, הוא יישב ברכב מחוץ לבנק במשך שבועות, ירשום מתי השומרים מתחלפים ומי נכנס מאיזו דלת (זה שלב <strong>איסוף המידע</strong>). לאחר מכן, הוא יגנוב כרטיס מגנטי מעובד תמים בבית קפה כדי להיכנס למבנה מבלי לעורר חשד (<strong>גישה ראשונית</strong>). משם הוא כבר ימצא דרך להתגנב למשרד מנהל הבנק ולהשיג את מפתחות המאסטר (<strong>העלאת הרשאות</strong>). כשיש לו את המפתחות, הוא ירוקן את הכספות (<strong>ניצול המערכת</strong>), ידאג להשאיר חלון קטן פתוח מאחור כדי שיוכל לחזור מחר בלי כרטיס (<strong>שמירת גישה</strong>), ולבסוף - הוא ימחק את קלטות האבטחה כדי שלא יזהו אותו לעולם (<strong>טשטוש עקבות</strong>). <br><br>זוהי בדיוק המתודולוגיה של תוקף סייבר.
+                        </p>
+                    </div>
+
+                    <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">1. סיווג האיום: מי מנסה לפרוץ אלינו?</h3>
+                    <p class="mb-4 text-lg text-slate-700">
+                        כשאנחנו מדברים על "פולשים" (Intruders), המוח שלנו ישר מדמיין האקר עם קפוצ'ון שיושב במדינה מרוחקת. אמנם זה נכון בחלק גדול מהמקרים, אבל חשוב להבין שחדירת אבטחה לא תמיד מגיעה מבחוץ. לפעמים האיום הגדול ביותר יושב איתנו באותו המשרד, ושותה מהקפה של החברה. פולשים יכולים להיות תוכנות עוינות או בני אדם, והם מתחלקים לשתי קטגוריות מרכזיות:
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
+                            <h4 class="font-bold text-blue-900 mb-3 text-2xl flex items-center gap-2">
+                                <span>🌐</span> איום חיצוני (Outsiders)
+                            </h4>
+                            <p class="text-gray-700 mb-3 text-lg leading-relaxed">
+                                רוב מוחלט של הפריצות (כ-92% מהאירועים, לפי מחקרים כמו ה-DBIR) מתבצעות על ידי תוקפים חיצוניים. אלו הם האקרים, ארגוני פשיעת סייבר, או תוקפים בחסות מדינה (Nation-State Actors) שמנסים לחדור למערכות הארגון מבחוץ. התפקיד שלנו כאן הוא לבנות "חומות הגנה" היקפיות, כמו Firewalls ומערכות זיהוי פולשים שעליהן נלמד בפרק הזה, כדי להשאיר אותם בחוץ.
+                            </p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
+                            <h4 class="font-bold text-red-900 mb-3 text-2xl flex items-center gap-2">
+                                <span>🏢</span> איום פנימי (Insiders)
+                            </h4>
+                            <p class="text-gray-700 mb-3 text-lg leading-relaxed">
+                                מתקפות אלו מהוות רק כ-14% מהאירועים (יש מעט חפיפה בסטטיסטיקות עקב שיתופי פעולה), אך אל תתנו למספר הזה להטעות אתכם! <strong>מתקפות פנימיות נחשבות להרסניות ולמסוכנות ביותר</strong>. עובד זועם, מנהל רשת שסורח, או אפילו עובד תמים שלחץ על לינק שגוי - לעובד הפנימי <strong>כבר יש גישה לגיטימית לרשת</strong>! הוא נמצא מאחורי חומת האש שלנו. הוא מכיר את תהליכי העבודה, ולכן לרוב מתקפות אלו מקושרות לדליפות הענק (Data Breaches) החמורות ביותר.
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-3xl font-bold text-gray-900 mt-12 mb-6 border-b pb-2">2. שרשרת התקיפה: 6 השלבים הקלאסיים של הפולש</h3>
+                    <p class="mb-6 text-lg text-slate-700">
+                        כדי שנוכל להתגונן, אנחנו חייבים להבין איך תוקף חושב. האקר מקצועי אינו פועל באקראיות. יש לו <strong>מתודולוגיית תקיפה (Attack Methodology)</strong> סדורה - שרשרת תקיפה שהוא מנסה להשלים שלב אחר שלב. אם אנחנו, המגינים, נצליח "לחתוך" את השרשרת באחד השלבים המוקדמים שלה, נמנע את הפריצה כולה. הנה 6 השלבים המרכזיים שכל תוקף עובר:
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-blue-500 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-blue-100 text-blue-700 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">1</div>
+                                <h4 class="font-bold text-2xl text-slate-800">איסוף מידע (Reconnaissance)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                התוקף נמצא בחוץ ומסתכל פנימה. המטרה שלו בשלב זה היא לאסוף כמה שיותר מידע טכני וארגוני על היעד - מבלי לעורר אף אזעקה. זהו שלב קריטי להצלחת ההמשך.
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>חיפוש מידע פומבי (OSINT):</strong> נבירה בלינקדאין, פייסבוק, וחיפוש קורות חיים כדי ללמוד מי העובדים בארגון ומי מנהלי הרשת.</li>
+                                    <li><strong>שאילתות תשתית:</strong> שימוש במערכות DNS (פקודות כמו <code>dig</code> או <code>host</code>) או בדיקות <code>whois</code> כדי למפות את שרתי הדואר וכתובות ה-IP הפומביות של הארגון.</li>
+                                    <li><strong>סריקת פורטים אקטיבית:</strong> שימוש בכלים כמו NMAP כדי לגלות אילו פורטים ושירותים (כמו שרת ווב, מסד נתונים, שרת FTP) פתוחים ומאזינים ברשת.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-indigo-100 text-indigo-700 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">2</div>
+                                <h4 class="font-bold text-2xl text-slate-800">גישה ראשונית (Initial Access)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                זהו הרגע שבו התוקף פורץ את הגדר. המטרה היא להשיג דריסת רגל ראשונית (Foothold) בתוך הרשת הפנימית, בדרך כלל על גבי מחשב של משתמש קצה אחד או שרת אחד בודד.
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>ניצול חולשות תוכנה (Vulnerabilities):</strong> אם בסריקה הוא גילה שרת אינטרנט שמריץ גרסה ישנה ופגיעה, הוא ישלח חבילת מידע מיוחדת (Exploit) שתגרום לשרת לבצע קוד זדוני.</li>
+                                    <li><strong>גניבת סיסמאות (Credentials):</strong> מתקפות ניחוש כוח-גס (Brute-Force) כנגד ממשקי התחברות, או מתקפות פישינג כדי לגנוב הרשאות.</li>
+                                    <li><strong>הנדסה חברתית:</strong> שליחת אימייל לעובד התמים ממחלקת משאבי אנוש עם קובץ וורד נגוע. ברגע שהעובד פתח את הקובץ - התוקף בפנים.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-purple-500 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-purple-100 text-purple-700 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">3</div>
+                                <h4 class="font-bold text-2xl text-slate-800">העלאת הרשאות (Privilege Escalation)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                הגישה הראשונית היא בדרך כלל של "משתמש פשוט" עם הרשאות מוגבלות. התוקף לא יכול לכבות את האנטי-וירוס ולא יכול לגשת למאגרי מידע רגישים. לכן, המטרה הבאה היא לשדרג את המשתמש שלו למנהל מערכת מלא (Admin ב-Windows או Root ב-Linux). 
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>ניצול חולשות לוקאליות (Local Exploits):</strong> הרצת סקריפט שמנצל פירצת אבטחה בתוך מערכת ההפעלה המקומית כדי לקבל הרשאת מנהל.</li>
+                                    <li><strong>גניבת סיסמאות מהזיכרון:</strong> שימוש בכלים ייעודיים (כמו Mimikatz) שסורקים את הזיכרון הפעיל של המחשב כדי למצוא בו סיסמאות של מנהלי רשת שהתחברו למחשב בעבר.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-pink-500 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-pink-100 text-pink-700 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">4</div>
+                                <h4 class="font-bold text-2xl text-slate-800">ניצול המערכת (Exploitation / Action on Objectives)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                זהו "יום הדין". השלב שבו התוקף מבצע בפועל את מטרת העל שלשמה הוא הגיע - בין אם זה ריגול תעשייתי, הרס, או סחיטת כופר. 
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>סריקת קבצים רגישים:</strong> איתור מסמכים מוגנים, מסדי נתונים פיננסיים או רשימות לקוחות.</li>
+                                    <li><strong>Data Exfiltration (זליגת מידע):</strong> אריזת הנתונים הרגישים (לרוב דחיסתם לקובץ מוצפן) והברחתם בחשאי החוצה אל השרתים של התוקף באינטרנט.</li>
+                                    <li><strong>תנועה רוחבית (Lateral Movement):</strong> המחשב הראשון שנפרץ הוא לא תמיד המטרה. התוקף ישתמש בו כקרש קפיצה כדי לתקוף ולפרוץ מחשבים ושרתים נוספים בתוך אותה הרשת.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-red-500 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-red-100 text-red-700 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">5</div>
+                                <h4 class="font-bold text-2xl text-slate-800">שמירת הגישה (Maintaining Access)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                התוקף הוא אדם חכם. הוא יודע שחולשת האבטחה שאפשרה לו להיכנס היום, אולי תתוקן על ידי צוות ה-IT מחר. הוא רוצה להבטיח שגם אם ישנו את כל הסיסמאות ויסגרו את החורים, תישאר לו דלת סודית לחזור דרכה כשיתחשק לו.
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>התקנת דלתות אחוריות (Backdoors):</strong> השתלת תוכנות שליטה מרחוק (RAT - Remote Access Trojan) שמאפשרות לו להתחבר למחשב ישירות מעל האינטרנט ללא סיסמה.</li>
+                                    <li><strong>התקנת מפתחות הצפנה:</strong> הוספת מפתחות ה-SSH שלו לשרתי הלינוקס כדי שיוכל להתחבר אליהם בצורה "לגיטימית" כביכול.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-slate-800 group-hover:w-3 transition-all"></div>
+                            <div class="flex items-center mb-4">
+                                <div class="bg-slate-200 text-slate-800 font-black text-2xl w-12 h-12 rounded-full flex items-center justify-center ml-4 shadow-inner">6</div>
+                                <h4 class="font-bold text-2xl text-slate-800">טשטוש עקבות (Covering Tracks)</h4>
+                            </div>
+                            <p class="text-slate-700 text-lg mb-3 leading-relaxed">
+                                השלב האחרון והמכריע. התוקף סיים את עבודתו, ועכשיו הוא צריך לצאת מהזירה מבלי להשאיר טביעות אצבע. המטרה היא לגרום לצוות האבטחה לחשוב ששום דבר לא קרה, או לפחות למנוע מהם להתחקות אחרי זהותו ודרך הפעולה שלו.
+                            </p>
+                            <div class="bg-white p-4 rounded-lg border border-slate-200">
+                                <strong class="text-slate-900">איך הוא עושה את זה?</strong>
+                                <ul class="list-disc list-inside text-slate-700 space-y-1 mt-2">
+                                    <li><strong>עריכת קבצי יומן (Logs Editing):</strong> מחיקה של הרשומות הספציפיות מקבצי הלוג של המערכת המעידות על ההתחברות שלו. זה הרבה יותר חכם מסתם "למחוק את כל הקובץ" - כי מחיקת קובץ שלם מדליקה ישר נורה אדומה. עריכה כירורגית משאירה את המערכת תקינה למראית עין.</li>
+                                    <li><strong>הסתרת תהליכים (Rootkits):</strong> השתלת קוד שמסתיר תהליכים וקבצים עוינים מפני פקודות מערכת רגילות ומפני תוכנות האנטי-וירוס, כך שגם אם מנהל הרשת יסתכל על המסך - הוא לא יראה את התוכנה הזדונית רצה.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+                <!-- Simulation 8.1 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-blue-900/30 border border-blue-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-blue-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            מעבדת הדמיה: שרשרת התקיפה (Kill Chain)
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                            נסו להשלים את 6 השלבים של שרשרת התקיפה! לחצו על כל שלב וראו כיצד התוקף מתקדם צעד אחר צעד לתוך הרשת שלכם.
+                        </p>
+                    </div>
+                    <div id="sim-container-8-1" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 450px;" dir="ltr">
+                        <canvas id="canvas-8-1" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        <!-- Controls will be injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-end items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-2')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-8-2" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.2: עקרונות מערכות גילוי חדירות (Intrusion Detection)</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed">
+                        איך באמת נראית ה"אזעקה" של רשת מחשבים? בפרק זה נבין מהי מערכת IDS, נפרק אותה לשלושת רכיבי הליבה שלה, נכיר את הדילמה המפורסמת של מודל אנדרסון, ונחשוף בעזרת סימולציה אינטראקטיבית מדוע הבעיה הכי גדולה של המערכות הללו היא דווקא מתקפות... שלא קורות ("כשל שיעור הבסיס").
+                    </p>
+                </header>
+                <section class="space-y-8">
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-indigo-50 p-6 rounded-lg border-r-4 border-indigo-500 shadow-sm transition-all hover:shadow-md">
+                    <h4 class="font-bold text-indigo-900 mb-2 text-2xl">חדירת אבטחה (Security Intrusion)</h4>
+                    <p class="text-gray-700 text-lg">
+                        <strong>האירוע עצמו:</strong> זוהי פעולה פעלתנית ובלתי מורשית שעוקפת את מנגנוני האבטחה של המערכת. במילים פשוטות: זהו הרגע בו התוקף הצליח לשבור את החלון ולהיכנס למבנה, במטרה לבצע פעולה אסורה (כמו גניבת נתונים).
+                    </p>
+                </div>
+                <div class="bg-indigo-50 p-6 rounded-lg border-r-4 border-indigo-500 shadow-sm transition-all hover:shadow-md">
+                    <h4 class="font-bold text-indigo-900 mb-2 text-2xl">גילוי חדירות (Intrusion Detection)</h4>
+                    <p class="text-gray-700 text-lg">
+                        <strong>ההגנה שלנו:</strong> מערכת התוכנה (או החומרה) שתפקידה לאסוף נתונים מהרשת, לנתח אותם בזמן אמת, ולהתריע על חדירות פוטנציאליות. זהו "שומר הסף" המתוחכם שמצלצל בפעמון ברגע שהוא מזהה התנהגות חשודה.
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">1. ארכיטקטורת הליבה של מערכת IDS</h3>
+            <p class="mb-6 text-lg text-slate-700">
+                בואו נפרק את מערכת האזעקה הזו לגורמים. בין אם מדובר במערכת המותקנת על שרת מקומי (HIDS) או כזו המאזינה לרשת כולה (NIDS), כל מערכת זיהוי חדירות מודרנית בנויה תמיד מ-3 רכיבים מרכזיים. הם עובדים בשרשרת אחד אחרי השני:
+            </p>
+            
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-lg transition-all relative group">
+                    <div class="text-indigo-500 mb-4 transform transition-transform group-hover:scale-110">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-3 text-2xl">1. חיישנים (Sensors)</h4>
+                    <p class="text-gray-700 text-lg leading-relaxed">
+                        העיניים והאוזניים של המערכת. החיישנים מפוזרים ברשת או על השרתים. התפקיד שלהם הוא להיות "פועלים שחורים" - לאסוף כמויות עצומות של נתונים גולמיים. הם מקשיבים לחבילות מידע שעוברות ברשת (Packets), או קוראים את קבצי היומן (Logs) של מערכת ההפעלה, ופשוט מעבירים את כל המידע הזה הלאה, בלי לנתח אותו.
+                    </p>
+                </div>
+                <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-lg transition-all relative group">
+                    <div class="text-indigo-500 mb-4 transform transition-transform group-hover:scale-110">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m14-6h2m-2 6h2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-3 text-2xl">2. מנתחים (Analyzers)</h4>
+                    <p class="text-gray-700 text-lg leading-relaxed">
+                        המוח של המבצע. המנתח יושב על שרת חזק ומקבל את זרם הנתונים הגולמיים מהחיישנים. המנתח מריץ אלגוריתמים מתקדמים, השוואת חתימות לגיבוי וירוסים מוכרים, ומודלים של בינה מלאכותית, הכל כדי לענות על שאלה אחת: "האם מתוך כל המידע הזה מתחבאת התקפה עכשיו?". אם הוא מזהה חדירה, הוא יוצר התראה.
+                    </p>
+                </div>
+                <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-lg transition-all relative group">
+                    <div class="text-indigo-500 mb-4 transform transition-transform group-hover:scale-110">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-3 text-2xl">3. ממשק משתמש (User Interface)</h4>
+                    <p class="text-gray-700 text-lg leading-relaxed">
+                        המסך שעליו מסתכל המפעיל. זוהי קונסולת הניהול שמתרגמת את עבודת ה"מנתחים" לגרפים קריאים עבור מנתח אבטחה (אדם בשר ודם) היושב בחדר הבקרה (SOC). הממשק מאפשר לקבל התראות קופצות, להגדיר ידנית חסימות לחוקים מסוימים, ולנהל את כל המערכת.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Anderson Model & Base Rate Fallacy -->
+            <div class="space-y-8">
+                
+                <div class="bg-yellow-50 border border-yellow-200 p-8 rounded-2xl shadow-sm">
+                    <h3 class="text-3xl font-bold text-yellow-900 mb-4">הדילמה הנצחית: מודל אנדרסון (Anderson Model)</h3>
+                    <p class="text-gray-800 text-lg mb-4">
+                        למה כל כך קשה לבנות מערכת שפשוט תזהה תוקפים בצורה מושלמת? התשובה נעוצה במודל אנדרסון (Anderson, 1980). אנדרסון חקר ומצא שקיימת <strong>חפיפה (Overlap) התנהגותית</strong> בין עובד לגיטימי לבין תוקף.
+                    </p>
+                    <p class="text-gray-800 text-lg mb-6">
+                        אנדרסון מצא שדי קל לזהות פולש חיצוני, משום שההתנהגות שלו (לדוגמה, סריקת כל הפורטים ברשת מאמצע שום-מקום ב-3 בלילה) שונה מאוד מהשגרה של הארגון. אבל לזהות <strong>תוקף פנימי (Inside Attacker)</strong>? זה סיוט. העובד הפנימי כבר מחובר, יש לו יוזר תקין, והוא משתמש בכלים רגילים של החברה. ההבדל בין עובד שמוריד קובץ לצורכי עבודה לבין עובד שגונב את אותו הקובץ - הוא לעיתים רק בכוונת הלב. בגלל החפיפה הזו, המערכת שלנו טועה לשני הכיוונים:
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl border-t-4 border-red-500 shadow-sm">
+                            <h4 class="font-bold text-red-700 mb-2 text-xl">False Positive (חיובי שגוי / התראת שווא)</h4>
+                            <p class="text-gray-700 text-lg">
+                                המערכת רואה פעולה תקינה לחלוטין של עובד וצועקת "יש כאן תקיפה!". אם נכוון את המערכת שלנו להיות "רגישה" מדי כדי לא לפספס אף אחד, המערכת תייצר אלפי התראות שווא כל היום עד שהצוות פשוט יכבה אותה מרוב ייאוש (מצב המכונה "Alert Fatigue").
+                            </p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border-t-4 border-orange-500 shadow-sm">
+                            <h4 class="font-bold text-orange-700 mb-2 text-xl">False Negative (שלילי שגוי / החמצה)</h4>
+                            <p class="text-gray-700 text-lg">
+                                זהו המצב המסוכן ביותר - תוקף מבצע מתקפה אמיתית, והמערכת מסתכלת עליו ואומרת "הכל בסדר, הוא לגיטימי" ולא מתריעה. זה קורה לרוב כשמנהלי רשת מורידים את רגישות המערכת כדי להפסיק את התראות השווא מהסעיף הקודם.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-red-50 to-red-100 border border-red-200 p-8 rounded-2xl shadow-sm">
+                    <h3 class="text-3xl font-bold text-red-900 mb-4">הסיוט המתמטי: כשל שיעור הבסיס (The Base-Rate Fallacy)</h3>
+                    <p class="text-gray-800 text-lg mb-4">
+                        שימו לב היטב, כי זהו אחד המושגים החשובים (והמבלבלים) ביותר באבטחת מידע, המבוסס על משפט בייס בהסתברות. בואו נדמיין שהשקעתם מיליונים וקניתם מערכת גילוי חדירות עם <strong>99% דיוק</strong>. נשמע מדהים, נכון? היא מצליחה לזהות 99% מהפריצות, והיא טועה רק ב-1% מהפעמים (מייצרת 1% של False Positives). 
+                    </p>
+                    <p class="text-gray-800 text-lg mb-4">
+                        אז למה קצין האבטחה שלכם תולש שערות? כי עליכם להסתכל על <strong>הכמות הכוללת</strong> של הפעילות ברשת - מה שנקרא "שיעור הבסיס" (Base-Rate). 
+                        בואו נניח שביום ממוצע בארגון, המערכת בודקת <strong>10,000,000</strong> (עשרה מיליון!) פעולות רשת (כניסות לאתרים, פתיחת קבצים, מיילים). נניח גם שבאותו יום ספציפי, יש רק <strong>10</strong> חדירות אמיתיות. מה יקרה עכשיו?
+                    </p>
+                    <div class="bg-white p-6 rounded-xl my-6 border border-red-200">
+                        <ul class="list-disc list-inside text-gray-800 text-lg space-y-3 font-semibold">
+                            <li>מתוך 10 החדירות האמיתיות, המערכת תזהה 99% מהן (נקל עליה ונגיד שהיא מזהה את כל ה-10 בהצלחה).</li>
+                            <li>אבל... מתוך עשרת מיליוני הפעולות התקינות, המערכת טועה ומייצרת אזעקת שווא על 1% מהן.</li>
+                            <li>וכמה זה 1% מתוך עשרה מיליון? <span class="text-red-600 text-2xl font-black block mt-2 text-center">100,000 אזעקות שווא ביום אחד!</span></li>
+                        </ul>
+                    </div>
+                    <p class="text-gray-800 text-lg mt-4">
+                        <strong>התוצאה:</strong> מסך האזהרות בחדר הבקרה יהבהב 100,010 פעמים היום. 100,000 מתוכן הן שקר, ורק 10 הן התקפות אמת. איך צוות האבטחה אמור למצוא 10 מחטים אמיתיות בתוך ערימת שחת של 100,000 אזעקות שווא? התשובה היא שהם לא יכולים. זהו כשל שיעור הבסיס: כאשר ה"אמת" נדירה מאוד ביחס לשגרה, גם אחוז דיוק גבוה במיוחד של 99% הוא חסר משמעות ויייצר הר של אזעקות שווא. <br><br>
+                        <strong>הפתרון:</strong> במערכות תעבורה עצומות, 99% דיוק זה פשוט לא מספיק. אנחנו חייבים לפתח מערכות עם כושר סיווג כמעט מושלם, עם אחוזי שגיאה אפסיים (למשל 0.0001% אזעקות שווא).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Simulation 8.2 -->
+            <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                <div class="bg-blue-900/30 border border-blue-500/30 rounded-xl p-5 mb-6">
+                    <h4 class="text-xl font-bold text-blue-300 mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        התנסות מעשית: כשל שיעור הבסיס במערכות IDS
+                    </h4>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                        לא תמיד קל לתפוס עד כמה אחוז קטן של שגיאה יכול להרוס מערכת שלמה. בסימולציה זו אנו נדמה מערכת SOC המקבלת מיליוני חבילות מידע (Packets). כדורי התעבורה יזרמו דרך חיישן ה-IDS שימיין אותם.
+                    </p>
+                    <div class="bg-slate-800/80 p-4 rounded-lg">
+                        <strong class="text-blue-400 block mb-2">איך משתמשים?</strong>
+                        <ul class="text-slate-300 text-sm space-y-1 list-decimal list-inside">
+                            <li>לחצו על <strong>הפעלה אוטומטית</strong> כדי לראות את זרימת התעבורה דרך מנתח ה-IDS במצב דיוק 99%. שימו לב לכמות העצומה של האזעקות האדומות השגויות (False Positives) הנופלות למיכל ההתראות.</li>
+                            <li>במצב <strong>הפעלה ידנית</strong>, שחקו עם מחווני ה-Slider! נסו להגדיר מערכת "גרועה" (90% דיוק) וראו את הSOC קורס. לאחר מכן, נסו להגדיר מערכת של "0.01% התראות שווא" והבחינו כיצד מסך ההתראות הופך סוף סוף לקריא ואמין.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="sim-container-8-2" class="w-full rounded-xl overflow-hidden bg-darker relative" style="height: 550px;" dir="ltr">
+                    <canvas id="canvas-8-2" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    
+                    <!-- HUD Overlays -->
+                    <div class="absolute top-4 left-4 flex gap-4 text-white z-10 font-mono text-sm">
+                        <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-600 backdrop-blur-sm">
+                            <div class="text-slate-400 mb-1 text-xs">TOTAL TRAFFIC</div>
+                            <div id="hud-total" class="text-2xl font-bold">0</div>
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-600 backdrop-blur-sm">
+                            <div class="text-green-400 mb-1 text-xs">TRUE NEGATIVES (OK)</div>
+                            <div id="hud-tn" class="text-2xl font-bold">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute top-4 right-4 flex gap-4 text-white z-10 font-mono text-sm">
+                        <div class="bg-red-900/40 p-3 rounded-lg border border-red-500/50 backdrop-blur-sm shadow-[0_0_15px_rgba(239,68,68,0.2)]">
+                            <div class="text-red-400 mb-1 text-xs">SOC ALERTS INBOX</div>
+                            <div class="flex gap-4">
+                                <div>
+                                    <span class="text-[10px] text-red-300 block">REAL ATTACKS (TP)</span>
+                                    <span id="hud-tp" class="text-xl font-bold text-red-500">0</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-orange-300 block">FALSE POSITIVES!</span>
+                                    <span id="hud-fp" class="text-xl font-bold text-orange-400">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Controls Overlay (Hidden in Auto Run) -->
+                    <div id="interactive-panel-8-2" class="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-slate-800/95 backdrop-blur border border-slate-600 p-4 rounded-xl flex gap-8 z-10 transition-opacity duration-300 opacity-0 pointer-events-none w-3/4 max-w-2xl justify-center items-center">
+                        <div class="flex-1 flex flex-col items-center">
+                            <label class="text-slate-300 text-xs font-bold mb-2">False Positive Rate: <span id="lbl-fp-rate" class="text-orange-400">1.0%</span></label>
+                            <input type="range" id="slider-fp" min="0.01" max="15" step="0.01" value="1.0" class="w-full accent-orange-500">
+                        </div>
+                        <div class="w-px h-10 bg-slate-600"></div>
+                        <div class="flex-1 flex flex-col items-center">
+                            <label class="text-slate-300 text-xs font-bold mb-2">Traffic Speed (Volume)</label>
+                            <input type="range" id="slider-speed" min="1" max="100" value="30" class="w-full accent-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Main Controls -->
+                    <div class="absolute bottom-4 left-0 w-full flex justify-center gap-4 z-20" dir="rtl">
+                        <button id="btn-auto-8-2" class="sim-btn bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 shadow-lg">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעלה אוטומטית (99% דיוק)
+                        </button>
+                        <button id="btn-interactive-8-2" class="sim-btn bg-slate-700 hover:bg-slate-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 border border-slate-500 shadow-lg">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h3a2 2 0 002-2v-1h2v1a2 2 0 002 2h3a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2h-3a2 2 0 00-2 2v1h-2V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"></path></svg>
+                            הפעלה ידנית (שליטה במחוונים)
+                        </button>
+                        <button id="btn-reset-8-2" class="sim-btn bg-red-900/80 hover:bg-red-800 text-red-200 px-6 py-2 rounded-lg font-bold flex items-center gap-2 border border-red-700 shadow-lg">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path></svg>
+                            איפוס נתונים
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-1')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-3')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.3: Analysis Approaches -->
+        <div id="tab-8-3" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.3: גישות ניתוח - איך מזהים תקיפה?</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    כעת כשיש לנו חיישנים שאוספים מידע, איך המנתח (Analyzer) יודע להבדיל בין משתמש לגיטימי לבין פולש? בפרק זה נכיר את שתי הגישות המרכזיות בעולם אבטחת המידע: זיהוי על בסיס אנומליות, וזיהוי על בסיס חתימות.
+                </p>
+            </header>
+            <section class="space-y-8">
+            
+                <div class="bg-purple-50 border-r-4 border-purple-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-purple-900 mb-2">המחשה: הסלקטור במועדון</h3>
+                    <p class="text-gray-800 text-lg leading-relaxed">
+                        תארו לעצמכם שאתם סלקטורים בכניסה למועדון ויש לכם שתי שיטות למצוא עבריינים:<br><br>
+                        <strong>שיטה 1 (חתימות):</strong> יש לכם "רשימה שחורה" עם תמונות של פושעים מוכרים. כל מי שבא, אתם מסתכלים בתמונה. מתאים? עף החוצה. השיטה הזו עובדת <strong>מהר וביעילות אפסית לטעויות</strong>. הבעיה? אם פושע חדש מגיע לעיר (Zero-Day) והוא לא בקלסר שלכם - הוא ייכנס חופשי.<br><br>
+                        <strong>שיטה 2 (אנומליות):</strong> אין לכם רשימות. במקום זה, אתם לומדים איך נראית "התנהגות רגילה" במועדון (אנשים שותים, רוקדים, מדברים). פתאום מישהו נכנס ומתחיל ללכת על התקרה. בחיים לא ראיתם דבר כזה! ברור לכם שזה לא תקין, אז אתם זורקים אותו. השיטה הזו מעולה למציאת <strong>איומים לא מוכרים</strong>. הבעיה? לפעמים מישהו סתם רוקד ברייקדאנס חדש, ואתם בטעות תזרקו אותו החוצה (אזעקת שווא).
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <!-- Anomaly Detection -->
+                    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
+                        <h4 class="font-bold text-gray-900 mb-3 text-2xl">
+                            1. גילוי אנומליות (Anomaly Detection)
+                        </h4>
+                        <p class="text-gray-700 mb-4 text-lg">
+                            <strong>הגדרת הבסיס:</strong> המערכת מגדירה תחילה מהי <em>"התנהגות תקינה ולגיטימית"</em> (Baseline). כל סטייה או חריגה מהנורמה הזו נחשבת למתקפה.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="bg-indigo-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-indigo-800 mb-2">איך זה עובד?</h4>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li><strong>שלב הלמידה (Training):</strong> המערכת יושבת ורק מאזינה לרשת במשך שבועות. היא בונה פרופיל מתמטי של המשתמשים (מתי הם מתחברים, לאן הם גולשים, אילו פקודות הם מריצים).</li>
+                                    <li><strong>שלב הגילוי (Detection):</strong> המערכת משווה בזמן אמת את ההתנהגות הנוכחית למודל שנלמד. גילתה סטייה? מתריעה.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                <h4 class="font-bold text-gray-800 mb-2">שימוש בבינה מלאכותית (ML):</h4>
+                                <p class="text-sm text-gray-600 mb-2">מערכות אלו נשענות רבות על כריית נתונים (Data Mining) ואלגוריתמים של AI:</p>
+                                <ul class="list-disc list-inside text-sm text-gray-600">
+                                    <li>רשתות עצביות מלאכותיות (ANN)</li>
+                                    <li>מודלי מרקוב חבויים (HMM)</li>
+                                    <li>מכונות וקטורים תומכים (SVM)</li>
+                                </ul>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded">יתרון: מזהה 0-Day</span>
+                                <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">חיסרון: False Positives רבים</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signature Detection -->
+                    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
+                        <h4 class="font-bold text-gray-900 mb-3 text-2xl">
+                            2. חתימות ויוריסטיקה (Signature)
+                        </h4>
+                        <p class="text-gray-700 mb-4 text-lg">
+                            <strong>הגדרת הבסיס:</strong> המערכת מראש מגדירה מהי <em>"התנהגות זדונית"</em>. היא מחפשת דפוסים ותבניות (Signatures) של מתקפות מוכרות וידועות. מוכר גם כ"גילוי שימוש לרעה" (Misuse Detection).
+                        </p>
+                        <div class="space-y-4">
+                            <div class="bg-rose-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-rose-800 mb-2">איך זה עובד?</h4>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li><strong>מבוסס חוקים (Rule-Based):</strong> אנליסטים וחוקרי אבטחה כותבים חוקים מדויקים (כמו שלמדנו על Snort). לדוגמה: "אם פקט מכיל את המילה '/etc/shadow', תחסום אותו".</li>
+                                    <li><strong>השוואת מחרוזות:</strong> המערכת סורקת את הנתונים ומשווה אותם למאגר החתימות שלה באופן מתמיד ומהיר.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                <h4 class="font-bold text-gray-800 mb-2">מקור החוקים:</h4>
+                                <p class="text-sm text-gray-600 mb-2">בניית החוקים דורשת מחקר מעמיק:</p>
+                                <ul class="list-disc list-inside text-sm text-gray-600">
+                                    <li>ניתוח של כלי תקיפה זמינים.</li>
+                                    <li>הנדסה לאחור של וירוסים.</li>
+                                    <li>ראיונות עם האקרים או ניתוח אירועי פריצה.</li>
+                                </ul>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded">יתרון: מדויק, כמעט 0 אזעקות שווא</span>
+                                <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">חיסרון: עיוור ל-0-Days</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Container 8.3 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-purple-900/30 border border-purple-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-purple-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                            מעבדת הדמיה: אנומליה מול חתימות
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            בחנו את ההבדלים בעצמכם! שגרו מתקפות מוכרות ומתקפות פתע (0-Day) לעבר הרשת שלכם, ובדקו מי מהמנועים (חתימה או אנומליה) יצליח לעצור אותן, ומי ייצר התראות שווא כשתשלחו משתמש תמים לעשות פעולה קצת חריגה.
+                        </p>
+                    </div>
+                    <div id="sim-container-8-3" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 500px;" dir="ltr">
+                        <canvas id="canvas-8-3" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        <!-- Controls will be injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-2')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-4')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.4: HIDS -->
+        <div id="tab-8-4" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.4: HIDS (מערכות גילוי מבוססות מארח)</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    מערכות אלו (Host-based IDS) מותקנות ישירות על שרתי המטרה עצמם. הן לא מסתכלות על הרשת, אלא פנימה – על מערכת ההפעלה, הקבצים והזיכרון. זהו השומר האישי של מסד הנתונים הרגיש ביותר שלכם.
+                </p>
+            </header>
+            <section class="space-y-8">
+                
+                <div class="bg-cyan-50 border-r-4 border-cyan-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-cyan-900 mb-2">המחשה: מאבטח בתוך הכספת</h3>
+                    <p class="text-gray-800 text-lg">
+                        אם NIDS (שנלמד עליו בהמשך) הוא מצלמת האבטחה שמותקנת על כביש הגישה לבנק ורואה את כל הרכבים, HIDS הוא המאבטח שעומד ממש בתוך חדר הכספות. הוא לא יודע מי נכנס מאיזו דלת לבנק. אבל הוא כן יודע שמנהל הבנק הרגע פתח את כספת מספר 3 (ניטור קריאות מערכת), הוציא משם מסמך סודי ושינה אותו (File Integrity). מכיוון שהוא כל כך קרוב למטרה, הוא מספק נתונים עמוקים ומדויקים הרבה יותר על התקיפה בפועל.
+                    </p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Section 1 -->
+                    <details class="bg-white rounded-xl shadow-sm border border-gray-200 group overflow-hidden" open>
+                        <summary class="font-bold text-gray-900 text-xl cursor-pointer p-6 hover:bg-gray-50 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                            <span class="flex items-center gap-3"><svg class="w-6 h-6 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> 1. מאיפה HIDS שואב את המידע שלו?</span>
+                            <span class="text-2xl group-open:rotate-180 transition-transform text-gray-400">▼</span>
+                        </summary>
+                        <div class="p-6 text-gray-700 text-lg space-y-4">
+                            <p>מכיוון שה-HIDS יושב על המחשב המקומי (Host), יש לו גישה לאזורים אינטימיים של מערכת ההפעלה:</p>
+                            <ul class="list-disc list-inside space-y-3 mt-4">
+                                <li><strong>יומני הרישום של המערכת (OS Logs):</strong> ניטור של ה-Event Viewer ב-Windows או syslog ב-Linux. בעיה: תוקף חכם עם הרשאות מנהל יכול למחוק את הלוגים הללו.</li>
+                                <li><strong>בדיקת שלמות קבצים (File Integrity Checksums):</strong> זהו הפיצ'ר החשוב ביותר. המערכת (כמו תוכנת Tripwire המפורסמת) סורקת קבצי מערכת חשובים כשהמחשב תקין, ומייצרת להם "תעודת זהות מתמטית" (Hash / Checksum). כל כמה דקות היא בודקת אותם שוב. אם האקר השתיל דלת אחורית בקובץ המערכת - ה-Hash ישתנה וה-HIDS יצפצף מיד! החיסרון: זה עובד רק על הדיסק, לא על תקיפות בתוך הזיכרון (Memory-only).</li>
+                                <li><strong>ניטור Registry (ב-Windows):</strong> בדיקה אם האקר מנסה להכניס תוכנות עוינות לריצה אוטומטית בהדלקת המחשב.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <!-- Section 2 -->
+                    <details class="bg-white rounded-xl shadow-sm border border-gray-200 group overflow-hidden">
+                        <summary class="font-bold text-gray-900 text-xl cursor-pointer p-6 hover:bg-gray-50 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                            <span class="flex items-center gap-3"><svg class="w-6 h-6 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> 2. הדור הבא: HIDS מבוסס אנומליות וקריאות מערכת</span>
+                            <span class="text-2xl group-open:rotate-180 transition-transform text-gray-400">▼</span>
+                        </summary>
+                        <div class="p-6 text-gray-700 text-lg space-y-4">
+                            <p>כדי לזהות מתקפות מתקדמות (0-Day), מערכות HIDS לא מסתפקות רק בקבצים. הן מקשיבות ל"שפה" של מערכת ההפעלה – קריאות המערכת (System Calls).</p>
+                            <ul class="list-disc list-inside space-y-3">
+                                <li><strong>בלינוקס (Unix/Linux):</strong> קל מאוד לנטר קריאות מערכת באמצעות מנגנונים כמו BSM (Basic Security Module). תוכניות לגיטימיות מבקשות משאבים מהליבה בסדר מסוים. אלגוריתם בשם <strong>STIDE</strong> (מבוסס על מערכת חיסון ביולוגית) לומד את הרצף של הקריאות התקינות. אם וירוס מנסה לרוץ, הרצף ישתנה ויתגלה אי-התאמה (Mismatch Ratio). שיטות מודרניות מבוססות רשתות עצביות משיגות 99% דיוק בשיטה זו!</li>
+                                <li><strong>בחלונות (Windows):</strong> זה היה סיוט במשך שנים! וינדוס אינה מאפשרת גישה ישירה ויציבה לקריאות הליבה (System calls משתנים בכל עדכון), אלא דורשת לעבוד דרך קבצי DLL (כמו <code>kernel32.dll</code>). פריצת דרך אקדמית (Creech, 2013) הצליחה לנטר את הפונקציות העמוקות בתוך ה-DLL עצמם, מה שאפשר לראשונה להריץ HIDS אנומלי גם על שרתי חלונות ברמת דיוק מטורפת.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <!-- Section 3 -->
+                    <details class="bg-white rounded-xl shadow-sm border border-gray-200 group overflow-hidden">
+                        <summary class="font-bold text-gray-900 text-xl cursor-pointer p-6 hover:bg-gray-50 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                            <span class="flex items-center gap-3"><svg class="w-6 h-6 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg> 3. הארכיטקטורה המבוזרת (מודל UC Davis)</span>
+                            <span class="text-2xl group-open:rotate-180 transition-transform text-gray-400">▼</span>
+                        </summary>
+                        <div class="p-6 text-gray-700 text-lg space-y-4">
+                            <p>ארגונים מודרניים לא מריצים HIDS בודד, אלא מתקינים סוכן קטן (Agent) על כל שרת, ואוספים את הכל למרכז בקרה אחד. המודל המבוזר המפורסם ביותר נהגה באוניברסיטאות UC Davis ו-Purdue.</p>
+                            
+                            <div class="bg-gray-900 text-cyan-400 p-6 rounded-lg font-mono text-sm leading-loose text-left mt-4 mb-4 overflow-x-auto shadow-inner" dir="ltr">
+                                <div class="text-xs text-gray-500 mb-2">// The Local Process on each Server</div>
+                                [ OS Native Logs ] <br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+                                [ Filter ] <span class="text-gray-400">-> Discards routine/boring logs</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+                                [ Reformat ] <span class="text-gray-400">-> Converts to standard HAR (Host Audit Record) format</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+                                [ Host Agent (Logic Module) ] <span class="text-gray-400">-> Analyzes locally</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+                                <div class="text-xs text-gray-500 mt-2 mb-1">// Sent via network to SOC</div>
+                                <strong>[ Central Manager ]</strong> <span class="text-gray-400">-> Correlates attacks across multiple servers</span>
+                            </div>
+
+                            <h4 class="font-bold text-gray-900 mt-6 mb-2 border-b pb-2">לוגיקת הניתוח המקומית (The Logic Module):</h4>
+                            <p>הסוכן (Agent) על השרת מנתח את הפעילות ב-3 רמות לפני שהוא מציק למנהל המרכזי:</p>
+                            <ol class="list-decimal list-inside space-y-2 mt-2">
+                                <li><strong>אירועים בולטים (Notable Events):</strong> זיהוי פעולות "אסורות" בודדות. למשל: פקיד מנסה לשנות הרשאות של קובץ סיסמאות.</li>
+                                <li><strong>רצפי פעולות מוכרים (Signatures):</strong> חיפוש תבניות של מתקפה מוכרת מתוך מאגר חתימות.</li>
+                                <li><strong>אנומליות משתמש (Anomalies):</strong> אם משתמש שבדרך כלל פותח 3 קבצי וורד ביום, פתאום מנסה לקרוא 10,000 קבצים בבת אחת (אולי הוא מוריד את מאגר הלקוחות?) - הסוכן מתריע.</li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Simulation Container 8.4 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-cyan-900/30 border border-cyan-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-cyan-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            מעבדת הדמיה: File Integrity Monitoring (FIM)
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            כיצד ה-HIDS יודע שקובץ מערכת שונה? בסימולציה זו תוכלו להיות האקרים המנסים להחדיר דלת אחורית לקבצי המערכת של שרת, ולראות כיצד מנגנון ה-Checksum של ה-HIDS (דמוי Tripwire) מזהה מיד את השינוי ברמת הביט הבודד וסוגר עליכם את הגולל.
+                        </p>
+                    </div>
+                    <div id="sim-container-8-4" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 450px;" dir="ltr">
+                        <canvas id="canvas-8-4" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        <!-- Controls will be injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-3')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-5')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.5: NIDS -->
+        <div id="tab-8-5" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.5: NIDS (מערכות גילוי מבוססות רשת)</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    בניגוד ל-HIDS שיושב על שרת ספציפי, מערכת ה-Network-based IDS מאזינה לכל התעבורה שעוברת בכבלי התקשורת של הארגון. היא סורקת כל חבילת מידע (Packet) בזמן אמת.
+                </p>
+            </header>
+            <section class="space-y-8">
+                
+                <div class="bg-emerald-50 border-r-4 border-emerald-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-emerald-900 mb-2">המחשה: מצלמת המהירות בכביש המהיר</h3>
+                    <p class="text-gray-800 text-lg">
+                        ה-NIDS הוא כמו מערך מצלמות שמותקן על צמתים מרכזיים בכביש. כל מכונית (Packet) שעוברת מצולמת ונבדקת: האם היא נוסעת מהר מדי? (Anomaly) האם הלוחית רישוי שלה נמצאת ברשימת גנובות? (Signature). החיסרון הגדול של המערכת מתגלה כשהתעבורה מוצפנת (HTTPS) – זה כמו רכב עם חלונות מושחרים; המצלמה רואה אותו עובר, אבל אין לה מושג מה יש בבגאז'. לכן NIDS משלימה את HIDS, והן חייבות לעבוד יחד.
+                    </p>
+                </div>
+
+                <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">1. סוגי חיישני תעבורה (Sensors)</h3>
+                <div class="grid md:grid-cols-2 gap-6 mb-12">
+                    <div class="bg-white p-6 rounded-xl border-t-4 border-slate-700 shadow-sm transition-all hover:shadow-md">
+                        <h4 class="font-bold text-slate-900 mb-3 text-2xl flex items-center gap-2">
+                            <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            חיישן פסיבי (Passive Sensor)
+                        </h4>
+                        <p class="text-gray-700 text-lg mb-4">
+                            <strong>רק מסתכל, לא נוגע.</strong> החיישן מחובר למתג התקשורת (Switch) דרך פורט מראה (SPAN/Mirror) או דרך מפצל פיזי (Tap). הוא מקבל העתק מראה של כל התעבורה.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>לכרטיס הרשת שלו אין בכלל כתובת IP! (עובד במצב "האזנה לכל" - Promiscuous mode), לכן האקרים מתקשים לתקוף אותו.</li>
+                            <li>יתרון עצום: המערכת לא מאטה את התקשורת ברשת (Zero Delay), כי היא קוראת רק העתק של הנתונים.</li>
+                            <li>חיסרון: לא מסוגל לחסום מתקפות, רק להתריע.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border-t-4 border-emerald-500 shadow-sm transition-all hover:shadow-md">
+                        <h4 class="font-bold text-emerald-900 mb-3 text-2xl flex items-center gap-2">
+                            <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            חיישן אקטיבי (Inline Sensor - IPS)
+                        </h4>
+                        <p class="text-gray-700 text-lg mb-4">
+                            <strong>חוצץ בדרך.</strong> החיישן מותקן פיזית על נתיב התקשורת עצמו. כל חבילת מידע חייבת להיכנס דרכו ולצאת דרכו (לרוב משולב בתוך חומת האש).
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>למערכת יש סמכות ביצוע (IPS - Intrusion Prevention). אם היא מזהה פקט זדוני, היא זורקת אותו לפח באותו הרגע (Drop).</li>
+                            <li>חיסרון: מכניס השהיה קלה (Latency) לכלל הרשת, ואם החיישן קורס - האינטרנט של כל הארגון קורס איתו.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">2. אסטרטגיית מיקומי פריסה: איפה נציב את השומרים?</h3>
+                <p class="mb-6 text-lg text-slate-700">הצבת NIDS היא עניין תקציבי ואסטרטגי. ארגון לא יתקין חיישנים בכל פינה. אלו 4 המיקומים המקובלים (לפי סדר העדיפות):</p>
+                
+                <div class="space-y-4 mb-12">
+                    <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-bold text-xl shrink-0">1</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xl mb-1">מאחורי חומת האש החיצונית (המיקום הפופולרי ביותר)</h4>
+                            <p class="text-gray-700">החיישן מותקן מיד לאחר חומת האש. תפקידו לתפוס את התקיפות שהצליחו להערים על חומת האש, ולהגן על כלל הרשת הפנימית מבחוץ. הוא גם יכול לזהות (חלקית) תקיפות פנימיות שמנסות לצאת החוצה.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-bold text-xl shrink-0">2</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xl mb-1">בתוך אזור ה-DMZ</h4>
+                            <p class="text-gray-700">חיישן ייעודי לשמירה על השרתים החשופים לעולם (Web Server, DNS, Mail). היתרון: אפשר להגדיר לו חוקים מדויקים מאד שמתאימים רק לשרתי אינטרנט, ולהעלות את רמת הדיוק.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-bold text-xl shrink-0">3</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xl mb-1">מחוץ לחומת האש החיצונית (בשדה הקרב)</h4>
+                            <p class="text-gray-700">החיישן יושב על הכבל הראשי שמגיע מהאינטרנט. המטרה: לראות את כל הזבל של האינטרנט לפני שחומת האש מסננת אותו. זה נותן תמונת מודיעין מצוינת על "מי תוקף אותנו", אבל יוצר עומס אדיר של התראות.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-bold text-xl shrink-0">4</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-xl mb-1">הגנה על תתי-רשתות קריטיות פנימיות</h4>
+                            <p class="text-gray-700">הצבת חיישנים נוספים בתוך הארגון עצמו (למשל בכניסה למחלקת משאבי אנוש או מחקר ופיתוח), כדי לגלות תנועה רוחבית (Lateral Movement) של תוקף שכבר חדר לארגון, או עובד שסרח.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">3. מה מחפשים ב-NIDS? (מדריך NIST)</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="border border-emerald-200 rounded-lg p-6 bg-white shadow-sm">
+                        <h4 class="font-bold text-gray-900 text-xl mb-4">חתימות (Signature) מתמקדות ב:</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-3">
+                            <li><strong>רמת אפליקציה:</strong> זיהוי קוד של גלישות חוצץ (Buffer overflow) ב-HTTP, או ניסיונות ניחוש סיסמאות ב-FTP.</li>
+                            <li><strong>רמת תעבורה (TCP/IP):</strong> כותרות IP מזויפות (Spoofing), פיצול פקטים מוגזם שנועד לבלבל את חומת האש (Fragmentation).</li>
+                            <li><strong>הפרת מדיניות ארגונית:</strong> חוקים המזהים שימוש בתוכנות P2P (טורנטים) או גישה לאתרים אסורים ע"י העובדים.</li>
+                        </ul>
+                    </div>
+                    <div class="border border-emerald-200 rounded-lg p-6 bg-white shadow-sm">
+                        <h4 class="font-bold text-gray-900 text-xl mb-4">אנומליות (Anomaly) מתמקדות ב:</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-3">
+                            <li><strong>מניעת שירות (DoS):</strong> קפיצה פתאומית ובלתי מוסברת בנפח התעבורה או כמות החיבורים למערכת בבת אחת.</li>
+                            <li><strong>סריקות רשת (Scanning):</strong> זיהוי של גורם חיצוני ששולח פינגים לכל כתובות ה-IP ברשת כדי למפות אותה (Reconnaissance).</li>
+                            <li><strong>תולעי רשת (Worms):</strong> זיהוי תבניות של התפשטות מהירה. מחשב פנימי שפתאום מנסה להתחבר ל-100 מחשבים אחרים ברשת הפנימית תוך דקה.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Simulation Container 8.5 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-emerald-900/30 border border-emerald-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            מעבדת הדמיה: ארכיטקט רשתות NIDS
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            תפקידכם כעת הוא להציב חיישני NIDS במפה הארגונית. תוכלו לגרור חיישנים ל-DMZ, מאחורי חומת האש, או מחוצה לה. לאחר מכן נשגר מתקפות סייבר ונראה אילו מהחיישנים התריעו. האם כיסיתם את כל נקודות התורפה?
+                        </p>
+                    </div>
+                    <div id="sim-container-8-5" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 550px;" dir="ltr">
+                        <canvas id="canvas-8-5" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        <!-- Controls will be injected by JS -->
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-4')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-6')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.6: Hybrid / Distributed Systems -->
+        <div id="tab-8-6" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.6: מערכות מבוזרות (Hybrid IDS)</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    כאשר לארגון יש מאות שרתים באזורים גיאוגרפיים שונים, חיישן אחד לא יספיק. מערכות מבוזרות משלבות גם NIDS וגם HIDS כדי לספק תמונת מצב אחידה (Hybrid).
+                </p>
+            </header>
+            <section class="space-y-8">
+                
+                <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-amber-900 mb-2">המחשה: משמר השכונה</h3>
+                    <p class="text-gray-800 text-lg">
+                        חישבו על מערכת מבוזרת כעל קבוצת הוואטסאפ של "משמר השכונה". שכן אחד ראה רכב חשוד ברחוב הראשי (NIDS), שכן אחר מדווח שמישהו ניסה לפתוח לו את דלת החצר (HIDS). בנפרד, כל אירוע אולי נראה קטן. אבל כאשר אוספים את כל הדיווחים למרכז הבקרה - מתבהרת תמונה גדולה: כנופיית פורצים סורקת את השכונה! זהו כוחו של ה-Alert Correlation (תיאום התראות).
+                    </p>
+                </div>
+
+                <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">איך מתאמים התראות? (Correlation)</h3>
+                <p class="mb-4 text-lg text-slate-700">
+                    האתגר הגדול ביותר במערכות מבוזרות הוא העומס. כל חיישן מייצר אלפי התראות ביום. מנהל האבטחה יקרוס תוך שעה אם ינסה לקרוא הכל. לכן, מרכז הבקרה (Central Manager) מבצע מספר פעולות חכמות:
+                </p>
+
+                <div class="space-y-4 mb-8">
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-4">
+                        <div class="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0">1</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-900">קיבוץ התראות כפולות (Deduplication)</h4>
+                            <p class="text-gray-600">אם 5 חיישנים שונים ראו את אותו ההאקר תוקף את אותו השרת, המערכת תציג לאנליסט התראה אחת בלבד (עם ציון ש-5 מקורות אימתו אותה).</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-4">
+                        <div class="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0">2</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-900">סילוק אזעקות שווא (False Positive Filtering)</h4>
+                            <p class="text-gray-600">ה-NIDS זיהה "מתקפת אינטרנט שמנצלת חור אבטחה בשרת Windows". מרכז הבקרה בודק ומגלה שהשרת המותקף הוא בכלל שרת Linux. המרכז מוחק את ההתראה מיידית, כי המתקפה בכל מקרה לא רלוונטית למערכת הפעלה זו.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-4">
+                        <div class="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0">3</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-900">זיהוי שלבי התקיפה (Attack Chain Mapping)</h4>
+                            <p class="text-gray-600">המרכז מחבר נקודות: "בשעה 10:00 נראתה סריקת פורטים (Recon), ב-10:05 המשתמש admin התחבר מהאינטרנט, וב-10:10 מערכת הקבצים שונתה". זהו לא אוסף אירועים אקראי, אלא תקיפה מדורגת.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Container 8.6 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-amber-900/30 border border-amber-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-amber-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            מעבדת הדמיה: מנוע קורלציה
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            התראות יתחילו לזרום מחיישנים שונים ברשת (HIDS ו-NIDS). המשימה שלכם היא ללחוץ על "אחד התראות" (Correlate) ברגע שאתם מזהים רצף אירועים השייך לאותה תקיפה, ובכך לצמצם את העומס על חדר הבקרה.
+                        </p>
+                    </div>
+                    <div id="sim-container-8-6" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 500px;" dir="ltr">
+                        <canvas id="canvas-8-6" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-5')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-7')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.7: IDMEF -->
+        <div id="tab-8-7" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.7: פרוטוקול IDMEF (שפת האם של מערכות האבטחה)</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    כאשר לארגון יש ציוד אבטחה של חברת Cisco, פיירוול של Checkpoint ואנטי-וירוס של Microsoft - איך כולם מדברים ביניהם ומעבירים התראות לאותו מרכז בקרה? התשובה היא סטנדרטיזציה.
+                </p>
+            </header>
+            <section class="space-y-8">
+                
+                <div class="bg-fuchsia-50 border-r-4 border-fuchsia-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-fuchsia-900 mb-2">המחשה: שפת אספרנטו</h3>
+                    <p class="text-gray-800 text-lg">
+                        דמיינו כנס בינלאומי לרופאים, כשכל רופא מדבר רק בשפת האם שלו (יפנית, גרמנית, ערבית). אם מישהו יקבל התקף לב, הם לא יצליחו לשתף פעולה כדי להציל אותו. הפתרון: מחייבים את כולם לדבר אנגלית רפואית סטנדרטית בכנס. בעולם הסייבר, "האנגלית הרפואית" הזו נקראת IDMEF (Intrusion Detection Message Exchange Format) - שפה אוניברסלית המבוססת על XML, שמאפשרת לכל מערכת אבטחה לדווח על מתקפה באותו המבנה המדויק.
+                    </p>
+                </div>
+
+                <h3 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">מבנה קובץ IDMEF</h3>
+                <p class="mb-4 text-lg text-slate-700">
+                    תקן IDMEF (המוגדר במסמך RFC 4765) משתמש ב-XML כדי ליצור הודעות ברורות שכל מערכת מחשב יכולה לעבד. בכל הודעת IDMEF ישנם ארבעה שדות קריטיים שחובה למלא:
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-fuchsia-800 mb-2 text-xl">&lt;Analyzer&gt; (המדווח)</h4>
+                        <p class="text-gray-700">מי גילה את המתקפה? השדה מכיל את פרטי החיישן (למשל: סנסור Snort ב-DMZ הראשי).</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-fuchsia-800 mb-2 text-xl">&lt;Source&gt; (התוקף)</h4>
+                        <p class="text-gray-700">מי ירה עלינו? מכיל את כתובת ה-IP, הפורט או אפילו כתובת המייל של הגורם הזדוני שיצר את המתקפה.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-fuchsia-800 mb-2 text-xl">&lt;Target&gt; (הקורבן)</h4>
+                        <p class="text-gray-700">על מי יורים? מכיל את הכתובת הפנימית של השרת בארגון המותקף (למשל: שרת ה-SQL הראשי שלנו).</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-fuchsia-800 mb-2 text-xl">&lt;Classification&gt; (סוג האיום)</h4>
+                        <p class="text-gray-700">מה שם המתקפה? (למשל: DDoS, או SQL Injection) כולל קישור למאגר מוכר כמו CVE כדי שהמערכות האחרות יבינו בדיוק באיזה חולשה מדובר.</p>
+                    </div>
+                </div>
+
+                <!-- Simulation Container 8.7 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-fuchsia-900/30 border border-fuchsia-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-fuchsia-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            מעבדת הדמיה: בונה התראות XML (IDMEF)
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            התנסו בבניית הודעת IDMEF תקנית. גררו את בלוקי המידע אל תוך תבנית ה-XML, וצפו כיצד המערכת המרכזית מצליחה לפענח ולהבין את סוג המתקפה וכתובות ה-IP רק כאשר התקן בנוי כראוי.
+                        </p>
+                    </div>
+                    <div id="sim-container-8-7" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 400px;" dir="ltr">
+                        <canvas id="canvas-8-7" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-6')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-8')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 8.8: Honeypots -->
+        <div id="tab-8-8" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.8: Honeypots (מלכודות דבש)</h2>
+                <p class="text-xl text-slate-600 leading-relaxed">
+                    אחד הכלים היצירתיים ביותר בארסנל ההגנה שלנו. מלכודת דבש אינה נועדה למנוע תקיפה - היא נועדה לפתות את התוקף לפרוץ אליה, כדי שנוכל ללמוד עליו, לבזבז את זמנו, ולגלות את הכלים החדשים שלו לפני שהוא משתמש בהם על השרתים האמיתיים שלנו.
+                </p>
+            </header>
+            <section class="space-y-8">
+                
+                <div class="bg-yellow-50 border-r-4 border-yellow-500 p-6 rounded-lg mb-8">
+                    <h3 class="text-2xl font-bold text-yellow-900 mb-2">המחשה: קופת המזומנים המזויפת בבנק</h3>
+                    <p class="text-gray-800 text-lg">
+                        מנהל הבנק הציב שק מזומנים נוצץ ממש ליד הדלת הראשי, ללא שומרים. מה שודד הבנק לא יודע, זה שהשטרות מסומנים בדיו בלתי נראה, ושבתוך השק יש מצלמות זעירות, מיקרופונים, ומכשירי מעקב (GPS). בזמן שהשודד עסוק בלגנוב את הכסף המזויף ולחגוג את נצחונו המהיר, המשטרה כבר מקיפה את הבית שלו. מלכודת דבש בסייבר היא אותו רעיון: אנו מקימים שרת שנראה כמו שרת של מסד נתונים, אבל למעשה אין לו שום תפקיד לגיטימי בארגון. לכן - הכלל הוא פשוט: כל מי שמתחבר אליו הוא תוקף!
+                    </p>
+                </div>
+
+                <div class="space-y-6 mb-8">
+                    <details class="bg-white rounded-xl shadow-sm border border-gray-200 group overflow-hidden" open>
+                        <summary class="font-bold text-gray-900 text-xl cursor-pointer p-6 hover:bg-gray-50 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                            <span class="flex items-center gap-3">סוג 1: Low-Interaction Honeypot (הדמיה קלה)</span>
+                            <span class="text-2xl group-open:rotate-180 transition-transform text-gray-400">▼</span>
+                        </summary>
+                        <div class="p-6 text-gray-700 text-lg space-y-4">
+                            <p>אלו תוכנות קטנות שמזייפות פתיחה של פורטים (למשל, התוכנה מדמה שיש שרת Web שמאזין בפורט 80). למערכת אין באמת מערכת הפעלה מלאה, ולכן הפורץ לא יכול להשתלט עליה או להריץ בה פקודות מורכבות.</p>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><strong>יתרון:</strong> מאד בטוח (אין לפורץ איך לנצל את השרת כדי לתקוף הלאה), ודורש מעט מאד משאבים להתקנה.</li>
+                                <li><strong>חיסרון:</strong> תוקף חכם יבין מיד שזו מלכודת פשוטה ויברח, ולכן נאסוף עליו מעט מאד מידע.</li>
+                            </ul>
+                        </div>
+                    </details>
+                    
+                    <details class="bg-white rounded-xl shadow-sm border border-gray-200 group overflow-hidden">
+                        <summary class="font-bold text-gray-900 text-xl cursor-pointer p-6 hover:bg-gray-50 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                            <span class="flex items-center gap-3">סוג 2: High-Interaction Honeypot (הדמיה מלאה)</span>
+                            <span class="text-2xl group-open:rotate-180 transition-transform text-gray-400">▼</span>
+                        </summary>
+                        <div class="p-6 text-gray-700 text-lg space-y-4">
+                            <p>זהו שרת אמיתי לחלוטין (למשל שרת Windows אמיתי שמריץ מסד נתונים פגיע בכוונה). כל כלי שההאקר ישתמש בו – יעבוד.</p>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><strong>יתרון:</strong> התוקף משוכנע שפרץ למטרה אמיתית, משקיע זמן רב, ופורס את כל הכלים המתקדמים שלו על השרת - ואנחנו מתעדים ומנתחים את הכל (אוספים חתימות 0-Day).</li>
+                                <li><strong>חיסרון:</strong> מסוכן מאד! אם לא ננטר את המלכודת 24/7, התוקף ישתלט עליה לגמרי וישתמש בה כעמדת קפיצה (Pivot) כדי לתקוף שרתים אמיתיים בארגון.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-lg text-white">
+                    <h4 class="font-bold text-yellow-400 mb-3 text-xl">מהי Honeynet?</h4>
+                    <p class="text-slate-300">
+                        ארגונים גדולים לא מסתפקים במלכודת בודדת, אלא בונים <strong>רשת שלמה של מלכודות דבש</strong> המדמה ארגון שלם עם פיירוול מזויף, שרתי דואר מזויפים ומחשבי פקידים מזויפים. המטרה היא לגרום לתוקף לשוטט ברשת שעות על גבי שעות, בזמן שמרכז הבקרה לומד את ההתנהגות הרוחבית שלו.
+                    </p>
+                </div>
+
+                <!-- Simulation Container 8.8 -->
+                <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                    <div class="bg-yellow-900/30 border border-yellow-500/30 rounded-xl p-5 mb-6">
+                        <h4 class="text-xl font-bold text-yellow-300 mb-2 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            מעבדת הדמיה: Honeypot Trap
+                        </h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            הציבו מלכודות דבש ברחבי הרשת שלכם. כאשר סורק אוטומטי (Bot) של תוקף יפגע במלכודת, הוא יבזבז עליה את זמנו במקום לתקוף שרתים חיוניים. צפו בהבדלים בין מלכודת מבוססת תוכנה (Low) למלכודת חומרתית אמיתית (High).
+                        </p>
+                    </div>
+                    <div id="sim-container-8-8" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 500px;" dir="ltr">
+                        <canvas id="canvas-8-8" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-7')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-9')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div id="tab-8-9" class="tab-content">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 8.9: מערכת לדוגמה – Snort (חזיר הבר של הרשת)</h2>
+            </header>
+            <section class="space-y-8">
+            <p class="text-gray-700 mb-6 text-lg leading-relaxed">
+                עד עכשיו דיברנו באוויר על "מערכות גילוי". הגיע הזמן לגעת בברזלים. הכירו את <strong>Snort</strong>, מערכת גילוי החדירות המפורסמת ביותר בעולם האבטחה. המערכת, המפותחת בקוד פתוח תחת הנהלת סיסקו (Cisco), היא מערכת <strong>קלת משקל (Lightweight)</strong>. מה זה אומר? בניגוד למערכות מסחריות כבדות שדורשות שרתי ענק, Snort קטנה מספיק כדי לרוץ על מחשבים פשוטים, וגמישה מספיק כדי לשמש גם כמערכת NIDS וגם כמערכת HIDS.
+            </p>
+
+            <h3 class="text-2xl font-bold mb-4 text-red-800 border-b pb-2">1. הארכיטקטורה הפנימית - איך Snort מעכל פקטים?</h3>
+            <p class="text-lg text-gray-700 mb-6">
+                איך בדיוק המערכת מפרקת תעבורת אינטרנט שמגיעה אליה ומחליטה אם היא זדונית? התקנה של Snort מורכבת מארבעה "פועלים" לוגיים שעובדים בפס ייצור סדור. כל חבילת מידע (Packet) שנכנסת למחשב עוברת דרכם לפי הסדר:
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 text-center">
+                <div class="bg-slate-100 p-4 rounded-xl border-t-4 border-slate-400 shadow-sm relative">
+                    <div class="w-8 h-8 bg-slate-400 text-white font-bold rounded-full flex items-center justify-center absolute -top-4 left-1/2 transform -translate-x-1/2">1</div>
+                    <h5 class="font-bold text-slate-800 mt-3 mb-2">Packet Decoder (המפענח)</h5>
+                    <p class="text-sm text-slate-600">מקבל את המידע הגולמי מהרשת, מפענח את הפרוטוקולים ברמת השכבות השונות (Data Link, IP, TCP) ומכין מבנה נתונים מסודר שניתן לקריאה ע"י המנוע.</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border-t-4 border-red-500 shadow-sm relative">
+                    <div class="w-8 h-8 bg-red-500 text-white font-bold rounded-full flex items-center justify-center absolute -top-4 left-1/2 transform -translate-x-1/2">2</div>
+                    <h5 class="font-bold text-red-900 mt-3 mb-2">Detection Engine (מנוע הגילוי)</h5>
+                    <p class="text-sm text-red-700"><strong>הלב של המערכת.</strong> המנוע לוקח את הפקט המפוענח ומשווה אותו אחד-לאחד מול טבלת ה"חוקים" (Rules) של המערכת. ברגע שיש התאמה חיובית לחוק הראשון, המנוע עוצר ושולח הוראה הלאה.</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border-t-4 border-blue-500 shadow-sm relative">
+                    <div class="w-8 h-8 bg-blue-500 text-white font-bold rounded-full flex items-center justify-center absolute -top-4 left-1/2 transform -translate-x-1/2">3</div>
+                    <h5 class="font-bold text-blue-900 mt-3 mb-2">Logger (יומן הרישום)</h5>
+                    <p class="text-sm text-blue-700">אם הוגדר בחוק, רכיב זה אחראי לקחת את הפקט המלא (כמו שהוא) ולשמור אותו בדיסק הקשיח בקובץ בינארי או טקסטואלי, לטובת חקירה פורנזית עתידית ע"י חוקר.</p>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-xl border-t-4 border-orange-500 shadow-sm relative">
+                    <div class="w-8 h-8 bg-orange-500 text-white font-bold rounded-full flex items-center justify-center absolute -top-4 left-1/2 transform -translate-x-1/2">4</div>
+                    <h5 class="font-bold text-orange-900 mt-3 mb-2">Alerter (המתריע)</h5>
+                    <p class="text-sm text-orange-700">הרכיב שאחראי "לצעוק". הוא זה ששולח את הודעת האזהרה החוצה למסך של מערכת ה-SOC, למסד נתונים או לקובץ התראות מרכזי.</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-4 rounded-lg border-r-4 border-blue-500 text-blue-900 mb-8">
+                <strong>הערה על IPS:</strong> אם נתקין את Snort ממש בתוך הכבל הפיזי שדרכו עוברת הרשת (תצורה שנקראת Inline Sensor), המערכת תפסיק להיות סתם אזעקה "צופה", ותהפוך למערכת אקטיבית למניעת חדירות (IPS). במצב זה, מנוע הגילוי מסוגל להפיל פקטים זדוניים ישר לפח, ולא רק להתריע עליהם!
+            </div>
+
+            <h3 class="text-2xl font-bold mb-4 text-gray-900 border-b pb-2">2. השפה: מבנה חוקים ב-Snort (Snort Rules)</h3>
+            <p class="text-lg text-gray-700 mb-4">איך אומרים ל-Snort שמשהו הוא תקיפה? בעזרת שורת טקסט פשוטה הנקראת "חוק" (Rule). כל חוק מחולק לשני חלקים עקרוניים:</p>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-900 text-xl mb-4 border-b pb-2">חלק ראשון: כותרת החוק (Rule Header)</h4>
+                    <p class="text-gray-700 mb-3 text-sm">זהו חלק החובה. הוא מגדיר את פעולת החוק ואת התנאים הבסיסיים ביותר ברמת הרשת בלבד (כתובות ופורטים).</p>
+                    <div class="font-mono text-xs bg-slate-900 text-blue-300 p-3 rounded mb-4 text-left" dir="ltr">
+                        Action | Protocol | Source IP | Source Port | Direction | Dest IP | Dest Port
+                    </div>
+                    <ul class="text-sm text-gray-700 space-y-2">
+                        <li><strong>Action (פעולה):</strong> מה לעשות? <code class="bg-red-100 text-red-800 px-1 rounded">alert</code> (התראה), <code class="bg-gray-100 px-1 rounded">log</code> (רק לתעד), או במצב IPS אקטיבי <code class="bg-red-100 text-red-800 px-1 rounded">drop</code> / <code class="bg-red-100 text-red-800 px-1 rounded">reject</code> (חסימת המידע).</li>
+                        <li><strong>Protocol:</strong> סוג הפרוטוקול המנוטר (למשל TCP, UDP, ICMP, IP).</li>
+                        <li><strong>IP ופורטים:</strong> כתובת ספציפית, כתובת רשת שלמה, מילת הקסם <code>any</code> (כל כתובת), או שימוש בסימן הקריאה <code>!</code> לשלילה (למשל: לא הרשת הפנימית שלי).</li>
+                        <li><strong>Direction (כיוון):</strong> האם התעבורה חד-כיוונית <code>-&gt;</code>, או דו-כיוונית <code>&lt;&gt;</code> (שימושי כשרוצים לעקוב אחרי שיחה שלמה בין שרת ללקוח).</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-900 text-xl mb-4 border-b pb-2">חלק שני: אפשרויות החוק (Rule Options)</h4>
+                    <p class="text-gray-700 mb-3 text-sm">זהו חלק בחירה, אך הוא זה שנותן למערכת את הכוח האמיתי. האפשרויות יושבות בתוך סוגריים ומופרדות בנקודה פסיק (;). הן מאפשרות לחפש טקסט ספציפי בתוך הפקט, ולא רק להסתכל על כתובות. האפשרויות מחולקות לקטגוריות:</p>
+                    <ul class="text-sm text-gray-700 space-y-3">
+                        <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong>1. מידע כללי (Meta-data):</strong> אפשרויות כמו <code>msg:"תיאור האיום"</code> שיקבעו איזה טקסט יקפוץ באזהרה לאנליסט, או <code>reference</code> המוביל לקישור אינטרנטי על התקיפה כדי שהאנליסט יוכל ללמוד עליה יותר.</li>
+                        <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong>2. Payload (תוכן הפקט גופו):</strong> חיפוש מתקדם בתוך הנתונים. המוכר ביותר הוא פקודת ה-<code>content:"hacker"</code> - זה יורה למערכת לקרוא את תוכן הפקט ולחפש בו במדויק את המילה hacker. אפשר לשלב עם <code>nocase</code> (שלא יתייחס לאותיות רישיות) או להגביל בעזרת <code>depth</code> את החיפוש רק ל-20 הבתים הראשונים.</li>
+                        <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong>3. Non-payload (שדות כותרת מתקדמים):</strong> בדיקת מידע שמחוץ לתוכן - למשל <code>flags:SF</code> שיחפש פקטים שבהם גם ה-SYN וגם ה-FIN דלוקים בו זמנית ב-TCP, כדי לזהות סריקות האקרים משונות שמטרתן להתחמק.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold mb-4 text-gray-900 border-b pb-2">3. בואו נקרא חוק אמיתי!</h3>
+            <p class="text-lg text-gray-700 mb-4">ככה נראה חוק קלאסי של Snort במציאות. בואו נפרק אותו יחד ונקרא אותו משמאל לימין כמו מנהלי SOC אמיתיים:</p>
+            
+            <div class="bg-slate-900 rounded-xl p-6 mb-4 font-mono text-[15px] text-green-400 overflow-x-auto text-left shadow-lg border border-slate-700" dir="ltr">
+                alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"SCAN SYN FIN"; flags:SF,12; reference:arachnids,198; classtype:attempted-recon;)
+            </div>
+            <div class="bg-white border-l-4 border-blue-500 p-6 rounded-lg shadow-sm">
+                <p class="text-gray-800 text-lg mb-4"><strong>התרגום לאדם פשוט:</strong> המערכת יושבת על הגדר, מסתכלת רק על פרוטוקול TCP. כשהיא רואה תעבורה שנכנסת מכל מקום בעולם (<span class="font-mono text-blue-600 bg-blue-50 px-1">EXTERNAL_NET$</span>) ופונה אלינו הביתה לרשת הפנימית (<span class="font-mono text-blue-600 bg-blue-50 px-1">HOME_NET$</span>), היא בודקת את הדגלים. אם במקרה (בסבירות נמוכה מאוד בטבע) פועלים הדגלים S (SYN) ו-F (FIN) ביחד (<span class="font-mono text-blue-600 bg-blue-50 px-1">flags:SF,12</span>) - סימן שזו סריקת האקרים (קבוצת attempted-recon). במקרה כזה, הפעל אזעקה (<span class="font-mono text-red-600 bg-red-50 px-1">alert</span>) וצעק לאנליסט "SCAN SYN FIN" במסך.</p>
+            </div>
+            
+            <!-- Simulation 8.9 -->
+            <div class="mt-12 bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700">
+                <div class="bg-red-900/30 border border-red-500/30 rounded-xl p-5 mb-6">
+                    <h4 class="text-xl font-bold text-red-300 mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        התנסות מעשית: מפעל Snort בפעולה
+                    </h4>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-3">
+                        איך מנוע הגילוי של Snort עוצר תקיפה בזמן אמת כ-IPS (חסימה אקטיבית)? סימולציה זו ממחישה את הארכיטקטורה. חבילת מידע (Packet) שנשלחת מהאקר צריכה לעבור דרך ארבע תחנות העיבוד. 
+                    </p>
+                    <div class="bg-slate-800/80 p-4 rounded-lg">
+                        <strong class="text-red-400 block mb-2">איך משתמשים?</strong>
+                        <ul class="text-slate-300 text-sm space-y-1 list-decimal list-inside">
+                            <li>לחיצה על כפתור <strong>"הפעלת התקפת סייבר"</strong> תשלח פקט זדוני המכיל את מחרוזת הפקודה `cmd.exe` דרך צינור התקשורת.</li>
+                            <li>עקבו אחר הפקט: הוא מפוענח (Decoder), נבדק אל מול החוקים במנוע הגילוי (Engine), המנוע מזהה אותו בגין `content:"cmd.exe"`, ומשמיד אותו באותו רגע כ-Drop, תוך שליחת אזעקה במקביל לקונסולה. </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="sim-container-8-9" class="w-full rounded-xl overflow-hidden bg-black relative" style="height: 500px;" dir="ltr">
+                    <canvas id="canvas-8-9" class="absolute top-0 left-0 w-full h-full"></canvas>
+                    
+                    <!-- HUD Terminal Log -->
+                    <div class="absolute top-4 left-4 flex gap-4 text-white z-10 font-mono text-sm max-w-sm">
+                        <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-700 backdrop-blur-sm shadow-xl w-64">
+                            <div class="text-slate-400 mb-1 text-xs border-b border-slate-700 pb-1">SNORT ALERTER LOG</div>
+                            <div id="snort-terminal" class="text-[10px] text-green-400 h-24 overflow-y-hidden flex flex-col justify-end whitespace-pre"></div>
+                        </div>
+                    </div>
+
+                    <!-- Main Controls -->
+                    <div class="absolute bottom-4 left-0 w-full flex justify-center gap-4 z-20" dir="rtl">
+                        <button id="btn-attack-8-9" class="sim-btn bg-red-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 shadow-[0_0_15px_rgba(220,38,38,0.5)] border border-red-500">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                            שלח פקט תקיפה (cmd.exe)
+                        </button>
+                        <button id="btn-normal-8-9" class="sim-btn bg-blue-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 shadow-lg">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+                            שלח תעבורה תקינה (לגיטימית)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 w-full flex justify-end items-center pt-8 border-t border-slate-200">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-8-2')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+            </div>
+            </section>
+        </div>
+
+    </main>
+
+
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            const selectedBtn = document.getElementById('btn-' + tabId);
+            if (selectedBtn) {
+                selectedBtn.classList.add('active-nav');
+            }
+            const mainContent = document.getElementById('main-content');
+            if (mainContent) {
+                mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // Force resize and redraw for simulations in the newly shown tab
+            window.dispatchEvent(new Event('resize'));
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+                if (typeof activeSims !== 'undefined') {
+                    for (let key in activeSims) {
+                        if (activeSims[key] && typeof activeSims[key].resize === 'function') {
+                            activeSims[key].resize();
+                        }
+                    }
+                }
+            }, 50);
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    <script src="assets/js/simulations_chap8.js"></script>
+</body>
+</html>

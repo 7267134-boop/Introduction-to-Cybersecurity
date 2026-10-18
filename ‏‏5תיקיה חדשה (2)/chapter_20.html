@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 20: אלגוריתמים קריפטוגרפיים - פרק 20</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2); border-right: 4px solid #818cf8; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-indigo-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 20: אלגוריתמים קריפטוגרפיים</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-indigo-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-indigo-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-20-1')" id="btn-tab-20-1" class="nav-btn active-nav"><span>🔐 20.1 עקרונות ההצפנה הסימטרית</span></button>
+                <button onclick="showTab('tab-20-2')" id="btn-tab-20-2" class="nav-btn"><span>⚙️ 20.2 תקן הצפנת נתונים (DES)</span></button>
+                <button onclick="showTab('tab-20-3')" id="btn-tab-20-3" class="nav-btn"><span>🚀 20.3 הצפנה מתקדמת (AES)</span></button>
+                <button onclick="showTab('tab-20-4')" id="btn-tab-20-4" class="nav-btn"><span>🌊 20.4 צפני זרם ו-RC4</span></button>
+                <button onclick="showTab('tab-20-5')" id="btn-tab-20-5" class="nav-btn"><span>🔄 20.5 מצבי הפעלה</span></button>
+                <button onclick="showTab('tab-20-6')" id="btn-tab-20-6" class="nav-btn"><span>🔑 20.6 הפצת מפתחות</span></button>
+                <button onclick="showTab('tab-20-7')" id="btn-tab-20-7" class="nav-btn"><span>📝 20.7 מונחי מפתח ושאלות</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_19.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-indigo-900 border border-indigo-800 rounded-xl transition-all hover:bg-indigo-800 hover:border-indigo-700 text-indigo-100 font-bold text-[11px] shadow-sm" href="chapter_21.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-indigo-300 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+        
+        <div id="tab-20-1" class="tab-content active">
+        <!-- Section 20.1 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.1: עקרונות ההצפנה הסימטרית
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                שלום לכם! היום אנחנו נכנסים ללב הפועם של עולם ההצפנה - <strong>ההצפנה הסימטרית</strong>. 
+                תחשבו על זה ככה: יש לכם יומן סודי שאתם נועלים עם מפתח קטן. כשאתם רוצים לכתוב (להצפין), אתם נועלים עם המפתח. כשאתם רוצים לקרוא (לפענח), אתם משתמשים באותו מפתח בדיוק. 
+                זה הרעיון כולו מאחורי המילה "סימטרית" - אותו מפתח משמש לשני הכיוונים! עד סוף שנות ה-70, זו הייתה הדרך היחידה להצפין מידע בעולם, וגם היום היא מהווה את סוס העבודה העיקרי של האינטרנט בזכות המהירות העצומה שלה.
+            </p>
+
+            <!-- 1. Components -->
+            <div class="mb-10">
+                <h3 class="text-2xl font-bold text-indigo-900 mb-4">חמשת שחקני המפתח 🎭</h3>
+                <p class="mb-4 text-slate-700">כל מערכת הצפנה סימטרית מורכבת מחמישה רכיבים בסיסיים שחייבים לעבוד יחד בהרמוניה:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                        <strong class="text-indigo-800 text-lg flex items-center gap-2 mb-2"><i class="fas fa-file-alt"></i> טקסט מקור (Plaintext)</strong>
+                        <p class="text-slate-700 text-sm">ההודעה המקורית שלנו, זו שכולם יכולים לקרוא. למשל: "תקוף בשעה 06:00".</p>
+                    </div>
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                        <strong class="text-indigo-800 text-lg flex items-center gap-2 mb-2"><i class="fas fa-cogs"></i> אלגוריתם הצפנה (Encryption)</strong>
+                        <p class="text-slate-700 text-sm">המנוע המתמטי ש"טוחן" את הטקסט ומערבב אותו לפי חוקים מוגדרים.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                        <strong class="text-indigo-800 text-lg flex items-center gap-2 mb-2"><i class="fas fa-key"></i> מפתח סודי (Secret Key)</strong>
+                        <p class="text-slate-700 text-sm">הסוד הכמוס! זהו הקלט הנוסף שמנחה את המנוע בדיוק <em>איך</em> לערבב הפעם.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+                        <strong class="text-indigo-800 text-lg flex items-center gap-2 mb-2"><i class="fas fa-file-code"></i> טקסט מוצפן (Ciphertext)</strong>
+                        <p class="text-slate-700 text-sm">התוצאה הסופית המקושקשת. למשל: "X$9kLp!". בלי המפתח, זה נראה כמו ג'יבריש מוחלט.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm md:col-span-2">
+                        <strong class="text-indigo-800 text-lg flex items-center gap-2 mb-2"><i class="fas fa-unlock-alt"></i> אלגוריתם פענוח (Decryption)</strong>
+                        <p class="text-slate-700 text-sm">המנוע שעושה את הפעולה ההפוכה בדיוק. מזינים לו את ה-Ciphertext ואת המפתח, ומקבלים חזרה את ה-Plaintext.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Container for Symmetric Basics -->
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת אליס, בוב ואיב</h3>
+                <p class="text-slate-600 mb-4">בואו נראה איך זה עובד בפועל! בסימולציה הבאה תראו כיצד המפתח משנה לחלוטין את התוצאה המוצפנת, ואיך איב (Eve) המצותתת רואה רק ג'יבריש.</p>
+                <div id="sim-container-symmetric" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 500px;" dir="ltr"></div>
+            </div>
+
+            <!-- 2. Classification -->
+            <div class="mb-10 mt-12 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">איך מסווגים צפנים? (3 ממדים)</h3>
+                <p class="mb-6 text-slate-700">בדיוק כמו שמסווגים מכוניות לפי מנוע, גודל וסוג דלק, כך גם אנחנו מסווגים אלגוריתמי הצפנה:</p>
+                
+                <ul class="space-y-4">
+                    <li class="bg-white p-4 rounded-xl shadow-sm">
+                        <strong class="text-indigo-600 block mb-2">1. סוג הפעולות המתמטיות (איך מערבבים?)</strong>
+                        <p class="text-sm text-slate-600">יש לנו שתי פעולות עיקריות ב"ארגז הכלים" של הקריפטוגרף: 
+                        <br>• <strong>החלפה (Substitution):</strong> נחליף את האות 'א' באות 'ג'.
+                        <br>• <strong>תמורה (Transposition):</strong> נשנה את הסדר - נזיז את האות השלישית להתחלה. 
+                        <br>הצפנים המודרניים עושים <strong>שילוב</strong> (Product system) של שניהם שוב ושוב.</p>
+                    </li>
+                    <li class="bg-white p-4 rounded-xl shadow-sm">
+                        <strong class="text-indigo-600 block mb-2">2. מספר המפתחות (מי מחזיק בסוד?)</strong>
+                        <p class="text-sm text-slate-600">הצפנה סימטרית = מפתח יחיד ומשותף לשני הצדדים. (לעומת הצפנה אסימטרית שעליה נלמד בהמשך הקורס).</p>
+                    </li>
+                    <li class="bg-white p-4 rounded-xl shadow-sm">
+                        <strong class="text-indigo-600 block mb-2">3. אופן אכילת המידע (צופן בלוקים מול צופן זרם)</strong>
+                        <p class="text-sm text-slate-600">האם אנחנו חותכים את המידע לגושים (בלוקים) בגודל קבוע ומצפינים כל גוש בנפרד (Block cipher)? או שאנחנו מצפינים את המידע כמו זרם מים רציף, ביט אחר ביט (Stream cipher)?</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 3. Cryptanalysis -->
+            <div class="mb-10">
+                <h3 class="text-2xl font-bold text-rose-800 mb-4 flex items-center gap-2"><i class="fas fa-user-secret"></i> איך תוקפים הצפנות? (קריפטנליזה)</h3>
+                <p class="mb-4 text-slate-700">התוקף שלנו ינסה תמיד לחלץ את המידע. הגישה ה"טיפשה" ביותר היא <strong>מתקפת כוח גס (Brute-force)</strong> - פשוט לנסות את כל המפתחות האפשריים עד שמשהו מצליח. אבל מה קורה כשהתוקף שלנו חכם יותר?</p>
+                
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full bg-white text-right" dir="rtl">
+                        <thead class="bg-rose-50 text-rose-900">
+                            <tr>
+                                <th class="p-4 font-bold text-lg w-1/4">סוג המתקפה</th>
+                                <th class="p-4 font-bold text-lg">מה יש לתוקף ביד?</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="p-4 font-bold text-slate-800 bg-slate-50">טקסט מוצפן בלבד<br><span class="text-xs font-normal text-slate-500">(Ciphertext only)</span></td>
+                                <td class="p-4 text-slate-600 text-sm">התוקף המסכן... יש לו רק את המידע המקושקש. הוא יצטרך להסתמך על סטטיסטיקות של השפה (למשל, האות 'י' מופיעה הרבה בעברית) כדי לנחש.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-slate-800 bg-slate-50">טקסט מקור ידוע<br><span class="text-xs font-normal text-slate-500">(Known plaintext)</span></td>
+                                <td class="p-4 text-slate-600 text-sm">התוקף יודע גם איך נראה חלק מטקסט המקור (למשל, הוא יודע שכל קובץ וורד מתחיל באותם בייטים של כותרת). זה עוזר לו מאוד לחפש תבניות.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-slate-800 bg-slate-50">טקסט מקור נבחר<br><span class="text-xs font-normal text-slate-500">(Chosen plaintext)</span></td>
+                                <td class="p-4 text-slate-600 text-sm">מצב חלומי לתוקף! הוא יכול לבקש מהמערכת להצפין בשבילו מחרוזות ספציפיות שהוא בחר (כמו "AAAA"), ולראות איך המערכת מגיבה אליהן.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. Feistel Cipher -->
+            <div class="mb-4 bg-emerald-50 p-6 rounded-2xl border border-emerald-100">
+                <h3 class="text-2xl font-bold text-emerald-900 mb-4">רשת פייסטל (Feistel Network): אבן הבניין של ההצפנה המודרנית</h3>
+                <p class="mb-4 text-slate-700">בשנת 1973, איש יבמ בשם הורסט פייסטל המציא טריק גאוני שהפך לסטנדרט. הרעיון שלו פשוט אבל מבריק: איך אפשר לבנות אלגוריתם מסובך בטירוף שיערבב את המידע, אבל <strong>שתהליך הפענוח שלו יהיה בדיוק אותו אלגוריתם?</strong></p>
+
+                <p class="font-bold text-emerald-800 mb-2">איך הקסם קורה?</p>
+                <ol class="list-decimal list-inside space-y-3 text-sm text-slate-700 mb-6">
+                    <li>מחלקים את בלוק המידע לשני חצאים: <strong>שמאל ($L$)</strong> ו-<strong>ימין ($R$)</strong>.</li>
+                    <li>מריצים פונקציה מסובכת על צד ימין יחד עם מפתח סודי (Subkey).</li>
+                    <li>מערבבים (XOR) את התוצאה עם צד שמאל.</li>
+                    <li><strong>מחליפים צדדים (Swap):</strong> ימין הופך לשמאל, ושמאל לימין.</li>
+                    <li>חוזרים על זה מספר רב של פעמים (Rounds).</li>
+                </ol>
+
+                <div class="bg-white border border-emerald-200 p-4 rounded-xl text-center font-mono overflow-x-auto text-slate-800 shadow-sm" dir="ltr">
+                    $$R_{new} = L_{old} \oplus F(R_{old}, K)$$
+                    <br>
+                    $$L_{new} = R_{old}$$
+                </div>
+                
+                <p class="mt-4 text-emerald-800 text-sm bg-emerald-100 p-3 rounded-lg border-l-4 border-emerald-500">
+                    <strong>למה זה כל כך גאוני?</strong> כי הפעולה של ה-XOR הפיכה! אם תריצו את התוצאה המוצפנת אל תוך <strong>אותה מכונה בדיוק</strong>, אבל רק תזינו את המפתחות בסדר הפוך, תקבלו חזרה את טקסט המקור. לא צריך לכתוב קוד לפענוח - קוד ההצפנה משמש גם כפענוח!
+                </p>
+            </div>
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-0')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-2')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-2" class="tab-content">
+        <!-- Section 20.2 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.2: תקן הצפנת נתונים (DES) והאח הגדול 3DES
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                דמיינו שאתם בשנות ה-70. המחשבים תופסים חדרים שלמים, והממשל האמריקאי מבין שהוא חייב תקן אחיד להצפנת נתונים מסחריים. וכך נולד ה-<strong>DES (Data Encryption Standard)</strong>. 
+                ה-DES הוא סבא של הקריפטוגרפיה המודרנית - הוא היה מלך הבלתי-מעורער במשך עשרות שנים.
+            </p>
+
+            <!-- 1. DES Algorithm -->
+            <div class="mb-10 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <h3 class="text-2xl font-bold text-indigo-900 mb-4 flex items-center gap-2"><i class="fas fa-microchip"></i> תעודת הזהות של DES</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-indigo-500">
+                        <strong class="text-indigo-800 block mb-1">סוג הצופן:</strong>
+                        <span class="text-slate-600">צופן בלוקים סימטרי. אכלן של גושים. כל פעם הוא בולע בלוק של <strong>64 ביטים</strong>.</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-500 relative">
+                        <div class="absolute -top-3 -right-3 bg-rose-500 text-white text-xs px-2 py-1 rounded shadow-lg transform rotate-12">נקודת החולשה!</div>
+                        <strong class="text-rose-800 block mb-1">המפתח הסודי:</strong>
+                        <span class="text-slate-600"><strong>56 ביטים בלבד</strong>. (במקור 64, אבל 8 ביטים מבוזבזים על בדיקת שגיאות / Parity).</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+                        <strong class="text-emerald-800 block mb-1">מבנה פנימי:</strong>
+                        <span class="text-slate-600">מיישם את <strong>רשת פייסטל</strong> שלמדנו עליה קודם. הטקסט נחצה לימין ולשמאל.</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+                        <strong class="text-amber-800 block mb-1">מספר סבבים (Rounds):</strong>
+                        <span class="text-slate-600"><strong>16 סבבים!</strong> הבשר עובר במטחנה 16 פעמים, כשבכל פעם נעשה שימוש ב"מפתח משנה" שונה.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת רשת פייסטל ו-DES</h3>
+                <p class="text-slate-600 mb-4">בואו ניכנס לתוך ה"מטחנה" של ה-DES. נראה כיצד בלוק אחד עובר את השלבים של ההחלפות וה-XOR בתוך רשת הפייסטל.</p>
+                <div id="sim-container-des" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 500px;" dir="ltr"></div>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-skull-crossbones text-rose-600"></i> נפילתו של ה-DES ועליית ה-3DES
+                </h3>
+                
+                <p class="mb-4 text-slate-700 leading-relaxed">
+                    כוח המחשוב גדל בקצב מסחרר. בשנות ה-90 התברר שמפתח של 56 ביטים הוא פשוט קטן מדי. מחשב חזק יכול לעשות <strong>מתקפת כוח גס</strong> (לנסות את כל $2^{56}$ האפשרויות) תוך ימים בודדים! ה-DES נשבר.
+                    <br><br>
+                    אבל העולם הפיננסי (בנקים, כספומטים) היה מבוסס כולו על חומרת DES שעלתה מיליארדים. אי אפשר היה פשוט לזרוק הכל לפח. הפתרון? <strong>Triple DES (3DES)</strong>.
+                </p>
+
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-6 mt-6">
+                    <h4 class="text-xl font-bold text-indigo-900 mb-4">הטריק של 3DES: שיטת ה-EDE</h4>
+                    <p class="text-slate-700 mb-4">
+                        במקום להמציא אלגוריתם חדש, פשוט מעבירים את המידע 3 פעמים דרך מכונת ה-DES הישנה שלנו, עם 3 מפתחות שונים.
+                        הפעולה נקראת <strong>E-D-E</strong> (הצפנה - פענוח - הצפנה):
+                    </p>
+                    
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center my-6" dir="ltr">
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-200 w-32">
+                            <div class="font-bold text-slate-700">Plaintext</div>
+                            <div class="text-indigo-600 text-sm">$P$</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-slate-400"></i>
+                        <div class="bg-blue-100 p-3 rounded-lg shadow border border-blue-300 w-32">
+                            <div class="font-bold text-blue-900">Encrypt</div>
+                            <div class="text-blue-700 text-sm">Key 1 ($K_1$)</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-slate-400"></i>
+                        <div class="bg-rose-100 p-3 rounded-lg shadow border border-rose-300 w-32">
+                            <div class="font-bold text-rose-900">Decrypt</div>
+                            <div class="text-rose-700 text-sm">Key 2 ($K_2$)</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-slate-400"></i>
+                        <div class="bg-emerald-100 p-3 rounded-lg shadow border border-emerald-300 w-32">
+                            <div class="font-bold text-emerald-900">Encrypt</div>
+                            <div class="text-emerald-700 text-sm">Key 3 ($K_3$)</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-slate-400"></i>
+                        <div class="bg-slate-800 p-3 rounded-lg shadow-lg border border-slate-700 w-32">
+                            <div class="font-bold text-white">Ciphertext</div>
+                            <div class="text-emerald-400 text-sm">$C$</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-amber-400 text-sm text-slate-700 leading-relaxed mt-6">
+                        <strong class="text-amber-800 block mb-2"><i class="fas fa-question-circle"></i> רגע, למה "פענוח" באמצע? למה לא שלוש הצפנות?</strong>
+                        גאונות של תאימות לאחור (Backward Compatibility). אם בנק ישן שיש לו רק DES אחד ירצה לדבר איתנו, פשוט נגדיר שכל שלושת המפתחות זהים (<span dir="ltr">$K_1 = K_2 = K_3$</span>). 
+                        כך, ההצפנה הראשונה מתבטלת על ידי הפענוח האמצעי (שנעשה עם אותו מפתח בדיוק), ונשארנו רק עם ההצפנה השלישית - שזה בדיוק כמו להריץ DES פעם אחת!
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-800 block mb-2"><i class="fas fa-shield-alt text-emerald-600"></i> שורת המחץ (אבטחה):</strong>
+                    <p class="text-slate-600">
+                        באמצעות 3 מפתחות של 56 ביט כל אחד, אנחנו מקבלים מפתח אפקטיבי של <strong>168 ביטים</strong> (או 112 ביטים אם משתמשים רק ב-2 מפתחות). זה עמיד לחלוטין בפני מתקפת כוח גס. למרות שהוא איטי (דורש הרצת האלגוריתם 3 פעמים), ה-3DES נחשב מאובטח עד עצם היום הזה.
+                    </p>
+                </div>
+            </div>
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-1')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-3')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-3" class="tab-content">
+        <!-- Section 20.3 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.3: תקן ההצפנה המתקדם (AES) - מלך ההצפנה המודרני
+            </h2>
+            
+            <!-- 1. Background & Characteristics -->
+            <div class="mb-10">
+                <p class="text-lg text-slate-700 leading-relaxed mb-6">
+                    בתחילת שנות ה-2000, היה ברור לכולם ש-DES כבר לא מספיק טוב, ו-3DES פשוט איטי מדי. ה-NIST הכריז על תחרות עולמית לבחירת אלגוריתם ההצפנה הבא של ארצות הברית והעולם. המנצח? אלגוריתם בלגי בשם Rijndael (נהגה: ריינדאל), שהפך ל-<strong>AES (Advanced Encryption Standard)</strong>. כיום, זהו התקן המוביל בעולם לאבטחת מידע - מהוואטסאפ שלכם ועד לסודות צבאיים.
+                </p>
+
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-indigo-500 flex flex-col items-center text-center">
+                        <i class="fas fa-cube text-3xl text-indigo-400 mb-3"></i>
+                        <strong class="text-slate-800 text-lg mb-2">גודל בלוק קבוע</strong>
+                        <span class="text-slate-600">ה-AES בולע תמיד גושי מידע של <strong>128 ביטים</strong> בבת אחת (בניגוד ל-64 ב-DES).</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-emerald-500 flex flex-col items-center text-center">
+                        <i class="fas fa-key text-3xl text-emerald-400 mb-3"></i>
+                        <strong class="text-slate-800 text-lg mb-2">מפתחות גמישים</strong>
+                        <span class="text-slate-600">ניתן לבחור בין 3 גדלים: <strong>128, 192, או 256 ביטים</strong>. ככל שהמפתח ארוך יותר, יש יותר סבבי הצפנה (10, 12, או 14).</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-rose-500 flex flex-col items-center text-center">
+                        <i class="fas fa-sitemap text-3xl text-rose-400 mb-3"></i>
+                        <strong class="text-slate-800 text-lg mb-2">לא פייסטל!</strong>
+                        <span class="text-slate-600">בניגוד ל-DES, כאן אין פיצול לחצאים. AES מעבד את <strong>כל הבלוק</strong> במקביל דרך מטריצה הנקראת State.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. The 4 Operations Flow -->
+            <div class="mb-10 bg-indigo-50/50 p-6 md:p-8 rounded-2xl border border-indigo-100">
+                <h3 class="text-2xl font-bold text-slate-800 mb-6 text-center">4 הפעולות בכל סבב של AES</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <!-- Step 1 -->
+                    <div class="bg-white border-2 border-indigo-500 rounded-xl p-4 text-center shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center mx-auto mb-2">1</div>
+                            <strong class="block text-indigo-900 text-base mb-1">החלפת בתים</strong>
+                            <span class="text-xs text-indigo-600 font-mono" dir="ltr">(SubBytes)</span>
+                        </div>
+                        <span class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">החלפה לא-ליניארית של כל בית דרך S-Box ליצירת בלבול</span>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white border-2 border-emerald-500 rounded-xl p-4 text-center shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center mx-auto mb-2">2</div>
+                            <strong class="block text-emerald-900 text-base mb-1">הזזת שורות</strong>
+                            <span class="text-xs text-emerald-600 font-mono" dir="ltr">(ShiftRows)</span>
+                        </div>
+                        <span class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">הזזה מעגלית של שורות ה-State לפיזור בתים</span>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white border-2 border-amber-500 rounded-xl p-4 text-center shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center mx-auto mb-2">3</div>
+                            <strong class="block text-amber-900 text-base mb-1">ערבוב עמודות</strong>
+                            <span class="text-xs text-amber-600 font-mono" dir="ltr">(MixColumns)</span>
+                        </div>
+                        <span class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">טרנספורמציה מתמטית על כל עמודה לדיפוזיה מרבית</span>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-white border-2 border-rose-500 rounded-xl p-4 text-center shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center mx-auto mb-2">4</div>
+                            <strong class="block text-rose-900 text-base mb-1">הוספת מפתח סבב</strong>
+                            <span class="text-xs text-rose-600 font-mono" dir="ltr">(AddRoundKey)</span>
+                        </div>
+                        <span class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">פעולת XOR בינארית פשוטה עם מפתח הסבב הסודי</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-slate-700 leading-relaxed bg-white p-6 rounded-xl border border-indigo-100 shadow-sm">
+                    <p>
+                        <strong class="text-indigo-900 font-bold">1. החלפת בתים <span dir="ltr">(SubBytes)</span>:</strong> שלב החלפה לא-ליניארי המבוצע בית-אחר-בית על מערך ה-State באמצעות טבלת החלפה סטטית המכונה <span dir="ltr">S-Box</span>. ה-S-Box הוא מטריצה בגודל <span dir="ltr">16x16</span> המכילה תמורה של כל 256 הערכים האפשריים של בית (8 ביטים).
+                    </p>
+                    <p>
+                        <strong class="text-emerald-900 font-bold">2. הזזת שורות <span dir="ltr">(ShiftRows)</span>:</strong> פעולת תמורה (שינוי מיקום פיזי) המבוצעת שורה אחר שורה על מערך ה-State. השורה הראשונה אינה משתנה. בשורה השנייה מבוצעת הזזה מחזורית שמאלה של בית אחד, בשלישית 2 בתים, וברביעית 3 בתים.
+                    </p>
+                    <p>
+                        <strong class="text-amber-900 font-bold">3. ערבוב עמודות <span dir="ltr">(MixColumns)</span>:</strong> שלב החלפה הפועל על כל עמודה בנפרד. כל בית בעמודה ממופה לערך חדש שהוא שילוב של כל ארבעת הבתים באותה עמודה, באמצעות חישובים מעל שדות סופיים <span dir="ltr">($GF(2^8)$)</span>.
+                    </p>
+                    <p>
+                        <strong class="text-rose-900 font-bold">4. הוספת מפתח סבב <span dir="ltr">(AddRoundKey)</span>:</strong> פעולת <span dir="ltr">XOR</span> בינארית פשוטה בין 128 הביטים של ה-State לבין 128 הביטים של מפתח הסבב. זהו השלב היחיד בצופן שעושה שימוש ישיר במפתח הסודי!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. AES Simulation Container -->
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת סבב AES</h3>
+                <p class="text-slate-600 mb-4">בואו נראה את מטריצת ה-State בגודל 4x4 עוברת את כל ארבעת השלבים בזמן אמת!</p>
+                <div id="sim-container-aes" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 550px;" dir="ltr"></div>
+            </div>
+
+            <!-- 4. Full Round Structure -->
+            <div class="mb-6 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">מבנה הסבבים המלא ב-AES-128</h3>
+                <ul class="space-y-3 text-slate-700 mr-2">
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-play text-indigo-500 mt-1"></i>
+                        <div><strong>שלב מקדים <span dir="ltr">(Pre-round)</span>:</strong> שלב <span dir="ltr">AddRoundKey</span> ראשוני עם המפתח המקורי.</div>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-sync-alt text-indigo-500 mt-1"></i>
+                        <div><strong>סבבים 1 עד 9:</strong> מבוצעים במלואם וכוללים את כל 4 השלבים: <span dir="ltr">SubBytes, ShiftRows, MixColumns, AddRoundKey</span>.</div>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fas fa-flag-checkered text-indigo-500 mt-1"></i>
+                        <div><strong>סבב 10 (הסבב האחרון):</strong> כולל 3 שלבים בלבד - שלב ה-<span dir="ltr">MixColumns</span> <strong>מושמט</strong> (השמטה זו מאפשרת את המבנה ההופכי של הפענוח).</div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-2')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-4')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-4" class="tab-content">
+        <!-- Section 20.4 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.4: צפני זרם ו-RC4 - כשמהירות היא שם המשחק
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                עד עכשיו דיברנו על <strong>צפני בלוקים</strong> (כמו AES או DES) שפועלים כמו משאית - הם מחכים שהמשאית תתמלא במידע (למשל 128 ביטים), ואז מצפינים את כל המשלוח בבת אחת. אבל מה קורה כשאתם גולשים באינטרנט או מדברים בטלפון? המידע זורם ללא הרף. כאן נכנסים לתמונה <strong>צפני הזרם (Stream Ciphers)</strong>, שפועלים כמו צינור מים - הם מקבלים ביט (או בית) של מידע ומצפינים אותו מיד על המקום.
+            </p>
+
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-indigo-500">
+                    <h4 class="font-bold text-indigo-700 mb-2"><i class="fas fa-magic"></i> איך זה עובד? קסם הזרם</h4>
+                    <p class="text-sm text-slate-600">
+                        אנחנו לוקחים את המפתח הסודי שלנו וזורקים אותו לתוך "מכונת ערבוב" הנקראת מחולל (PRNG). המכונה הזו יורקת זרם אינסופי של מספרים אקראיים (Keystream). את הזרם הזה אנחנו פשוט מערבבים (בעזרת פעולת XOR) ביט-אחר-ביט עם ההודעה המקורית. כדי לפענח? הצד השני עושה בדיוק את אותו הדבר! ה-XOR מבטל את עצמו.
+                    </p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-rose-500">
+                    <h4 class="font-bold text-rose-700 mb-2"><i class="fas fa-exclamation-triangle"></i> סכנת שימוש חוזר (Key Reuse)</h4>
+                    <p class="text-sm text-slate-600">
+                        חוק ברזל בצפני זרם: <strong>לעולם אל תשתמשו באותו זרם מפתח פעמיים!</strong> אם תצפינו שתי הודעות שונות עם אותו זרם בדיוק, תוקף שיתפוס אותן ויעשה ביניהן XOR יבטל את ההצפנה לגמרי, ויישאר עם הערבוב של שתי ההודעות המקוריות. משם, קל מאוד לפענח את שתיהן.
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-slate-800 mb-4">הכוכב הוותיק: RC4</h3>
+            <p class="mb-4 text-slate-700">
+                בשנת 1987, רון ריבסט (ה-R באלגוריתם RSA המפורסם) המציא צופן זרם פשוט בצורה גאונית שנקרא RC4. כמה פשוט? אפשר לכתוב אותו בכמה שורות בודדות של קוד. הוא היה כל כך מהיר ויעיל שהוא הפך לתקן האבטחה של האינטרנט (SSL/TLS) ושל רשתות ה-Wi-Fi שלנו (WEP/WPA) במשך עשרות שנים.
+            </p>
+
+            <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-2xl mb-8">
+                <strong class="block text-indigo-900 mb-2">איך RC4 עובד בפועל?</strong>
+                <p class="text-sm text-slate-700 mb-4">יש לו מערך (נקרא לו State) שמכיל את כל המספרים מ-0 עד 255. האלגוריתם פועל בשני שלבים קלים:</p>
+                <ol class="list-decimal list-inside space-y-2 text-sm text-slate-800">
+                    <li><strong>שלב האתחול (KSA):</strong> לוקחים את המפתח הסודי ומשתמשים בו כדי לערבב את המערך כמו חפיסת קלפים.</li>
+                    <li><strong>שלב הייצור (PRGA):</strong> רצים על המערך המעורבב שוב ושוב, מחליפים עוד קצת איברים, ושולפים בכל פעם מספר אקראי אחד. המספר הזה הוא בית מה-Keystream שלנו שאיתו נצפין!</li>
+                </ol>
+            </div>
+
+            <p class="text-slate-700 mb-8 bg-rose-50 border-r-4 border-rose-500 p-4 rounded-l-lg">
+                <strong>אז למה היום כבר פחות משתמשים בו?</strong> התגלו בו חולשות, במיוחד באופן שבו שילבו אותו ברשתות אלחוטיות עתיקות (WEP). כיום נעדיף להשתמש ב-AES. אבל RC4 נשאר אחת הדוגמאות היפות ביותר ליופי שבפשטות מתמטית. בואו נראה אותו בפעולה!
+            </p>
+
+            <!-- RC4 Simulation Container -->
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת RC4</h3>
+                <p class="text-slate-600 mb-4">בואו נראה איך המערך שלנו מתערבב (KSA) ואיך הוא יורק בתים אקראיים (PRGA) להצפנה!</p>
+                <div id="sim-container-rc4" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 500px;" dir="ltr"></div>
+            </div>
+            
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-3')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-5')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-5" class="tab-content">
+        <!-- Section 20.5 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.5: מצבי הפעלה (Modes of Operation) - איך מצפינים סרט באורך שעתיים?
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                למדנו שצופן בלוקים (כמו AES) בולע חתיכת מידע בגודל קבוע - למשל 128 ביטים. אבל מה קורה כשרוצים להצפין קובץ וידאו של 2 ג'יגה-בייט? או מסמך וורד ארוך? אי אפשר לדחוף הכל למכונה בבת אחת. הפתרון: חותכים את המידע להמון בלוקים קטנים ומצפינים אותם בזה אחר זה. השאלה הגדולה היא - <strong>איך מקשרים ביניהם?</strong> לדרך שבה אנחנו עושים את זה קוראים "מצב הפעלה".
+            </p>
+
+            <!-- 1. ECB -->
+            <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <h3 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                    <span class="bg-rose-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm shadow">1</span>
+                    הדרך התמימה והמסוכנת: ECB (Electronic Codebook)
+                </h3>
+                <p class="text-slate-700 mb-4">
+                    הרעיון הפשוט ביותר: נחתוך את הקובץ לבלוקים, ונצפין כל בלוק לגמרי לבד, בלי קשר לבלוקים האחרים. 
+                </p>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-500 mb-4">
+                    <strong class="text-rose-800 block mb-1">למה זה רע? (חולשה אבטחתית)</strong>
+                    <span class="text-slate-600 text-sm">אם יש לנו שני בלוקים זהים במקור (למשל, שני משפטים זהים או המון רקע לבן בתמונה), אחרי ההצפנה נקבל <strong>שני בלוקים מוצפנים זהים</strong>! זה אומר שתוקף שמתבונן במידע המוצפן יכול לראות "תבניות" ולנחש מה היה במקור. לעולם אל תשתמשו ב-ECB להודעות ארוכות.</span>
+                </div>
+            </div>
+
+            <!-- 2. CBC -->
+            <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <h3 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                    <span class="bg-indigo-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm shadow">2</span>
+                    הדרך המקשרת: CBC (Cipher Block Chaining)
+                </h3>
+                <p class="text-slate-700 mb-4">
+                    כדי למנוע את הבעיה של ECB, אנחנו עושים "שירשור". לפני שאנחנו מצפינים את הבלוק הנוכחי, אנחנו עושים לו <strong>XOR עם הבלוק המוצפן שלפניו</strong>. כך, כל בלוק מוצפן מושפע מכל הבלוקים שהיו לפניו. גם אם נכניס שני בלוקים מקוריים זהים, הם יקבלו קלט שונה בזכות השירשור, וייצאו בלוקים מוצפנים שונים לחלוטין!
+                </p>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-indigo-500 mb-4">
+                    <strong class="text-indigo-800 block mb-1">ומה עם הבלוק הראשון? (IV)</strong>
+                    <span class="text-slate-600 text-sm">לבלוק הראשון אין שום "בלוק מוצפן לפניו" לעשות איתו XOR. לכן, אנחנו ממציאים בלוק אקראי שנקרא <strong>IV (Initialization Vector)</strong> שמשמש להתנעת התהליך.</span>
+                </div>
+            </div>
+
+            <!-- 5. CTR -->
+            <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <h3 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                    <span class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm shadow">3</span>
+                    המלך המודרני: CTR (Counter Mode)
+                </h3>
+                <p class="text-slate-700 mb-4">
+                    זה המצב האהוב כיום. במקום לשרשר, אנחנו הופכים את צופן הבלוקים שלנו לצופן זרם! איך? אנחנו לוקחים מונה (Counter) שמתקדם למעלה (1, 2, 3...) ומצפינים <strong>את המונה</strong>. את התוצאה המוצפנת אנחנו פשוט עושים XOR עם הבלוק המקורי.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-emerald-500">
+                        <strong class="text-emerald-800 block mb-1"><i class="fas fa-rocket"></i> יעילות ומהירות עצומה</strong>
+                        <span class="text-slate-600 text-sm">ב-CBC אנחנו חייבים לחכות שבלוק 1 יסיים כדי להתחיל את בלוק 2. ב-CTR אפשר להריץ את כולם <strong>במקביל (Parallel)</strong>! אפשר גם להכין את הזרם מראש (Preprocessing).</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-emerald-500">
+                        <strong class="text-emerald-800 block mb-1"><i class="fas fa-random"></i> גישה אקראית חופשית</strong>
+                        <span class="text-slate-600 text-sm">אם רוצים לקרוא רק את סוף הסרט המוצפן, ב-CBC צריך לפענח את הכל מההתחלה. ב-CTR אפשר לקפוץ ישר למונה המתאים ולפענח רק אותו.</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-sm text-slate-500 italic mb-8">
+                * קיימים מצבים נוספים כמו CFB ו-OFB, שגם הם הופכים צופן בלוקים לצופן זרם ע"י שירשור פידבק.
+            </p>
+
+            <!-- Modes Simulation Container -->
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת מצבי הפעלה (ECB vs CBC vs CTR)</h3>
+                <p class="text-slate-600 mb-4">בואו נראה איך שלושת המצבים האלו מתמודדים עם הצפנה של שלושה בלוקים רצופים <strong>זהים לחלוטין</strong>. שימו לב מי מהם "חושף" תבניות ומי מערבב באמת!</p>
+                <div id="sim-container-modes" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 500px;" dir="ltr"></div>
+            </div>
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-4')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-6')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-6" class="tab-content">
+        <!-- Section 20.6 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.6: הפצת מפתחות (Key Distribution) - איך מעבירים מפתח בסוד?
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                עד עכשיו התעלמנו מהפיל שבחדר: כדי שהצפנה סימטרית תעבוד, אליס ובוב חייבים להחזיק בדיוק באותו מפתח סודי. אבל איך אליס מעבירה לבוב את המפתח מבלי שאיב (התוקפת) תצותת ותגנוב אותו בדרך? הרי אם הם ישלחו אותו באימייל, הוא חשוף. אי אפשר להצפין אותו - כי לבוב עדיין אין את המפתח לפענח! זהו פרדוקס <strong class="text-indigo-600">הפצת המפתחות</strong>.
+            </p>
+
+            <div class="mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <p class="text-slate-800 mb-4 font-bold">כדי לפתור את הבעיה, אנו משתמשים בשני סוגים של מפתחות:</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-t-4 border-indigo-500">
+                        <h4 class="text-lg font-bold text-indigo-700 mb-2"><i class="fas fa-key"></i> 1. מפתח מאסטר (Master Key)</h4>
+                        <p class="text-slate-600 text-sm">מפתח קבוע וסודי מאוד שנמצא רק אצלך ואצל מנהל הרשת (KDC). הוא כמעט ולא משמש להצפנת הודעות רגילות, אלא <strong>רק כדי להצפין מפתחות אחרים</strong> כשמעבירים אותם.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-t-4 border-emerald-500">
+                        <h4 class="text-lg font-bold text-emerald-700 mb-2"><i class="fas fa-bolt"></i> 2. מפתח שיחה (Session Key)</h4>
+                        <p class="text-slate-600 text-sm">מפתח זמני וחד-פעמי שנוצר <strong>במיוחד עבור שיחה ספציפית</strong> (כמו שיחת טלפון או התחברות לאתר). ברגע שהשיחה מסתיימת - המפתח נזרק לפח.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-slate-800 mb-4">הכירו את ה-KDC: "משרד השידוכים" של הרשת</h3>
+            <p class="mb-4 text-slate-700">
+                בארגון גדול עם אלפי מחשבים, אי אפשר שכל מחשב ישמור מפתח מול כל מחשב אחר. לכן, מקימים שרת מרכזי שנקרא <strong>KDC (Key Distribution Center)</strong>. לשרת הזה יש מפתח מאסטר ייחודי מול כל מחשב בארגון.
+            </p>
+            <p class="mb-6 text-slate-700">
+                כשמחשב א' רוצה לדבר עם מחשב ב', הוא לא פונה אליו ישירות (כי אין להם מפתח משותף). הוא פונה ל-KDC ומבקש ממנו לייצר עבורם מפתח שיחה משותף!
+            </p>
+
+            <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-2xl mb-8">
+                <strong class="block text-indigo-900 mb-4 text-lg border-b border-indigo-200 pb-2">ארבעת השלבים לחיבור מאובטח (הקסם של ה-KDC):</strong>
+                <ol class="list-decimal list-inside space-y-4 text-slate-800">
+                    <li><strong>אליס רוצה לדבר:</strong> אליס מנסה לשלוח הודעה לבוב, אך עוצרת כי אין לה מפתח שיחה איתו.</li>
+                    <li><strong>בקשת עזרה:</strong> אליס פונה ל-KDC, ואומרת לו: "אני רוצה לדבר עם בוב". (היא מצפינה את הבקשה עם <em>מפתח המאסטר</em> שיש לה מול ה-KDC).</li>
+                    <li><strong>יצירת המפתח:</strong> ה-KDC מוודא שאליס רשאית לדבר עם בוב. הוא מגריל <strong class="text-emerald-600">מפתח שיחה חדש</strong>. ה-KDC אורז שתי חבילות: אחת לאליס (מוצפנת במאסטר של אליס) ואחת לבוב (מוצפנת במאסטר של בוב). בתוך כל חבילה מוחבא מפתח השיחה החדש.</li>
+                    <li><strong>תקשורת ישירה:</strong> אליס פותחת את החבילה שלה, משיגה את מפתח השיחה, ומעבירה לבוב את החבילה שלו. עכשיו שניהם מחזיקים במפתח שיחה סודי משותף ויכולים לדבר בבטחה בלי ה-KDC!</li>
+                </ol>
+            </div>
+
+            <!-- KDC Simulation Container -->
+            <div class="my-12">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: איך עובד ה-KDC</h3>
+                <p class="text-slate-600 mb-4">בואו נראה איך אליס, בוב וה-KDC מתקשרים כדי להעביר בבטחה את מפתח השיחה (Session Key). עקבו אחרי החבילות המוצפנות!</p>
+                <div id="sim-container-kdc" class="w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl relative" style="min-height: 500px;" dir="ltr"></div>
+            </div>
+            
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-5')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-7')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-20-7" class="tab-content">
+        <!-- Section 20.7 -->
+        <section class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8 mt-4">
+            <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-4 border-indigo-500 pb-3 inline-block">
+                סעיף 20.7: סיכום ותרגול אינטראקטיבי
+            </h2>
+            
+            <p class="mb-6 text-lg text-slate-700 leading-relaxed">
+                הגענו לסוף הפרק על הצפנה סימטרית! למדנו על ההבדלים בין צופן בלוקים לצופן זרם, צללנו אל הקרביים של DES, נחשפנו לעוצמה של AES, ראינו איך RC4 מייצר זרם אקראי, הבנו את החשיבות של מצבי הפעלה (Modes of Operation), וגילינו איך ה-KDC פותר את בעיית הפצת המפתחות.
+            </p>
+
+            <!-- Interactive Summary Simulation Container -->
+            <div class="my-10">
+                <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: אתגר המושגים והשאלות (Flashcards)</h3>
+                <p class="text-slate-600 mb-4">בואו נבדוק מה זכרתם! לחצו על הכרטיסיות כדי לחשוף את התשובות וההגדרות. זהו כלי מצוין לחזרה לפני המבחן.</p>
+                <div id="sim-container-summary" class="w-full bg-slate-100 rounded-2xl overflow-hidden shadow-xl relative border border-slate-300" style="min-height: 600px;" dir="ltr"></div>
+            </div>
+
+        </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-20-6')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold shadow-sm flex items-center gap-2 opacity-50 cursor-not-allowed">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    <script src="assets/js/sim_20_1_symmetric.js"></script>
+    <script src="assets/js/sim_20_2_des.js"></script>
+    <script src="assets/js/sim_20_3_aes.js"></script>
+    <script src="assets/js/sim_20_4_rc4.js"></script>
+    <script src="assets/js/sim_20_5_modes.js"></script>
+    <script src="assets/js/sim_20_6_kdc.js"></script>
+    <script src="assets/js/sim_20_7_summary.js"></script>
+</body>
+</html>

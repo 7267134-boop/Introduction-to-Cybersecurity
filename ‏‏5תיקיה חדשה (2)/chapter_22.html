@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 22</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ייבוא קבצי הסימולציות -->
+    <script src="assets/js/sim_22_1_smime.js" defer></script>
+    <script src="assets/js/sim_22_2_dkim.js" defer></script>
+    <script src="assets/js/sim_22_3_tls.js" defer></script>
+    <script src="assets/js/sim_22_4_https.js" defer></script>
+    <script src="assets/js/sim_22_5_ipsec.js" defer></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+    
+    <!-- פונקציונליות הניווט (טאבים ותפריט צד) -->
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 22: אבטחת רשתות ותקשורת</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-smime')" id="btn-tab-smime" class="nav-btn active-nav"><span>📧 22.1 S/MIME ודואר מאובטח</span></button>
+                <button onclick="showTab('tab-dkim')" id="btn-tab-dkim" class="nav-btn"><span>🔑 22.2 אימות זהות עם DKIM</span></button>
+                <button onclick="showTab('tab-tls')" id="btn-tab-tls" class="nav-btn"><span>🔒 22.3 שכבת האבטחה TLS</span></button>
+                <button onclick="showTab('tab-https')" id="btn-tab-https" class="nav-btn"><span>🌍 22.4 פרוטוקול HTTPS</span></button>
+                <button onclick="showTab('tab-ipsec')" id="btn-tab-ipsec" class="nav-btn"><span>🛡️ 22.5 הגנה ברשת (IPsec)</span></button>
+                <button onclick="showTab('tab-review')" id="btn-tab-review" class="nav-btn"><span>📝 22.6 סיכום ומבחן עצמי</span></button>
+            </div>
+        </div>
+        
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_21.html">
+                <svg class="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_23.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB: S/MIME (22.1) -->
+            <section id="tab-smime" class="tab-content active">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.1 S/MIME ודואר אלקטרוני מאובטח</h3>
+                    </header>
+                    
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>שלום שוב חברים! בפרקים הקודמים התעמקנו באלגוריתמים מתמטיים של הצפנה, חתימות דיגיטליות ומפתחות. עכשיו, בפרק 22, אנחנו לוקחים את כל כלי הנשק התיאורטיים האלו ומיישמים אותם על העולם האמיתי של רשת האינטרנט. נתחיל עם שירות התקשורת הנפוץ, הוותיק והפגיע ביותר בעולם: <strong>דואר אלקטרוני (Email)</strong>.</p>
+                        
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: גלויה מול מכתב בכספת</h3>
+                            <p class="text-amber-800">דמיינו שאתם כותבים מייל למנהל הבנק שלכם. מאחורי הקלעים, המייל הזה לא עף ישירות למחשב שלו. הוא עובר דרך עשרות "תחנות ממסר" (שרתים ונתבים) לאורך כדור הארץ. 
+                            הארכיטקטורה המקורית של האינטרנט התייחסה למייל כמו ל<strong>גלויה פתוחה</strong>. כל שרת בדרך יכול לקרוא את התוכן שלה, לשנות אותו, או אפילו לשכפל את החתימה שלכם לטובת מכתב כופר. 
+                            כאן בדיוק נכנס פרוטוקול <strong class="bg-amber-200 px-1 rounded">S/MIME</strong>, שהופך את הגלויה שלנו למכתב הנעול בתוך שתי כספות כבדות - אחת שמבטיחה שרק מנהל הבנק יוכל לפתוח אותה (הצפנה), ואחת שמוכיחה מעל לכל ספק שאתם אלו שכתבתם את המסר (חתימה).</p>
+                        </div>
+                        
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. מהרקע אל הפתרון: איך הגענו ל-S/MIME?</h3>
+                        <p>כדי להבין מדוע אנחנו זקוקים ל-S/MIME, בואו נבין על איזו תשתית הוא יושב. תקן המייל המקורי, שנקרא <strong>RFC 822</strong>, נכתב בימים שבהם טקסט היה פשוט (ASCII) ומייל כלל כותרת פשוטה בלבד (To, From, Subject). אבל אז, משתמשים רצו לשלוח קבצים מצורפים, תמונות, וטקסט בשפות אחרות (כמו עברית!).</p>
+                        
+                        <p>כדי לפתור זאת, הומצא תקן <strong>MIME (Multipurpose Internet Mail Extension)</strong> שהרחיב את המייל כך שיוכל להכיל תכנים עשירים. עם זאת, MIME עדיין השאיר את המייל כ"גלויה פתוחה" ובלתי מאובטחת. 
+                        <strong>S/MIME (Secure/Multipurpose Internet Mail Extension)</strong> הוא השלב הבא באבולוציה: הוא תוספת אבטחה קריפטוגרפית שמולבשת ממש על גבי MIME.</p>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mt-8 mb-8 shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-4 text-xl">תקני הליבה של S/MIME (על מה זה בנוי?)</h4>
+                            <p class="text-slate-600 text-base mb-4">הפרוטוקול אינו מסמך אחד, אלא משפחה של תקנים (RFCs). אלו המרכזיים שחשוב להכיר:</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white p-4 border border-blue-100 rounded-lg shadow-sm border-r-4 border-r-blue-500">
+                                    <strong class="text-blue-800 block text-lg font-mono">RFC 5652: CMS</strong>
+                                    <span class="text-sm text-slate-600 block mt-1">Cryptographic Message Syntax. זהו המסמך הכי חשוב! הוא מגדיר את המבנה והתחביר ליצירת חתימות דיגיטליות, הצפנות וחישובי Hash (תמצית) של תוכן הודעות.</span>
+                                </div>
+                                <div class="bg-white p-4 border border-blue-100 rounded-lg shadow-sm border-r-4 border-r-blue-500">
+                                    <strong class="text-blue-800 block text-lg font-mono">RFC 3370</strong>
+                                    <span class="text-sm text-slate-600 block mt-1">מגדיר בדיוק באילו אלגוריתמים קריפטוגרפיים (כמו RSA, AES, SHA-256) מותר ואפשר להשתמש בתוך ה-CMS.</span>
+                                </div>
+                                <div class="bg-white p-4 border border-blue-100 rounded-lg shadow-sm border-r-4 border-r-blue-500">
+                                    <strong class="text-blue-800 block text-lg font-mono">RFC 5752</strong>
+                                    <span class="text-sm text-slate-600 block mt-1">תוספת חכמה המאפשרת לצרף מספר חתימות מקבילות לאותה הודעה (למשל, כאשר מכתב צריך לקבל אישור משני מנהלים שונים).</span>
+                                </div>
+                                <div class="bg-white p-4 border border-blue-100 rounded-lg shadow-sm border-r-4 border-r-blue-500">
+                                    <strong class="text-blue-800 block text-lg font-mono">RFC 1847</strong>
+                                    <span class="text-sm text-slate-600 block mt-1">מגדיר כיצד ליישם שירותי אבטחה על חלקים ספציפיים במייל, דרך סוגי תוכן מיוחדים (כמו `Multipart/Signed` או `Multipart/Encrypted`).</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">2. סוגי התוכן (Content Types) של S/MIME</h3>
+                        <p>כאשר אנחנו עוטפים הודעה ב-S/MIME, אנחנו צריכים להגיד לתוכנת המייל (ה-Client) של המקבל "היי, זו לא הודעה רגילה, זו הודעה מוצפנת/חתומה". אנו עושים זאת על ידי הגדרת ה-Content Type. בואו נבחן את הסוגים המרכזיים בטבלה הבאה (מבוסס על טבלה 22.1 בחומר הלימוד):</p>
+                        
+                        <div class="overflow-hidden rounded-xl border border-slate-200 shadow-sm mt-6 mb-8">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-100 text-slate-700">
+                                    <tr>
+                                        <th class="p-4 border-b border-slate-200 font-semibold w-1/3">שם ה-Content Type</th>
+                                        <th class="p-4 border-b border-slate-200 font-semibold">מה זה בעצם אומר? (הסבר מעשי)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 bg-white">
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-4 font-mono text-sm text-indigo-700 font-medium font-bold">Multipart/Signed</td>
+                                        <td class="p-4 text-slate-700 text-base">נקרא גם Clear-signed. ההודעה מגיעה בשני חלקים גלויים: הטקסט הרגיל שניתן לקריאה חופשית, וחלק נפרד שמכיל את החתימה הדיגיטלית. כל אחד יכול לקרוא, אבל אי אפשר לזייף.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-4 font-mono text-sm text-indigo-700"><span class="font-bold text-lg">Application/pkcs7-mime</span><br><span class="text-slate-500 font-medium">(signedData)</span></td>
+                                        <td class="p-4 text-slate-700 text-base">זו ישות אטומה יותר. גם ההודעה וגם החתימה ארוזות ביחד לתוך מבנה CMS. אי אפשר לקרוא את התוכן מבלי להשתמש בתוכנה שתומכת ב-S/MIME.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-4 font-mono text-sm text-indigo-700"><span class="font-bold text-lg">Application/pkcs7-mime</span><br><span class="text-slate-500 font-medium">(envelopedData)</span></td>
+                                        <td class="p-4 text-slate-700 text-base">זהו המצב ה<strong>מוצפן</strong> המלא! ההודעה עטופה בהצפנה סימטרית. אף אחד חוץ מהנמען החוקי אינו מסוגל לפענח ולקרוא אותה.</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        <td class="p-4 font-mono text-sm text-indigo-700"><span class="font-bold text-lg">Application/pkcs7-mime</span><br><span class="text-slate-500 font-medium">(degenerate signedData)</span></td>
+                                        <td class="p-4 text-slate-700 text-base">זהו סוג מיוחד, מעין "קופסה ריקה". ההודעה אינה מכילה תוכן, אלא משמשת אך ורק להעברת תעודות דיגיטליות (Certificates) של מפתחות ציבוריים בין משתמשים.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">3. מנגנון הפעולה של S/MIME (Functional Flow)</h3>
+                        <p class="mb-4">עכשיו, כשאנחנו מבינים מה זה S/MIME, בואו נראה איך זה עובד בפועל צעד אחר צעד (זרימת הפעולה). התהליך הזה משלב במיומנות רבה את היתרונות של הצפנה סימטרית (מהירות) יחד עם היתרונות של הצפנה אסימטרית (העברת מפתחות בטוחה וחתימות דיגיטליות).</p>
+                        
+                        <div class="space-y-4 text-slate-700 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                            <div class="border-b pb-4">
+                                <h4 class="font-bold text-blue-700 text-xl mb-2">א. חתימה דיגיטלית (Signing) בצד השולח</h4>
+                                <ol class="list-decimal list-inside space-y-1 mr-2">
+                                    <li>השולח מריץ את פונקציית הגיבוב <strong>SHA-256</strong> על הודעת המקור ליצירת תמצית (Message Digest) ייחודית בת 256 סיביות.</li>
+                                    <li>התמצית מוזנת לאלגוריתם חתימה דיגיטלית (כמו <strong>RSA</strong> או <strong>DSA</strong>), והשולח מצפין אותה בעזרת <strong>המפתח הפרטי שלו</strong>. זוהי החתימה!</li>
+                                    <li>החתימה מצורפת להודעה.</li>
+                                </ol>
+                            </div>
+                            <div class="border-b pb-4">
+                                <h4 class="font-bold text-purple-700 text-xl mb-2 mt-4">ב. הצפנה (Encryption) בצד השולח</h4>
+                                <ol class="list-decimal list-inside space-y-1 mr-2">
+                                    <li>השולח מייצר מפתח סודי חד-פעמי (One-time symmetric key).</li>
+                                    <li>ההודעה + החתימה מוצפנות בעזרת אלגוריתם סימטרי מהיר (כמו <strong>AES-128 במצב CBC</strong>) בעזרת המפתח החד-פעמי.</li>
+                                    <li>כדי שהנמען יוכל לפענח, המפתח החד-פעמי עצמו מוצפן בעזרת <strong>המפתח הציבורי של הנמען</strong> (למשל עם RSA). הכל משודר יחד.</li>
+                                </ol>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-emerald-700 text-xl mb-2 mt-4">ג. פענוח ואימות (Decryption & Verification) בצד המקבל</h4>
+                                <ol class="list-decimal list-inside space-y-1 mr-2">
+                                    <li>המקבל פותח קודם כל את המפתח החד-פעמי בעזרת <strong>המפתח הפרטי שלו</strong>.</li>
+                                    <li>בעזרת המפתח הסימטרי שחילץ, הוא מפענח את כל המעטפה ומקבל את ההודעה והחתימה.</li>
+                                    <li>לסיום, הוא משתמש ב<strong>מפתח הציבורי של השולח</strong> כדי לאמת את החתימה הדיגיטלית מול ה-Hash המקורי.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Box for Simulation intro -->
+                        <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg mt-10 mb-8 border border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i class="fas fa-shield-alt text-9xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-laptop-code ml-2"></i> התנסות מעשית: סימולטור S/MIME</h4>
+                            <p class="text-slate-300 relative z-10 text-lg">
+                                בסימולציה הבאה, בנינו עבורכם את התהליך המלא של מעטפת S/MIME. אתם עומדים לראות את הקסם הקריפטוגרפי בפעולה.
+                            </p>
+                            <div class="mt-4 bg-slate-900/50 p-4 rounded-xl border border-slate-600 relative z-10">
+                                <h5 class="font-bold text-blue-300 mb-2">איך משתמשים?</h5>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1 text-base">
+                                    <li>לחצו על <strong class="text-white">"הרצה אוטומטית" (Auto Run)</strong> כדי לראות את האנימציה המלאה כיצד תוכנת המייל של השולח מחשבת Hash (SHA-256), מייצרת מפתח סימטרי חד-פעמי, עוטפת ומצפינה הכל.</li>
+                                    <li>בסיום, המערכת תעבור לצד המקבל - שבו המפתח הציבורי מחלץ את המפתח הסימטרי ופותח את ההודעה.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- סימולציית S/MIME -->
+                            <div id="sim_container_smime" class="w-full mt-6 bg-slate-950 rounded-xl overflow-hidden shadow-2xl relative min-h-[580px] flex flex-col border border-slate-700" dir="ltr" style="direction: ltr;">
+                                <!-- The internal JS simulator will mount its UI here -->
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-dkim')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB: DKIM (22.2) -->
+            <section id="tab-dkim" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.2 אימות זהות ברמת הדומיין – DKIM</h3>
+                    </header>
+                    
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>אז למדנו איך לנעול ולהצפין מייל מאליס לבוב באמצעות S/MIME. זה פתרון מצוין כשיש לשני הצדדים תעודות דיגיטליות, אבל בואו נודה באמת – מתי בפעם האחרונה שלחתם מייל עם S/MIME? רוב המשתמשים בעולם לא מנהלים מפתחות קריפטוגרפיים.</p>
+                        
+                        <p>הבעיה החמורה יותר של האינטרנט כיום אינה שאנשים קוראים לנו את המיילים, אלא תופעת ה<strong>התחזות (Spoofing) וספאם</strong>. תארו לכם שאתם מקבלים אימייל מ-"support@paypal.com" שאומר שחשבונכם הוגבל. איך שרת הדואר שלכם (למשל Gmail) יכול לדעת האם המייל באמת נשלח מהשרתים הרשמיים של PayPal, או שההאקר פשוט כתב את הכתובת הזו בשדה ה-"From" (ממש כמו לכתוב כתובת מזויפת על מעטפה של דואר)?</p>
+                        
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-indigo-900 mb-2 text-xl">🚀 הפתרון: DKIM (DomainKeys Identified Mail)</h3>
+                            <p class="text-indigo-800 mb-2">במקום לדרוש מכל משתמש קצה לחתום על המיילים שלו, מנגנון DKIM (המוגדר רשמית ב-<strong>RFC 4871</strong>) מאפשר לדומיין השולח לקחת אחריות (Claim responsibility) על ההודעה בנתיב השידור. שרת הדואר של הארגון חותם אוטומטית על כל מייל שיוצא ממנו, באמצעות מפתח פרטי של הארגון.</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. ארכיטקטורת הדואר באינטרנט (RFC 5598)</h3>
+                        <p>כדי להבין היכן DKIM פועל, עלינו להכיר את שרשרת המזון המלאה של הדואר האלקטרוני, כפי שהיא מוגדרת בתקן <strong>RFC 5598</strong>:</p>
+                        
+                        <div class="flex flex-col gap-3 my-6">
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl shadow-sm flex-shrink-0">MUA</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Message User Agent</strong>
+                                    <span class="text-slate-600">סוכן המשתמש (למשל Outlook או דפדפן) הפועל בשמו של המשתמש לכתיבה או קריאה.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-purple-100 text-purple-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl shadow-sm flex-shrink-0">MSA</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Mail Submission Agent</strong>
+                                    <span class="text-slate-600">מקבל את ההודעה מה-MUA, אוכף את פוליטיקות הארגון השולח ומתקשר מול ה-MTA באמצעות SMTP.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-indigo-100 text-indigo-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl shadow-sm flex-shrink-0">MTA</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Message Transfer Agent</strong>
+                                    <span class="text-slate-600">רכיב ניתוב (כמו נתב בשכבת האפליקציה) המעביר את המייל בין תחנות, ומוסיף מידע מעקב (Trace).</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-emerald-100 text-emerald-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl shadow-sm flex-shrink-0">MDA</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Mail Delivery Agent</strong>
+                                    <span class="text-slate-600">אחראי על קבלת המייל בסוף השרשרת והעברתו לתיבת הנתונים.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-orange-100 text-orange-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl shadow-sm flex-shrink-0">MS</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Message Store</strong>
+                                    <span class="text-slate-600">תיבת האחסון ארוכת הטווח, ממנה ה-MUA של הנמען מושך הודעות באמצעות POP או IMAP.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="bg-rose-100 text-rose-600 w-20 h-16 rounded-full flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">ADMD</div>
+                                <div>
+                                    <strong class="text-slate-800 block text-lg">Administrative Management Domain</strong>
+                                    <span class="text-slate-600">דומיין הניהול של שירותי הדואר (כמו מחלקת IT או ספק ציבורי), שלו פוליטיקות הפעלה עצמאיות.</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p class="font-medium text-slate-800 bg-slate-100 p-3 rounded-lg text-center">💡 DKIM מתרחש בדרך כלל בין ה-MSA/MTA השולח (שמבצע את החתימה) לבין ה-MTA/MDA המקבל (שמבצע את האימות).</p>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">2. תהליך ה-DKIM צעד אחר צעד</h3>
+                        <p>איך בפועל מצליח השרת המקבל לוודא שהמייל באמת יצא מהדומיין המקורי ולא מהאקר שהתחזה אליו? בואו נעבור על השלבים (מבוסס על סעיף 22.2 בחומר הלימוד):</p>
+                        
+                        <ol class="list-decimal list-inside space-y-4 ml-4 text-slate-700">
+                            <li><strong>יצירה ושליחה:</strong> המשתמש מייצר הודעה ב-MUA שלו ושולח אותה ל-MSA המקומי.</li>
+                            <li><strong>חתימה בדומיין השולח (Signer):</strong> השרת השולח מחשב Hash (לרוב SHA-256) על גוף ההודעה וכותרות נבחרות. הוא חותם על ה-Hash בעזרת **המפתח הפרטי** של הדומיין ב-RSA, ומצרף את החתימה ככותרת `DKIM-Signature`.</li>
+                            <li><strong>משלוח:</strong> ההודעה נשלחת על פני האינטרנט אל עבר שרת הנמען.</li>
+                            <li><strong>קריאת כותרות:</strong> השרת המקבל פותח את המייל, רואה את כותרת ה-DKIM-Signature, ומחלץ משם את שם הדומיין (במקרה שלנו, `example.com`).</li>
+                            <li><strong>שליפת המפתח דרך DNS:</strong> זה החלק הגאוני! השרת המקבל שואל את ספר הטלפונים של האינטרנט (ה-DNS) שאלה פשוטה: "היי, מה המפתח הציבורי של הדומיין `example.com`?". המפתח הציבורי מפורסם גלוי לכולם כרשומת TXT ב-DNS.</li>
+                            <li><strong>אימות:</strong> השרת המקבל משתמש במפתח הציבורי שמשך מה-DNS כדי לאמת את החתימה הדיגיטלית שעל המייל. אם האימות מצליח, השרת יודע בוודאות שהמייל נשלח מהשרת האמיתי של הדומיין ושתוכן המייל לא שונה בדרך. המייל מועבר בבטחה לתיבת הדואר של הנמען.</li>
+                        </ol>
+
+                        <!-- Box for Simulation intro -->
+                        <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg mt-10 mb-8 border border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i class="fas fa-server text-9xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-laptop-code ml-2"></i> התנסות מעשית: סימולטור DKIM וספאם</h4>
+                            <p class="text-slate-300 relative z-10 text-lg">
+                                בסימולציה הבאה תראו בדיוק איך שרת Gmail (המקבל) מתמודד עם מייל חוקי לעומת ניסיון Spoofing (זיוף) מצד האקר. 
+                            </p>
+                            <div class="mt-4 bg-slate-900/50 p-4 rounded-xl border border-slate-600 relative z-10">
+                                <h5 class="font-bold text-blue-300 mb-2">איך משתמשים?</h5>
+                                <ul class="list-disc list-inside text-slate-300 space-y-1 text-base">
+                                    <li>בחרו אם לשלוח מכתב <strong>חוקי</strong> או מכתב <strong>מזויף (Spoof)</strong>.</li>
+                                    <li>צפו במסלול המייל דרך שרתי ה-MTA.</li>
+                                    <li>שימו לב לבדיקת ה-DNS הקריטית שמתבצעת בצד המקבל לפני הכנסת המייל לתיבת הדואר.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- סימולציית DKIM -->
+                            <div id="sim_container_dkim" class="w-full mt-6 bg-slate-950 rounded-xl overflow-hidden shadow-2xl relative min-h-[550px] flex flex-col border border-slate-700" dir="ltr" style="direction: ltr;">
+                                <!-- The internal JS simulator will mount its UI here -->
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-all shadow-sm border border-slate-300" onclick="showTab('tab-smime')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-tls')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            
+            <!-- TAB: TLS (22.3) -->
+            <section id="tab-tls" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.3 פרוטוקול TLS (Transport Layer Security)</h3>
+                    </header>
+                    
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>עד עכשיו עסקנו באבטחה ברמת האפליקציה (כמו אפליקציית דואר אלקטרוני). אבל מה קורה כשאנחנו רוצים לאבטח את התקשורת שלנו באופן כללי יותר, למשל כשאנחנו גולשים לאתר הבנק? כאן נכנס לתמונה פרוטוקול ה-<strong>TLS</strong> (לשעבר SSL), שהוא אולי פרוטוקול האבטחה הנפוץ ביותר בעולם כיום.</p>
+                        
+                        <div class="bg-emerald-50 border-r-4 border-emerald-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-emerald-900 mb-2 text-xl">🧠 מודל מנטלי: המנהרה השקופה</h3>
+                            <p class="text-emerald-800">דמיינו שאתם צריכים להעביר חבילות רגישות דרך כביש מהיר וסואן שורץ בשודדים. TLS הוא כמו חברה שבונה <strong>מנהרה משוריינת ושקופה</strong> ביניכם לבין היעד. 
+                            השודדים בכביש (האקרים ברשת) יכולים לראות מאיפה המנהרה מתחילה (כתובת ה-IP שלכם) והיכן היא מסתיימת (השרת), אבל בזכות הזכוכית המשוריינת והאטומה הם לא מסוגלים לראות מה עובר בתוכה, לא יכולים להכניס אליה חבילות משלהם, ולא יכולים לשנות את מה ששלחתם.
+                            TLS יושב בדיוק בין שכבת התעבורה (TCP) לשכבת האפליקציה (HTTP).</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. שלושת עמודי התווך של TLS</h3>
+                        <p>כאשר דפדפן פותח חיבור TLS מול שרת, הפרוטוקול מספק שלוש הבטחות קריטיות (ה-CIA Triad שלנו):</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+                            <div class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm text-center transition-all hover:shadow-md hover:-translate-y-1">
+                                <div class="bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl mx-auto mb-4">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-xl mb-2">1. אימות (Authentication)</h4>
+                                <p class="text-slate-600 text-base">הוכחת זהות השרת (ולעיתים הלקוח) באמצעות תעודות דיגיטליות ומפתחות ציבוריים. מבטיח שאתם באמת מדברים עם הבנק ולא עם מתחזה.</p>
+                            </div>
+                            <div class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm text-center transition-all hover:shadow-md hover:-translate-y-1">
+                                <div class="bg-purple-100 text-purple-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl mx-auto mb-4">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-xl mb-2">2. סודיות (Confidentiality)</h4>
+                                <p class="text-slate-600 text-base">כל הנתונים העוברים במנהרה מוצפנים בהצפנה סימטרית חזקה ומהירה (כמו AES). אף רחרחן ברשת לא יכול לקרוא את התוכן.</p>
+                            </div>
+                            <div class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm text-center transition-all hover:shadow-md hover:-translate-y-1">
+                                <div class="bg-emerald-100 text-emerald-600 w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl mx-auto mb-4">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-xl mb-2">3. שלמות (Integrity)</h4>
+                                <p class="text-slate-600 text-base">TLS מצרף MAC (Message Authentication Code) לכל הודעה, כדי להבטיח שאף ביט לא שונה בדרך באופן זדוני או עקב שגיאת רשת.</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">2. הארכיטקטורה הדו-שכבתית (TLS Architecture)</h3>
+                        <p class="mb-4">TLS אינו פרוטוקול מונוליטי יחיד, אלא חליפה הבנויה משתי שכבות לוגיות שעובדות בהרמוניה (איור 22.4):</p>
+                        
+                        <div class="space-y-6">
+                            <!-- השכבה העליונה -->
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm">
+                                <h4 class="font-bold text-slate-800 text-2xl mb-4 border-b pb-2">השכבה העליונה: פרוטוקולי ניהול ואפליקציה</h4>
+                                <p class="text-slate-600 mb-4">בשכבה זו רצים פרוטוקול האפליקציה (כמו HTTP) יחד עם 4 פרוטוקולי ניהול האבטחה של TLS:</p>
+                                <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                    <li><strong>Handshake Protocol</strong>: ה"שדכן". אחראי על המפגש הראשוני, אימות זהויות וייצור מפתחות.</li>
+                                    <li><strong>Change Cipher Spec Protocol</strong>: פרוטוקול של הודעה אחת, המורה על מעבר המפתחות למצב "פעיל".</li>
+                                    <li><strong>Alert Protocol</strong>: מעביר אזהרות והודעות שגיאה קריטיות (כמו התרעה על סגירת חיבור).</li>
+                                    <li><strong>Heartbeat Protocol</strong>: נוצר כדי לשמור על חיבורים חיים (Keep-alive) בסביבות שחותכות חיבורים רדומים.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- השכבה התחתונה -->
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm border-r-4 border-r-indigo-500">
+                                <h4 class="font-bold text-indigo-900 text-2xl mb-4">השכבה התחתונה: פרוטוקול הרשומות (TLS Record Protocol)</h4>
+                                <p class="text-indigo-800 mb-2">זהו "סוס העבודה". כל הודעה מהשכבה העליונה עוברת את קו הייצור הבא:</p>
+                                <ol class="list-decimal list-inside space-y-1 text-indigo-800 mr-2">
+                                    <li><strong>פרגמנטציה</strong>: חלוקת המידע לבלוקים קטנים באורך של עד <strong>$2^{14}$ בתים</strong> (16,384 בתים).</li>
+                                    <li><strong>דחיסה</strong>: שלב אופציונלי לצמצום נפח.</li>
+                                    <li><strong>MAC</strong>: הוספת קוד אימות כדי להבטיח שלמות.</li>
+                                    <li><strong>הצפנה</strong>: הצפנה סימטרית של הבלוק כולו (כגון AES).</li>
+                                    <li><strong>Header</strong>: הוספת כותרת לוגית ושידור ל-TCP.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">3. ארבעת שלבי לחיצת היד (The 4 Phases of Handshake)</h3>
+                        <p class="mb-4">זהו התהליך המורכב ביותר, המתרחש בשבריר שנייה מאחורי הקלעים:</p>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-white border border-blue-200 p-5 rounded-lg shadow-sm">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded uppercase">Phase 1</span>
+                                <h4 class="font-bold text-slate-800 mt-2">תיאום יכולות אבטחה</h4>
+                                <p class="text-sm text-slate-600 mt-1">הלקוח שולח <code>client_hello</code> עם רשימת הצפנות שהוא מכיר (CipherSuites) ו-Session ID. השרת עונה ב-<code>server_hello</code> עם ההצפנה שנבחרה.</p>
+                            </div>
+                            <div class="bg-white border border-blue-200 p-5 rounded-lg shadow-sm">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded uppercase">Phase 2</span>
+                                <h4 class="font-bold text-slate-800 mt-2">אימות השרת</h4>
+                                <p class="text-sm text-slate-600 mt-1">השרת שולח את התעודה הדיגיטלית שלו (<code>certificate</code>), הודעת חילוף מפתחות (אם צריך ב-DH), ומסיים ב-<code>server_hello_done</code>.</p>
+                            </div>
+                            <div class="bg-white border border-blue-200 p-5 rounded-lg shadow-sm">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded uppercase">Phase 3</span>
+                                <h4 class="font-bold text-slate-800 mt-2">אימות הלקוח וחילופי מפתחות</h4>
+                                <p class="text-sm text-slate-600 mt-1">הלקוח מאמת את התעודה, שולח <code>client_key_exchange</code> (מפתח מוצפן) ואם נדרש, גם <code>certificate_verify</code> חתום.</p>
+                            </div>
+                            <div class="bg-white border border-blue-200 p-5 rounded-lg shadow-sm">
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded uppercase">Phase 4</span>
+                                <h4 class="font-bold text-slate-800 mt-2">הפעלת הצופן וסיום</h4>
+                                <p class="text-sm text-slate-600 mt-1">שני הצדדים מחליפים הודעות <code>change_cipher_spec</code> ו-<code>finished</code>. המנהרה מוכנה לתנועה!</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">4. צלקות בהיסטוריה: מתקפות על TLS</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-red-50 p-5 rounded-xl border border-red-200">
+                                <h4 class="font-bold text-red-800 text-xl mb-2"><i class="fas fa-heartbeat mr-2"></i> מתקפת Heartbleed</h4>
+                                <p class="text-slate-700 mb-2">מנגנון ה-<strong>Heartbeat</strong> שומר על החיבור פעיל ע"י שליחת מילה ואורכה לשרת כדי שיחזיר אותה (למשל "Apple", באורך 5). ב-2014 התגלתה חולשה ב-OpenSSL: היעדר בדיקת גבולות (Buffer Over-read).</p>
+                                <p class="text-slate-700">תוקפים שלחו בקשה עם המילה 'Hat' אבל טענו שאורכה 64,000 תווים. השרת פשוט קרא והעתיק 64KB של נתונים סמוכים מהזיכרון הפנימי שלו והחזיר לתוקף. כך דלפו <strong>מפתחות פרטיים, סיסמאות ופרטי אשראי</strong> בלי להשאיר עקבות!</p>
+                            </div>
+
+                            <div class="bg-orange-50 p-5 rounded-xl border border-orange-200">
+                                <h4 class="font-bold text-orange-800 text-xl mb-2"><i class="fas fa-bomb mr-2"></i> מתקפת THC-SSL-DOS</h4>
+                                <p class="text-slate-700">מתקפת מניעת שירות (DoS) ייחודית שאינה דורשת רוחב פס גדול. היא מנצלת את העובדה שתהליך לחיצת היד דורש מהשרת <strong>משאבי עיבוד כבדים משמעותית</strong> מאשר מהלקוח. על ידי הצפת השרת בבקשות לחיצת יד חדשות, התוקף מעמיס את מעבד השרת לחלוטין ומביא לקריסתו.</p>
+                            </div>
+                        </div>
+
+                        <!-- Box for Simulation intro -->
+                        <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg mt-10 mb-8 border border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i class="fas fa-handshake text-9xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-laptop-code ml-2"></i> התנסות מעשית: לחיצת היד של TLS ומתקפת Heartbleed</h4>
+                            <p class="text-slate-300 relative z-10 text-lg">
+                                בואו נראה איך TLS Handshake עובד, ולאחר מכן נבצע מתקפת Heartbleed בעצמנו כדי להבין את חומרת הפגיעות בזיכרון השרת.
+                            </p>
+                            
+                            <!-- סימולציית TLS -->
+                            <div id="sim_container_tls" class="w-full mt-6 bg-slate-950 rounded-xl overflow-hidden shadow-2xl relative min-h-[600px] flex flex-col border border-slate-700" dir="ltr" style="direction: ltr;">
+                                <!-- The internal JS simulator will mount its UI here -->
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-all shadow-sm border border-slate-300" onclick="showTab('tab-dkim')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-https')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB: HTTPS (22.4) -->
+            <section id="tab-https" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.4 גלישה בטוחה – פרוטוקול HTTPS</h3>
+                    </header>
+                    
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>עכשיו שאנחנו מבינים מה זה TLS, בואו נחבר אותו לדבר שאנחנו משתמשים בו כל יום – גלישה ברשת האינטרנט באמצעות הדפדפן שלנו. כשאנחנו גולשים לאתר HTTP רגיל בפורט 80, התקשורת היא טקסט גלוי לחלוטין. HTTPS (HTTP over TLS) הוא פשוט השילוב של שני הפרוטוקולים ביחד, ופועל בפורט ייעודי משלו – פורט 443.</p>
+                        
+                        <div class="bg-cyan-50 border-r-4 border-cyan-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-cyan-900 mb-2 text-xl">🧠 מודל מנטלי: שלוש השכבות</h3>
+                            <p class="text-cyan-800">כדי להבין את HTTPS, דמיינו בובת מטריושקה רוסית. 
+                            הבובה הפנימית ביותר היא בקשת ה-<strong>HTTP</strong> שלנו (למשל: "תביא לי את התמונה index.html"). 
+                            הבובה הזו נעטפת בתוך בובת ה-<strong>TLS</strong> שמצפינה ונועלת אותה. 
+                            לבסוף, שתי הבובות הללו נכנסות לתוך הבובה החיצונית ביותר – משאית ההובלה של <strong>TCP</strong> שדואגת להעביר את הכל מהמחשב שלנו לשרת ליעד בסדר הנכון ובאמינות.</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. סשן מול חיבור (Session vs. Connection)</h3>
+                        <p>אחד המושגים המבלבלים בתקשורת מאובטחת הוא ההבדל בין "סשן" (Session) ל"חיבור" (Connection). בואו נעשה סדר:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                <h4 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-3">סשן (Session)</h4>
+                                <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                    <li>ההסכם ה"גדול" והארוך-טווח בין הלקוח לשרת.</li>
+                                    <li>כאן מתבצעת לחיצת היד (TLS Handshake) הכבדה.</li>
+                                    <li>כאן נוצרים מפתחות ההצפנה הראשיים.</li>
+                                    <li>סשן אחד יכול לחיות הרבה זמן ולהכיל בתוכו <strong>מספר חיבורים שונים</strong>.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                <h4 class="text-xl font-bold text-teal-700 border-b pb-2 mb-3">חיבור (Connection)</h4>
+                                <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                    <li>קשר פיזי זמני להעברת נתונים.</li>
+                                    <li>כל פעם שאתם פותחים טאב חדש או מורידים תמונה מאותו אתר, נוצר חיבור חדש.</li>
+                                    <li>החיבורים "רוכבים" על גבי הסשן הקיים, ולכן לא דורשים לחיצת יד מלאה מחדש – הם חוסכים זמן עיבוד יקר (Zero-RTT או Session Resumption).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">2. סגירה תקינה לעומת ניתוק פתאומי</h3>
+                        <p>סגירת חיבור ב-HTTPS מחייבת תיאום מסודר בשתי שכבות במקביל. בשכבת ה-HTTP נשלח שדה ה-Header <code class="bg-slate-200 px-1 rounded text-sm text-pink-600">Connection: close</code>, ומיד לאחריו, בשכבת ה-TLS חייבת להישלח הודעת התרעה מסוג <code class="bg-slate-200 px-1 rounded text-sm text-pink-600">close_notify</code> האומרת "סיימתי לשלוח הודעות מאובטחות". רק לאחר מכן סוגרים את חיבור ה-TCP התחתון.</p>
+                        
+                        <p><strong>למה זה כזה קריטי? (Truncation Attack)</strong><br>
+                        האקר שיושב על הקו יכול פשוט לזייף פקודת סגירה (לשלוח פאקט TCP RST) ולבצע ניתוק פתאומי. אם הלקוח מסתמך רק על סגירת ה-TCP (מה שנקרא <strong>Unannounced TCP Closure</strong>), הוא עלול לחשוב שהוא קיבל את כל ההודעה למרות שהיא נחתכה באמצע (<strong>Incomplete Close</strong>). לדוגמה, אם השרת התכוון לשלוח "אל תעביר את הכסף לחשבון", וההאקר חתך את החיבור אחרי המילה "תעביר", המשמעות מתהפכת לחלוטין!</p>
+                        
+                        <p class="font-medium text-slate-800 bg-red-50 p-4 rounded-lg border-l-4 border-red-500 mt-4">
+                        לכן דפדפנים מודרניים מתייחסים לסגירת TCP שלא קדמה לה הודעת <code class="bg-slate-200 px-1 rounded text-sm text-pink-600">close_notify</code> כאל מתקפה או שגיאה חמורה, ומציגים למשתמש התרעה על כך שהנתונים חלקיים ואינם אמינים.
+                        </p>
+
+                        <!-- Box for Simulation intro -->
+                        <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg mt-10 mb-8 border border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i class="fas fa-lock text-9xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-laptop-code ml-2"></i> התנסות מעשית: סימולטור עטיפות וסגירות</h4>
+                            <p class="text-slate-300 relative z-10 text-lg">
+                                בסימולציה הבאה נמחיש את שתי התכונות המרכזיות של HTTPS. בשלב הראשון תוכלו לראות את הארכיטקטורה התלת-שכבתית נבנית. בשלב השני, תבצעו סימולציה של סגירה תקינה לעומת מתקפת חיתוך.
+                            </p>
+                            
+                            <!-- סימולציית HTTPS -->
+                            <div id="sim_container_https" class="w-full mt-6 bg-slate-950 rounded-xl overflow-hidden shadow-2xl relative min-h-[500px] flex flex-col border border-slate-700" dir="ltr" style="direction: ltr;">
+                                <!-- The internal JS simulator will mount its UI here -->
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-all shadow-sm border border-slate-300" onclick="showTab('tab-tls')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-ipsec')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB: IPSEC (22.5) -->
+            <section id="tab-ipsec" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.5 IPsec – אבטחה בשכבת הרשת</h3>
+                    </header>
+                    
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        <p>TLS שאיתו עבדנו עד עכשיו, פועל בשכבת התעבורה (מעל TCP), כלומר האפליקציה (כמו הדפדפן) צריכה "להיות מודעת" אליו ולהפעיל אותו. אבל מה אם נרצה לאבטח את <strong>כל</strong> התקשורת שיוצאת מהארגון, גם עבור אפליקציות ישנות שלא מכירות הצפנה בכלל? בשביל זה יש לנו את פרוטוקול ה-<strong>IPsec</strong> (Internet Protocol Security), שפועל עמוק יותר – בשכבת הרשת (שכבה 3 - Network Layer).</p>
+
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-indigo-900 mb-2 text-xl">🧠 מודל מנטלי: הרכבת המשוריינת לעומת משאית הכספים</h3>
+                            <p class="text-indigo-800">אם TLS הוא כמו משאית ברינקס משוריינת שמעבירה כסף ישירות בין שני סניפים (End-to-End), 
+                            IPsec (בתצורת Tunnel) הוא כמו מנהרת רכבת תת-קרקעית מאובטחת בין עיר א' לעיר ב'. לא משנה איזה סוג סחורה (אפליקציה) נכנסת למנהרה הזו או מי הנהג – ברגע שהסחורה נכנסה למנהרה בעיר א', היא מוגנת לחלוטין מכל מי שנמצא מעל פני הקרקע עד שהיא מגיעה לעיר ב'.</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. תצורות עבודה של IPsec</h3>
+                        <p>IPsec יכול לעבוד בשני מצבים (Modes) שונים, בהתאם למיקום שבו אנו מפעילים את ההצפנה:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                            <!-- Transport Mode -->
+                            <div class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm relative overflow-hidden group">
+                                <div class="absolute top-0 right-0 w-1 h-full bg-blue-500"></div>
+                                <h4 class="font-bold text-slate-800 text-xl mb-3 flex items-center gap-2">
+                                    <i class="fas fa-desktop text-blue-500"></i> Transport Mode (מצב תעבורה)
+                                </h4>
+                                <p class="text-slate-600 mb-4">
+                                    הצפנה "מקצה לקצה" (Host-to-Host). ההצפנה מתבצעת על גבי מחשב הלקוח עצמו, ומסתיימת במחשב היעד.
+                                </p>
+                                <ul class="list-none space-y-2 text-sm text-slate-700">
+                                    <li><i class="fas fa-check text-green-500 ml-2"></i> <strong>מה מוגן?</strong> רק ה"מטען" (ה-Payload).</li>
+                                    <li><i class="fas fa-times text-red-500 ml-2"></i> <strong>מה גלוי?</strong> הכותרת של שכבת הרשת (IP Header) נשארת גלויה כדי שהנתב יידע לאן להעביר.</li>
+                                    <li><i class="fas fa-info-circle text-blue-500 ml-2"></i> <strong>שימוש נפוץ:</strong> חיבור בטוח ישירות בין שני שרתים באותו ארגון.</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Tunnel Mode -->
+                            <div class="bg-white p-6 border border-slate-200 rounded-xl shadow-sm relative overflow-hidden group">
+                                <div class="absolute top-0 right-0 w-1 h-full bg-purple-500"></div>
+                                <h4 class="font-bold text-slate-800 text-xl mb-3 flex items-center gap-2">
+                                    <i class="fas fa-network-wired text-purple-500"></i> Tunnel Mode (מצב מנהרה)
+                                </h4>
+                                <p class="text-slate-600 mb-4">
+                                    הצפנה מתבצעת על ידי "שער" (Gateway או Router), ולא על ידי המחשבים המקוריים עצמם.
+                                </p>
+                                <ul class="list-none space-y-2 text-sm text-slate-700">
+                                    <li><i class="fas fa-check text-green-500 ml-2"></i> <strong>מה מוגן?</strong> החבילה <strong>בשלמותה</strong>, כולל ה-IP Header המקורי!</li>
+                                    <li><i class="fas fa-shield-alt text-purple-500 ml-2"></i> <strong>איך מנווטים?</strong> ה-Gateway עוטף את הכל ב-IP Header <strong>חדש</strong> שפונה ל-Gateway השני.</li>
+                                    <li><i class="fas fa-info-circle text-blue-500 ml-2"></i> <strong>שימוש נפוץ:</strong> רשתות פרטיות וירטואליות (Site-to-Site VPN).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">2. הפרוטוקולים שמפעילים את IPsec</h3>
+                        <p>בתוך IPsec פועלים שני פרוטוקולים מרכזיים שמספקים את האבטחה בפועל. מנהלי רשתות צריכים לבחור ביניהם בהתאם לצורך:</p>
+                        
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-8">
+                            <h4 class="text-xl font-bold text-slate-800 mb-2">א. AH (Authentication Header)</h4>
+                            <p class="text-slate-600 mb-4">מספק אימות ושלמות נתונים <strong>בלבד</strong>. הוא מוודא שמי ששלח הוא אכן מי שטוען ששלח, וששום דבר לא שונה בדרך.</p>
+                            <div class="bg-red-50 text-red-800 p-3 rounded-lg border border-red-200 text-sm">
+                                <i class="fas fa-exclamation-triangle ml-1"></i> <strong>חשוב:</strong> פרוטוקול AH אינו מצפין את הנתונים! (אין סודיות). המידע עובר כטקסט גלוי.
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                            <h4 class="text-xl font-bold text-slate-800 mb-2">ב. ESP (Encapsulating Security Payload)</h4>
+                            <p class="text-slate-600 mb-4">השריר האמיתי של IPsec. מספק גם אימות, גם שלמות, וגם <strong>סודיות (הצפנה מלאה)</strong>. כיום, כמעט תמיד כשמשתמשים ב-IPsec, משתמשים בו בתצורת ESP.</p>
+                        </div>
+
+                        <!-- Box for Simulation intro -->
+                        <div class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg mt-10 mb-8 border border-slate-700 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i class="fas fa-route text-9xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-purple-400 mb-4 relative z-10"><i class="fas fa-laptop-code ml-2"></i> התנסות מעשית: Transport לעומת Tunnel</h4>
+                            <p class="text-slate-300 relative z-10 text-lg">
+                                בואו נראה איך נראית חבילת נתונים (Packet) כשהיא עוברת ברשת במצב Transport לעומת מצב Tunnel. נראה כיצד התוקף ברשת מנסה להבין לאן אנחנו גולשים.
+                            </p>
+                            
+                            <!-- סימולציית IPsec -->
+                            <div id="sim_container_ipsec" class="w-full mt-6 bg-slate-950 rounded-xl overflow-hidden shadow-2xl relative min-h-[600px] flex flex-col border border-slate-700" dir="ltr" style="direction: ltr;">
+                                <!-- The internal JS simulator will mount its UI here -->
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-all shadow-sm border border-slate-300" onclick="showTab('tab-https')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-review')">
+                        <span>סיכום ותרגול</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB: REVIEW (22.6) -->
+            <section id="tab-review" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">אבטחת תקשורת ורשתות</h2>
+                        <h3 class="text-2xl font-bold text-blue-600">22.6 סיכום ותרגול (שאלות אמריקאיות)</h3>
+                        <p class="text-lg text-slate-600 mt-4">בחן את עצמך על החומר שלמדנו בפרק. לחץ על התשובה הנכונה לדעתך.</p>
+                    </header>
+                    
+                    <div class="space-y-8">
+                        <!-- שאלה 1 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm question-container">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4">1. מה תפקידו של פרוטוקול TLS Handshake?</h4>
+                            <div class="space-y-3">
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q1" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">א. להצפין את חבילות הנתונים בשכבת הרשת.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q1" value="correct" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ב. לאמת את זהות השרת, להסכים על אלגוריתמי הצפנה ולהעביר מפתח סימטרי.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q1" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ג. לחתוך את החיבור בצורה אכזרית כדי למנוע מתקפת אדם באמצע.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q1" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ד. למנוע זיוף כתובות אימייל באמצעות רשומות DNS.</span>
+                                </label>
+                            </div>
+                            <div class="feedback hidden mt-4 p-4 rounded-lg"></div>
+                        </div>
+
+                        <!-- שאלה 2 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm question-container">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4">2. איזה פרוטוקול של IPsec מספק סודיות (הצפנת נתונים)?</h4>
+                            <div class="space-y-3">
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q2" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">א. AH (Authentication Header)</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q2" value="correct" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ב. ESP (Encapsulating Security Payload)</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q2" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ג. S/MIME</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q2" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ד. DKIM</span>
+                                </label>
+                            </div>
+                            <div class="feedback hidden mt-4 p-4 rounded-lg"></div>
+                        </div>
+
+                        <!-- שאלה 3 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm question-container">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4">3. מה ההבדל העיקרי בין Transport Mode ל-Tunnel Mode ב-IPsec?</h4>
+                            <div class="space-y-3">
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q3" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">א. Transport מיועד למייל, בעוד Tunnel מיועד לגלישה.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q3" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ב. ב-Tunnel Mode רק המטען (Payload) מוצפן.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q3" value="correct" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ג. Transport מגן רק על המטען (IP Header נשאר גלוי), בעוד Tunnel עוטף ומגן על כל החבילה המקורית כולל ה-IP Header.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q3" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ד. אין הבדל באבטחה, רק במהירות הפעולה.</span>
+                                </label>
+                            </div>
+                            <div class="feedback hidden mt-4 p-4 rounded-lg"></div>
+                        </div>
+
+                        <!-- שאלה 4 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm question-container">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4">4. מדוע מתקפת Heartbleed הייתה כה מסוכנת?</h4>
+                            <div class="space-y-3">
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q4" value="correct" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">א. היא ניצלה חוסר בבדיקת גבולות (Buffer Over-read) כדי לדלות מידע רגיש מזיכרון השרת.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q4" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ב. היא אפשרה לתוקף לשנות את קבצי ה-HTML של השרת.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q4" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ג. היא ניחשה סיסמאות בעזרת Brute Force על פורט 443.</span>
+                                </label>
+                                <label class="block p-4 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 cursor-pointer transition-all">
+                                    <input type="radio" name="q4" value="wrong" class="hidden peer">
+                                    <span class="peer-checked:font-bold peer-checked:text-blue-700">ד. היא מנעה שליחת הודעות close_notify וסגרה חיבורים באופן פתאומי.</span>
+                                </label>
+                            </div>
+                            <div class="feedback hidden mt-4 p-4 rounded-lg"></div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <div class="w-full flex justify-start items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 flex items-center gap-2 transition-all shadow-sm border border-slate-300" onclick="showTab('tab-ipsec')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                </div>
+            </section>
+            
+        </div>
+    </main>
+
+    <script>
+        // בדיקת שאלות אמריקאיות
+        document.querySelectorAll('.question-container').forEach(container => {
+            const inputs = container.querySelectorAll('input[type="radio"]');
+            const feedback = container.querySelector('.feedback');
+            
+            inputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    const isCorrect = this.value === 'correct';
+                    
+                    // Reset backgrounds
+                    inputs.forEach(inp => {
+                        inp.closest('label').classList.remove('bg-red-50', 'border-red-500', 'bg-green-50', 'border-green-500');
+                        inp.closest('label').classList.add('bg-white', 'border-slate-300');
+                    });
+
+                    const label = this.closest('label');
+                    label.classList.remove('bg-white', 'border-slate-300');
+                    
+                    feedback.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                    
+                    if (isCorrect) {
+                        label.classList.add('bg-green-50', 'border-green-500');
+                        feedback.classList.add('bg-green-100', 'text-green-800');
+                        feedback.innerHTML = '<i class="fas fa-check-circle mr-2"></i> כל הכבוד! תשובה נכונה.';
+                    } else {
+                        label.classList.add('bg-red-50', 'border-red-500');
+                        feedback.classList.add('bg-red-100', 'text-red-800');
+                        feedback.innerHTML = '<i class="fas fa-times-circle mr-2"></i> תשובה שגויה, נסה שוב.';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

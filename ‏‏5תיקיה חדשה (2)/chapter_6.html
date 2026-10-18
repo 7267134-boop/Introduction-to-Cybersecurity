@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סיכום מורחב: תוכנות זדוניות (Malware) - פרק 6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+        </script>
+    <style>
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-group-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: right;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn:hover {
+            background-color: #1e293b;
+            color: #fff;
+            padding-right: 1.5rem;
+        }
+
+        .nav-btn.active-nav {
+            background-color: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+            border-right: 4px solid #60a5fa;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark-scroll::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        aside {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .sidebar-collapsed aside {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            width: 1.5rem;
+            height: 4rem;
+            background-color: #475569;
+            color: #cbd5e1;
+            border-radius: 0.5rem 0 0 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s;
+            border: 1px solid #64748b;
+            border-right: none;
+        }
+
+        #sidebar-toggle-btn:hover {
+            background-color: #334155;
+            color: #fff;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+            right: 20rem;
+        }
+
+        body.sidebar-collapsed #sidebar-toggle-btn {
+            right: 0;
+            border-right: 1px solid #64748b;
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        #sidebar-toggle-icon {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 text-slate-800 font-sans leading-relaxed flex h-screen overflow-hidden selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar -->
+    <aside
+        class="sidebar w-80 bg-darker text-slate-300 shrink-0 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 md:p-8 border-b border-slate-800 bg-darker">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-black text-white tracking-tight flex items-center gap-3">
+                        <i class="fas fa-shield-alt text-blue-500"></i>
+                        אבטחת המרחב
+                    </h1>
+                    <p class="text-sm text-slate-400 mt-2 font-medium">פרק 6: תוכנות זדוניות</p>
+                </div>
+            </div>
+
+            <a class="mt-6 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd"
+                            d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                            fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group-title">תוכן העניינים</div>
+
+            <!-- Navigation Menu -->
+            <nav class="space-y-2">
+                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-blue-500/10 text-blue-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-blue-500/20 shadow-inner">
+                            <i class="fas fa-bug"></i>
+                        </span>
+                        <span class="truncate font-medium">מבוא ואיומים מתקדמים</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-viruses')" id="btn-tab-viruses" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-red-500/10 text-red-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-red-500/20 shadow-inner">
+                            <i class="fas fa-virus"></i>
+                        </span>
+                        <span class="truncate font-medium">וירוסים ורוטקיטים</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-worms')" id="btn-tab-worms" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-emerald-500/10 text-emerald-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-emerald-500/20 shadow-inner">
+                            <i class="fas fa-network-wired"></i>
+                        </span>
+                        <span class="truncate font-medium">תולעי רשת והתפשטות</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-defense')" id="btn-tab-defense" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-purple-500/10 text-purple-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-purple-500/20 shadow-inner">
+                            <i class="fas fa-shield-virus"></i>
+                        </span>
+                        <span class="truncate font-medium">הגנה ופתרונות אבטחה</span>
+                    </div>
+                </button>
+            </nav>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="chapter_5.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm"
+                href="chapter_7.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor"
+                    viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+
+        <!-- Dynamic Content Tabs -->
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+
+            <!-- TAB 1: Intro -->
+            <section id="tab-intro" class="tab-content active">
+                <div class="content-wrapper bg-white p-6 rounded-3xl shadow-sm mb-8">
+
+                    <section>
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מה זה בעצם
+                            "תוכנה זדונית" (Malware)?</h2>
+                        <p class="mb-4 text-slate-700">
+                            בואו נתחיל מהבסיס. כשאנחנו מדברים על תוכנה זדונית, או בשמה המקצועי "נוזקה" (Malware), אנחנו
+                            מדברים על אחד האיומים המרכזיים ביותר בעולם הסייבר כיום. תחשבו על זה כעל תוכנית מחשב לכל דבר,
+                            רק כזו שנכתבה במטרה לפגוע בכם.
+                        </p>
+                        <p class="mb-4 text-slate-700">
+                            כדי ליישר קו, בואו נסתכל על ההגדרה הרשמית של המכון הלאומי לתקנים וטכנולוגיה של ארה"ב (NIST):
+                        </p>
+                        <blockquote
+                            class="border-r-4 border-blue-600 bg-blue-50 p-4 rounded-l text-blue-900 font-medium italic mb-4">
+                            "תוכנה המוחדרת אל תוך מערכת, לרוב באופן סמוי, במטרה לפגוע בסודיות, בשלמות או בזמינות של
+                            הנתונים, האפליקציות או מערכת ההפעלה של הקורבן, או כדי להטריד או לשבש את פעילותו של הקורבן."
+                        </blockquote>
+
+                        <div class="bg-blue-50/50 border border-blue-200 p-5 rounded-xl mb-6">
+                            <h3 class="font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                <i class="fas fa-lightbulb text-blue-500"></i>
+                                נקודה למחשבה
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                שימו לב שהאיום הזה לא מוגבל רק לתוכנות קצה פשוטות שאתם מורידים מהאינטרנט. נוזקה מתקדמת
+                                מסוגלת לתקוף ולהשחית את <strong>כל</strong> שכבות התוכנה במחשב שלכם - החל מדפדפן
+                                האינטרנט, דרך עורכי טקסט, ועד לקרביים העמוקים ביותר של מערכת ההפעלה (רמת הליבה -
+                                Kernel). ברגע שנוזקה מקבלת גישה ל-Kernel, היא למעשה "אלוהים" על המחשב שלכם.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">איך מסווגים
+                            איומים? (Broad Classification of Malware)</h2>
+                        <p class="mb-4 text-slate-700">
+                            עולם הנוזקות הוא עצום ומבלבל, והטרמינולוגיה בו יכולה לפעמים לסתור את עצמה. כדי לעשות לנו
+                            סדר, החוקרים הנסמן והאנט הציעו בשנת 2004 גישה חכמה ושימושית - לחלק את עולם הנוזקות לשתי
+                            שאלות מפתח:
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <!-- Propagation -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-blue-300 transition-colors">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span
+                                        class="bg-blue-100 text-blue-700 w-8 h-8 rounded-lg flex items-center justify-center text-sm">1</span>
+                                    איך זה מגיע אליי?
+                                </h3>
+                                <p class="text-sm text-slate-500 font-bold mb-3 uppercase tracking-wider">מנגנון ההפצה
+                                    (Propagation)</p>
+                                <ul class="space-y-4 text-sm text-slate-700">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-syringe text-blue-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">הדבקה (Infection):</strong>
+                                            קוד טפילי שמזריק את עצמו לקבצים לגיטימיים. אתם מעבירים לחבר קובץ אקסל -
+                                            הוירוס עובר איתו.
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-unlock-alt text-blue-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">ניצול פגיעויות (Exploit):</strong>
+                                            נוזקה שסורקת את הרשת ופורצת אוטומטית דרך "חורים" באבטחה, ללא שום פעולה
+                                            מצידכם!
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-users text-blue-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">הנדסה חברתית (Social Eng.):</strong>
+                                            עובדים עליכם. גורמים לכם לחשוב שאתם מורידים עדכון תמים או תוכנה חינמית.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Payloads -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:border-red-300 transition-colors">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-red-500"></div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                    <span
+                                        class="bg-red-100 text-red-700 w-8 h-8 rounded-lg flex items-center justify-center text-sm">2</span>
+                                    מה זה עושה בפנים?
+                                </h3>
+                                <p class="text-sm text-slate-500 font-bold mb-3 uppercase tracking-wider">מטען הייעוד
+                                    (Payload)</p>
+                                <ul class="space-y-4 text-sm text-slate-700">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-bomb text-red-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">השחתה (Corruption):</strong>
+                                            פשוט להרוס. למחוק קבצים, לנעול את המסך, או לפגוע בקבצי מערכת קריטיים.
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-user-secret text-red-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">ריגול וגניבה (Spyware):</strong>
+                                            הנוזקה יושבת בשקט, מקליטה את המקלדת שלכם, אוספת סיסמאות וכרטיסי אשראי,
+                                            ושולחת החוצה.
+                                        </div>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-robot text-red-500 mt-1"></i>
+                                        <div>
+                                            <strong class="text-slate-900 block">גיוס לבוטנט (Zombie):</strong>
+                                            הפיכת המחשב שלכם ל"חייל" בצבא של התוקף, הממתין לפקודות לביצוע מתקפות על
+                                            אתרים אחרים.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מונחי היסוד
+                            - בואו נעשה סדר בבלגן</h2>
+                        <p class="mb-6 text-slate-700">אנחנו שומעים המון שמות בתקשורת: וירוס, תולעת, סוס טרויאני. לרוב
+                            האנשים הכל נשמע אותו הדבר, אבל עבורנו כאנשי אבטחה, יש הבדל טכני תהומי בין כל אחד מהם. בואו
+                            נכיר את השחקנים המרכזיים:</p>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-virus text-red-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">וירוס (Virus)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>הטפיל.</strong> הוא לא יכול
+                                    לחיות לבד. הוא חייב קובץ מארח (כמו קובץ EXE לגיטימי). כשתפעילו את הקובץ התמים,
+                                    הוירוס יתעורר וידביק קבצים נוספים. אם לא תפתחו אותו - הוא לא יפעל.</p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-network-wired text-emerald-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">תולעת (Worm)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>האוטונומית.</strong> תוכנה
+                                    עצמאית שלא צריכה קובץ מארח ולא צריכה שמשתמש ילחץ עליה. היא סורקת את הרשת, מוצאת פרצה
+                                    במחשב אחר, ומעתיקה את עצמה אליו. היא מתפשטת כאש בשדה קוצים.</p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-horse-head text-purple-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">סוס טרויאני (Trojan Horse)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>המתחזה.</strong> נראה כמו משהו
+                                    שאתם מאוד רוצים (למשל, משחק חינמי או תוכנה להורדת סרטים). אתם מתקינים אותו בעצמכם,
+                                    והוא אכן עושה את העבודה, אבל ברקע - הוא פותח את הדלת לתוקפים.</p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-door-open text-orange-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">דלת אחורית (Backdoor)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>המעקף.</strong> ברגע שפרצתי
+                                    אליכם למערכת, אני לא רוצה לפרוץ את הדלת הקדמית כל פעם מחדש. לכן, אני אשתול "דלת
+                                    אחורית" - קוד סמוי שמאפשר לי לחזור פנימה מתי שבא לי, בלי סיסמאות ובלי שומרי סף.</p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-mask text-blue-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">רוטקיט (Rootkit)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>הרואה ואינו נראה.</strong>
+                                    כלים המותקנים ברמת הניהול העמוקה ביותר (Root). תפקידם הוא אחד: לשקר למערכת ההפעלה.
+                                    האנטי-וירוס שואל "איזה קבצים יש בתיקייה?", הרוטקיט עונה "הכל נקי", בעוד שהוא מסתיר
+                                    את נוכחות התוקף.</p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                                    <i class="fas fa-users-cog text-slate-600 text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">בוט / זומבי (Bot / Zombie)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed"><strong>החייל המנומנם.</strong> המחשב
+                                    נדבק, אבל לא עושה כלום - רק ממתין לפקודה משרת שליטה מרכזי (C&C). כשהאקר רוצה להפיל
+                                    אתר של בנק, הוא נותן פקודה למיליון הזומבים שלו לתקוף את האתר בו זמנית.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">ערכות תקיפה
+                            (Attack Kits) - פשע סייבר להמונים</h2>
+
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <div class="md:w-2/3 space-y-4 text-slate-700">
+                                <p>
+                                    בעבר הרחוק, אם רצית להיות האקר ולכתוב וירוס, היית צריך להיות גאון מחשבים. היית צריך
+                                    לדעת לכתוב שורות קוד מורכבות בשפת סף (Assembly) ולהבין איך עובד הזיכרון של המעבד.
+                                </p>
+                                <p>
+                                    אבל היום? <strong>הכל הפך למוצר צריכה מדף.</strong> תכירו את ערכות התקיפה (Attack
+                                    Kits או Malware Construction Toolkits). מדובר בתוכנות עם ממשק גרפי (GUI) יפהפה
+                                    ופשוט, המאפשרות לכל אדם בלי שמץ של ידע טכני להרכיב נוזקה כמו לגו. התוקף בוחר איזה
+                                    מטען הוא רוצה, איך הוא רוצה להסוות אותו, ולוחץ "Build".
+                                </p>
+                                <p>
+                                    המגמה הזו הובילה לפיצוץ אוכלוסין של נוזקות. מכיוון שכל ילד יכול לייצר גרסאות חדשות
+                                    בכל שנייה, תעשיית האנטי-וירוסים המסורתית (שמסמכת על חתימות - זיהוי קוד מוכר) קרסה
+                                    תחת העומס, והיינו חייבים לעבור למודלים של זיהוי התנהגותי מבוסס AI.
+                                </p>
+                            </div>
+                            <div
+                                class="md:w-1/3 bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-xl transform rotate-1 hover:rotate-0 transition-transform">
+                                <div class="flex items-center gap-2 mb-4 border-b border-slate-700 pb-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    <span class="text-slate-400 text-xs ml-2 font-mono">Malware Builder v2.1</span>
+                                </div>
+                                <ul class="text-sm text-slate-300 font-mono space-y-3">
+                                    <li class="flex items-center justify-between">
+                                        <span>[ ] Keylogger Module</span>
+                                        <i class="fas fa-check-square text-green-400"></i>
+                                    </li>
+                                    <li class="flex items-center justify-between">
+                                        <span>[ ] Ransomware Payload</span>
+                                        <i class="fas fa-square text-slate-600"></i>
+                                    </li>
+                                    <li class="flex items-center justify-between">
+                                        <span>[ ] Stealth Rootkit</span>
+                                        <i class="fas fa-check-square text-green-400"></i>
+                                    </li>
+                                    <li class="mt-4 pt-4 border-t border-slate-700 text-center">
+                                        <button
+                                            class="bg-blue-600 hover:bg-blue-500 text-white w-full py-1 rounded cursor-pointer">BUILD
+                                            MALWARE.EXE</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">האיום
+                            האולטימטיבי: מתקפות APT (Advanced Persistent Threat)</h2>
+                        <div class="space-y-6 text-slate-700">
+                            <p>
+                                אם עד עכשיו דיברנו על ה"עבריינים הקטנים", עכשיו אנחנו מגיעים לליגת העל של הסייבר.
+                                <strong>מתקפת APT</strong> אינה סוג של תוכנה; זוהי <strong
+                                    class="text-slate-900 bg-yellow-100 px-1 rounded">אסטרטגיית תקיפה שלמה
+                                    ומתוזמרת</strong>. מדובר במתקפות שממומנות בדרך כלל על ידי מדינות (כמו סין, רוסיה,
+                                איראן) או ארגוני פשיעה בינלאומיים, והן מכוונות נגד יעדי ענק: תשתיות לאומיות, משרדי
+                                ממשלה, או חברות פיתוח ותעשייה ביטחונית.
+                            </p>
+
+                            <div class="grid md:grid-cols-3 gap-4 mt-6">
+                                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5 text-center shadow-sm">
+                                    <div
+                                        class="bg-indigo-600 text-white w-12 h-12 mx-auto rounded-full flex items-center justify-center text-xl font-bold mb-3 shadow-lg">
+                                        A</div>
+                                    <h4 class="font-bold text-indigo-900 mb-2">Advanced (מתקדם)</h4>
+                                    <p class="text-sm text-indigo-800">שימוש בנשק סייבר מתקדם ביותר שטרם נראה בעולם.
+                                        התוקפים משתמשים בפגיעויות "יום-אפס" (Zero-Day) שעולות מיליוני דולרים, וכותבים
+                                        קוד התחמקות ברמה צבאית ששום אנטיוירוס לא מכיר.</p>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5 text-center shadow-sm">
+                                    <div
+                                        class="bg-indigo-600 text-white w-12 h-12 mx-auto rounded-full flex items-center justify-center text-xl font-bold mb-3 shadow-lg">
+                                        P</div>
+                                    <h4 class="font-bold text-indigo-900 mb-2">Persistent (מתמשך)</h4>
+                                    <p class="text-sm text-indigo-800">זו לא פגיעת פגע-וברח. התוקפים יכולים לשבת בתוך
+                                        הרשת של הארגון במשך <strong>שנים</strong> מבלי שיורגשו. בני אדם (האקרים) יושבים
+                                        מול המסך, מנתחים את התנועה בארגון ומשנים אסטרטגיה בזמן אמת.</p>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5 text-center shadow-sm">
+                                    <div
+                                        class="bg-indigo-600 text-white w-12 h-12 mx-auto rounded-full flex items-center justify-center text-xl font-bold mb-3 shadow-lg">
+                                        T</div>
+                                    <h4 class="font-bold text-indigo-900 mb-2">Threat (איום)</h4>
+                                    <p class="text-sm text-indigo-800">הנזק הוא קריטי והרסני. גניבת סודות גרעין, השבתת
+                                        רשת החשמל של מדינה שלמה, או שאיבת כל הפטנטים המסחריים של חברת תעופה. האיום הוא
+                                        ממשי, והתוקפים נחושים ובעלי משאבים בלתי מוגבלים.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-slate-300 p-6 rounded-2xl mt-8 shadow-xl">
+                                <h3 class="text-xl font-bold text-white mb-4 border-b border-slate-700 pb-2">איך נראית
+                                    מתקפת APT במציאות?</h3>
+                                <p class="text-sm mb-4">תארו לכם שהאקר מדינתי רוצה לפרוץ למפעל לייצור נשק. הוא לא סתם
+                                    יזרוק וירוס לאוויר ויקווה לטוב. התהליך מחושב להפליא:</p>
+                                <ol
+                                    class="list-decimal list-inside space-y-3 text-sm text-slate-400 marker:text-blue-500 marker:font-bold">
+                                    <li><strong>הנדסה חברתית:</strong> התוקף יחקור מי הם מנהלי המערכת ב-LinkedIn, וישלח
+                                        להם אימייל ממוקד (Spear-phishing) שנראה בדיוק כמו המערכת הפנימית של כוח אדם, או
+                                        יפרוץ לאתר האהוב עליהם (Watering-Hole attack).</li>
+                                    <li><strong>דריסת רגל ראשונית (Initial Compromise):</strong> ברגע שמשתמש תמים לוחץ
+                                        על הלינק, הקוד המוצפן יורד למחשב שלו בלבד ומתבסס בזיכרון, בלי לעשות רעש.</li>
+                                    <li><strong>תקשורת הביתה (C&C):</strong> המחשב הנגוע מוציא תקשורת מוצפנת, שנראית כמו
+                                        גלישה רגילה באינטרנט, חזרה לשרת השליטה של התוקף. עכשיו להאקר יש "מקלדת" ישירה
+                                        בתוך המפעל.</li>
+                                    <li><strong>תנועה רוחבית (Lateral Movement):</strong> ההאקר מתחיל לזוז ממחשב למחשב
+                                        בתוך הרשת הפנימית (שפחות מוגנת), אוסף סיסמאות מנהל, עד שהוא מגיע לשרתי היעד
+                                        הסודיים.</li>
+                                    <li><strong>חילוץ מידע (Exfiltration):</strong> הוא אורז את שרטוטי הנשק הסודיים
+                                        בקובץ מוצפן, ומבריח אותם החוצה באישון לילה בטיפות קטנות כדי שלא יקפוץ שום
+                                        מד-אזעקה של עומס ברשת.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Container for Interactive Simulation (Injected via JS) -->
+                    <div id="sim-container-tab-intro" class="mt-12 w-full"></div>
+
+                </div>
+                <div class="mt-8 flex justify-end">
+                    <button onclick="showTab('tab-viruses')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                        <span>הבא</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: Viruses -->
+            <section id="tab-viruses" class="tab-content">
+                <div class="content-wrapper bg-white p-6 rounded-3xl shadow-sm mb-8">
+
+                    <section>
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">וירוסים
+                            (Viruses): הטפיל המושלם</h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                חשבתם פעם למה קוראים לזה "וירוס"? ממש כמו בביולוגיה, גם וירוס מחשב הוא למעשה
+                                <strong>טפיל</strong>. הוא לא מסוגל להתקיים בכוחות עצמו. הוא חייב למצוא קובץ מארח (Host)
+                                - קובץ לגיטימי כמו תוכנה או מסמך - ולהזריק לתוכו את הקוד שלו.
+                            </p>
+                            <p>
+                                תחשבו על זה ככה: ההאקר כותב את הקוד, אבל הקוד הזה לא עושה כלום עד ש<strong>אתם</strong>,
+                                המשתמשים, תלחצו עליו ותפעילו את הקובץ המארח. מרגע שהפעלתם את הקובץ הנגוע, הוירוס "מתעורר
+                                לחיים", מתחיל לבצע את זממו, ומחפש מיד את הקובץ התמים הבא כדי להדביק גם אותו.
+                            </p>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-900 mt-8 mb-4">4 השלבים במחזור החיים של וירוס הקלאסי
+                        </h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div
+                                class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-r-4 border-r-slate-400 hover:-translate-y-1 transition-all duration-300">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-bed text-slate-500 text-xl"></i>
+                                    <h4 class="font-bold text-slate-800">1. השלב הרדום (Dormant Phase)</h4>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הוירוס חדר למחשב, אבל הוא עדיין לא פועל. הוא שוכב בשקט, מחכה ל"טריגר". הטריגר יכול
+                                    להיות תאריך מסוים (למשל "יום שישי ה-13"), פתיחה של תוכנה ספציפית, או אפילו ציפייה
+                                    לעוד חודש כדי למנוע ממכם לחשוד שקובץ שהורדתם כרגע הוא האשם.
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-r-4 border-r-indigo-400 hover:-translate-y-1 transition-all duration-300">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-project-diagram text-indigo-500 text-xl"></i>
+                                    <h4 class="font-bold text-slate-800">2. שלב ההפצה (Propagation Phase)</h4>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    המטרה הראשונה: הישרדות. הוירוס מעתיק את הקוד שלו לתוך קבצים אחרים בדיסק שלכם, לכונני
+                                    USB המחוברים למחשב, או לאזורי מערכת קריטיים. בשלב זה הוא עדיין לא גורם נזק למשתמש
+                                    עצמו - הוא פשוט מתרבה.
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-r-4 border-r-orange-400 hover:-translate-y-1 transition-all duration-300">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-bomb text-orange-500 text-xl"></i>
+                                    <h4 class="font-bold text-slate-800">3. שלב ההדק (Triggering Phase)</h4>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    "השעון המעורר" צלצל. הטריגר שהוירוס חיכה לו הופעל. בשלב זה, הוירוס עובר ממצב של
+                                    הסתתרות למצב של פעולה.
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-r-4 border-r-red-500 hover:-translate-y-1 transition-all duration-300">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <i class="fas fa-skull text-red-500 text-xl"></i>
+                                    <h4 class="font-bold text-slate-800">4. שלב הביצוע (Execution Phase)</h4>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    רגע האמת. הוירוס מפעיל את מטען הייעוד שלו (ה-Payload). זה יכול להתחיל בהצגת תמונה
+                                    מצחיקה על המסך, ועלול להסתיים במחיקת כל המסמכים הקריטיים שלכם או השחתת מערכת ההפעלה.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">איפה וירוסים
+                            מתחבאים? (Classification by Target)</h2>
+                        <p class="mb-4 text-slate-700">לא כל הוירוסים אותו דבר. כל וירוס מותאם לסביבה ספציפית אותה הוא
+                            תוקף:</p>
+                        <div class="grid md:grid-cols-3 gap-6">
+
+                            <div
+                                class="bg-slate-50 p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                                <div
+                                    class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-slate-200 mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-hdd text-blue-600"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">סקטור האתחול<br><span
+                                        class="text-xs text-slate-500 font-normal">Boot Sector Infectors</span></h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הוירוסים העתיקים והמסוכנים. הם מתחבאים באזור הזיכרון הראשון שהמחשב קורא בהדלקה
+                                    (MBR). המשמעות? <strong>הוירוס עולה לזיכרון עוד לפני מערכת ההפעלה ומערכות ההגנה
+                                        שלכם!</strong>
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-slate-50 p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                                <div
+                                    class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-slate-200 mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-file-code text-blue-600"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">קבצי הרצה<br><span
+                                        class="text-xs text-slate-500 font-normal">File Infectors</span></h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    הקלאסיקה. מחפשים קבצי תוכנות ומערכת הפעלה בעלי סיומות <code>.exe</code> או
+                                    <code>.com</code>. בכל פעם שתפעילו את התוכנה, תפעילו קודם את הוירוס.
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-slate-50 p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden group">
+                                <div
+                                    class="w-12 h-12 bg-white rounded-full flex items-center justify-center border border-slate-200 mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-file-word text-blue-600"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900 mb-2">וירוסי מאקרו<br><span
+                                        class="text-xs text-slate-500 font-normal">Macro Viruses</span></h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    המהפכה של שנות ה-90. תוקפים לא קבצי תוכנה, אלא <strong>קובצי מסמכים</strong> (Word,
+                                    Excel). הם מנצלים את יכולות התכנות המובנות במסמכים אלו (VBA) כדי להריץ קוד זדוני מיד
+                                    כשתפתחו את המסמך שמנהל החשבונות שלח לכם.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מחבואים עם
+                            האנטי-וירוס: שיטות הסוואה (Concealment Methods)</h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                מרוץ החימוש בין ההאקרים ליצרניות האנטי-וירוס הוא מרתק. בתחילת הדרך, לאנטי-וירוס הייתה
+                                חתימה - רצף של ביטים שמאפיין את הוירוס. מצאת רצף כזה בקובץ? הקובץ נגוע.
+                                כדי להתמודד עם זה, ההאקרים היו צריכים להיות יצירתיים. איך גורמים לקוד שלכם להיראות שונה
+                                בכל פעם שהוא מעתיק את עצמו?
+                            </p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-6">
+                            <!-- Encrypted -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative hover:border-indigo-300 transition-colors">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-lock text-indigo-500"></i>
+                                    וירוס מוצפן (Encrypted Virus)
+                                </h3>
+                                <p class="text-sm text-slate-600 mb-3"><strong>הראש של התוקף:</strong> "אני אצפין את כל
+                                    גוף הוירוס שלי בתוך מעטפה. האנטי-וירוס לא יוכל לקרוא מה יש בפנים."</p>
+                                <p class="text-sm text-slate-700">בכל הדבקה, הוירוס מגריל מפתח הצפנה חדש. הגוף שלו נראה
+                                    כמו ג'יבריש שונה בכל פעם. <strong>אבל,</strong> כדי לרוץ הוא חייב פענחן (Decryptor)
+                                    שיושב בתחילת הקובץ. <strong>הנקודת תורפה:</strong> הפענחן הזה תמיד נשאר אותו הדבר!
+                                    חברות האנטי-וירוס התחילו לחפש פשוט את הקוד של הפענחן.</p>
+                            </div>
+
+                            <!-- Polymorphic -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative hover:border-indigo-300 transition-colors">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-random text-indigo-500"></i>
+                                    וירוס פולימורפי (Polymorphic Virus)
+                                </h3>
+                                <p class="text-sm text-slate-600 mb-3"><strong>הראש של התוקף:</strong> "הם זיהו את
+                                    הפענחן שלי? אז אני אשנה גם אותו!"</p>
+                                <p class="text-sm text-slate-700">באמצעות מנוע מוטציות חכם, הוירוס משנה את המפתח
+                                    <strong>וגם</strong> משנה את שורות הקוד של הפענחן עצמו. פעם הוא משתמש בפעולת הוספה,
+                                    פעם בחיסור. הקוד נראה שונה לגמרי. כדי לתפוס אותו, האנטי-וירוס חייב להכניס את הקובץ
+                                    ל"ארגז חול" (Sandbox) ולתת לו לרוץ כמה שניות עד שהוא מפענח את עצמו, ורק אז לתפוס
+                                    אותו.</p>
+                            </div>
+
+                            <!-- Metamorphic -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative hover:border-indigo-300 transition-colors md:col-span-2">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-purple-500"></div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-magic text-purple-500"></i>
+                                    וירוס מטמורפי (Metamorphic Virus)
+                                </h3>
+                                <p class="text-sm text-slate-600 mb-3"><strong>הראש של התוקף:</strong> "למה לי להסתבך עם
+                                    הצפנות? אני פשוט אשכתב את כל המוח שלי מחדש בכל העתקה."</p>
+                                <div class="flex flex-col md:flex-row gap-6">
+                                    <div class="md:w-2/3">
+                                        <p class="text-sm text-slate-700 mb-2">זוהי הפסגה של הסוואת וירוסים. הוירוס לא
+                                            מוצפן כלל. במקום זאת, מנוע השכתוב שלו קורא את כל הקוד הבינארי שלו, ומחליף את
+                                            הפקודות בפקודות <strong>נרדפות ושקולות</strong>. לדוגמה:</p>
+                                        <ul class="list-disc list-inside text-sm text-slate-700 space-y-1 pr-4 mb-2">
+                                            <li>מחליף פקודת איפוס <code>MOV EAX, 0</code> בפקודת חיסור מעצמו
+                                                <code>SUB EAX, EAX</code>. הלוגיקה זהה, הקוד שונה לחלוטין!</li>
+                                            <li>החדרת שורות זבל (Junk code) באמצע הקוד שלא עושות כלום, רק כדי לבלבל
+                                                סורקים.</li>
+                                        </ul>
+                                        <p class="text-sm text-slate-700 font-medium">זיהוי של וירוס כזה דורש AI מתקדם
+                                            וניתוח התנהגותי מעמיק, משום שאין שום דרך להסתמך על צורתו החיצונית.</p>
+                                    </div>
+                                    <div class="md:w-1/3 bg-slate-800 p-4 rounded-xl font-mono text-xs text-green-400">
+                                        <span class="text-slate-400 block mb-1">// הדבקה 1:</span>
+                                        <span>ADD AX, BX</span><br>
+                                        <span>MOV CX, 0</span>
+                                        <div class="my-2 border-t border-slate-600"></div>
+                                        <span class="text-slate-400 block mb-1">// הדבקה 2:</span>
+                                        <span>NOP // Junk</span><br>
+                                        <span>SUB AX, -BX // Math trick</span><br>
+                                        <span>XOR CX, CX // Same as MOV 0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Container for Interactive Simulation (Injected via JS) -->
+                    <div id="sim-container-tab-viruses" class="mt-12 w-full"></div>
+
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button onclick="showTab('tab-intro')"
+                        class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                        <i class="fas fa-arrow-right"></i>
+                        <span>הקודם</span>
+                    </button>
+                    <button onclick="showTab('tab-worms')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                        <span>הבא</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: Worms -->
+            <section id="tab-worms" class="tab-content">
+                <div class="content-wrapper bg-white p-6 rounded-3xl shadow-sm mb-8">
+
+                    <section>
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">תולעים
+                            (Worms): המגפה הדיגיטלית</h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                אם וירוס הוא טפיל שזקוק לקובץ מארח וללחיצה שלכם כדי להתקיים, <strong>תולעת</strong> היא
+                                יצור עצמאי לחלוטין.
+                                תולעת לא צריכה שתפתחו קובץ נגוע. ברגע שהיא חודרת למחשב אחד ברשת, היא סורקת את הרשת,
+                                מוצאת מחשבים פגיעים אחרים, ומעבירה את עצמה אליהם <strong>באופן אוטומטי לחלוטין</strong>.
+                                תחשבו על זה כמו מחלה ויראלית שעוברת באוויר בחדר סגור.
+                            </p>
+
+                            <div class="bg-blue-50/50 border border-blue-100 rounded-lg p-5 mt-4">
+                                <h4 class="font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-history text-blue-500"></i> הידעתם?
+                                </h4>
+                                <p class="text-sm">התולעת הראשונה בעולם פותחה דווקא למטרה חיובית! בשנות ה-80 במעבדות
+                                    Xerox, מתכנתים יצרו תולעת שסרקה את הרשת וחיפשה מחשבים פנויים כדי לנצל את כוח העיבוד
+                                    שלהם לחישובים מסובכים. רק מאוחר יותר הטכנולוגיה נוצלה לרעה.</p>
+                            </div>
+                        </div>
+
+                        <h3 class="font-bold text-slate-900 mt-8 mb-4 text-xl">איך תולעת מוצאת קורבנות חדשים? (Scanning)
+                        </h3>
+                        <p class="text-slate-700 mb-4">השלב הקריטי בחיי התולעת הוא מציאת המטרה הבאה. יש לה כמה שיטות
+                            סריקה מעניינות:</p>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div
+                                class="bg-white border-l-4 border-l-blue-400 border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-800 mb-2">סריקה אקראית (Random)</h4>
+                                <p class="text-sm text-slate-600">יורה לכל הכיוונים. בוחרת כתובות IP רנדומליות ומנסה
+                                    לפרוץ. זה מייצר המון "רעש" ברשת (תעבורה חריגה) שקל לזהות.</p>
+                            </div>
+                            <div
+                                class="bg-white border-l-4 border-l-emerald-400 border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-800 mb-2">רשימת מטרות (Hit-List)</h4>
+                                <p class="text-sm text-slate-600">התוקף מכין מראש רשימה של אלפי שרתים פגיעים. התולעת
+                                    מקבלת את הרשימה ופשוט עוברת אחד-אחד במהירות הבזק.</p>
+                            </div>
+                            <div
+                                class="bg-white border-l-4 border-l-purple-400 border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-800 mb-2">סריקה טופולוגית</h4>
+                                <p class="text-sm text-slate-600">שיטה חכמה ושקטה. התולעת מחפשת במחשב הנגוע קבצי
+                                    היסטוריה וספרי כתובות (כמו פנקס הכתובות שלכם) ותוקפת את מי שמחובר אליכם. זה מקנה לה
+                                    מראה של תקשורת לגיטימית.</p>
+                            </div>
+                            <div
+                                class="bg-white border-l-4 border-l-orange-400 border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-800 mb-2">סריקת תת-רשת (Local Subnet)</h4>
+                                <p class="text-sm text-slate-600">התולעת תוקפת קודם כל את המחשבים שנמצאים איתה באותו
+                                    החדר (באותה רשת Wi-Fi או משרד), שם כמעט ואין חומות אש שיעצרו אותה.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מודל
+                            ההתפשטות (The S-Curve)</h2>
+                        <div class="flex flex-col lg:flex-row gap-8 items-center">
+                            <div class="lg:w-1/2">
+                                <p class="text-slate-700 mb-4">
+                                    חוקרי אבטחה אוהבים להשתמש במודלים של מגיפות עולמיות (אפידמיולוגיה) כדי לחקור תולעים.
+                                    התפשטות תולעת נראית ממש כמו עקומת S:
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                        <strong class="text-indigo-600">שלב א' - התחלה איטית:</strong> מחשב אחד נדבק,
+                                        הוא מדביק שניים, השניים מדביקים ארבעה. המספר נמוך, אבל הגידול מתחיל. זה הזמן של
+                                        האנטי-וירוס לעצור את המגפה!
+                                    </li>
+                                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                        <strong class="text-indigo-600">שלב ב' - פיצוץ ליניארי:</strong> יש כבר 10,000
+                                        מחשבים נגועים, וכל אחד מהם סורק ומדביק. המגפה יוצאת משליטה בתוך דקות.
+                                    </li>
+                                    <li class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                        <strong class="text-indigo-600">שלב ג' - דעיכה:</strong> כמעט כולם כבר נדבקו.
+                                        התולעת מתקשה למצוא קורבנות חדשים ומבזבזת זמן על תקיפת מחשבים שכבר נדבקו.
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="lg:w-1/2 bg-slate-900 p-6 rounded-2xl shadow-lg w-full">
+                                <div class="text-emerald-400 font-mono text-sm leading-relaxed overflow-x-auto text-center"
+                                    dir="ltr">
+                                    <pre>
+Infected
+  ^
+  │                  .────── (C) Slow Finish
+  │                .′
+  │               /
+  │              / (B) Linear Growth
+  │             /
+  │          .′
+  │    .───.′ (A) Slow Start
+  └────────────────────────> Time
+</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12 pt-8 border-t-4 border-slate-200">
+                        <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">סוסים
+                            טרויאניים (Trojan Horses) - הונאת העשור</h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                זוכרים את סיפור מלחמת טרויה? היוונים בנו סוס עץ ענק, החביאו בו לוחמים, והטרויאנים
+                                התמימים הכניסו אותו לתוך עירם. סוס טרויאני במחשב עובד בדיוק כך.
+                            </p>
+                            <p>
+                                זוהי תוכנה שנראית <strong>מועילה ולגיטימית לחלוטין</strong>. זה יכול להיות משחק חינמי
+                                מגניב, או "עדכון אבטחה חיוני" שהורדתם מהרשת. התוכנה אכן תבצע את מה שהבטיחה (תשחקו במשחק
+                                ותיהנו), <strong>אבל ברקע</strong>, מבלי שתדעו, הקוד הזדוני יפתח דלת אחורית לתוקף, יגנוב
+                                סיסמאות או ישתול וירוסים אחרים.
+                            </p>
+                        </div>
+
+                        <h3 class="font-bold text-slate-900 mt-6 mb-3">שלושה סוגים של טרויאנים:</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div
+                                class="bg-white border-t-4 border-t-blue-500 border border-slate-200 p-5 rounded-lg shadow-sm">
+                                <h4 class="font-bold text-slate-800 mb-2">1. פונקציונליות כפולה</h4>
+                                <p class="text-sm text-slate-600">התוכנה הלגיטימית (המשחק) עובדת מעולה, אך הקוד הזדוני
+                                    רץ במקביל ולא מפריע לחווית המשתמש כדי שלא תחשדו.</p>
+                            </div>
+                            <div
+                                class="bg-white border-t-4 border-t-orange-500 border border-slate-200 p-5 rounded-lg shadow-sm">
+                                <h4 class="font-bold text-slate-800 mb-2">2. שיבוש פונקציונליות</h4>
+                    �בוססי מוניטין לחסום אותן.</p>
+                        </div>
+
+                        <div class="bg-white p-4 border border-slate-200 rounded shadow-sm hover:shadow-md transition">
+                            <div class="text-red-500 font-bold mb-1">3. הונאת קליקים (Click Fraud)</div>
+                            <p class="text-xs text-slate-600">אלפי בוטים מתוכנתים ללחוץ באופן מתוזמן ודינמי על מודעות
+                                פרסום בתשלום, ובכך מייצרים לתוקף רווחי ענק מפרסום מקוון במרמה.</p>
+                        </div>
+
+                        <div class="bg-white p-4 border border-slate-200 rounded shadow-sm hover:shadow-md transition">
+                            <div class="text-red-500 font-bold mb-1">4. תקיפת רשתות צ'אט (IRC)</div>
+                            <p class="text-xs text-slate-600">הצפת שרתי צ'אט על ידי התחברות אלפי בוטים במקביל ליצירת
+                                חיבורים פיקטיביים המשתלטים על הערוצים ומפילים את הרשת.</p>
+                        </div>
+
+                        <div
+                            class="bg-white p-4 border border-slate-200 rounded shadow-sm hover:shadow-md transition md:col-span-2 lg:col-span-1">
+                            <div class="text-red-500 font-bold mb-1">5. מניפולציה של סקרים ומשחקים מקוונים</div>
+                            <p class="text-xs text-slate-600">מאחר שלכל בוט יש IP לגיטימי, הצבעות מבוטנט מקבלות אמינות
+                                של בני אדם. מאפשר הטיית סקרים פוליטיים ומשחקי רשת רבי-משתתפים בקלות.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-12 pt-8 border-t-4 border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">ארכיטקטורת
+                        השליטה והבקרה (C&C) של רשתות בוטנט</h2>
+                    <p class="text-sm text-slate-700 mb-6">
+                        <strong>מנגנוני הפיקוח וההנחיה:</strong> רשת בוטנט מנוהלת ומבוקרת במשותף על ידי תוקף יחיד
+                        (ה-Botmaster) באמצעות שרתי שליטה ובקרה (C&C). שרתים אלו מאפשרים לתוקף לשלוח פקודות מרוכזות
+                        ומתוזמנות לכל הבוטים (הזומבים) ברשת בו-זמנית.
+                    </p>
+
+                    <h3 class="font-bold text-slate-900 mb-4">המעבר המבני מ-IRC לתשתיות מבוזרות:</h3>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                            <div
+                                class="bg-slate-200 text-slate-700 font-bold px-3 py-1 rounded-full text-xs inline-block mb-3">
+                                דור ראשון</div>
+                            <h4 class="font-bold text-blue-800 mb-2">פרוטוקול IRC (Internet Relay Chat)</h4>
+                            <p class="text-sm text-slate-700">רשתות הבוטנט הראשונות התבססו על ערוצי צ'אט כשרתי C&C.
+                                הבוטים התחברו לערוץ והמתינו לפקודות טקסטואליות. מודל זה התגלה כקל לזיהוי ולחסימה – סגירת
+                                שרת ה-IRC המרכזי שיתקה את הרשת כולה (נקודת כשל יחידה).</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-5 rounded-xl">
+                            <div
+                                class="bg-slate-200 text-slate-700 font-bold px-3 py-1 rounded-full text-xs inline-block mb-3">
+                                דור שני</div>
+                            <h4 class="font-bold text-blue-800 mb-2">פרוטוקול HTTP (Web-based C&C)</h4>
+                            <p class="text-sm text-slate-700">הבוטים פונים לשרת אינטרנט לגיטימי לכאורה (בקשות GET/POST)
+                                למשיכת פקודות. תעבורה זו נראית כגלישת אינטרנט רגילה לחלוטין, מה שמסייע לעקוף חומות אש
+                                ארגוניות ולחמוק ממערכות זיהוי חדירות.</p>
+                        </div>
+                        <div
+                            class="bg-blue-50 border border-blue-200 p-5 rounded-xl shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-2 h-full bg-blue-500"></div>
+                            <div
+                                class="bg-blue-200 text-blue-800 font-bold px-3 py-1 rounded-full text-xs inline-block mb-3">
+                                דור מתקדם</div>
+                            <h4 class="font-bold text-blue-900 mb-2">רשת עמית לעמית (P2P - Peer-to-Peer)</h4>
+                            <p class="text-sm text-slate-700">המודל העמיד ביותר. אין שרת מרכזי. הבוטים מתקשרים ישירות זה
+                                עם זה, ומעבירים פקודות ועדכוני קוד בצורה מבוזרת. עיצוב זה מקשה באופן קיצוני על שיתוק
+                                הרשת, שכן אין שרת מרכזי אחד שניתן "להוריד מהאוויר".</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מטעני ייעוד
+                        לגניבת מידע וריגול</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
+                            <div class="flex-shrink-0 bg-rose-100 text-rose-600 p-2 rounded-lg ml-4">⌨️</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-lg">לוגרי מקלדת (Keyloggers)</h4>
+                                <p class="text-sm text-slate-700 mt-1">תוכנות המנטרות ומקליטות בחשאי את כל לחיצות המקשים
+                                    של המשתמש. התוקפים מחלצים ממידע זה פרטי זיהוי, סיסמאות ומספרי אשראי.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
+                            <div class="flex-shrink-0 bg-rose-100 text-rose-600 p-2 rounded-lg ml-4">👁️</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-lg">תוכנות ריגול (Spyware)</h4>
+                                <p class="text-sm text-slate-700 mt-1">נוזקות האוספות מידע חסוי (הרגלי גלישה, קבצים
+                                    אישיים, הגדרות) ללא אישור, ושולחות אותו לתוקף לטובת ניתוח או שימוש זדוני.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
+                            <div class="flex-shrink-0 bg-rose-100 text-rose-600 p-2 rounded-lg ml-4">🎣</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-lg">פישינג ופישינג ממוקד (Phishing &
+                                    Spear-Phishing)</h4>
+                                <p class="text-sm text-slate-700 mt-1">
+                                    <strong>פישינג:</strong> הנדסה חברתית והתחזות לגורם רשמי (בנק/רשת חברתית) כדי לאלץ
+                                    את המשתמש לחשוף פרטים מזהים באתר מזויף.<br>
+                                    <strong>פישינג ממוקד (Spear-Phishing):</strong> גרסה מתוחכמת המכוונת לאדם או ארגון
+                                    ספציפי, לאחר איסוף מידע מקדים המאפשר ניסוח הודעה אמינה ומותאמת אישית.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 p-4 rounded-lg border border-amber-200 mt-2">
+                            <h4 class="font-bold text-amber-900">קצירת אישורים (Credential Harvesting) וגניבת זהות</h4>
+                            <p class="text-sm text-amber-800 mt-1">המטרה הסופית של רוב מטעני הייעוד הללו: איסוף חבילת
+                                פרטים המאפשרת "לחטוף" את זהותו הדיגיטלית של המשתמש (Identity Theft) לפתיחת קווי אשראי,
+                                ביצוע רכישות או חדירה למשאבי ארגון סודיים.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מטעני ייעוד
+                        להסוואה והתבססות: דלתות אחוריות (Backdoors)</h2>
+
+                    <p class="text-sm text-slate-700 mb-4">
+                        <strong>הגדרת "דלת אחורית" (Backdoor / Trapdoor):</strong> מנגנון מובנה בקוד העוקף את מנגנוני
+                        אימות הזהות והאבטחה הרגילים, ומאפשר גישה ישירה ובלתי מורשית לפונקציונליות המערכת. בשרשרת התקיפה,
+                        היא משמשת להבטחת <strong>גישה מתמשכת (Maintaining Access)</strong>, כך שהתוקף יוכל לחזור גם אם
+                        פגיעות החדירה המקורית תוקנה.
+                    </p>
+
+                    <h3 class="font-bold text-slate-900 mb-3">מקורות היווצרות של דלתות אחוריות:</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div
+                            class="bg-white border-r-4 border-r-emerald-500 border border-slate-200 p-4 rounded shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-1">1. הזרקה זדונית</h4>
+                            <p class="text-sm text-slate-600">מנגנון שמושתל ישירות על ידי נוזקה (תולעת, סוס טרויאני או
+                                צוות APT) כדי לאפשר ערוץ בקרה חלופי ונסתר לתוקף.</p>
+                        </div>
+                        <div
+                            class="bg-white border-r-4 border-r-orange-500 border border-slate-200 p-4 rounded shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-1">2. כלי פיתוח (Maintenance Hooks)</h4>
+                            <p class="text-sm text-slate-600">דלתות הנוצרות במקור על ידי <strong>מתכנתי המערכת
+                                    עצמם</strong> כערוץ גישה מהיר לניפוי שגיאות (Debugging). כשל האבטחה מתרחש כשהמפתחים
+                                שוכחים להסיר קוד זה לפני הפצת התוכנה.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">מבוא לרוטקיטים
+                        (Rootkits) ושיטות הסוואה</h2>
+
+                    <div class="bg-slate-900 text-white p-5 rounded-xl mb-6 shadow-md">
+                        <h3 class="text-xl font-bold mb-2 text-indigo-300">מהו "רוטקיט" (Rootkit)?</h3>
+                        <p class="text-sm text-slate-300 mb-3">
+                            אוסף כלי תוכנה מתוחכמים המותקנים לאחר שהתוקף פרץ והשיג הרשאות ניהוליות בכירות ביותר (Root /
+                            Administrator).
+                        </p>
+                        <p class="text-sm font-medium text-emerald-400">
+                            🎯 מטרת העל - הסתרת עקבות (Covering Tracks): מטרתו הבלעדית אינה הרס, אלא לשמש כמגן. להחביא
+                            לחלוטין את נוכחות התוקף, התהליכים וחיבורי הרשת מפני משתמשים, מנהלים וסורקי אנטי-וירוס.
+                        </p>
+                    </div>
+
+                    <h3 class="font-bold text-slate-900 mb-4 text-lg">מגוון שיטות הסיווג ואזורי הפעולה של רוטקיטים:</h3>
+
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+                            <h4 class="font-bold text-indigo-700 mb-1">1. רוטקיט ברמת המשתמש (User Mode Rootkit)</h4>
+                            <p class="text-sm text-slate-700">
+                                פועל במרחב הזיכרון של המשתמש (Ring 3). מחליף קבצי מערכת ופקודות שירות בסיסיות (כמו
+                                <code>ls</code> או <code>ps</code>) בגרסאות טרויאניות משלו. כאשר מנהל מריץ פקודה זו, היא
+                                מסננת ומשמיטה בכוונה את קבצי התוקף מן הפלט המוצג.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+                            <h4 class="font-bold text-indigo-700 mb-1">2. רוטקיט ברמת הליבה (Kernel Mode Rootkit)</h4>
+                            <p class="text-sm text-slate-700">
+                                פועל ברמת ההרשאות הגבוהה ביותר, בתוך ליבת מערכת ההפעלה (Ring 0). אינו מחליף קבצים אלא
+                                משנה את מבני הנתונים הפנימיים של הקרנל (למשל, טבלת קריאות המערכת). מכיוון שהוא שולט
+                                בליבה, הוא מיירט קריאות זיכרון ומציג נתונים כוזבים לכל כלי אבטחה. לעיתים קרובות מוחדר
+                                דרך <strong>מנהלי התקנים (Device Drivers)</strong> זדוניים.
+                            </p>
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+                            <div class="bg-white border border-slate-200 p-3 rounded shadow-sm text-sm">
+                                <strong class="text-slate-800 block mb-1">3. מבוססי זיכרון בלבד</strong>
+                                <span class="text-slate-600">מתקיימים אך ורק בזיכרון הדינמי (RAM) מבלי להישמר בדיסק
+                                    הקשיח. נמחקים בעת אתחול (Reboot), אך חומקים מסורקי קבצים.</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-3 rounded shadow-sm text-sm">
+                                <strong class="text-slate-800 block mb-1">4. קוד שמור קבוע</strong>
+                                <span class="text-slate-600">שורדים אתחול על ידי שתילת עצמם באזורי אחסון קבועים ועמידים,
+                                    כגון רכיבי ה-BIOS, או קושחה (Firmware) של כוננים.</span>
+                            </div>
+                            <div class="bg-white border border-slate-200 p-3 rounded shadow-sm text-sm">
+                                <strong class="text-slate-800 block mb-1">5. רוטקיט חיצוני (External)</strong>
+                                <span class="text-slate-600">פועלים מחוץ לגבולות מערכת ההפעלה הרגילה (למשל בכרטיס הרשת).
+                                    כמעט בלתי ניתנים לזיהוי מתוך מערכת ההפעלה.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="bg-indigo-50 border-r-4 border-indigo-600 p-6 rounded-xl shadow-inner mt-4">
+                        <h3 class="text-xl font-bold text-indigo-900 mb-3">רוטקיטים מתקדמים: טכנולוגיות הסתרה ברמת
+                            החומרה והווירטואליזציה</h3>
+                        <p class="text-sm text-indigo-800 mb-4">ככל שרמת ההרשאות שבה הרוטקיט פועל עמוקה ונמוכה יותר
+                            מהקרנל, כך גדלה יכולתו לחמוק ממערכות אבטחה:</p>
+
+                        <div class="space-y-4">
+                            <div class="bg-white/80 p-4 rounded border border-indigo-200">
+                                <h4 class="font-bold text-indigo-900">רוטקיטים ברמת מצב ניהול המערכת (SMM Rootkits)</h4>
+                                <p class="text-sm text-indigo-800 mt-1">מצב SMM (System Management Mode) הוא מצב ריצה
+                                    מיוחד ונסתר במעבדי אינטל, לשליטה ברמה הנמוכה ביותר. למצב זה יש מרחב זיכרון פרטי
+                                    המבודד לחלוטין מליבת מערכת ההפעלה עצמה. רוטקיט המושתל כאן <strong>הופך לבלתי נראה
+                                        לחלוטין</strong> למערכת ההפעלה, שכן אין לה גישה פיזית או לוגית לאזור זיכרון זה.
+                                </p>
+                            </div>
+                            <div class="bg-white/80 p-4 rounded border border-indigo-200">
+                                <h4 class="font-bold text-indigo-900">רוטקיטים ברמת הווירטואליזציה (Hypervisor Rootkits)
+                                </h4>
+                                <p class="text-sm text-indigo-800 mt-1">משתילים שכבת ניהול וירטואלית דקה (Hypervisor)
+                                    מתחת למערכת ההפעלה. מערכת ההפעלה הלגיטימית מועברת לרוץ כ"מכונה וירטואלית" מדומה,
+                                    בעוד הרוטקיט שולט על משאבי החומרה. כל סריקת זיכרון מנותבת ומסוננת על ידי
+                                    ה-Hypervisor הזדוני מבלי שהמערכת תבחין בכך.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+                        <!-- Container for Interactive Simulation (Injected via JS) -->
+            <div id="sim-container-tab-worms" class="mt-12 w-full"></div>
+
+<div class="mt-8 flex justify-between">
+                <button onclick="showTab('tab-viruses')"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>הקודם</span>
+                </button>
+                <button onclick="showTab('tab-defense')"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                    <span>הבא</span>
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+            </section>
+        </div>
+
+        <section id="tab-defense" class="tab-content">
+            <div class="content-wrapper bg-white p-6 rounded-3xl shadow-sm mb-8">
+
+                <section>
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">איך מתגוננים?
+                        תורת הלחימה בסייבר</h2>
+                    <div class="space-y-4 text-slate-700">
+                        <p>
+                            אחרי שהכרנו את כל הנבלים בסיפור שלנו – החל מוירוסים ועד רשתות הבוטנט – הגיע הזמן לדבר על
+                            ההגנה. ההגנה המוצלחת ביותר אינה מסתמכת על כלי אחד בלבד, אלא מבוססת על גישת <strong>"הגנה
+                                לעומק" (Defense in Depth)</strong> – שכבות על גבי שכבות של אבטחה, כך שאם אחת נופלת,
+                            השנייה עדיין עומדת.
+                        </p>
+
+                        <div class="grid sm:grid-cols-2 gap-4 mt-6 mb-8">
+                            <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl">
+                                <h3 class="font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-band-aid text-emerald-600"></i> ניהול טלאים (Patching)
+                                </h3>
+                                <p class="text-sm text-emerald-800">הפעולה המשעממת אך החשובה ביותר. עדכוני תוכנה סוגרים
+                                    את ה"חורים" (הפגיעויות) שדרכם התולעים והוירוסים חודרים. אם המערכת שלכם מעודכנת, 90%
+                                    מהמתקפות המוכרות ייכשלו כבר בשער.</p>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl">
+                                <h3 class="font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-user-shield text-emerald-600"></i> עקרון ההרשאה המינימלית
+                                </h3>
+                                <p class="text-sm text-emerald-800">אל תעבדו ביומיום עם משתמש מנהל (Administrator).
+                                    עבודה עם משתמש רגיל אומרת שגם אם וירוס חדר למחשב, אין לו הרשאה למחוק או לשנות קבצי
+                                    ליבה של מערכת ההפעלה.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-slate-900 mt-10 mb-4 text-xl">האבולוציה של האנטי-וירוס (4 הדורות)</h3>
+                    <p class="text-slate-700 mb-6">כפי שהוירוסים התפתחו, גם האנטי-וירוס היה צריך להמציא את עצמו מחדש בכל
+                        פעם. נהוג לחלק התפתחות זו ל-4 דורות מרכזיים:</p>
+
+                    <div
+                        class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-blue-500 before:via-purple-500 before:to-emerald-500">
+
+                        <div
+                            class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-blue-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                1</div>
+                            <div
+                                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-xl border border-blue-200 shadow-sm ml-4 md:ml-0 md:mr-0">
+                                <h4 class="font-bold text-blue-900 mb-1">דור 1: סורקים פשוטים (חתימות)</h4>
+                                <p class="text-sm text-slate-600">מחפשים מחרוזת ביטים ספציפית ("חתימה") שמאפיינת את
+                                    הוירוס. כמו לחפש אדם לפי טביעת האצבע שלו. <strong>הבעיה:</strong> יכול לזהות רק
+                                    וירוסים שכבר מוכרים לאנטי-וירוס.</p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-indigo-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                2</div>
+                            <div
+                                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-xl border border-indigo-200 shadow-sm ml-4 md:ml-0 md:mr-0">
+                                <h4 class="font-bold text-indigo-900 mb-1">דור 2: סורקים יוריסטיים (Heuristics)</h4>
+                                <p class="text-sm text-slate-600">במקום לחפש חתימה ספציפית, מחפשים <strong>מאפיינים
+                                        חשודים</strong> (קוד מוצפן, גישה נסתרת לדיסק). בנוסף, משתמשים ב"פונקציות גיבוב"
+                                    כדי לוודא שקבצי המערכת לא שונו ללא אישור.</p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-purple-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                3</div>
+                            <div
+                                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-xl border border-purple-200 shadow-sm ml-4 md:ml-0 md:mr-0">
+                                <h4 class="font-bold text-purple-900 mb-1">דור 3: מלכודות פעילות (Activity Traps)</h4>
+                                <p class="text-sm text-slate-600">ניטור המערכת <strong>בזמן אמת</strong>. במקום לסרוק
+                                    קבצים, האנטי-וירוס עוקב אחר ההתנהגות. אם תוכנה מנסה לפרמט את הדיסק, היא תיחסם מיד,
+                                    גם אם אין לה חתימה מוכרת.</p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-emerald-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                4</div>
+                            <div
+                                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-xl border border-emerald-200 shadow-sm ml-4 md:ml-0 md:mr-0">
+                                <h4 class="font-bold text-emerald-900 mb-1">דור 4: הגנה מקיפה ומלאה (EDR)</h4>
+                                <p class="text-sm text-slate-600">שילוב של כל הדורות יחד עם בינה מלאכותית (AI) ושיתוף
+                                    מידע גלובלי. ניטור רציף של כל פעילות המחשב והרשת כדי לספק הגנה רב-שכבתית אקטיבית.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-12 pt-8 border-t-4 border-slate-200">
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 p-8 rounded-2xl shadow-lg text-white">
+                        <h2 class="text-2xl font-bold border-b border-slate-700 pb-3 mb-6">מבט על: ניטור מעטפת הרשת
+                            והתמודדות עם בוטנטים</h2>
+                        <p class="text-slate-300 mb-6">
+                            עד עכשיו דיברנו על הגנה ברמת המחשב הבודד (Endpoint). אבל ארגונים גדולים אינם יכולים להסתמך
+                            רק על כך. הם משתמשים במערכות המנטרות את כל התעבורה הנכנסת והיוצאת מהארגון – <strong>מעטפת
+                                הרשת (Perimeter)</strong>. זה חיוני במיוחד מול רשתות הבוטנט.
+                        </p>
+
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                                <div
+                                    class="bg-blue-500/20 text-blue-400 w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl">
+                                    <i class="fas fa-chart-line"></i></div>
+                                <h4 class="font-bold text-white mb-2">זיהוי דפוסים חריגים</h4>
+                                <p class="text-sm text-slate-400">גם אם לא זיהינו את הוירוס עצמו, נוכל לזהות התנהגות רשת
+                                    חשודה, למשל מחשב במשרד שפתאום מנסה להתחבר לאלפי כתובות שונות בדקה.</p>
+                            </div>
+                            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                                <div
+                                    class="bg-blue-500/20 text-blue-400 w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl">
+                                    <i class="fas fa-hammer"></i></div>
+                                <h4 class="font-bold text-white mb-2">חסימת הבנייה (Construction)</h4>
+                                <p class="text-sm text-slate-400">בוטנט לא נבנה ביום אחד. הניטור מחפש את התולעים
+                                    המגייסות ואת סריקות הגישוש (Scanning) שהן מבצעות וחוסם אותן לפני שהן מצרפות מחשבים
+                                    נוספים לצבא.</p>
+                            </div>
+                            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                                <div
+                                    class="bg-blue-500/20 text-blue-400 w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl">
+                                    <i class="fas fa-ban"></i></div>
+                                <h4 class="font-bold text-white mb-2">חסימת שרתי C&C</h4>
+                                <p class="text-sm text-slate-400">ברגע שהבוטנט מתחיל לתקוף, מזהים את שרת ה-C&C שממנו
+                                    מגיעות הפקודות. חסימת הגישה אליו קוטעת את ראש הנחש ומשתקת את כל צבא הזומבים.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Container for Interactive Simulation (Injected via JS) -->
+                <div id="sim-container-tab-defense" class="mt-12 w-full"></div>
+
+            </div>
+            <div class="mt-8 flex justify-start">
+                <button onclick="showTab('tab-worms')"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>הקודם</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- OLD CONTENT HIDDEN -->
+        <div style="display:none;" aria-hidden="true">
+            <div class="content-wrapper bg-white p-6 rounded-3xl shadow-sm mb-8">
+
+                <section>
+                    <h2 class="text-2xl font-bold text-slate-900 border-b-2 border-slate-200 pb-2 mb-4">גישות ופתרונות
+                        הגנה מול נוזקות (Malware Countermeasures)</h2>
+
+                    <div class="grid sm:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-lg">
+                            <h3 class="font-bold text-emerald-900 mb-2">ניהול טלאי אבטחה (Patch Management)</h3>
+                            <p class="text-sm text-emerald-800">הצעד ההגנתי הבסיסי והחשוב ביותר. התקנת עדכונים שוטפים
+                                מצמצמת את "משטח התקיפה" ומפחיתה את מספר הפגיעויות שנוזקות מסוגלות לנצל.</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-lg">
+                            <h3 class="font-bold text-emerald-900 mb-2">בקרות גישה קפדניות (Access Controls)</h3>
+                            <p class="text-sm text-emerald-800">הגבלת הרשאות משתמשים وتוכנות (עקרון זכויות היתר
+                                המינימליות). מניעת כתיבה לספריות מערכת מפחיתה דרסטית התפשטות קוד זדוני.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-slate-900 text-xl mb-4">4 הדורות של תוכנות האנטי-וירוס (על פי Stephens
+                        1993)</h3>
+                    <div class="space-y-4">
+                        <!-- Gen 1 -->
+                        <div
+                            class="flex items-stretch bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div
+                                class="bg-blue-100 text-blue-800 font-bold px-4 py-4 flex items-center justify-center min-w-[80px]">
+                                דור 1</div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 mb-1">סורקים פשוטים (Simple Scanners)</h4>
+                                <p class="text-sm text-slate-700">דורשים <strong>חתימת נוזקה (Malware
+                                        Signature)</strong> מדויקת (תבנית ביטים קבועה). מוגבלים לזיהוי נוזקות המוכרות
+                                    מראש לתעשייה בלבד, ולמעקב פשוט אחר שינויים באורך קבצי המערכת.</p>
+                            </div>
+                        </div>
+                        <!-- Gen 2 -->
+                        <div
+                            class="flex items-stretch bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div
+                                class="bg-indigo-100 text-indigo-800 font-bold px-4 py-4 flex items-center justify-center min-w-[80px]">
+                                דור 2</div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 mb-1">סורקים יוריסטיים ובדיקות שלמות (Heuristic
+                                    Scanners)</h4>
+                                <p class="text-sm text-slate-700 mb-2">שימוש בניתוח דפוסים וכללים כלליים (Heuristics)
+                                    לזיהוי קוד חשוד. הכנסת מנגנון לבדיקת שלמות קבצים.</p>
+                                <div class="bg-slate-50 p-3 rounded border border-slate-200 text-xs text-slate-700">
+                                    <strong class="text-slate-800">בדיקת שלמות (Integrity Checking):</strong> הצמדת ערכי
+                                    גיבוב (Checksums) לקבצים לגיטימיים. שימוש ב<strong>פונקציית גיבוב מוצפנת</strong> עם
+                                    מפתח הנשמר בנפרד, מונעת מהנוזקה לייצר קובץ חלופי עם אותו גיבוב כדי להערים על הסורק.
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Gen 3 -->
+                        <div
+                            class="flex items-stretch bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div
+                                class="bg-purple-100 text-purple-800 font-bold px-4 py-4 flex items-center justify-center min-w-[80px]">
+                                דור 3</div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 mb-1">מלכודות פעילות (Activity Traps)</h4>
+                                <p class="text-sm text-slate-700">ניטור המערכת <strong>בזמן אמת</strong>. חסימה אקטיבית
+                                    של אירועים חריגים או מסוכנים (כגון כתיבה לסקטור אתחול או עריכת רג'יסטרי), ללא תלות
+                                    בחתימה מוקדמת של הנוזקה.</p>
+                            </div>
+                        </div>
+                        <!-- Gen 4 -->
+                        <div
+                            class="flex items-stretch bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div
+                                class="bg-emerald-100 text-emerald-800 font-bold px-4 py-4 flex items-center justify-center min-w-[80px]">
+                                דור 4</div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-slate-900 mb-1">הגנה מקיפה ומלאה (Full-Featured Protection)
+                                </h4>
+                                <p class="text-sm text-slate-700">חבילות אבטחה שלמות המשלבות את כל טכנולוגיות הדורות
+                                    הקודמים במקביל (חתימות + יוריסטיקה + ניטור אקטיבי + גיבוב) ליצירת מודל הגנה רב-שכבתי
+                                    מפני איומים מוכרים וחדשים (Zero-Days).</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mt-8">
+                    <div class="bg-blue-900 text-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-2xl font-bold text-white border-b border-blue-700 pb-2 mb-4">ניטור מעטפת הרשת
+                            (Perimeter Scanning) והתמודדות עם בוטנטים</h2>
+                        <p class="text-sm text-blue-200 mb-4">בנוסף להגנות הפנימיות, נדרש ניטור קפדני של מעטפת הרשת
+                            (Perimeter) והחיבורים החיצוניים של הארגון:</p>
+
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-blue-400 mr-2 ml-2">◆</span>
+                                <div>
+                                    <strong class="block text-blue-100">זיהוי דפוסי תעבורה חריגים</strong>
+                                    <span class="text-sm text-blue-300">ניטור התעבורה מסייע בזיהוי פעילות בוטנט באמצעות
+                                        איתור דפוסים חריגים ולא לגיטימיים של תקשורת יוצאת.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-blue-400 mr-2 ml-2">◆</span>
+                                <div>
+                                    <strong class="block text-blue-100">מיקוד בשלב ההקמה והבנייה (Construction
+                                        Phase)</strong>
+                                    <span class="text-sm text-blue-300">היעד האפקטיבי ביותר הוא נטרול הבוטנט בשלב בנייתו
+                                        – סריקה וחסימה של הנוזקות המגייסות, וזיהוי "סריקות הגישוש" (Scanning) שמבצעים
+                                        מחשבים נגועים מהרשת החוצה.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-blue-400 mr-2 ml-2">◆</span>
+                                <div>
+                                    <strong class="block text-blue-100">חסימת שרתי שליטה ובקרה (C&C)</strong>
+                                    <span class="text-sm text-blue-300">בזמן מתקפת DDoS או זליגת נתונים, הניטור ההיקפי
+                                        מאפשר לזהות את תעבורת הפקודות הנשלחת מה-C&C אל הבוטים, ולחסום ערוצים אלו כדי
+                                        לשתק את התיאום של הרשת.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+            <div class="mt-8 flex justify-start">
+                <button onclick="showTab('tab-worms')"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-8 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>הקודם</span>
+                </button>
+            </div>
+            </section>
+        </div> <!-- END OLD CONTENT HIDDEN -->
+
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+
+
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    
+    
+    
+    
+    <script src="assets/js/simulations_chap6.js"></script>
+</body>
+
+</html>

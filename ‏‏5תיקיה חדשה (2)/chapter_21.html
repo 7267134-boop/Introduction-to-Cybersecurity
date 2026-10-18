@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 21: קריפטוגרפיה במפתח ציבורי - פרק 21</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Google Fonts (Heebo for modern Hebrew typography) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- MathJax Configuration for rendering LaTeX formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    },
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#3b82f6',
+                        accent: '#0ea5e9',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .math-ltr { direction: ltr; text-align: left; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2); border-right: 4px solid #818cf8; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-indigo-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 21: קריפטוגרפיה במפתח ציבורי</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-indigo-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-indigo-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-21-1')" id="btn-tab-21-1" class="nav-btn active-nav"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🌪️</span><span class="font-medium tracking-wide">21.1 פונקציות גיבוב מאובטחות</span></span></button>
+                <button onclick="showTab('tab-21-2')" id="btn-tab-21-2" class="nav-btn"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🔏</span><span class="font-medium tracking-wide"><bdi>21.2</bdi> אימות הודעה (HMAC)</span></span></button>
+                <button onclick="showTab('tab-21-3')" id="btn-tab-21-3" class="nav-btn"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🛡️</span><span class="font-medium tracking-wide"><bdi>21.3</bdi> הצפנה מאומתת (OCB)</span></span></button>
+                <button onclick="showTab('tab-21-4')" id="btn-tab-21-4" class="nav-btn"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🔑</span><span class="font-medium tracking-wide"><bdi>21.4</bdi> אלגוריתם RSA</span></span></button>
+                <button onclick="showTab('tab-21-5')" id="btn-tab-21-5" class="nav-btn"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🤝</span><span class="font-medium tracking-wide"><bdi>21.5</bdi> דיפי-הלמן (Diffie-Hellman)</span></span></button>
+                <button onclick="showTab('tab-21-6')" id="btn-tab-21-6" class="nav-btn"><span class="flex items-center"><span class="bg-slate-700/50 text-lg p-1.5 rounded-lg ml-3 inline-flex items-center justify-center shadow-inner border border-slate-600/50">🎓</span><span class="font-medium tracking-wide"><bdi>21.6</bdi> סיכום ושאלות חזרה</span></span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_20.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-indigo-900 border border-indigo-800 rounded-xl transition-all hover:bg-indigo-800 hover:border-indigo-700 text-indigo-100 font-bold text-[11px] shadow-sm" href="chapter_22.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-indigo-300 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto h-full relative" id="main-content">
+        <!-- Floating Header Removed -->
+
+        <div class="p-8 md:p-12 max-w-5xl mx-auto space-y-8">
+        
+        <div id="tab-21-1" class="tab-content active">
+        
+        <!-- Section 21.1 -->
+        <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">פונקציות גיבוב מאובטחות</h2>
+            </header>
+            
+            <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                <p>שלום! בואו נתחיל מהבסיס של אבטחת מידע – פונקציות גיבוב (Hash Functions). תחשבו על פונקציית גיבוב כמו על <strong>בלנדר מתמטי</strong>. אתם יכולים לזרוק לתוכה כל דבר (קובץ טקסט קטן, תמונה, או אפילו סרט באורך מלא), ללחוץ על כפתור ה"הפעלה", והיא תמיד תוציא לכם "שייק" באותו הגודל המדויק (ערך הגיבוב / Message Digest). מה שיפה בבלנדר הזה, הוא שאי אפשר להסתכל על השייק ולהגיד איזה פירות בדיוק היו בו. התהליך הוא לחלוטין <strong>חד-כיווני</strong>.</p>
+                
+                <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                    <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 הראש של השאלה: מודל מנטלי - הבלנדר ואפקט המפולת</h3>
+                    <p class="text-amber-800">פונקציית גיבוב מאובטחת חייבת להיות לא רק חד-כיוונית, אלא גם רגישה בטירוף. דמיינו שאנחנו זורקים לבלנדר תפוח, בננה, ותות. עכשיו, נחליף רק את התות ב... אוכמנית אחת קטנה. השייק שיתקבל יהיה <strong>בצבע שונה לחלוטין</strong>! זה נקרא <strong>אפקט המפולת (Avalanche Effect)</strong> – שינוי של ביט אחד בלבד בקלט (ההודעה) יוביל לשינוי של לפחות מחצית מהביטים בפלט. ככה אנחנו יכולים לוודא שאף אחד לא התעסק לנו בהודעה.</p>
+                </div>
+                
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto overflow-hidden">
+                    <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">תרגול אינטראקטיבי: בלנדר הגיבוב</h3>
+                    <div id="sim-container-hash" class="w-full mt-8 mb-8" style="min-height: 400px;"></div>
+                    <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">נסו לשנות אות אחת קטנה בטקסט הקלט וראו כיצד כל פלט הגיבוב משתנה לחלוטין.</p>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- Simple Hash Functions Card -->
+                <div class="bg-white rounded-2xl shadow-md p-6 border-t-4 border-accent">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">פונקציות גיבוב פשוטות (Simple Hash Functions)</h3>
+                    <p class="mb-4 text-slate-700 leading-relaxed">
+                        הצורה הפשוטה ביותר היא ביצוע פעולת XOR ביט-אחר-ביט על פני כל הבלוקים (longitudinal redundancy check). עבור נתונים אקראיים, ההסתברות ששגיאת נתונים לא תתגלה היא $2^{-n}$. עם זאת, עבור טקסט מובנה האפקטיביות יורדת משמעותית (לדוגמה, בטקסט ASCII רגיל הביט הגבוה הוא תמיד 0, ולכן פונקציה של 128 ביטים מציעה אפקטיביות של $2^{-112}$ בלבד).
+                    </p>
+                    <p class="text-slate-700 leading-relaxed">
+                        שיפור לגישה זו מבוצע על ידי ביצוע הזזה מחזורית שמאלה (circular shift / rotation) של ביט אחד של ערך הגיבוב הנוכחי לפני שמבצעים XOR עם הבלוק הבא.
+                    </p>
+                </div>
+
+                <!-- Weakness Highlight Card -->
+                <div class="bg-red-50 rounded-2xl shadow-md p-6 border-t-4 border-red-500">
+                    <h3 class="text-xl font-bold text-red-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        חולשה אבטחתית
+                    </h3>
+                    <p class="text-red-900 leading-relaxed">
+                        פונקציות אלו אינן בטוחות לצרכי אבטחת מידע. אם תוקף מיירט הודעה ואת הגיבוב המוצפן שלה, קל לו מאוד להכין הודעה חלופית ולצרף לה בלוק מתקן של $n$ ביטים בסוף כדי לאלץ את ערך הגיבוב של ההודעה החדשה להיות זהה לערך המקור. בנוסף, בשימוש במצב CBC, שינוי סדר הבלוקים המוצפנים (permutation) לא ישנה את ערך הגיבוב הסופי, דבר המאפשר מניפולציות שלא יתגלו על ידי הגיבוב.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SHA Family -->
+            <div class="bg-white rounded-2xl shadow-md p-8 border border-slate-200">
+                <h3 class="text-2xl font-bold text-slate-800 mb-6 border-b border-slate-100 pb-4">משפחת אלגוריתמי SHA (The SHA Secure Hash Function)</h3>
+                
+                <div class="space-y-6">
+                    <!-- SHA-1 -->
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 text-blue-700 font-bold rounded px-3 py-1 ml-4 mt-1">SHA-1</div>
+                        <p class="text-slate-700 leading-relaxed flex-1">
+                            פותח על ידי NIST בשנת 1995 (תקן FIPS 180-1) ומפיק ערך גיבוב של 160 ביטים. בשנת 2005 NIST הכריזה על כוונה להוציאו משימוש עקב גילוי חולשות המאפשרות למצוא התנגשות (collisions) ב-$2^{69}$ פעולות (פחות מ-$2^{80}$ שהוערכו בעבר).
+                        </p>
+                    </div>
+
+                    <!-- SHA-2 -->
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 text-blue-700 font-bold rounded px-3 py-1 ml-4 mt-1">SHA-2</div>
+                        <p class="text-slate-700 leading-relaxed flex-1">
+                            מוגדר בתקן FIPS 180-4 וכולל את הגרסאות SHA-224, SHA-256, SHA-384, ו-SHA-512. גרסאות אלו חולקות מבנה לוגי ומתמטי דומה ל-SHA-1.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SHA-512 Analysis -->
+                <div class="mt-8 bg-slate-50 rounded-xl p-6 border border-slate-200">
+                    <h4 class="text-xl font-bold text-slate-800 mb-4">ניתוח אלגוריתם SHA-512:</h4>
+                    <p class="mb-6 text-slate-700 leading-relaxed">
+                        האלגוריתם מקבל קלט הודעה באורך מקסימלי של פחות מ-$2^{128}$ ביטים, ומעבד אותו בבלוקים של 1024 ביטים. הפלט הוא ערך גיבוב של 512 ביטים.
+                    </p>
+                    
+                    <h5 class="text-lg font-semibold text-slate-800 mb-4">חמשת שלבי העיבוד של SHA-512:</h5>
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-lg shadow-sm border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+                            <summary class="flex items-center cursor-pointer p-4 font-semibold text-slate-800 hover:bg-slate-50 transition-colors rounded-lg">
+                                <span class="bg-secondary text-white w-8 h-8 rounded-full flex items-center justify-center ml-3 shrink-0">1</span>
+                                הוספת ביטי ריפוד (Padding)
+                                <svg class="w-5 h-5 mr-auto transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pr-16 text-slate-600 leading-relaxed">
+                                ההודעה מרופדת כך שאורכה יהיה קונגרואנטי ל-896 מודולו 1024. הריפוד מתווסף תמיד (גם אם ההודעה באורך המתאים מראש) ומורכב מביט "1" בודד ולאחריו ביטי "0".
+                            </div>
+                        </details>
+
+                        <details class="group bg-white rounded-lg shadow-sm border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+                            <summary class="flex items-center cursor-pointer p-4 font-semibold text-slate-800 hover:bg-slate-50 transition-colors rounded-lg">
+                                <span class="bg-secondary text-white w-8 h-8 rounded-full flex items-center justify-center ml-3 shrink-0">2</span>
+                                הוספת אורך ההודעה
+                                <svg class="w-5 h-5 mr-auto transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pr-16 text-slate-600 leading-relaxed">
+                                הוספת בלוק של 128 ביטים המייצג את אורך ההודעה המקורית (לפני הריפוד). שלב זה מבטיח כי ההודעה המורחבת תהיה כפולה של 1024 ביטים.
+                            </div>
+                        </details>
+
+                        <details class="group bg-white rounded-lg shadow-sm border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+                            <summary class="flex items-center cursor-pointer p-4 font-semibold text-slate-800 hover:bg-slate-50 transition-colors rounded-lg">
+                                <span class="bg-secondary text-white w-8 h-8 rounded-full flex items-center justify-center ml-3 shrink-0">3</span>
+                                אתחול חוצץ הגיבוב (Hash Buffer)
+                                <svg class="w-5 h-5 mr-auto transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pr-16 text-slate-600 leading-relaxed">
+                                שימוש בחוצץ של 512 ביטים המיוצג על ידי שמונה אוגרים של 64 ביטים ($a, b, c, d, e, f, g, h$) המאותחלים בערכים הקסדצימליים קבועים (הנגזרים מהחלק השברי של השורשים הריבועיים של שמונת המספרים הראשוניים הראשונים).
+                            </div>
+                        </details>
+
+                        <details class="group bg-white rounded-lg shadow-sm border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+                            <summary class="flex items-center cursor-pointer p-4 font-semibold text-slate-800 hover:bg-slate-50 transition-colors rounded-lg">
+                                <span class="bg-secondary text-white w-8 h-8 rounded-full flex items-center justify-center ml-3 shrink-0">4</span>
+                                עיבוד בלוקים של 1024 ביטים (בלוקים $M_i$)
+                                <svg class="w-5 h-5 mr-auto transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pr-16 text-slate-600 leading-relaxed">
+                                מודול הליבה (המיוצג כ-$F$) מורכב מ-80 סבבים (rounds). כל סבב $t$ משתמש בערך $W_t$ באורך 64 ביטים המופק מהבלוק הנוכחי, ובקבוע חיבורי $K_t$ (הנגזר מהשורשים השלישיים של 80 הראשוניים הראשונים). הפעולות בכל סבב כוללות הזזות מחזוריות ופעולות בוליאניות (AND, OR, NOT, XOR). פלט הסבב ה-80 מתווסף לערך החוצץ המקורי ($H_{i-1}$) בפעולת חיבור מודולו $2^{64}$ עבור כל אחד משמונת האוגרים בנפרד.
+                            </div>
+                        </details>
+                        <details class="group bg-white rounded-lg shadow-sm border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+                            <summary class="flex items-center cursor-pointer p-4 font-semibold text-slate-800 hover:bg-slate-50 transition-colors rounded-lg">
+                                <span class="bg-secondary text-white w-8 h-8 rounded-full flex items-center justify-center ml-3 shrink-0">5</span>
+                                פלט
+                                <svg class="w-5 h-5 mr-auto transform transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pr-16 text-slate-600 leading-relaxed">
+                                לאחר סיום עיבוד כל $N$ הבלוקים של 1024 ביטים, פלט השלב ה-$N$-י הוא ערך הגיבוב הסופי של 512 ביטים.
+                            </div>
+                        </details>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex items-start border-t border-slate-100 pt-6">
+                    <div class="bg-blue-100 text-blue-700 font-bold rounded px-3 py-1 ml-4 mt-1">SHA-3</div>
+                    <p class="text-slate-700 leading-relaxed flex-1">
+                        עקב הדמיון המבני בין SHA-2 ל-SHA-1, יזם ארגון NIST תחרות לפיתוח אלגוריתם גיבוב חדש השונה מהם מהותית. בשנת 2012 הוכרז אלגוריתם ה-Keccak כזוכה ופורסם רשמית ב-2015 כתקן FIPS 202. האלגוריתם מבוסס על "מבנה ספוג" (Sponge Construction) המאפשר אורך משתנה של קלט ופלט.
+                    </p>
+                </div>
+            </div>
+        </div>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-400 font-bold shadow-sm flex items-center gap-2 cursor-not-allowed">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>תחילת הפרק</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-21-2')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-21-2" class="tab-content">
+        <!-- Section 21.2 -->
+        <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+            <header class="mb-12 border-b pb-6">
+                <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center">
+                    קוד אימות הודעה (HMAC)
+                </h2>
+            </header>
+            
+            <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                <p>
+                    תארו לעצמכם שאתם שולחים צ'ק בדואר. פונקציית הגיבוב שלמדנו עליה בפרק הקודם היא כמו מעטפה שקופה: היא מאפשרת לראות אם מישהו חתך את הצ'ק, אבל לא מונעת מאף אחד להחליף אותו בצ'ק אחר שגם הוא בתוך מעטפה שקופה.
+                    כאן נכנס לתמונה ה-<strong>HMAC</strong> (Hash-based Message Authentication Code). הוא כמו חותם שעווה ייחודי המבוסס על סוד שרק אתם והנמען יודעים.
+                </p>
+
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                    <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">אינטראקציה: יצירת HMAC</h3>
+                    <p class="text-sm text-slate-500 text-center mb-6">התנסו בסימולציה של HMAC כדי להבין איך הודעה בשילוב מפתח סודי יוצרת חתימה מאובטחת, ואיך שינוי של אחד מהם פוסל את החתימה.</p>
+                    <!-- Simulation Container for HMAC -->
+                    <div id="sim-container-hmac" class="w-full relative h-[600px] bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+                        <span class="text-slate-500 font-mono">[סימולציית HMAC בטעינה...]</span>
+                    </div>
+                </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                <!-- HMAC Goals -->
+                <div class="bg-white rounded-2xl shadow-md p-8 border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">יעדי התכנון של HMAC:</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-500 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-slate-700 leading-relaxed">שימוש בפונקציות גיבוב זמינות (כמו SHA-1) ללא שינוי בקוד שלהן.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-500 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-slate-700 leading-relaxed">אפשרות להחלפה פשוטה של פונקציית הגיבוב המשובצת במידה ויתגלו בה חולשות אבטחה.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-500 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-slate-700 leading-relaxed">שמירה על ביצועי המהירות המקוריים של פונקציית הגיבוב ללא פגיעה או תקורה משמעותית.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-500 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-slate-700 leading-relaxed">ניהול וטיפול פשוט במפתחות.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-500 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-slate-700 leading-relaxed">ניתוח קריפטוגרפי מובן היטב של חוזק אימות המנגנון.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- HMAC Algorithm & Formula -->
+                <div class="bg-slate-900 rounded-2xl shadow-md p-8 border border-slate-800 text-slate-300">
+                    <h3 class="text-xl font-bold text-white mb-6">אלגוריתם ה-HMAC:</h3>
+                    <p class="mb-4">האלגוריתם מחושב על פי הנוסחה הבאה:</p>
+                    
+                    <div class="bg-slate-950 rounded-lg p-6 mb-6 math-ltr text-center overflow-x-auto shadow-inner">
+                        $$HMAC(K, M) = H[(K^+ \oplus opad) || H[(K^+ \oplus ipad) || M]]$$
+                    </div>
+
+                    <h4 class="text-lg font-semibold text-white mb-3 border-b border-slate-700 pb-2">הסבר הפרמטרים והשלבים:</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><strong class="text-accent">$H$:</strong> פונקציית הגיבוב המשובצת.</li>
+                        <li><strong class="text-accent">$M$:</strong> הודעת הקלט (הכוללת את הריפוד הנדרש עבור פונקציית הגיבוב).</li>
+                        <li><strong class="text-accent">$b$:</strong> מספר הביטים בבלוק של פונקציית הגיבוב (למשל, 512 או 1024 ביטים).</li>
+                        <li><strong class="text-accent">$K$:</strong> המפתח הסודי. אם אורך המפתח קצר מ-$b$, מרפדים אותו בביטי "0" מצד שמאל כדי ליצור מפתח מורחב $K^+$ באורך $b$ ביטים.</li>
+                        <li><strong class="text-accent">$ipad$ (Inner pad):</strong> קבוע בגודל בלוק $b$ המורכב מהבית $00110110$ (36 בהקסדצימאל) המשוכפל $b/8$ פעמים.</li>
+                        <li><strong class="text-accent">$opad$ (Outer pad):</strong> קבוע בגודל בלוק $b$ המורכב מהבית $01011100$ (5C בהקסדצימאל) המשוכפל $b/8$ פעמים.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md p-8 border border-slate-200 mb-10">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">תהליך הגיבוב הדו-שלבי:</h3>
+                <p class="text-slate-700 leading-relaxed mb-6">
+                    בשלב הראשון, מבוצעת פעולת XOR בין $K^+$ ל-$ipad$, והתוצאה משורשרת להודעה $M$ ועוברת גיבוב. בשלב השני, מבוצעת פעולת XOR בין $K^+$ ל-$opad$, והתוצאה משורשרת לתוצאת הגיבוב של השלב הראשון ועוברת גיבוב סופי לקבלת קוד ה-HMAC.
+                </p>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4">אבטחת ה-HMAC:</h3>
+                <p class="text-slate-700 leading-relaxed">
+                    הוכח קריפטוגרפית כי בהנחה שפונקציית הגיבוב המשובצת מחזיקה בחוזק סביר, אבטחת ה-HMAC שקולה ישירות לעמידות בפני מציאת התנגשויות (collisions) בפונקציית הגיבוב עצמה.
+                </p>
+            </div>
+
+            <!-- Warning/Information Block regarding old hashes -->
+            <div class="bg-amber-50 rounded-2xl shadow-sm p-8 border-r-4 border-amber-500">
+                <h3 class="text-lg font-bold text-amber-900 mb-4 flex items-center">
+                    <svg class="w-6 h-6 ml-2 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    מדוע אלגוריתמי גיבוב ישנים ופגיעים (כמו MD5 או SHA-1) עדיין נחשבים בטוחים לשימוש במסגרת HMAC?
+                </h3>
+                <p class="text-amber-800 leading-relaxed mb-4">
+                    במתקפה רגילה על פונקציית גיבוב, התוקף עובד באופן עצמאי (offline) ומנסה למצוא התנגשות מכיוון שהאלגוריתם וערכי האתחול ידועים לו. לעומת זאת, ב-HMAC התוקף אינו מכיר את המפתח הסודי $K$, ולכן הוא אינו יכול לייצר התנגשויות במצב לא מקוון.
+                </p>
+                <p class="text-amber-800 leading-relaxed">
+                    עליו להתבסס אך ורק על הודעות וקודים שהוא קולט באופן פסיבי ברשת. כדי לפצח מפתח HMAC מבוסס 128 ביטים (כמו MD5), התוקף צריך לקלוט <strong>$2^{64}$ בלוקים</strong> (השקולים ל-$2^{72}$ ביטים) שנוצרו באותו המפתח, משימה הדורשת ניטור רציף של רשת מהירה בקצב של <strong>1-Gbps</strong> במשך כ-<strong>150,000 שנה</strong>.
+                </p>
+            </div>
+            </section>
+        </div>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-21-1')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-21-3')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        <div id="tab-21-3" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center gap-3">
+                        הצפנה מאומתת ומצב OCB <span class="text-lg font-bold text-slate-400 font-mono">(Authenticated Encryption)</span>
+                    </h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        עד עכשיו דיברנו הרבה על סודיות (Confidentiality) ועל אימות (Authentication) כשני כלים נפרדים. דמיינו שאתם שולחים מכתב סודי לחבר: מצד אחד, אתם סוגרים אותו בכספת כדי שאף אחד לא יקרא (הצפנה), ומצד שני, אתם שמים עליו חותמת שעווה מיוחדת כדי שהחבר יידע שזה בוודאות מכם ושאיש לא התעסק עם המכתב (אימות). 
+                    </p>
+                    <p>
+                        בעבר, עולם הקריפטוגרפיה נהג להפריד בין שתי המשימות הללו. מתכנתים היו צריכים להפעיל אלגוריתם אחד להצפנה (כמו AES-CBC) ואלגוריתם שני, נפרד לחלוטין, לאימות (כמו HMAC). אבל, כפי שאנחנו הולכים לראות עכשיו, פיצול התהליכים יצר המון בעיות של חוסר יעילות ופתח פתח לטעויות אנוש מסוכנות ביישום. 
+                    </p>
+                    <p>
+                        כאן נכנסת לתמונה ה<strong>הצפנה המאומתת (Authenticated Encryption - AE)</strong>. זהו מונח שמתאר מערכות מודרניות שמספקות לנו גם סודיות וגם אימות <strong>בו-זמנית</strong>, בתוך אלגוריתם אחד משולב. זה כמו כספת חכמה שגם נועלת את התוכן וגם חותמת אותו מתמטית באותה הפעולה בדיוק.
+                    </p>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: פתרון ה"שתיים במחיר אחד"</h3>
+                        <p class="text-amber-800">
+                            תחשבו על מפעל לייצור מכוניות. במקום שיהיה פס ייצור אחד שמרכיב את השלדה, ואז להעביר את המכונית למפעל אחר לגמרי רק כדי לצבוע אותה, אנחנו מכניסים למפעל אחד רובוט חכם שעושה את שתי הפעולות בתנועה אחת חלקה. זו המהות של OCB ושיטות הצפנה מאומתת אחרות - חיסכון אדיר במשאבי חישוב והבטחה שהמוצר הסופי תמיד גם מוצפן וגם מאומת ללא טעויות.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">מצב הפעלה OCB (Offset Codebook)</h3>
+                    <p>
+                        אחד היישומים המבריקים ביותר של הצפנה מאומתת הוא אלגוריתם <strong>OCB</strong>, שהוצע על ידי המכון הלאומי לתקנים וטכנולוגיה (NIST) והפך לתקן רשמי באינטרנט (RFC 7253). אם יצא לכם לעבוד עם רשתות אלחוטיות מאובטחות (תקן IEEE 802.11i) או עם רכיבי אינטרנט של הדברים (IoT) דרך MiniSec, סביר להניח שהמידע שלכם עבר דרך OCB!
+                    </p>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                        <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">אינטראקציה: איך ה-OCB מערבב ומאמת במקביל?</h3>
+                        <p class="text-sm text-slate-500 text-center mb-6">לחצו על כפתור ההפעלה בסימולציה מטה כדי לראות את תהליך ההצפנה המקבילי של OCB, כולל השימוש הייחודי במפתח ההיסט (Offset).</p>
+                        <!-- Simulation Container for OCB -->
+                        <div id="sim-container-ocb" class="w-full relative h-[600px] bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+                            <span class="text-slate-500 font-mono">[סימולציית OCB בטעינה...]</span>
+                        </div>
+                    </div>
+
+                    <p>
+                        אז מה הופך את ה-OCB לכל כך מיוחד ולמה אנחנו כל כך אוהבים אותו בעולם האבטחה? בואו נפרק את היתרונות המרכזיים שלו:
+                    </p>
+
+                    <ul class="space-y-6 mt-6">
+                        <li class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                            <strong class="text-blue-900 text-lg block mb-2">🚀 יעילות מקסימלית ומעבר יחיד (Single Pass)</strong>
+                            <span class="text-blue-800 block">
+                                היעד המרכזי של OCB הוא יעילות טהורה. באלגוריתמים ישנים היינו צריכים לרוץ על כל ההודעה פעם אחת כדי להצפין אותה, ואז לרוץ עליה שוב כדי לייצר את קוד האימות (Tag). OCB דורש <strong>מעבר יחיד בלבד</strong>. באותה ריצה שבה הוא מייצר את הטקסט המוצפן, הוא גם בונה את חותמת האימות. המשמעות היא חיסכון של 50% בכוח העיבוד!
+                            </span>
+                        </li>
+                        <li class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                            <strong class="text-blue-900 text-lg block mb-2">⚡ מקביליות מלאה</strong>
+                            <span class="text-blue-800 block">
+                                ההודעה שלנו $M$ מחולקת לבלוקים, לרוב באורך 128 ביטים. בדומה למצב הישן והבעייתי ECB, גם כאן כל בלוק מוצפן באופן עצמאי. למה זה טוב? כי זה אומר שאם יש לכם מעבד עם 8 ליבות, תוכלו להצפין 8 בלוקים שונים <strong>במקביל</strong>! זאת בניגוד למצבים כמו CBC שבהם כל בלוק תלוי בבלוק שלפניו ולכן מחייב המתנה.
+                            </span>
+                        </li>
+                        <li class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                            <strong class="text-blue-900 text-lg block mb-2">🛡️ מנגנון ה-Offset: התיקון הגאוני ל-ECB</strong>
+                            <span class="text-blue-800 block">
+                                רגע, אמרנו הרגע ש-OCB מצפין כל בלוק באופן עצמאי? אבל הרי למדנו שזו חולשה איומה ב-ECB (כי שני בלוקים זהים יפיקו טקסט מוצפן זהה)! כדי לפתור זאת, OCB מכניס רכיב קסם שנקרא <strong>היסט (Offset)</strong> ומסומן כ-$Z[i]$. 
+                                <br><br>
+                                לפני שאנחנו מצפינים את הבלוק, אנחנו עושים לו פעולת XOR עם $Z[i]$ הייחודי לו, ואז מצפינים, ושוב עושים XOR עם אותו $Z[i]$ בחוץ. 
+                                <br>
+                                בסימון מתמטי זה נראה כך: 
+                                <div class="math-ltr text-center my-3 bg-white p-2 rounded border border-blue-200">
+                                    $$C[i] = E_K(M[i] \oplus Z[i]) \oplus Z[i]$$
+                                </div>
+                                בזכות ערכי ה-$Z[i]$ שמשתנים מבלוק לבלוק, אפילו אם יש לנו בהודעה שני בלוקים זהים לחלוטין - הם יפיקו טקסטים מוצפנים שונים לחלוטין!
+                            </span>
+                        </li>
+                        <li class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                            <strong class="text-blue-900 text-lg block mb-2">🎲 ערובה חד-פעמית (Nonce)</strong>
+                            <span class="text-blue-800 block">
+                                מאיפה מגיעים ערכי ה-$Z[i]$ הללו? הם מחושבים באמצעות <strong>Nonce</strong> (מספר המשמש פעם אחת בלבד) שנסמנו באות $N$. ה-Nonce אינו סודי, הוא יכול להישלח כטקסט גלוי, אך החוק החשוב ביותר הוא שלעולם אין להשתמש באותו Nonce פעמיים עבור אותו מפתח. שינוי קטנטן ב-Nonce מביא לערכי $Z[i]$ שונים לחלוטין לכל אורך ההודעה.
+                            </span>
+                        </li>
+                    </ul>
+
+                    <p class="mt-6">
+                        <strong>ומה קורה בסוף ההודעה? (טיפול בבלוק האחרון)</strong><br>
+                        בעולם האמיתי, הודעות כמעט אף פעם לא מסתיימות בדיוק בכפולה של 128 ביטים. מה קורה אם הבלוק האחרון קצר יותר? בשיטות ישנות היינו חייבים להוסיף "ריפוד" (Padding) של אפסים, מה שניפח את ההודעה. ב-OCB מתבצע טריק חכם: אורך הבלוק עצמו משתתף בחישוב, ומבוצעת קטימה (Truncation) כך שהטקסט המוצפן הסופי נשאר <strong>בדיוק</strong> באותו האורך של ההודעה המקורית, עד רמת הביט הבודד!
+                    </p>
+                    
+                    <p>
+                        <strong>תהליך הפענוח והאימות:</strong><br>
+                        כאשר החבר שלנו מקבל את ההודעה, תהליך הפענוח הוא סימטרי לחלוטין. הוא משתמש באותו מפתח ואותו Nonce כדי לשחזר את ה-$Z[i]$, ואז מפענח:
+                        <div class="math-ltr text-center my-4">
+                            $$M[i] = D_K(C[i] \oplus Z[i]) \oplus Z[i]$$
+                        </div>
+                        במקביל, בזמן שכל הבלוקים מפוענחים, OCB צובר אותם ומייצר מחדש את חותמת האימות (Tag). אם החותמת שנוצרה אצל המקבל זהה לחותמת שצורפה להודעה - המקבל יודע בוודאות מוחלטת שההודעה חשאית, אותנטית, ושאיש לא התעסק איתה בדרך. הצלחה כפולה!
+                    </p>
+
+                </section>
+            </div>
+            
+            <div class="w-full flex justify-between items-center pb-8 pt-4 px-4 relative z-50">
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 border border-slate-300 rounded-xl transition-all hover:bg-slate-200 hover:border-slate-400 text-slate-700 font-bold text-sm shadow-sm" onclick="showTab('tab-21-2')">
+                    <svg class="h-4 w-4 text-slate-500 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם: 21.2 HMAC</span>
+                </button>
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 border border-indigo-700 rounded-xl transition-all hover:bg-indigo-700 hover:border-indigo-800 text-white font-bold text-sm shadow-sm" onclick="showTab('tab-21-4')">
+                    <span>הבא: 21.4 הצפנת RSA</span>
+                    <svg class="h-4 w-4 text-indigo-200 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-21-4" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center">
+                        אלגוריתם ההצפנה במפתח ציבורי: RSA
+                    </h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        ברוכים הבאים לאחד המודלים המפורסמים והמשפיעים ביותר בהיסטוריה של מדעי המחשב! בשנת 1977, שלושה חוקרים ב-MIT: <strong>ר</strong>ון ריבסט, <strong>ע</strong>די שמיר (הישראלי!), ו<strong>ל</strong>ן אדלמן, פרסמו אלגוריתם ששינה את העולם לנצח. ראשי התיבות של שמות המשפחה שלהם יצרו את השם <strong>RSA</strong>. 
+                    </p>
+                    <p>
+                        עד היום, עשרות שנים לאחר מכן, RSA הוא עדיין אלגוריתם המפתח הציבורי המקובל והנפוץ ביותר בעולם. בכל פעם שאתם נכנסים לאתר מאובטח, קונים משהו באמזון, או שולחים הודעה בוואטסאפ - יש סיכוי טוב ש-RSA פועל שם מאחורי הקלעים כדי להעביר את המפתחות בסוד.
+                    </p>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: פונקציה חד-כיוונית עם דלת סתרים (Trapdoor)</h3>
+                        <p class="text-amber-800">
+                            איך עובדת הצפנה א-סימטרית? תחשבו על כספת עם מנעול קפיצי. <strong>המפתח הציבורי</strong> הוא היכולת לטרוק את דלת הכספת ולנעול אותה. כל אחד בעולם יכול לעשות את זה! אבל ברגע שהדלת נטרקה, אי אפשר לפתוח אותה בחזרה. 
+                            <br><br>
+                            כדי לפתוח אותה, אתם חייבים את <strong>דלת הסתרים</strong> (Trapdoor) - שהוא <strong>המפתח הפרטי</strong>. מתמטית, המשמעות היא שקל מאוד לבצע חישוב בכיוון אחד (למשל: להכפיל שני מספרי ענק), אבל קשה עד בלתי אפשרי לבצע את הפעולה ההפוכה (למשל: לפרק את התוצאה חזרה לשני הגורמים המקוריים) - <em>אלא אם כן</em> יש לכם מידע סודי מסוים.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">הבסיס המתמטי: אריתמטיקה מודולרית</h3>
+                    <p>
+                        בליבה של RSA עומד משפט מתמטי גאוני של אוילר. האלגוריתם דורש מאיתנו למצוא קשר בין מפתח ההצפנה $e$ למפתח הפענוח $d$, כך שאם נצפין הודעה $M$ ומיד נפענח אותה, נחזור בדיוק לאותה ההודעה. הקשר הזה מוגדר כך:
+                    </p>
+                    <div class="math-ltr text-center my-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        $$M^{ed} \bmod n = M$$
+                    </div>
+                    <p>
+                        כדי שהתנאי הזה יתקיים, חייבת להיות ביניהם <strong>הופכיות כפלית</strong> מעל הפונקציה של אוילר, $\phi(n)$. כלומר:
+                        <br>
+                        $ed \bmod \phi(n) = 1$
+                        <br>
+                        כאשר התנאי לכך הוא שהמפתח $e$ יהיה זר לחלוטין ל-$\phi(n)$ (כלומר, שאין להם מחלק משותף גדול מ-1). 
+                    </p>
+
+                    <div class="bg-blue-50 p-6 border-r-4 border-blue-500 rounded-l-lg mt-8 shadow-sm">
+                        <h3 class="font-bold text-blue-900 mb-4 text-xl">שלבי האלגוריתם: איך זה עובד בפועל?</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">שלב 1: יצירת המפתחות (Key Generation)</strong>
+                                <ul class="list-disc list-inside mt-2 text-slate-700 space-y-1">
+                                    <li>בוחרים שני מספרים ראשוניים גדולים מאוד (היום מקובל מעל 1000 ספרות!), שנסמנם $p$ ו-$q$.</li>
+                                    <li>מחשבים את המכפלה שלהם: $n = p \times q$. המספר $n$ הזה ישמש כמודולוס (הבסיס לשארית) ויהיה ציבורי.</li>
+                                    <li>מחשבים את פונקציית אוילר: $\phi(n) = (p-1)(q-1)$.</li>
+                                    <li>בוחרים מפתח הצפנה ציבורי $e$, כך שהוא זר ל-$\phi(n)$.</li>
+                                    <li>מחשבים את המפתח הפרטי $d$, כך ש- $e \times d \equiv 1 \pmod{\phi(n)}$.</li>
+                                </ul>
+                                <p class="mt-2 text-sm text-slate-500"><strong>התוצאה:</strong> המפתח הציבורי הוא הזוג $(e, n)$. המפתח הפרטי הוא הזוג $(d, n)$. המספרים $p, q, \phi(n)$ נשמרים בסוד או מושמדים!</p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">שלב 2: ההצפנה (Encryption)</strong>
+                                <p class="mt-1 text-slate-700">כאשר אליס רוצה לשלוח לבוב הודעה חסויה $M$, היא משתמשת במפתח הציבורי שלו $(e,n)$ ומחשבת:</p>
+                                <div class="math-ltr text-center my-2 text-blue-900 font-bold">$$C = M^e \bmod n$$</div>
+                                <p class="text-slate-700">והיא שולחת לו את הטקסט המוצפן $C$.</p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">שלב 3: הפענוח (Decryption)</strong>
+                                <p class="mt-1 text-slate-700">בוב, שהוא היחיד שמחזיק במפתח הפרטי $d$, לוקח את הטקסט המוצפן $C$ ומחשב:</p>
+                                <div class="math-ltr text-center my-2 text-blue-900 font-bold">$$M = C^d \bmod n$$</div>
+                                <p class="text-slate-700">וכך הוא משחזר בהצלחה את ההודעה המקורית $M$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                        <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">מעבדת קריפטו: סדנת מספרי RSA</h3>
+                        <p class="text-sm text-slate-500 text-center mb-6">בואו נשחק עם מספרים קטנים כדי להבין את הקסם. בסימולציה למטה תוכלו לבחור ערכי $p$ ו-$q$, לייצר מפתחות ולהצפין הודעות בזמן אמת!</p>
+                        <!-- Simulation Container for RSA -->
+                        <div id="sim-container-rsa" class="w-full relative h-[650px] bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+                            <span class="text-slate-500 font-mono">[סימולציית RSA בטעינה...]</span>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">אבטחת אלגוריתם RSA</h3>
+                    <p>
+                        כל מערכת אבטחה טובה נבחנת מול ההתקפות עליה. RSA נחשב בטוח לחלוטין כל עוד משתמשים במפתחות גדולים מספיק (כיום, לפחות 2048 ביט או 3072 ביט). הנה ההתקפות המרכזיות וכיצד אנו מתגוננים מפניהן:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-white p-5 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">🔨</span>
+                                <h4 class="font-bold text-slate-800">התקפת כוח גס (Brute Force)</h4>
+                            </div>
+                            <p class="text-slate-600 text-sm">ניסיון לנחש את המפתח הפרטי $d$ על ידי בדיקת כל האפשרויות. <br><strong>הפתרון:</strong> שימוש במפתחות ארוכים מאוד (אלפי ביטים), שהופכים התקפה כזו לבלתי אפשרית חישובית גם עבור מחשבי-על למשך מיליארדי שנים.</p>
+                        </div>
+                        <div class="bg-white p-5 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">🧮</span>
+                                <h4 class="font-bold text-slate-800">התקפה מתמטית (פירוק לגורמים)</h4>
+                            </div>
+                            <p class="text-slate-600 text-sm">הניסיון לקחת את המודולוס הפומבי $n$ ולפרק אותו בחזרה לגורמים הראשוניים $p$ ו-$q$. אם התוקף מפרק את $n$, הוא יכול לחשב את $d$ בקלות! <br><strong>הפתרון:</strong> הבעיה של פירוק לגורמים של מספרים ענקיים (Integer Factorization) נחשבת לבעיה מתמטית קשה שאין לה פתרון יעיל כיום. שוב, מפתח גדול מגן עלינו.</p>
+                        </div>
+                        <div class="bg-white p-5 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">⏱️</span>
+                                <h4 class="font-bold text-slate-800">התקפות תזמון (Timing Attacks)</h4>
+                            </div>
+                            <p class="text-slate-600 text-sm">תוקף ערמומי שמודד בדיוק <em>כמה זמן</em> לוקח לשרת לבצע את הפענוח. מסתבר שזמן החישוב יכול להדליף ביטים מתוך המפתח הפרטי! <br><strong>הפתרון:</strong> טכניקה הנקראת <em>Blinding</em> (סינוור) שבה מוסיפים מספר אקראי לחישוב כך שזמן העיבוד תמיד יהיה שונה ובלתי צפוי עבור התוקף.</p>
+                        </div>
+                        <div class="bg-white p-5 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">🕵️</span>
+                                <h4 class="font-bold text-slate-800">התקפת טקסט מוצפן נבחר (CCA)</h4>
+                            </div>
+                            <p class="text-slate-600 text-sm">תוקף שולח טקסטים מוצפנים זדוניים שעברו מניפולציה, ומנתח את הודעות השגיאה של השרת. <br><strong>הפתרון:</strong> תקן הנקרא OAEP (Optimal Asymmetric Encryption Padding) שמוסיף אקראיות חכמה לטקסט המקורי לפני ההצפנה והופך אותו לעמיד לחלוטין בפני מניפולציות.</p>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+            
+            <div class="w-full flex justify-between items-center pb-8 pt-4 px-4 relative z-50">
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 border border-slate-300 rounded-xl transition-all hover:bg-slate-200 hover:border-slate-400 text-slate-700 font-bold text-sm shadow-sm" onclick="showTab('tab-21-3')">
+                    <svg class="h-4 w-4 text-slate-500 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם: 21.3 מצב OCB</span>
+                </button>
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 border border-indigo-700 rounded-xl transition-all hover:bg-indigo-700 hover:border-indigo-800 text-white font-bold text-sm shadow-sm" onclick="showTab('tab-21-5')">
+                    <span>הבא: 21.5 דיפי-הלמן</span>
+                    <svg class="h-4 w-4 text-indigo-200 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-21-5" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center">
+                        חילוף מפתחות דיפי-הלמן (Diffie-Hellman)
+                    </h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        דמיינו את המצב הבא: אתם והחבר הכי טוב שלכם נמצאים בשני צדדים שונים של הכיתה. אתם רוצים להסכים על סיסמה סודית, אבל המורה (או כל אחד אחר בכיתה) מאזין לכל מילה שאתם אומרים. איך תוכלו לצעוק אחד לשני מידע כך שבסוף לשניכם תהיה אותה הסיסמה הסודית בדיוק, <em>ואף אחד אחר ששמע את כל השיחה שלכם לא יוכל לדעת מהי</em>?
+                    </p>
+                    <p>
+                        זה נשמע כמו קסם, אבל בשנת 1976, ויטפילד דיפי ומרטין הלמן פרסמו מאמר היסטורי שהראה בדיוק איך לעשות את זה. <strong>דיפי-הלמן (Diffie-Hellman Key Exchange)</strong> לא משמש להצפנת הודעות (כמו RSA), אלא למטרה אחת בלבד: להסכים על מפתח סימטרי משותף על גבי ערוץ תקשורת שחשוף לחלוטין למאזינים.
+                    </p>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: ערבוב צבעים</h3>
+                        <p class="text-amber-800">
+                            הדרך הקלה ביותר להבין את האלגוריתם היא לחשוב על צבעים. 
+                            <br><br>
+                            1. שנינו מסכימים מראש (בפומבי) על <strong>צבע בסיס ציבורי</strong>, למשל צהוב.<br>
+                            2. עכשיו, כל אחד מאיתנו בוחר בסוד <strong>צבע פרטי</strong> משלו. אני בוחר אדום, ואתה בוחר כחול (ואנחנו שומרים אותם לעצמנו!).<br>
+                            3. כל אחד מאיתנו מערבב את הצבע הבסיסי עם הצבע הפרטי שלו (אני מקבל כתום, אתה מקבל ירוק), ואנחנו שולחים את התערובת הזו אחד לשני.<br>
+                            4. לסיום, כל אחד מאיתנו לוקח את התערובת שקיבל, ומערבב אותה שוב עם הצבע הפרטי הסודי שלו! 
+                            <br><br>
+                            התוצאה? לשנינו עכשיו יש בדיוק את אותה התערובת (צהוב+אדום+כחול = חום). אבל מי שצוטט לנו, ראה רק את ה"צהוב", "כתום" ו"ירוק". קל מאוד לערבב צבעים יחד, אבל קשה מאוד להפריד חזרה תערובת לצבעים המקוריים שלה.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">הבסיס המתמטי: בעיית הלוגריתם הדיסקרטי</h3>
+                    <p>
+                        בדיוק כמו שקשה להפריד צבעים מעורבבים, במתמטיקה אנחנו צריכים בעיה שקלה בכיוון אחד וקשה מאוד בכיוון ההפוך. דיפי-הלמן נשען על הקושי בפתרון <strong>לוגריתמים דיסקרטיים</strong>.
+                        <br>
+                        המושגים המרכזיים כאן הם בחירת מספר ראשוני גדול $q$, ושורש פרימיטיבי $\alpha$ של $q$. (שורש פרימיטיבי אומר שאם נעלה את $\alpha$ בחזקות השונות ונעשה מודולו $q$, נייצר את כל המספרים האפשריים מ-$1$ ועד $q-1$).
+                    </p>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                        <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">אינטראקציה: יצירת המפתח המשותף</h3>
+                        <p class="text-sm text-slate-500 text-center mb-6">לחצו על הסימולציה מטה כדי לשחק את תפקידם של אליס ובוב, להחליף מפתחות על גבי הערוץ הפומבי, ולראות את הקסם המתמטי קורה מאחורי הקלעים.</p>
+                        <!-- Simulation Container for Diffie-Hellman -->
+                        <div id="sim-container-dh" class="w-full relative h-[650px] bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+                            <span class="text-slate-500 font-mono">[סימולציית דיפי-הלמן בטעינה...]</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 border-r-4 border-blue-500 rounded-l-lg mt-8 shadow-sm">
+                        <h3 class="font-bold text-blue-900 mb-4 text-xl">איך זה עובד שלב אחרי שלב?</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">שלב ההכנה (ציבורי)</strong>
+                                <p class="mt-1 text-slate-700">אליס ובוב מסכימים באופן פומבי על המספר הראשוני $q$ ועל השורש הפרימיטיבי $\alpha$.</p>
+                            </div>
+
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">יצירת חצאי-המפתחות</strong>
+                                <ul class="list-disc list-inside mt-2 text-slate-700 space-y-1">
+                                    <li>אליס בוחרת מספר סודי $X_A$ (הצבע האדום שלה) ומחשבת את החלק הפומבי שלה: $Y_A = \alpha^{X_A} \bmod q$.</li>
+                                    <li>בוב בוחר מספר סודי $X_B$ (הצבע הכחול שלו) ומחשב את החלק הפומבי שלו: $Y_B = \alpha^{X_B} \bmod q$.</li>
+                                    <li>הם שולחים זה לזה את $Y_A$ ו-$Y_B$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white p-4 rounded border border-blue-100">
+                                <strong class="text-blue-800">החישוב המשותף (הקסם)</strong>
+                                <p class="mt-1 text-slate-700">אליס לוקחת את מה שקיבלה מבוב ומחשבת: $K = (Y_B)^{X_A} \bmod q$<br>בוב לוקח את מה שקיבל מאליס ומחשב: $K = (Y_A)^{X_B} \bmod q$</p>
+                                <p class="text-slate-700 mt-2 font-bold">התוצאה? שניהם הגיעו בדיוק לאותו המספר $K$ מבלי שהם העבירו אותו ברשת!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">מתקפת אדם באמצע (Man-in-the-Middle)</h3>
+                    <p>
+                        למרות היופי המתמטי, לדיפי-הלמן בסיסי יש חולשה אחת קריטית: הוא אינו מזהה את הצדדים. דמיינו שתוקפת בשם "מאלורי" יושבת באמצע התקשורת. כשאליס שולחת את $Y_A$ לבוב, מאלורי עוצרת את ההודעה, ושולחת לבוב $Y_M$ משלה (כאילו היא אליס). במקביל היא עושה אותו דבר לאליס!
+                    </p>
+                    <p>
+                        התוצאה היא שמאלורי פותחת ערוץ מאובטח ונפרד גם מול אליס וגם מול בוב. היא יכולה לקרוא כל הודעה, לשנות אותה, ולהצפין מחדש - ואליס ובוב בטוחים שהם מדברים ישירות אחד עם השני.
+                        <br><strong>הפתרון המודרני:</strong> אנחנו תמיד חייבים להוסיף שכבת אימות (כמו חתימות דיגיטליות המבוססות על תעודות ו-RSA) מעל חילוף המפתחות של דיפי-הלמן.
+                    </p>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">אלגוריתמים א-סימטריים חשובים נוספים</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-indigo-500 font-bold ml-2 text-xl">•</span>
+                            <div>
+                                <strong class="text-slate-800">DSS (Digital Signature Standard)</strong>
+                                <p class="text-slate-600">תקן של ממשלת ארה"ב המשתמש באלגוריתם DSA. בניגוד ל-RSA שיכול גם להצפין וגם לחתום, DSA תוכנן למטרה אחת בלבד: חתימות דיגיטליות ואימות זהות.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-indigo-500 font-bold ml-2 text-xl">•</span>
+                            <div>
+                                <strong class="text-slate-800">ECC (Elliptic Curve Cryptography - הצפנת עקומים אליפטיים)</strong>
+                                <p class="text-slate-600">הכוכב העולה של עולם ההצפנה! ECC מספק אבטחה חזקה באותה המידה כמו RSA, אבל משתמש במפתחות קטנים משמעותית (למשל, מפתח ECC של 256 ביט מספק אבטחה דומה ל-RSA של 3072 ביט). זה הופך אותו למושלם למכשירים ניידים, כרטיסים חכמים ו-IoT, בגלל החיסכון הדרמטי בכוח עיבוד ובסוללה.</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                </section>
+            </div>
+            
+            <div class="w-full flex justify-between items-center pb-8 pt-4 px-4 relative z-50">
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 border border-slate-300 rounded-xl transition-all hover:bg-slate-200 hover:border-slate-400 text-slate-700 font-bold text-sm shadow-sm" onclick="showTab('tab-21-4')">
+                    <svg class="h-4 w-4 text-slate-500 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 border border-indigo-700 rounded-xl transition-all hover:bg-indigo-700 hover:border-indigo-800 text-white font-bold text-sm shadow-sm" onclick="showTab('tab-21-6')">
+                    <span>הבא</span>
+                    <svg class="h-4 w-4 text-indigo-200 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-21-6" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200 mt-4">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4 flex items-center">
+                        סיכום הפרק ובחן את עצמך
+                    </h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        איזו דרך עברנו בפרק הזה! התחלנו עם הבעיה הקלאסית של הפצת מפתחות בשיטות סימטריות, וגילינו את המהפכה של <strong>קריפטוגרפיה במפתח ציבורי (א-סימטרית)</strong>. 
+                        למדנו שבעוד שהצפנה סימטרית היא מהירה ויעילה להצפנת נתונים בתפזורת (Bulk Data), הצפנה א-סימטרית פותרת לנו את בעיית הפצת המפתחות והחתימות הדיגיטליות, אך היא איטית וכבדה חישובית. 
+                        <br>
+                        לכן, בעולם האמיתי אנחנו משתמשים ב<strong>מערכת היברידית</strong>: מפתח ציבורי (כמו RSA) משמש כדי להעביר בבטחה מפתח סימטרי זמני (Session Key), ולאחר מכן ממשיכים את התקשורת המהירה בעזרת המפתח הסימטרי.
+                    </p>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                        <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">מושגי הליבה שחובה לדעת</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="bg-white p-4 rounded border border-slate-200">
+                                <strong class="text-indigo-700">Message Digest (תמצית הודעה)</strong>
+                                <p class="text-slate-600 mt-1">פלט באורך קבוע המיוצר על ידי פונקציית גיבוב. משמש כ"טביעת אצבע" דיגיטלית של קובץ.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded border border-slate-200">
+                                <strong class="text-indigo-700">HMAC</strong>
+                                <p class="text-slate-600 mt-1">מנגנון ליצירת קוד אימות הודעה (MAC) המשלב פונקציית גיבוב יחד עם מפתח הצפנה סודי.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded border border-slate-200">
+                                <strong class="text-indigo-700">הצפנה מאומתת (AE) ו-OCB</strong>
+                                <p class="text-slate-600 mt-1">מצבי הפעלה המשלבים סודיות ואימות לפעולה אחת מקבילית ויעילה, תוך שימוש במפתח היסט (Offset).</p>
+                            </div>
+                            <div class="bg-white p-4 rounded border border-slate-200">
+                                <strong class="text-indigo-700">RSA ודיפי-הלמן</strong>
+                                <p class="text-slate-600 mt-1">האלגוריתמים הא-סימטריים המובילים - אחד מבוסס על קושי פירוק לגורמים (RSA), והשני על לוגריתמים דיסקרטיים (DH).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-900 mt-10 mb-4">בחן את עצמך: שאלות חזרה</h3>
+                    
+                    <div class="space-y-4">
+                        <details class="group bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 cursor-pointer">
+                            <summary class="font-bold text-blue-900 flex justify-between items-center outline-none">
+                                <span>❓ שאלה 21.1: מהי פונקציית דחיסה (Compression Function) בתהליך הגיבוב?</span>
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <p class="text-blue-800 mt-3 pt-3 border-t border-blue-200">
+                                פונקציית הדחיסה היא ה"לב" של אלגוריתמי גיבוב כמו SHA. היא לוקחת בלוק נתונים מההודעה (למשל באורך 512 ביט) יחד עם ערך גיבוב זמני מהשלב הקודם, ו"דוחסת" אותם יחד באופן בלתי הפיך כדי לייצר את ערך הגיבוב הזמני הבא. תהליך זה חוזר על עצמו בלולאה עבור כל הבלוקים עד לקבלת ה-Digest הסופי.
+                            </p>
+                        </details>
+
+                        <details class="group bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 cursor-pointer">
+                            <summary class="font-bold text-blue-900 flex justify-between items-center outline-none">
+                                <span>❓ שאלה 21.2: מדוע מרפדים (Padding) הודעה לפני הפעלת אלגוריתם SHA?</span>
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <p class="text-blue-800 mt-3 pt-3 border-t border-blue-200">
+                                אלגוריתמי גיבוב עובדים על בלוקים בגודל קבוע (למשל 512 ביטים ב-SHA-1). לכן, חובה לרפד את ההודעה כך שהאורך הכולל שלה יהיה כפולה מדויקת של גודל הבלוק. הריפוד כולל תוספת של ביט '1', לאחריו אפסים, ובסוף - קידוד של אורך ההודעה המקורית בביטים כדי למנוע התקפות הארכה.
+                            </p>
+                        </details>
+
+                        <details class="group bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 cursor-pointer">
+                            <summary class="font-bold text-blue-900 flex justify-between items-center outline-none">
+                                <span>❓ שאלה 21.3: מהן דרישות האבטחה ל-HMAC בטוח?</span>
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <p class="text-blue-800 mt-3 pt-3 border-t border-blue-200">
+                                HMAC חייב להשתמש בפונקציית גיבוב תקנית ובטוחה (כמו SHA-256 או SHA-3). מעבר לכך, המפתח הסודי חייב להיות אקראי לחלוטין, באורך מינימלי מספק (כגודל הפלט של הגיבוב), ולהיות ידוע רק לשולח ולמקבל המורשים. תכנון ה-HMAC חייב לשמור על עמידות בפני התקפות יום-הולדת גם אם התוקף משיג זוגות רבים של (הודעה, MAC).
+                            </p>
+                        </details>
+                    </div>
+
+                    <div class="mt-12 bg-indigo-50 border-r-4 border-indigo-600 p-8 rounded-lg text-indigo-900 font-bold flex items-center shadow-md">
+                        <div class="text-4xl ml-4">🎓</div>
+                        <div>
+                            <h3 class="text-2xl mb-1 text-indigo-800">סיימנו בהצלחה את חלק 4 של הספר!</h3>
+                            <p class="text-indigo-700 font-normal">הנחנו את היסודות הקריפטוגרפיים החזקים ביותר. כעת, אנחנו מוכנים להתקדם לפרק 22 ולהבין כיצד האלגוריתמים הללו מיושמים ברשתות תקשורת בעולם האמיתי.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="w-full flex justify-between items-center pb-8 pt-4 px-4 relative z-50">
+                <button class="group relative overflow-hidden flex items-center justify-center gap-2 px-6 py-3 bg-slate-100 border border-slate-300 rounded-xl transition-all hover:bg-slate-200 hover:border-slate-400 text-slate-700 font-bold text-sm shadow-sm" onclick="showTab('tab-21-5')">
+                    <svg class="h-4 w-4 text-slate-500 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-3 rounded-xl bg-slate-200 text-slate-400 font-bold shadow-sm flex items-center gap-2 cursor-not-allowed">
+                    <span>סוף הפרק</span>
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    
+    <!-- Simulation Scripts -->
+    <script src="assets/js/sim_21_1_hash.js"></script>
+    <script src="assets/js/sim_21_2_hmac.js"></script>
+    <script src="assets/js/sim_21_3_ocb.js"></script>
+    <script src="assets/js/sim_21_4_rsa.js"></script>
+    <script src="assets/js/sim_21_5_dh.js"></script>
+</body>
+</html>

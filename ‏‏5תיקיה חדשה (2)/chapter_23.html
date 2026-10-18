@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 23: אפליקציות אימות באינטרנט</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+        body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; }
+        
+        .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .nav-btn {
+            position: relative; overflow: hidden; transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: flex-start; gap: 0.75rem;
+            padding: 1rem 1.5rem; border-radius: 1rem; font-weight: 500;
+            background: white; color: #475569; border: 1px solid #e2e8f0;
+            text-align: right; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .nav-btn:hover { background: #f1f5f9; border-color: #cbd5e1; transform: translateX(-4px); }
+        .nav-btn.active-nav {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white; border-color: transparent; box-shadow: 0 10px 15px -3px rgba(37,99,235,0.3);
+            font-weight: 700; transform: scale(1.02);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+        }
+
+        .highlight-marker {
+            background: linear-gradient(120deg, rgba(253, 224, 71, 0.4) 0%, rgba(253, 224, 71, 0.4) 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-900 flex h-screen overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-72 bg-slate-900 text-slate-300 flex flex-col shadow-2xl z-20 flex-shrink-0 h-full relative">
+        <div class="p-6 pb-4 border-b border-slate-800 bg-slate-950/50">
+            <div class="text-xs font-bold text-blue-500 tracking-wider uppercase mb-1">אבטחת תקשורת ורשתות</div>
+            <h1 class="text-2xl font-black text-white leading-tight">פרק 23<br><span class="text-base text-slate-400 font-medium">אפליקציות אימות</span></h1>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-4 pb-20">
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-500 mb-2 px-2">תוכן העניינים</div>
+                <button onclick="showTab('tab-kerberos')" id="btn-tab-kerberos" class="nav-btn active-nav w-full bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><span>🐕 23.1 פרוטוקול Kerberos</span></button>
+                <button onclick="showTab('tab-x509')" id="btn-tab-x509" class="nav-btn w-full bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><span>📜 23.2 תעודות X.509</span></button>
+                <button onclick="showTab('tab-pki')" id="btn-tab-pki" class="nav-btn w-full bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><span>🕸️ 23.3 תשתית PKI ו-PKIX</span></button>
+                <button onclick="showTab('tab-review')" id="btn-tab-review" class="nav-btn w-full bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><span>📝 23.4 סיכום ותרגול</span></button>
+            </div>
+        </div>
+        
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-slate-950">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 text-slate-300 font-bold text-[11px]" href="chapter_22.html">
+                <i class="fas fa-arrow-right group-hover:translate-x-0.5 transition-transform"></i>
+                <span>לפרק 22</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 text-blue-100 font-bold text-[11px]" href="chapter_24.html">
+                <span>לפרק 24</span>
+                <i class="fas fa-arrow-left group-hover:-translate-x-0.5 transition-transform"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-50 relative scroll-smooth">
+        <div class="max-w-5xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB: Kerberos (23.1) -->
+            <section id="tab-kerberos" class="tab-content active">
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200 mb-8 relative">
+                    <header class="mb-12 border-b pb-6 border-slate-100">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Centralized Authentication</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">23.1 פרוטוקול Kerberos</h2>
+                        <p class="text-xl text-slate-600 font-light">מנגנון האימות המרכזי ששולט ברשתות ארגוניות ומונע הזנת סיסמאות חוזרת ונשנית (SSO).</p>
+                    </header>
+                    
+                    <div class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>שלום שוב! נניח שאתם מגיעים למשרד בבוקר. אתם צריכים לגשת לשרת המיילים, למדפסת הרשת, לשרת הקבצים, ולמערכת הניהול. האם הגיוני שתצטרכו להקליד את הסיסמה שלכם מחדש בכל פעם שתפנו לשרת אחר? או שכל שרת בארגון יחזיק עותק של הסיסמה שלכם בבסיס הנתונים שלו (מה שיהווה סיוט אבטחה אם שרת אחד ייפרץ)?</p>
+                        
+                        <p>כאן נכנס לתמונה פרוטוקול <strong>Kerberos</strong> (על שם הכלב התלת-ראשי השומר על שער השאול במיתולוגיה היוונית). זהו שירות אימות מרכזי שנועד למנוע ממשתמשים או תוקפים להתחזות, ולספק גישה חלקה לכל השרתים ברשת הארגונית ללא הצורך לשדר סיסמאות באוויר הפתוח.</p>
+                        
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-8 rounded-l-2xl shadow-sm my-10 relative overflow-hidden">
+                            <i class="fas fa-ticket-alt absolute left-0 bottom-0 text-amber-500 opacity-10 text-9xl transform -translate-x-4 translate-y-4"></i>
+                            <h3 class="font-bold text-amber-900 mb-3 text-2xl flex items-center gap-3 relative z-10">
+                                מודל מנטלי: פארק השעשועים (קופה ודוכנים)
+                            </h3>
+                            <p class="text-amber-800 text-lg relative z-10">
+                                תחשבו על Kerberos כמו פארק שעשועים ענק. במקום שתצטרכו לשלם במזומן ולהציג תעודת זהות בכל מתקן (שרת) בנפרד, אתם מגיעים בבוקר ל<strong>קופה הראשית (AS)</strong> ומציגים תעודה מזהה. הקופה מנפיקה לכם צמיד כללי מיוחד (<strong>TGT</strong>).<br><br>
+                                עכשיו, כשאתם רוצים לעלות על רכבת ההרים, אתם לא הולכים חזרה לקופה הראשית, אלא ניגשים ל<strong>בוטקה קטן (TGS)</strong> בתוך הפארק, מראים לו את הצמיד הכללי, והוא מדפיס לכם כרטיס ספציפי למתקן (<strong>Service Ticket</strong>). השומר ברכבת ההרים פשוט מקבל את הכרטיס הספציפי ומכניס אתכם פנימה.
+                            </p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">1. ארכיטקטורת הפרוטוקול ורכיביו</h3>
+                        <p>כדי שה"פארק" שלנו יעבוד, הארכיטקטורה של Kerberos מחולקת לשלושה רכיבים מרכזיים (הלקוח, ועוד שני שרתים מיוחדים שמהווים יחד את מרכז ה-Kerberos):</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm transition hover:shadow-md">
+                                <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-server"></i></div>
+                                <h4 class="font-bold text-xl text-slate-800 mb-2">AS (Authentication Server)</h4>
+                                <p class="text-slate-600 text-base">"הקופה הראשית". שרת האימות המרכזי היחיד שמכיר את הסיסמאות של כולם בארגון. הלקוח פונה אליו בבוקר (פעם ביום), וה-AS מנפיק לו את ה-<strong>TGT (Ticket-Granting Ticket)</strong>.</p>
+                            </div>
+                            
+                            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm transition hover:shadow-md">
+                                <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-4"><i class="fas fa-ticket"></i></div>
+                                <h4 class="font-bold text-xl text-slate-800 mb-2">TGS (Ticket-Granting Server)</h4>
+                                <p class="text-slate-600 text-base">"בוטקה הכרטיסים". שרת שמקבל מהלקוח את ה-TGT ומנפיק עבורו <strong>כרטיסי שירות ספציפיים (Service Tickets)</strong> לשרתי היעד השונים. מונע את הצורך לפנות ל-AS עבור כל אפליקציה.</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">2. זרימת האימות (Flow) שלב אחר שלב</h3>
+                        <p class="mb-6">כשאנחנו רוצים לפנות לשרת קבצים (נכנה אותו V), הנה מה שקורה מאחורי הקלעים במערכת הפעלה כמו Windows (Active Directory):</p>
+                        
+                        <ol class="space-y-6 relative border-r-4 border-blue-100 pr-8 mr-2">
+                            <li class="relative">
+                                <div class="absolute -right-[50px] bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md text-lg ring-4 ring-white">1</div>
+                                <h4 class="font-bold text-xl text-slate-800">קבלת TGT מה-AS</h4>
+                                <p class="text-slate-600 mt-1">אתם מכניסים סיסמה. המחשב פונה ל-AS. ה-AS שולח חזרה TGT מוצפן וכן <span class="highlight-marker">מפתח שיחה (Session Key)</span> זמני. חשוב להבין: ה-TGT עצמו מוצפן במפתח סודי המוכר רק ל-AS ול-TGS, כך שאתם, הלקוחות, לא מסוגלים לשנות את תוכנו (אי אפשר לזייף את הצמיד).</p>
+                            </li>
+                            <li class="relative">
+                                <div class="absolute -right-[50px] bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md text-lg ring-4 ring-white">2</div>
+                                <h4 class="font-bold text-xl text-slate-800">בקשת כרטיס שירות מה-TGS</h4>
+                                <p class="text-slate-600 mt-1">אתם רוצים עכשיו לגשת לשרת הקבצים V. אתם פונים ל-TGS (בלי סיסמה!), ומגישים לו את ה-TGT שקיבלתם בשלב הקודם + בקשה לגישה לשרת V.</p>
+                            </li>
+                            <li class="relative">
+                                <div class="absolute -right-[50px] bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md text-lg ring-4 ring-white">3</div>
+                                <h4 class="font-bold text-xl text-slate-800">הנפקת כרטיס שירות (Service Ticket)</h4>
+                                <p class="text-slate-600 mt-1">ה-TGS פותח את ה-TGT, מוודא שאתם מי שאתם טוענים שאתם. אם הכל תקין, הוא מייצר ושולח אליכם חזרה Service Ticket מיוחד לשרת V. הכרטיס הזה עצמו מוצפן במפתח סודי שמשותף רק ל-TGS ולשרת V.</p>
+                            </li>
+                            <li class="relative">
+                                <div class="absolute -right-[50px] bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-md text-lg ring-4 ring-white">4</div>
+                                <h4 class="font-bold text-xl text-slate-800">הגשת הכרטיס לשרת V</h4>
+                                <p class="text-slate-600 mt-1">אתם ניגשים לשרת הקבצים (V), ומציגים לו את כרטיס השירות, יחד עם הודעת מאמת (Authenticator) שמוכיחה שאתם הבעלים של הכרטיס. שרת V פותח את הכרטיס, מאשר אתכם, ונותן לכם גישה.</p>
+                            </li>
+                        </ol>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">3. מרחבי Kerberos (Realms) ואתגרי שילוב</h3>
+                        <p>סביבה שלמה שמכילה את שרת ה-Kerberos שלנו וכל המשתמשים מוגדרת כ<strong>מרחב (Realm)</strong>. מה קורה כשמשתמש במרחב א' רוצה שירות משרת במרחב ב'?</p>
+                        <p>נדרשת כאן <strong>תקשורת בין-מרחבית (Cross-Realm)</strong>: הלקוח מבקש מה-TGS המקומי שלו כרטיס TGT מיוחד המיועד ל-TGS המרוחק. הלקוח אז מגיש את ה-TGT הזה ל-TGS המרוחק, ומבקש כרטיס שירות. השרת המרוחק יאשר זאת, אם הוגדרו מראש יחסי אמון.</p>
+                        
+                        <div class="bg-red-50 p-6 rounded-xl border border-red-200 mt-4 mb-8">
+                            <h4 class="font-bold text-red-900 mb-2">מגבלת ההתרחבות (Scalability)</h4>
+                            <p class="text-red-800 text-base">המודל הזה דורש שכל שרתי ה-TGS יחליפו מראש מפתחות סודיים. עבור $N$ מרחבים שרוצים לתקשר באופן מלא, נדרשים $\frac{N(N-1)}{2}$ מפתחות. בתוך ארגון זה סביר, אבל זה בלתי אפשרי ברשת האינטרנט הפתוחה הגלובלית!</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">4. חולשת ההצפנה בגרסה 4 (PCBC) לעומת גרסה 5</h3>
+                        <p>גרסה 4 ההיסטורית השתמשה באלגוריתם DES, ובמצב הפעלה מיוחד בשם <strong>PCBC (Propagating Cipher Block Chaining)</strong>. המתכננים רצו להשיג שני ציפורים במכה (גם הצפנה וגם שלמות - Integrity), על ידי כך ששגיאה בביט בודד תשבש את כל שרשרת הפענוח הבאה ותכשיל אותו.</p>
+                        
+                        <div class="bg-slate-800 text-white p-6 rounded-xl border border-slate-700 shadow-inner my-6">
+                            <h4 class="font-bold text-blue-400 text-lg mb-2">כישלון ה-PCBC (בעיה 23.1, 23.2)</h4>
+                            <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                                החוקרים הוכיחו קריפטוגרפית את החולשה הבאה: תארו לעצמכם תוקף שתופס שני בלוקים מוצפנים רצופים, $C_i$ ו-$C_{i+1}$, פשוט מחליף ביניהם את המיקום בשרשרת, ושולח למקבל (Swapping Attack).<br><br>
+                                להפתעת כולם, הפענוח של שני הבלוקים האלו ($P_i$ ו-$P_{i+1}$) אמנם הפך לג'יבריש, אבל הפענוח של הבלוק השלישי ($P_{i+2}$) התאפס והיה <strong>מושלם!</strong> השגיאה פשוט לא התפשטה קדימה כמו שהם קיוו, והמערכת איבדה את יכולת הוכחת השלמות המוחלטת שלה.
+                            </p>
+                        </div>
+                        <p>ב<strong>גרסה 5</strong> (1993, ועודכנה ב-2005) תיקנו את הפגמים: נוספה תמיכה בגמישות הצפנתית כך שניתן להשתמש ב-AES במקום DES, והיא שולבה כסטנדרט ב-Active Directory של מיקרוסופט המודרני.</p>
+
+                        <!-- Simulation Container (Kerberos) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <div class="absolute top-0 right-0 p-4 opacity-5">
+                                <i class="fas fa-ticket-alt text-9xl"></i>
+                            </div>
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-play-circle ml-2"></i> סימולציה אינטראקטיבית: מסע הכרטיס ב-Kerberos</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                בואו נראה איך זה נראה במציאות. לפניכם מערכת Kerberos פעילה. אתם "אליס", ואתם רוצים לגשת לשרת הקבצים (File Server). עברו שלב אחר שלב באמצעות כפתורי ההפעלה, וראו כיצד המפתחות המוחלפים מגינים על הגישה.
+                            </p>
+                            
+                            <!-- The simulation element to be populated by JS -->
+                            <div id="sim_container_23_1_kerberos" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[700px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div class="mt-12 pt-8 border-t border-slate-100 flex justify-end">
+                        <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-all shadow-md flex items-center gap-2" onclick="showTab('tab-x509')">
+                            <span>הבא</span>
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: X.509 (23.2) -->
+            <section id="tab-x509" class="tab-content">
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200 mb-8 relative">
+                    <header class="mb-12 border-b pb-6 border-slate-100">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Digital Identities</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">23.2 תעודות דיגיטליות בתקן X.509</h2>
+                        <p class="text-xl text-slate-600 font-light">איך אנחנו בטוחים שמפתח ציבורי באמת שייך למי שטוען שהוא שלו?</p>
+                    </header>
+                    
+                    <div class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>ראינו שב-Kerberos, יש לנו שרת מרכזי שמנהל סיסמאות ומפתחות סימטריים. אבל באינטרנט הפתוח העצום, מול שרתים זרים (כמו אתר בנק או חנות וירטואלית), אי אפשר לשתף מפתחות מראש. כאן אנו משתמשים ב<strong>הצפנה אסימטרית</strong> (מפתח ציבורי ופרטי).</p>
+                        
+                        <p>אבל רגע - אם שרת מסוים מגיש לכם מפתח ציבורי וטוען "אני אמזון, זה המפתח שלי", איך תדעו שזה לא תוקף (Man-in-the-Middle) שמתחזה אליו? הפתרון הוא ה<strong>תעודה הדיגיטלית (Public-Key Certificate)</strong> בתקן X.509.</p>
+
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-8 rounded-l-2xl shadow-sm my-10 relative overflow-hidden">
+                            <h3 class="font-bold text-indigo-900 mb-3 text-2xl flex items-center gap-3 relative z-10">
+                                🧠 מודל מנטלי: משרד הפנים של הרשת (CA)
+                            </h3>
+                            <p class="text-indigo-800 text-lg relative z-10">
+                                אם מישהו מראה לכם תעודת זהות ברחוב, למה אתם סומכים עליה? לא בגלל כרטיס הפלסטיק עצמו, אלא בגלל ש<strong>משרד הפנים (צד שלישי מהימן)</strong> חתום עליו! <br>
+                                באינטרנט, תפקיד משרד הפנים שייך ל-<strong>גורם אישור מוסמך (CA - Certificate Authority)</strong>. השרת של אמזון שולח ל-CA הוכחות לזהותו (למשל בעלות על הדומיין). ה-CA בודק זאת, ואז מנפיק תעודה הקושרת את השם "Amazon" למפתח הציבורי שלהם, ו<strong>חותם על התעודה עם המפתח הפרטי שלו</strong>. הדפדפן שלכם מכיר מראש את ה-CA ולכן בוטח בתעודה!
+                            </p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">1. מבנה התעודה (תקן RFC 5280)</h3>
+                        <p>X.509 הוא הפורמט שבו בנויות כמעט כל התעודות בעולם. בואו נפרק תעודה כזו ונראה מה יש בפנים:</p>
+                        
+                        <div class="bg-slate-900 text-emerald-400 p-6 rounded-xl font-mono text-sm sm:text-base shadow-inner my-8 overflow-x-auto" dir="ltr">
+<pre class="text-left">
+ ┌─────────────────────────────────────────────────────────────┐
+ │       Core Components of an X.509 Certificate               │
+ ├─────────────────────────────────────────────────────────────┤
+ │ [1] Version (v3) & Serial Number                            │
+ │ [2] Issuer Name (The CA who signed this - e.g. DigiCert)    │
+ │ [3] Period of Validity (Not Before / Not After)             │
+ │ [4] Subject Name (The Owner - e.g. www.amazon.com)          │
+ │ [5] Subject's Public-Key Info (The actual RSA/ECC Key!)     │
+ │ [6] Extensions (Alternative names, Key usage, OCSP URL)     │
+ ├─────────────────────────────────────────────────────────────┤
+ │ [7] Signature Algorithm Identifier (e.g. sha256RSA)         │
+ │ [8] Signature Value (The Digital Signature of the CA)       │
+ └─────────────────────────────────────────────────────────────┘
+</pre>
+                        </div>
+                        <p class="text-base text-slate-500">שימו לב ש-החתימה (סעיף 8) היא הדבר היחיד שמונע מזייפנים לשנות את השדות בתעודה. אם ישנו אפילו ביט אחד (למשל, ישנו את המפתח הציבורי), החתימה הדיגיטלית של ה-CA לא תתאים, והדפדפן יזרוק שגיאה אדומה אזהרה!</p>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">2. ניהול ובדיקת ביטול תעודות (Revocation)</h3>
+                        <p>מה קורה אם המפתח הפרטי של השרת דלף לרשת? או אם העסק נסגר? אי אפשר לחכות עד שתאריך פג התוקף של התעודה יגיע (שיכול לקחת שנה). חייבים לבטל אותה מיד (Revoked).<br>
+                        לפני שכל אפליקציה מאשרת תעודה, עליה לבדוק את סטטוס הביטול. ישנן שתי דרכים מרכזיות:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-red-50 border border-red-200 p-6 rounded-2xl relative shadow-sm">
+                                <div class="absolute -top-4 -right-4 bg-red-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg"><i class="fas fa-list-alt"></i></div>
+                                <h4 class="font-bold text-red-900 text-2xl mb-3 mt-2">שיטת ה-CRL</h4>
+                                <p class="text-red-800 text-base font-semibold mb-2">Certificate Revocation List (הגישה הישנה)</p>
+                                <p class="text-slate-700 text-base">ה-CA מפרסם ומעדכן קובץ ענק (חתום דיגיטלית) הכולל את כל המספרים הסידוריים של התעודות שבוטלו.</p>
+                                <p class="text-red-700 text-sm mt-3 bg-red-100 p-3 rounded-lg"><strong>החיסרון:</strong> הקבצים נהיו גדולים מדי, וההורדה שלהם גרמה לאיטיות גלישה מחרידה. דפדפנים פשוט הפסיקו לבדוק CRL כברירת מחדל!</p>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl relative shadow-sm">
+                                <div class="absolute -top-4 -right-4 bg-emerald-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg"><i class="fas fa-globe"></i></div>
+                                <h4 class="font-bold text-emerald-900 text-2xl mb-3 mt-2">שיטת ה-OCSP</h4>
+                                <p class="text-emerald-800 text-base font-semibold mb-2">Online Certificate Status Protocol (הגישה המודרנית)</p>
+                                <p class="text-slate-700 text-base">תקן קל ומהיר (RFC 6960). הדפדפן שולח בקשת רשת מהירה וקטנה לשרת של ה-CA בזמן אמת ושואל: "האם תעודה מספר 123456 בסדר?". השרת משיב "כן" או "בוטל". כתובת שרת ה-OCSP כתובה בתוך התעודה עצמה!</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Simulation Container (X.509) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-shield-check ml-2"></i> סימולציה: בדיקת תעודה בשיטת OCSP לעומת CRL</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                המחישו את ההבדל העצום בין הורדת רשימה שחורה ענקית לבין שאילתה ממוקדת.
+                            </p>
+                            
+                            <div id="sim_container_23_2_x509" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[500px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div class="mt-12 pt-8 border-t border-slate-100 flex justify-between">
+                        <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-kerberos')">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>הקודם</span>
+                        </button>
+                        <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-all shadow-md flex items-center gap-2" onclick="showTab('tab-pki')">
+                            <span>הבא</span>
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: PKI (23.3) -->
+            <section id="tab-pki" class="tab-content">
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200 mb-8 relative">
+                    <header class="mb-12 border-b pb-6 border-slate-100">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Infrastructure & Management</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">23.3 תשתית ה-PKI ומודל PKIX</h2>
+                        <p class="text-xl text-slate-600 font-light">איך אנחנו בונים אקוסיסטם אמין וגלובלי לניהול אלפי גורמי אישור ומיליארדי תעודות?</p>
+                    </header>
+                    
+                    <div class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>הבנו שתעודה אחת נחתמת על ידי CA. אבל מי נותן אמון ב-CA? <strong>תשתית מפתח ציבורי (PKI - Public-Key Infrastructure)</strong> היא המערכת השלמה של חומרה, תוכנה, נהלים ואנשים (RFC 4949) שדואגת למחזור החיים המלא: החל מייצור תעודות, ניהולן, ועד לביטולן.</p>
+                        
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">1. מודל האמון ושרשרת ה-Trust Store</h3>
+                        <p>החזון המקורי של מחברי תקן X.509 היה אידיאליסטי: היררכיה אחת עולמית, כנראה בניהול או"ם או ממשלות, עם עץ יחיד שממנו נובע האמון. חזון זה נכשל, ופינה את מקומו למודל ה-<strong>Trust Store (מאגר האמון)</strong> בו אנו משתמשים כיום.</p>
+                        
+                        <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm my-6">
+                            <h4 class="font-bold text-slate-800 text-xl mb-3 text-center">איך עובד מודל ה-Trust Store?</h4>
+                            <p class="mb-4">מערכת ההפעלה שלכם (Windows, Mac) או הדפדפן שלכם מגיעים מהמפעל עם קובץ שנקרא Trust Store, שמכיל עשרות ומאות תעודות של גורמי אישור (Roots) "מראש", שאפל, גוגל ומיקרוסופט בדקו ואישרו עבורכם כגופים מהימנים.</p>
+                            
+                            <div class="flex flex-col md:flex-row items-center justify-center gap-6 mt-8">
+                                <div class="bg-purple-600 text-white font-bold p-4 rounded-xl text-center shadow-lg transform scale-110 z-10 w-48">
+                                    <div class="text-sm opacity-80">שלב 1</div>
+                                    Root CA (Trust Store)
+                                </div>
+                                <div class="hidden md:flex flex-col items-center justify-center text-slate-400">
+                                    <i class="fas fa-arrow-left text-2xl"></i>
+                                    <span class="text-[10px] font-bold">חותם על</span>
+                                </div>
+                                <div class="bg-blue-600 text-white font-bold p-4 rounded-xl text-center shadow-md w-48">
+                                    <div class="text-sm opacity-80">שלב 2</div>
+                                    Intermediate CA
+                                </div>
+                                <div class="hidden md:flex flex-col items-center justify-center text-slate-400">
+                                    <i class="fas fa-arrow-left text-2xl"></i>
+                                    <span class="text-[10px] font-bold">חותם על</span>
+                                </div>
+                                <div class="bg-teal-500 text-white font-bold p-4 rounded-xl text-center shadow-md w-48">
+                                    <div class="text-sm opacity-80">שלב 3</div>
+                                    End-Entity (השרת)
+                                </div>
+                            </div>
+                            <p class="mt-8 text-center text-slate-600 italic text-sm">המערכת מוודאת את השרשרת מלמטה-למעלה (מהשרת ועד השורש שמותקן ב-Trust Store). אם יש נתק, התעודה לא תאושר.</p>
+                        </div>
+
+                        <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-xl shadow-sm my-8">
+                            <h4 class="font-bold text-red-900 mb-2 text-xl">כשל אנושי (User Reliance) ב-PKI</h4>
+                            <p class="text-red-800">הבעיה הקשה ביותר ב-PKI המודרני אינה מתמטית, אלא פסיכולוגית. כאשר שרשרת האמון נשברת (למשל תעודה פג תוקף, או מתקפת אדם-באמצע), הדפדפן מקפיץ <strong>הודעת אזהרה גדולה</strong> למשתמש. במקום לחסום הרמטית, הדפדפן מעביר את האחריות למשתמש הלא מיומן, שרוב הזמן לוחץ "Advanced -> Proceed anyway" בלי להבין שהוא אישר הרגע מתקפה מסוכנת!</p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-16 mb-8 border-b pb-4">2. מודל ארכיטקטורת PKIX (תקן IETF)</h3>
+                        <p>כדי לעשות סדר עולמי ב-PKI, הקים ארגון האינטרנט IETF קבוצת עבודה בשם <strong>PKIX</strong>. הם הגדירו מודל מרחבי ברור (איור 23.4) הכולל 4 ישויות יסוד הפועלות בתיאום:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                            <div class="bg-white p-5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-blue-700 text-xl mb-1">End Entity (ישות הקצה)</h4>
+                                <p class="text-slate-600 text-sm">המשתמש או השרת. הלקוח הסופי שמבקש תעודה או זה שעושה שימוש בתעודה כדי לוודא זהות של אחר.</p>
+                            </div>
+                            <div class="bg-white p-5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-blue-700 text-xl mb-1">CA (גורם אישור)</h4>
+                                <p class="text-slate-600 text-sm">הלב הפועם. הגורם שמנפיק תעודות, ומנפיק את רשימות ה-CRL לביטול.</p>
+                            </div>
+                            <div class="bg-white p-5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-blue-700 text-xl mb-1">RA (גורם רישום)</h4>
+                                <p class="text-slate-600 text-sm">Registration Authority. "השומר בכניסה". ישות אופציונלית שלוקחת על עצמה את הבדיקה <strong>הפיזית או המנהלית</strong> של הלקוח, ומעבירה ל-CA את הבקשה לאישור רק לאחר וידוא כפול.</p>
+                            </div>
+                            <div class="bg-white p-5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-blue-700 text-xl mb-1">Repository (מאגר)</h4>
+                                <p class="text-slate-600 text-sm">בסיס הנתונים הציבורי (כמו שרת LDAP) המשמש להפצה, אחסון ופרסום של התעודות ורשימות ה-CRL ברשת, כדי שיהיו זמינים לכל מי שצריך לאמת.</p>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Container (PKIX) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-project-diagram ml-2"></i> סימולציה אינטראקטיבית: רשת PKIX ושרשרת אמון</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                בסימולציה זו נמחיש את שתי המערכות שעליהן דיברנו: (א) בניית שרשרת האמון אל ה-Trust Store, ו-(ב) מעגל החיים המלא של ישויות ה-PKIX. נסו להנפיק תעודות או לבטל אותן ולראות כיצד הרכיבים מתקשרים!
+                            </p>
+                            
+                            <div id="sim_container_23_3_pkix" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[600px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div class="mt-12 pt-8 border-t border-slate-100 flex justify-between">
+                        <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-x509')">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>הקודם</span>
+                        </button>
+                        <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-all shadow-md flex items-center gap-2" onclick="showTab('tab-review')">
+                            <span>הבא</span>
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Review (23.4) -->
+            <section id="tab-review" class="tab-content">
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200 mb-8 relative">
+                    <header class="mb-12 border-b pb-6 border-slate-100">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Summary & Practice</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">23.4 סיכום ותרגול (Test Yourself)</h2>
+                        <p class="text-xl text-slate-600 font-light">הגיע הזמן לבחון את ההבנה שלנו.</p>
+                    </header>
+                    
+                    <!-- American Questions Container -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-8 mb-12 shadow-inner">
+                        <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3 border-b pb-4 border-slate-200">
+                            <i class="fas fa-graduation-cap text-blue-600 text-3xl"></i>
+                            בחנו את עצמכם (שאלות אמריקאיות)
+                        </h3>
+                        
+                        <!-- Question 1 -->
+                        <div class="mb-8" id="q1-container">
+                            <p class="font-bold text-lg text-slate-800 mb-4">1. בתהליך העבודה מול Kerberos, איזה שרת אחראי להנפקת ה-TGT ההתחלתי שחוסך את הצורך בהקלדת סיסמה?</p>
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q1', this, false)">
+                                    <input type="radio" name="q1" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span>TGS (Ticket-Granting Server)</span>
+                                </label>
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q1', this, true)">
+                                    <input type="radio" name="q1" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span class="font-bold">AS (Authentication Server)</span>
+                                </label>
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q1', this, false)">
+                                    <input type="radio" name="q1" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span>V (השרת אליו אנו מנסים לגשת)</span>
+                                </label>
+                            </div>
+                            <div id="q1-feedback" class="mt-4 hidden p-4 rounded-xl text-sm"></div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="mb-8" id="q2-container">
+                            <p class="font-bold text-lg text-slate-800 mb-4">2. מה היתרון המשמעותי של פרוטוקול OCSP על פני רשימות ה-CRL הישנות עבור תעודות X.509?</p>
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q2', this, false)">
+                                    <input type="radio" name="q2" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span>OCSP לא דורש שרת בכלל, הכל מאוחסן אצל הלקוח.</span>
+                                </label>
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q2', this, false)">
+                                    <input type="radio" name="q2" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span>CRL דורש הצפנה קוונטית, ואילו OCSP משתמש ב-AES בלבד.</span>
+                                </label>
+                                <label class="flex items-center p-4 border border-slate-200 rounded-xl hover:bg-slate-100 cursor-pointer transition-all bg-white" onclick="checkAnswer('q2', this, true)">
+                                    <input type="radio" name="q2" class="hidden">
+                                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center ml-4"></span>
+                                    <span class="font-bold">OCSP מאפשר שאילתה מהירה ספציפית בזמן אמת לגבי תעודה אחת, וחוסך את הורדת הרשימה המפלצתית (CRL).</span>
+                                </label>
+                            </div>
+                            <div id="q2-feedback" class="mt-4 hidden p-4 rounded-xl text-sm"></div>
+                        </div>
+
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">בעיות מעשיות (Problems) מתוך הספר</h3>
+                    <ul class="list-disc list-inside space-y-4 pr-4 text-slate-700 mb-8 bg-white p-6 rounded-xl border border-slate-200">
+                        <li><strong>בעיה 23.1-23.2 (PCBC Vulnerability):</strong> הפרוטוקול ניסה בעבר (V4) לשלב הצפנה ואימות יחד על ידי שימוש בשרשור PCBC. הוכח שאם התוקף מחליף בלוקים סמוכים (Swapping), הסטייה נעלמת אחרי שני בלוקים, והטעות <strong>לא</strong> מתפשטת כפי שקיוו – מה שהכשיל את המודל.</li>
+                        <li><strong>בעיה 23.3:</strong> אלגוריתם הגיבוב המיושן <code>md5WithRSAEncryption</code> שנעשה בו שימוש בעבר לחתימות X.509 הוא חלש מאוד מול התנגשויות (Collisions), ולכן כיום סטנדרט התעשיות הוא שימוש במשפחת SHA-2 לפחות.</li>
+                    </ul>
+                    
+                    <div class="flex justify-start pt-8 border-t border-slate-100">
+                        <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2" onclick="showTab('tab-pki')">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>הקודם</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    
+    <!-- Scripts -->
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+            
+            document.getElementById(tabId).classList.add('active');
+            const btnId = 'btn-' + tabId;
+            if(document.getElementById(btnId)) {
+                document.getElementById(btnId).classList.add('active-nav');
+            }
+            
+            // Re-trigger simulations layout recalcs if needed
+            if(tabId === 'tab-kerberos' && window.initKerberosSim) window.initKerberosSim();
+            if(tabId === 'tab-x509' && window.initX509Sim) window.initX509Sim();
+            if(tabId === 'tab-pki' && window.initPKIXSim) window.initPKIXSim();
+        }
+
+        // Quiz Logic
+        function checkAnswer(qId, labelEl, isCorrect) {
+            const container = document.getElementById(qId + '-container');
+            const feedback = document.getElementById(qId + '-feedback');
+            const labels = container.querySelectorAll('label');
+            
+            // Reset all
+            labels.forEach(l => {
+                l.classList.remove('bg-green-50', 'border-green-500', 'bg-red-50', 'border-red-500');
+                const span = l.querySelector('span.w-6');
+                span.innerHTML = '';
+                span.classList.remove('bg-green-500', 'border-green-500', 'bg-red-500', 'border-red-500');
+            });
+            
+            const dot = labelEl.querySelector('span.w-6');
+            if(isCorrect) {
+                labelEl.classList.add('bg-green-50', 'border-green-500');
+                dot.classList.add('bg-green-500', 'border-green-500');
+                dot.innerHTML = '<i class="fas fa-check text-white text-xs"></i>';
+                
+                feedback.innerHTML = '<strong class="text-green-800"><i class="fas fa-star mr-2"></i> מצוין, תשובה נכונה!</strong> בדיוק כפי שהוסבר בפרק.';
+                feedback.className = 'mt-4 p-4 rounded-xl text-sm bg-green-100 border border-green-200 block';
+            } else {
+                labelEl.classList.add('bg-red-50', 'border-red-500');
+                dot.classList.add('bg-red-500', 'border-red-500');
+                dot.innerHTML = '<i class="fas fa-times text-white text-xs"></i>';
+                
+                feedback.innerHTML = '<strong class="text-red-800"><i class="fas fa-exclamation-triangle mr-2"></i> טעות, נסה שוב.</strong> שימו לב לדקויות בחומר.';
+                feedback.className = 'mt-4 p-4 rounded-xl text-sm bg-red-100 border border-red-200 block';
+            }
+        }
+    </script>
+    
+    <!-- Injection hooks for External Simulations -->
+    <script src="assets/js/sim_23_1_kerberos.js"></script>
+    <script src="assets/js/sim_23_2_x509.js"></script>
+    <script src="assets/js/sim_23_3_pkix.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 13: אבטחת ענן ואינטרנט של הדברים (Cloud and IoT Security)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 13: אבטחת ענן ואינטרנט של הדברים (Cloud and IoT Security)</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-13-1')" id="btn-tab-13-1" class="nav-btn active-nav"><span>☁️ 13.1 מחשוב ענן</span></button>
+                <button onclick="showTab('tab-13-2')" id="btn-tab-13-2" class="nav-btn"><span>🔒 13.2 מושגי אבטחה בענן</span></button>
+                <button onclick="showTab('tab-13-3')" id="btn-tab-13-3" class="nav-btn"><span>🛡️ 13.3 גישות לאבטחת ענן</span></button>
+                <button onclick="showTab('tab-13-4')" id="btn-tab-13-4" class="nav-btn"><span>🌐 13.4 האינטרנט של הדברים (IoT)</span></button>
+                <button onclick="showTab('tab-13-5')" id="btn-tab-13-5" class="nav-btn"><span>🛡️ 13.5 אבטחת ה-IoT</span></button>
+                <button onclick="showTab('tab-13-6')" id="btn-tab-13-6" class="nav-btn"><span>📝 13.6 מונחים ושאלות</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_12.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_14.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 overflow-y-auto relative bg-slate-50" id="main-content-area">
+        <main class="max-w-5xl mx-auto my-8 bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+            
+
+
+            <div class="p-8 md:p-12 space-y-16">
+                <!-- Tab 1 -->
+                <div id="tab-13-1" class="tab-content active">
+                
+                <!-- Section 13.1 -->
+                <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.1: מחשוב ענן (Cloud Computing)</h2>
+
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי - מה זה בכלל ענן?</h3>
+                <p class="text-amber-800">בואו נדמיין את צריכת החשמל הביתית שלכם. האם אתם בונים תחנת כוח פרטית בחצר, מתחזקים גנרטורים, וקונים דלק כל שבוע? כמובן שלא. אתם פשוט מתחברים לשקע בקיר, חברת החשמל מספקת את האנרגיה, ואתם משלמים בדיוק לפי מה שצרכתם באותו החודש (שירות מדיד). מחשוב ענן פועל בדיוק באותו ההיגיון! במקום שחברות ירכשו עשרות שרתים יקרים, יתחזקו חדרי קירור, ויעסיקו צוותי IT גדולים – הן פשוט "מתחברות לשקע" ושוכרות כוח מחשוב, אחסון ותוכנות מספק חיצוני כמו אמזון (AWS), מיקרוסופט (Azure) או גוגל (GCP). זה מאפשר להן להתמקד בליבת העסק שלהן, ולהשאיר את כאב הראש התשתיתי למומחים.</p>
+            </div>
+
+            <!-- 13.1.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    הגדרת מחשוב ענן ומאפייני יסוד
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    כדי ליישר קו בתעשייה, המכון הלאומי לתקנים וטכנולוגיה של ארה"ב (NIST SP 800-145) יצר את ההגדרה הרשמית. לפי הגדרה זו, מחשוב ענן הוא מודל המאפשר גישה רשתית נרחבת, נוחה ועל פי דרישה (On-demand) למאגר משותף של משאבי מחשוב הניתנים לקונפיגורציה (כגון רשתות, שרתים, אחסון, אפליקציות ושירותים). היתרון העצום כאן הוא המהירות: משאבים אלו ניתנים להקצאה (Provisioning) ולשחרור מיידיים במינימום מאמץ ניהולי או אינטראקציה עם ספק השירות.
+                </p>
+                <p class="font-semibold mb-2 text-lg">בואו נפרק את המודל ל-5 המאפיינים החיוניים שלו (Essential Characteristics):</p>
+                <ul class="space-y-4 list-none bg-gray-50 p-6 rounded-lg">
+                    <li class="flex items-start">
+                        <span class="text-blue-500 mr-2 mt-1 text-xl">⚡</span>
+                        <div>
+                            <strong class="text-blue-700">שירות עצמי על פי דרישה (On-demand self-service):</strong> הלקוח יכול להקצות משאבים באופן עצמאי לחלוטין (למשל, להפעיל שרת חדש) דרך פורטל אינטרנטי, ללא צורך להמתין לאישור אנושי מנציג של הספק. הכל קורה באופן אוטומטי ומיידי.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 mr-2 mt-1 text-xl">🌐</span>
+                        <div>
+                            <strong class="text-blue-700">גישה רשתית רחבה (Broad network access):</strong> השירותים זמינים מכל מקום בעולם דרך האינטרנט, ונתמכים על ידי מגוון עצום של פלטפורמות קצה - טלפונים ניידים, מחשבים ניידים, טאבלטים ותחנות עבודה. 
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 mr-2 mt-1 text-xl">🤝</span>
+                        <div>
+                            <strong class="text-blue-700">איגום משאבים (Resource pooling):</strong> זוהי ליבת הכלכלה השיתופית של הענן. ספק הענן מאגד כמויות עצומות של משאבי חומרה, ומקצה אותם באופן דינמי ללקוחות שונים (מודל ה-Multi-tenancy). הלקוח בדרך כלל לא יודע, ואין לו שליטה, היכן פיזית נמצא השרת שלו.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 mr-2 mt-1 text-xl">📈</span>
+                        <div>
+                            <strong class="text-blue-700">גמישות מהירה (Rapid elasticity):</strong> דמיינו אתר קניות ביום ה"בלאק פריידיי". בענן, המערכת יכולה להתרחב אוטומטית (Scale up/out) בתוך דקות כדי להתמודד עם העומס, ולהתכווץ חזרה כשנגמר המבצע. מנקודת מבט הצרכן, המשאבים נראים אינסופיים וזמינים בכל כמות ובכל עת.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 mr-2 mt-1 text-xl">⏱️</span>
+                        <div>
+                            <strong class="text-blue-700">שירות מדיד (Measured service):</strong> ממש כמו שעון המים או החשמל שלכם, מערכות הענן מנטרות ומודדות באופן אוטומטי את צריכת המשאבים (שטח אחסון, רוחב פס, כוח עיבוד). הלקוח משלם רק על מה שהוא צרך בפועל (Pay-as-you-go).
+                        </div>
+                    </li>
+                </ul>
+            </article>
+
+            <!-- 13.1.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    מודלי שירות בענן (Cloud Service Models)
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    כאשר אנחנו עוברים לענן, אנחנו צריכים להחליט עד כמה אנחנו רוצים "להעביר את המושכות" לספק הענן. האם אנחנו רוצים לנהל את מערכת ההפעלה בעצמנו? או שאנחנו רוצים רק להשתמש באפליקציה מוכנה? ההחלטה הזו מתקבלת דרך בחירה באחד משלושת מודלי השירות העיקריים, המגדירים במדויק את קו הגבול הניהולי בינינו לבין הספק:
+                </p>
+
+                <div class="mb-6 overflow-x-auto">
+                    <div class="min-w-[700px] border border-gray-200 rounded-lg shadow-sm">
+                        <table class="w-full text-center text-sm">
+                            <thead class="bg-gray-100 border-b border-gray-200 font-bold text-gray-700">
+                                <tr>
+                                    <th class="py-3 px-4 w-1/4">IT מסורתי (Traditional IT)</th>
+                                    <th class="py-3 px-4 w-1/4">IaaS (תשתית כשירות)</th>
+                                    <th class="py-3 px-4 w-1/4">PaaS (פלטפורמה כשירות)</th>
+                                    <th class="py-3 px-4 w-1/4">SaaS (תוכנה כשירות)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">אפליקציות (Applications)</td>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">אפליקציות</td>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">אפליקציות</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[אפליקציות]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">נתונים (Data)</td>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">נתונים</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[נתונים]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[נתונים]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">סביבת ריצה (Runtime)</td>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">סביבת ריצה</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[סביבת ריצה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[סביבת ריצה]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">תווכה (Middleware)</td>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">תווכה</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[תווכה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[תווכה]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">מערכת הפעלה (OS)</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[מערכת הפעלה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[מערכת הפעלה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[מערכת הפעלה]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">וירטואליזציה</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[וירטואליזציה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[וירטואליזציה]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[וירטואליזציה]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">שרתים (Servers)</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[שרתים]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[שרתים]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[שרתים]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">אחסון (Storage)</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[אחסון]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[אחסון]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[אחסון]</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-4 bg-blue-50 text-blue-900 font-medium border-l">רשתות (Networking)</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[רשתות]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500 border-l">[רשתות]</td>
+                                    <td class="py-2 px-4 bg-gray-50 text-gray-500">[רשתות]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2 italic text-center">מפתח: <span class="bg-blue-50 text-blue-900 px-1 rounded border border-blue-100 font-bold">כחול = מנוהל על ידינו (הלקוח)</span> | <span class="bg-gray-50 text-gray-500 px-1 rounded border border-gray-200">[אפור ובסוגריים] = מנוהל על ידי ספק הענן</span></p>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="border-r-4 border-blue-500 pr-4 bg-blue-50/30 p-4 rounded-l-lg">
+                        <h4 class="font-bold text-xl text-blue-900 mb-2">1. תשתית כשירות (Infrastructure as a Service - IaaS)</h4>
+                        <p class="leading-relaxed text-gray-800">אנחנו "שוכרים" חומרה וירטואלית. הספק נותן לנו גישה למשאבי מחשוב ערומים: שרתים וירטואליים (VMs), כוח עיבוד, שטח אחסון ורשתות בסיסיות. אנחנו האחראים הבלעדיים על התקנת מערכת ההפעלה, הגדרת האבטחה שלה, התקנת מסדי הנתונים והאפליקציות שלנו עליה.</p>
+                        <p class="leading-relaxed text-gray-700 mt-2"><strong>היתרון:</strong> שליטה כמעט מלאה במערכת וגמישות תפעולית, ללא הצורך לקנות ולתחזק את הברזלים עצמם.</p>
+                        <p class="leading-relaxed text-gray-600 mt-1 italic">דוגמאות: Amazon EC2 (השכרת שרת וירטואלי), Google Compute Engine.</p>
+                    </div>
+
+                    <div class="border-r-4 border-green-500 pr-4 bg-green-50/30 p-4 rounded-l-lg">
+                        <h4 class="font-bold text-xl text-green-900 mb-2">2. פלטפורמה כשירות (Platform as a Service - PaaS)</h4>
+                        <p class="leading-relaxed text-gray-800">הספק נותן לנו סביבת פיתוח וריצה מוכנה מראש. כאן, אין לנו גישה למערכת ההפעלה או לשרת שמתחת. הספק דואג לעדכן את הווינדוס/לינוקס, לשים אנטי וירוס ולתחזק את השרת, ואנחנו פשוט מגיעים עם קוד האפליקציה שלנו ומריצים אותו.</p>
+                        <p class="leading-relaxed text-gray-700 mt-2"><strong>למי זה מתאים?</strong> למפתחי תוכנה שרוצים להתמקד אך ורק בכתיבת הקוד ולא בניהול ואבטחת שרתים תחתונים.</p>
+                        <p class="leading-relaxed text-gray-600 mt-1 italic">דוגמאות: Heroku, Google App Engine.</p>
+                    </div>
+
+                    <div class="border-r-4 border-purple-500 pr-4 bg-purple-50/30 p-4 rounded-l-lg">
+                        <h4 class="font-bold text-xl text-purple-900 mb-2">3. תוכנה כשירות (Software as a Service - SaaS)</h4>
+                        <p class="leading-relaxed text-gray-800">השירות השלם ביותר. הספק מנהל <strong>הכל</strong> - את החומרה, את מערכת ההפעלה, את מסד הנתונים, ואת האפליקציה עצמה. אנחנו משמשים כצרכני קצה בלבד שמשתמשים בתוכנה, לרוב דרך דפדפן האינטרנט, ואיננו נדרשים להתקין דבר על המחשב האישי שלנו.</p>
+                        <p class="leading-relaxed text-gray-700 mt-2"><strong>היתרון:</strong> אפס התעסקות טכנית ו-IT. פשוט נרשמים, מתחברים לעמוד אינטרנט ומתחילים לעבוד.</p>
+                        <p class="leading-relaxed text-gray-600 mt-1 italic">דוגמאות: Gmail, Office 365, Salesforce.</p>
+                    </div>
+                </div>
+                
+                <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl mt-8 flex flex-col items-center">
+                    <h4 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        התנסות מעשית - בניית מחסנית מודלי ענן
+                    </h4>
+                    <p class="text-indigo-800 text-center mb-4">בסימולציה שלפניכם, תוכלו להרכיב בעצמכם את מחסנית ה-IT, מברזלי החומרה ועד האפליקציה. בחרו את אחד ממודלי הענן (IaaS, PaaS, SaaS) וראו בזמן אמת אילו שכבות ננעלות ועוברות לניהול ספק הענן, ואילו נשארות בשליטתכם המלאה.</p>
+                    <div id="sim-container-13-1" class="w-full mt-4 bg-white rounded-lg overflow-hidden shadow-inner border border-slate-200 min-h-[500px] relative" dir="ltr" style="direction: ltr;">
+                        <!-- React Simulation Mount Point -->
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.1.3 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">3</span>
+                    מודלי פריסה בענן (Cloud Deployment Models)
+                </h3>
+                <p class="mb-4 leading-relaxed">ראינו איך מחלקים את סמכויות הניהול במודלי השירות, אבל עכשיו נשאלת השאלה הפיזית - איפה השרתים האלו יושבים פיזית ולמי יש גישה אליהם? המכון הלאומי לתקנים מגדיר ארבעה מודלים שונים לפריסת ענן בהתאם לקהל היעד, התקציב ורמת האבטחה הנדרשת:</p>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-blue-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1.5 h-full bg-blue-400 group-hover:bg-blue-500 transition-colors"></div>
+                        <h4 class="font-bold text-blue-900 mb-2 flex items-center gap-2">
+                            <span class="text-xl">🏢</span> ענן ציבורי (Public Cloud)
+                        </h4>
+                        <p class="text-sm leading-relaxed text-gray-700">תשתית שפתוחה לשימוש הציבור הרחב. השרתים בבעלות ומנוהלים על ידי חברות ענק (כמו AWS או Azure). מאות אלפי חברות "חולקות" פיזית את אותם השרתים. <strong>היתרון:</strong> זול מאוד, מהיר ובעל גמישות עצומה. <strong>החיסרון:</strong> האבטחה נחשבת לבינונית יחסית כי הכל משותף (Multi-tenant).</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1.5 h-full bg-indigo-400 group-hover:bg-indigo-500 transition-colors"></div>
+                        <h4 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                            <span class="text-xl">🏰</span> ענן פרטי (Private Cloud)
+                        </h4>
+                        <p class="text-sm leading-relaxed text-gray-700">תשתית ענן המוקדשת כולה <strong>לארגון אחד בלבד</strong>. הבנק למשל אינו חולק שרתים עם ארגונים אחרים. הענן יכול לשבת בתוך מתקני הארגון עצמו (On-premise) או להיות מנוהל על ידי צד שלישי בחוץ. <strong>היתרון:</strong> רמת האבטחה והשליטה הגבוהה ביותר האפשרית. <strong>החיסרון:</strong> יקר מאוד לתחזוקה וסקלביליות מוגבלת לחומרה שהארגון קנה.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-teal-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1.5 h-full bg-teal-400 group-hover:bg-teal-500 transition-colors"></div>
+                        <h4 class="font-bold text-teal-900 mb-2 flex items-center gap-2">
+                            <span class="text-xl">🤝</span> ענן קהילתי (Community Cloud)
+                        </h4>
+                        <p class="text-sm leading-relaxed text-gray-700">תשתית משותפת למספר מוגבל של ארגונים שיש להם מטרות או דרישות אבטחה זהות (למשל, מספר בתי חולים ממשלתיים שחולקים מאגר מידע רפואי משותף כדי לחסוך עלויות, אך חייבים כולם לעמוד באותן רגולציות מחמירות). <strong>היתרון:</strong> חלוקת עלויות כלכליות תוך שמירה על קהילה סגורה ומאובטחת יותר מענן ציבורי.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-purple-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-1.5 h-full bg-purple-400 group-hover:bg-purple-500 transition-colors"></div>
+                        <h4 class="font-bold text-purple-900 mb-2 flex items-center gap-2">
+                            <span class="text-xl">🔗</span> ענן היברידי (Hybrid Cloud)
+                        </h4>
+                        <p class="text-sm leading-relaxed text-gray-700">זהו שילוב של העננים השונים - למשל, ארגון שמחזיק את מסד הנתונים הרגיש שלו על הענן הפרטי המאובטח, אבל מריץ את שרתי אתר האינטרנט השיווקי שלו בענן ציבורי זול. במצבי עומס חריג על האתר (כמו מבצע של יום אחד), המערכת יודעת להעביר כוח עיבוד אוטומטית מהענן הציבורי לפרטי בטכניקה חכמה שנקראת Cloud Bursting (התפרצות לענן).</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.1.4 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">4</span>
+                    ארכיטקטורת הייחוס לענן של NIST (NIST SP 500-292)
+                </h3>
+                <p class="mb-4 leading-relaxed">על מנת לאפשר לנו להבין ולהשוות בצורה אחידה שירותי ענן שונים בשוק, ארגון NIST הגדיר מודל עבודה ברור הכולל חמישה "שחקני מפתח" באקו-סיסטם של הענן. חשוב להכיר אותם:</p>
+                <div class="space-y-4">
+                    <div class="flex items-start bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <span class="text-2xl ml-3">👤</span>
+                        <div>
+                            <strong class="text-blue-900">1. צרכן הענן (Cloud Consumer):</strong> 
+                            <p class="text-sm text-gray-700 mt-1">אנחנו. האדם או הארגון שרוכש ומשתמש בפועל בשירותי הענן (למשל, החברה שלכם שקונה שטחי אחסון).</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <span class="text-2xl ml-3">☁️</span>
+                        <div>
+                            <strong class="text-blue-900">2. ספק הענן (Cloud Provider):</strong> 
+                            <p class="text-sm text-gray-700 mt-1">חברות הטכנולוגיה הענקיות (Google, Microsoft, AWS). אלו הם הגופים שאחראים על אספקת השירותים, הפעלת השרתים הפיזיים ותחזוקתם היומיומית בחוות השרתים שלהם.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                        <span class="text-2xl ml-3">💼</span>
+                        <div>
+                            <strong class="text-indigo-900">3. מתווך הענן (Cloud Broker):</strong> 
+                            <p class="text-sm text-gray-700 mt-1">גוף חיצוני המתווך ביניכם (הלקוח) לבין מספר ספקי ענן. לדוגמה, אם אתם חברה שמשתמשת גם בגוגל וגם באמזון, תוכלו לשכור מתווך שייתן לכם פאנל ניהול אחד משולב (אינטגרציה), יאחד לכם את החשבוניות משתיהן לחשבונית אחת (אגרגציה), או יעביר את האפליקציה שלכם באופן דינמי ואוטומטי לספק שהכי זול באותו רגע נתון (ארביטראז').</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start bg-teal-50 p-4 rounded-lg border border-teal-100">
+                        <span class="text-2xl ml-3">🕵️</span>
+                        <div>
+                            <strong class="text-teal-900">4. מבקר הענן (Cloud Auditor):</strong> 
+                            <p class="text-sm text-gray-700 mt-1">גוף אובייקטיבי ובלתי תלוי (צד שלישי) שתפקידו לפקח. המבקר נכנס לספק הענן, בודק את נהלי האבטחה שלו, את השמירה על פרטיות המידע ואת רמות הביצועים, ומוציא תעודת אישור רשמית כדי שאנחנו (הצרכנים) נוכל לבטוח באותו הספק.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start bg-purple-50 p-4 rounded-lg border border-purple-100">
+                        <span class="text-2xl ml-3">🚚</span>
+                        <div>
+                            <strong class="text-purple-900">5. מוביל הענן (Cloud Carrier):</strong> 
+                            <p class="text-sm text-gray-700 mt-1">ספקיות האינטרנט ותשתיות התקשורת (כמו בזק, סלקום או AT&T). הן הצינורות הפיזיים והאופטיים שדרכם המידע זורם בין הלקוח לספק הענן. הצרכן והספק חייבים לוודא כי המוביל מסוגל לספק את רוחב הפס הנדרש באמינות מלאה (התחייבות SLA) ותוך הבטחת אבטחת המידע בעת המעבר (Data in Transit).</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-end">
+            <button onclick="showTab('tab-13-2')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>לפרק הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div> <!-- End Tab 1 -->
+
+        <!-- Tab 2 -->
+        <div id="tab-13-2" class="tab-content">
+        <!-- Section 13.2 -->
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.2: מושגי אבטחה בענן (Cloud Security Concepts)</h2>
+            <p class="text-gray-700 bg-blue-50 p-4 rounded-lg border-r-4 border-blue-500 mb-4">
+                מכלול נושאי האבטחה בענן הוא רחב ביותר, וכשאנחנו עוברים לענן, אנחנו נדרשים להסתכל על אבטחה בצורה מעט שונה מאשר בארגון מסורתי. המדריכים הרשמיים כגון <strong>NIST SP 800-144</strong> (הנחיות לאבטחה ופרטיות במחשוב ענן ציבורי) יספקו לנו את ההמלצות והמפתחות המקיפים ביותר לניהול האיומים בענן. בואו נבין את זה לעומק.
+            </p>
+
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי - מודל האחריות המשותפת (Shared Responsibility)</h3>
+                <p class="text-amber-800">דמיינו שאתם שוכרים דירה בבניין מגורים מפואר. בעל הבית (ספק הענן) אחראי על הדלת הראשית של הבניין, על מצלמות האבטחה בלובי ועל תחזוקת המעליות. אבל מי אחראי לנעול את הדלת של הדירה הספציפית שלכם? מי אחראי לוודא שלא השארתם את החלון פתוח לרווחה כשיצאתם? התשובה היא כמובן – אתם. מודל האחריות המשותפת אומר בדיוק את זה: אמזון או גוגל יאבטחו את תשתיות הברזל ואת רשת התקשורת הגלובלית, אבל אם תכתבו אפליקציה שמלאה בחולשות (כמו SQL Injection) או שתשאירו את בסיס הנתונים שלכם פתוח ללא סיסמה לכל האינטרנט – הצרות יהיו על ראשכם. האבטחה היא מאמץ משותף, והקו המפריד זז בהתאם למודל שבחרתם (IaaS, PaaS, SaaS).</p>
+            </div>
+
+            <!-- 13.2.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    האתגר במעבר לענן ומודל האחריות המשותפת
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    כיום, אנו רואים שחברות וארגונים נוטים להעביר בקלות ובביטחון רב שירותים בעלי תחזוקה טכנית גבוהה, כגון שרתי דואר אלקטרוני (E-mail) או שירותי שכר כוח אדם, אל ספקי הענן. זאת אף על פי ששירותים אלו מחזיקים במידע רגיש ביותר. לעומת זאת, דאגות אבטחה מהותיות ולגיטימיות עולות בעיקר כאשר אנחנו שוקלים להעביר לענן את מערכות הליבה הקריטיות של הארגון, כגון מערכות ה-ERP שמנהלות את ייצור ומשאבי הארגון שלנו.
+                </p>
+                <p class="mb-4 leading-relaxed">
+                    לפני שאנחנו מבצעים צעד משמעותי כזה, חובה עלינו לבצע תהליך יסודי של בדיקת נאותות (Due Diligence). אנחנו צריכים למפות את כל איומי האבטחה, הפנימיים והחיצוניים, בסביבת הענן המיועדת. בעוד שמרבית האיומים החיצוניים (כמו מתקפות DDoS) די דומים לאלו שפגשנו במרכזי הנתונים המסורתיים שלנו, העולם של הענן משנה את חוקי המשחק באמצעות עקרון האחריות המשותפת (Shared Responsibility Model):
+                </p>
+                
+                <div class="flex flex-col space-y-3 mt-4">
+                    <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
+                        <strong class="text-blue-800 block mb-1">אנחנו (הצרכן - Cloud Consumer):</strong> 
+                        נשארים תמיד, ובכל מודל, האחראים באופן הבלעדי על אבטחת המידע שלנו, ניהול ההרשאות (מי יכול לגשת למה) ועל בטיחות הקוד באפליקציות שכתבנו (Application-level security).
+                    </div>
+                    <div class="p-4 border border-gray-300 bg-gray-100 rounded-lg">
+                        <strong class="text-gray-800 block mb-1">הספק (Cloud Vendor):</strong> 
+                        לוקח על עצמו את האחריות על האבטחה הפיזית של חוות השרתים (שמירה חמושה, בקרות כניסה פיזיות, קירור) ועל אכיפת מדיניות חומת האש החיצונית ברמת התשתית הגלובלית.
+                    </div>
+                    <div class="p-4 border border-indigo-200 bg-indigo-50 rounded-lg">
+                        <strong class="text-indigo-800 block mb-1">השכבות האמצעיות (Software Stack):</strong> 
+                        כמו שראינו בפרק הקודם, שכבות הביניים (מערכת ההפעלה, בסיסי הנתונים, תוכנות הווירטואליזציה) הן ה"שטח האפור". האחריות עליהן מתחלקת בינינו לבין הספק בדיוק בהתאם למודל השירות שבחרנו (IaaS, PaaS, SaaS). ב-IaaS אנחנו מאבטחים את מערכת ההפעלה, בעוד שב-SaaS הספק עושה זאת עבורנו.
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.2.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    דגשים ואתגרי אבטחה מרכזיים בענן (לפי מסמך NIST SP 800-144)
+                </h3>
+                <p class="mb-6 leading-relaxed">כדי לוודא שלא פספסנו שום היבט במעבר לענן, מסמך NIST SP 800-144 מגדיר עבורנו ארבעה תחומי-על קריטיים שבהם עלינו להבטיח אבטחה בלתי מתפשרת:</p>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="relative pl-4 pr-6">
+                        <div class="absolute right-0 top-1 w-2 h-full bg-blue-400 rounded-full"></div>
+                        <h4 class="font-bold text-gray-900 mb-2">משילות (Governance)</h4>
+                        <p class="text-sm leading-relaxed text-gray-700">במעבר לענן, אנחנו לא זורקים לפח את הנהלים שלנו. להפך, עלינו להרחיב את המדיניויות הסטנדרטיות ושיטות העבודה של הארגון (עבור פיתוח אפליקציות, בדיקות חדירה, וניטור שירותים) ולהחיל אותן גם על סביבת הענן. חובה להטמיע מנגנוני ביקורת (Audit) מתקדמים ולוודא שהכללים הללו אכן מיושמים לאורך כל מחזור חיי המערכות שלנו בענן, גם כשהן רצות בשרתים שאינם שלנו.</p>
+                    </div>
+
+                    <div class="relative pl-4 pr-6">
+                        <div class="absolute right-0 top-1 w-2 h-full bg-blue-400 rounded-full"></div>
+                        <h4 class="font-bold text-gray-900 mb-2">זמינות והמשכיות עסקית (Availability)</h4>
+                        <p class="text-sm leading-relaxed text-gray-700">בענן, הארגון שלנו תלוי בקישוריות אינטרנט ובשרתי הספק. לכן, אנחנו חייבים להבין לעומק את תנאי החוזה (SLA) מול הספק. איך מתבצעים גיבויים? מהו תהליך שחזור המידע? האם נהלי ההתאוששות מאסון (Disaster Recovery) של הספק מספקים אותנו? אנחנו נדרשים להבטיח כי במקרה של תקלה חמורה באחד ממתקני הספק, נוכל להמשיך להריץ את פעילויות הליבה של הארגון ללא פגיעה קשה בלקוחות שלנו.</p>
+                    </div>
+
+                    <div class="relative pl-4 pr-6">
+                        <div class="absolute right-0 top-1 w-2 h-full bg-blue-400 rounded-full"></div>
+                        <h4 class="font-bold text-gray-900 mb-2">תגובה לאירועים (Incident Response)</h4>
+                        <p class="text-sm leading-relaxed text-gray-700">מה קורה כשפורצים לנו למערכת הרצה בענן? הארגון חייב לוודא שספק הענן מציע תהליך תגובה לאירועים שהוא שקוף, מהיר וכולל שיתוף מלא של לוגים ומידע קריטי. הרי אין לנו גישה פיזית לשרתים כדי לנתק אותם מהחשמל, ולכן התיאום מול צוותי ה-IR (Incident Response) של הספק בזמן אירוע אמת חייב להיות מוגדר מראש ומדויק.</p>
+                    </div>
+
+                    <div class="relative pl-4 pr-6">
+                        <div class="absolute right-0 top-1 w-2 h-full bg-blue-400 rounded-full"></div>
+                        <h4 class="font-bold text-gray-900 mb-2">יכולת ביקורת (Auditability)</h4>
+                        <p class="text-sm leading-relaxed text-gray-700">ארגונים רבים כפופים לרגולציות חוקיות מחמירות כגון חוקי GDPR לפרטיות באירופה או HIPAA למידע רפואי בארה"ב. דרישות הרגולציה אינן מתבטלות כשהמידע עובר לענן. הן מחייבות אותנו לוודא שהספק מאפשר לנו (או למבקרי פנים וחוץ) לבצע ביקורת מקיפה כדי להוכיח שהמידע נשמר ומנוהל תחת תקני האבטחה הקפדניים ביותר.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- SIMULATION BOX 13.2 -->
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 my-8 shadow-sm">
+                <h3 class="text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+                    <span class="text-2xl">🕹️</span> התנסות מעשית: מודל האחריות המשותפת
+                </h3>
+                <p class="text-blue-800 mb-4">
+                    בסימולציה הבאה, נבחן תרחישים שונים של פרצות ותקלות אבטחה. המטרה שלכם היא לנתח את התרחיש ולהחליט היכן נופלת האחריות בהתאם למודל השירות (IaaS/PaaS/SaaS). נסו להשתמש בעקרונות שלמדנו כעת כדי לזהות מי האשם באירוע ומי צריך לתקן אותו.
+                </p>
+                
+                <div id="sim-container-13-2" dir="ltr" style="direction: ltr;" class="min-h-[500px] w-full bg-white rounded-lg border border-slate-200 overflow-hidden shadow-inner">
+                    <!-- Simulation mounts here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+            <button onclick="showTab('tab-13-1')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>לפרק הקודם</span>
+            </button>
+            <button onclick="showTab('tab-13-3')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>לפרק הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div> <!-- End Tab 2 -->
+
+        <!-- Tab 3 -->
+        <div id="tab-13-3" class="tab-content">
+        <!-- Section 13.3 -->
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.3: גישות לאבטחת ענן (Cloud Security Approaches)</h2>
+
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי - ניהול מפתחות הצפנה (Key Management)</h3>
+                <p class="text-amber-800">תארו לעצמכם שאתם מפקידים כספת יהלומים בבנק (ענן). הכספת חזקה ובלתי חדירה. אבל איפה אתם שומרים את המפתח? אם תשאירו את המפתח אצל פקיד הבנק, אמנם נוח לכם לבקש ממנו להביא לכם תכשיט כשאתם צריכים, אבל טכנית – יש לו את היכולת לפתוח את הכספת בעצמו, או ששודד שיפרוץ לבנק יוכל לגנוב את המפתח. הדרך היחידה להבטיח ביטחון מוחלט (Zero Trust) היא לשמור את המפתח אצלכם בבית (בארגון), ולתת לבנק רק את הכספת הנעולה. בענן, זה נקרא "הצפנה בצד הלקוח" (Client-Side Encryption) – אתם מצפינים את המידע לפני שהוא עוזב את הארגון, וספק הענן מקבל רק ג'יבריש מוצפן בלי יכולת לפענח אותו.</p>
+            </div>
+
+            <!-- 13.3.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    סיכונים ומענים (Risks and Countermeasures)
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    כשאנחנו עוברים לענן, נגלה שמרבית בקרות האבטחה (כמו חומות אש ואנטי-וירוסים) דומות לאלו שהכרנו בסביבות IT מסורתיות. עם זאת, המודל הטכנולוגי הייחודי של הענן מייצר עבורנו סיכונים חדשים לגמרי. האתגר המרכזי שלנו כעת הוא שבעוד שהארגון שלנו מאבד את השליטה הישירה והפיזית על המשאבים, אנחנו נשארים האחראים הבלעדיים (Accountability) כלפי הלקוחות שלנו והרגולטור על אכיפת מדיניות האבטחה והפרטיות של המידע.
+                </p>
+                <p class="mb-4 leading-relaxed font-semibold">
+                    ארגון CSA (Cloud Security Alliance) מסמן עבורנו את איומי האבטחה המובילים והייחודיים ביותר לענן:
+                </p>
+                
+                <div class="space-y-6">
+                    <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+                        <h4 class="font-bold text-red-700 mb-2">שימוש לרעה וזדוני במחשוב ענן (Abuse and nefarious use of cloud computing)</h4>
+                        <p class="text-sm leading-relaxed mb-3">ספקי ענן רבים מאפשרים הרשמה קלה מאוד – מספיק כרטיס אשראי כדי להרים שרת בחמש דקות. קלות זו פותחת דלת להאקרים שפשוט "קונים" שרת חוקי בענן, ומשתמשים בו כדי לתקוף ארגונים אחרים (כמו הוצאת מתקפות DDoS כבדות או שליחת מיליוני אימיילים של ספאם מכתובת אמינה). זהו איום פנימי בתוך האקו-סיסטם של הענן.</p>
+                        <div class="bg-white p-3 border-r-4 border-green-500 text-sm shadow-sm">
+                            <strong class="text-gray-800 block mb-1">איך נתמודד?</strong> 
+                            אנחנו חייבים ליישם ניטור רציף של הרשת שלנו כדי לזהות תנועות חשודות המגיעות מכתובות IP מוכרות של ספקי ענן. בנוסף, חובה עלינו להגדיר מראש בחוזה (SLA) מול הספק שלנו כיצד הוא מנטר ועוצר התנהגויות זדוניות של דיירים אחרים בסביבה המשותפת.
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+                        <h4 class="font-bold text-red-700 mb-2">אובדן או דליפת נתונים (Data loss or leakage)</h4>
+                        <p class="text-sm leading-relaxed mb-3">זהו הסיוט הגדול ביותר של כל מנהל אבטחה. נתונים יכולים להימחק בטעות על ידי עובד, להימחק בכוונה על ידי האקר שפרץ למסד הנתונים בענן, או פשוט לזלוג החוצה משום שמישהו השאיר שרת אחסון (כמו AWS S3 Bucket) פתוח לציבור.</p>
+                        <div class="bg-white p-3 border-r-4 border-green-500 text-sm shadow-sm">
+                            <strong class="text-gray-800 block mb-1">איך נתמודד?</strong> 
+                            נדרוש מהספק חשיפה מלאה של יומני גישה (Audit Logs) כדי לדעת בכל רגע נתון מי ניגש למידע שלנו. נטמיע מערכות התרעה שמקפיצות לנו הודעה מיד כשמידע רגיש מתחיל לזרום מחוץ לגבולות הענן שלנו, וכמובן – נקפיד על הגדרות גישה הדוקות (Least Privilege).
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.3.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    הגנת הנתונים בענן ומצבי הצפנה
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    כשאנחנו מדברים על מידע, אנחנו צריכים להבין שהוא תמיד נמצא באחד משלושה "מצבי צבירה", וכל מצב דורש מאיתנו טכניקת אבטחה שונה. זכרו: בענן, המידע שלנו מאוחסן על גבי אותו כונן פיזי שבו מאוחסן גם המידע של המתחרים שלנו (Multi-tenant model). אם הספק לא דואג להפרדה לוגית הרמטית, או אם פורץ חדר למערכת של הספק – המידע שלנו בסכנה.
+                </p>
+                <ul class="space-y-4 text-gray-700">
+                    <li class="bg-blue-50/50 p-4 rounded border border-blue-100">
+                        <strong class="text-blue-800 text-lg block mb-1">1. נתונים במנוחה (Data at Rest):</strong>
+                        זהו מידע ששוכב כרגע שקט בתוך מסד הנתונים או כדיסק וירטואלי באחסון. הדרך היחידה שלנו להבטיח שאף אחד – אפילו לא מנהל הרשת של אמזון או האקר שגנב את הדיסק הפיזי – לא יוכל לקרוא אותו, היא <strong>הצפנה</strong>. כפי שהזכרנו במודל המנטלי, האידיאל הוא שאנחנו נצפין את המידע לפני העלאתו לענן (Client-side encryption), או לחלופין, נשתמש בשירות ניהול מפתחות מתקדם של הספק, תוך וידוא שיש לנו שליטה מלאה על מחזור החיים של המפתח.
+                    </li>
+                    <li class="bg-indigo-50/50 p-4 rounded border border-indigo-100">
+                        <strong class="text-indigo-800 text-lg block mb-1">2. נתונים במעבר (Data in Transit):</strong>
+                        זהו מידע שכרגע טס ברחבי רשת האינטרנט מהמחשב שלכם אל חוות השרתים של הענן, ולהפך. כשהמידע בתנועה, הוא חשוף למתקפות כגון Man-in-the-Middle (האזנת סתר). הפתרון? תמיד, אבל תמיד, להעביר מידע לענן דרך תעלות תקשורת מוצפנות וחזקות כמו TLS (HTTPS) או חיבורי VPN מוצפנים מהארגון ישירות לספק (IPsec).
+                    </li>
+                    <li class="bg-purple-50/50 p-4 rounded border border-purple-100">
+                        <strong class="text-purple-800 text-lg block mb-1">3. נתונים בשימוש (Data in Use):</strong>
+                        זהו האתגר הגדול ביותר! המידע חייב להיות מפוענח (בטקסט גלוי - Plaintext) כשהמעבד (CPU) וזיכרון ה-RAM בשרת הענן מריצים עליו פעולות וחישובים (למשל, חיפוש במסד נתונים). אם תוקף מצליח לקבל גישה לזיכרון השרת באותו רגע – הוא רואה את הכל פתוח. הפתרונות כאן מורכבים יותר, וכוללים טכנולוגיות כגון <strong>Confidential Computing</strong> שיוצרות "מובלעת" מוצפנת בתוך המעבד הפיזי עצמו.
+                    </li>
+                </ul>
+            </article>
+
+            <!-- 13.3.3 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">3</span>
+                    הצפנה בפועל (Encryption implementations)
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    אז איך אנחנו מיישמים את זה הלכה למעשה? נסתכל על שלוש אפשרויות לניהול ההצפנה:
+                </p>
+                <div class="space-y-4">
+                    <div>
+                        <strong class="text-gray-800 block mb-2">1. הצפנה באחריות ספק הענן (Server-Side Encryption):</strong> אנחנו נותנים לאמזון/גוגל את המידע ואומרים להם "תצפינו ותשמרו את המפתח אצלכם". זה הכי קל למימוש, אבל אם מישהו פורץ לספק, הוא עלול לשים יד גם על המידע וגם על המפתח.
+                    </div>
+                    <div>
+                        <strong class="text-gray-800 block mb-2">2. ניהול מפתחות שירות (KMS - Key Management Service):</strong> אנחנו נותנים לספק הענן את המידע, אבל אנחנו משתמשים בשירות מיוחד לניהול מפתחות שמאפשר לנו להגדיר חוקים נוקשים מאוד מתי ובאילו תנאים מותר להשתמש במפתח. השליטה היא שלנו, למרות שהמפתח יושב בענן.
+                    </div>
+                    <div>
+                        <strong class="text-gray-800 block mb-2">3. מפתח בניהול הלקוח (Client-Side Encryption):</strong> אנחנו מצפינים הכל אצלנו במחשב או בשרת בארגון. רק המידע המוצפן (הג'יבריש) נשלח לאחסון בענן. המפתח נשאר אצלנו. זוהי רמת האבטחה הגבוהה ביותר, אבל היא דורשת מאיתנו לנהל מערכת הצפנה עצמאית ומורכבת בארגון.
+                    </div>
+                </div>
+            </article>
+
+            <!-- SIMULATION BOX 13.3 -->
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 my-8 shadow-sm">
+                <h3 class="text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+                    <span class="text-2xl">🕹️</span> התנסות מעשית: ניהול מפתחות הצפנה וזרימת מידע
+                </h3>
+                <p class="text-blue-800 mb-4">
+                    בואו נראה איך הדברים קורים בפועל. בסימולציה הבאה תתבקשו לנהל העברת מידע רגיש לענן. תצטרכו להחליט היכן וכיצד להצפין את המידע (במנוחה ובמעבר), וחשוב מכך – מי יחזיק במפתחות ההצפנה. נסו למצוא את האיזון בין אבטחה מקסימלית (Zero Trust) לבין נוחות השימוש.
+                </p>
+                
+                <div id="sim-container-13-3" dir="ltr" style="direction: ltr;" class="min-h-[500px] w-full bg-white rounded-lg border border-slate-200 overflow-hidden shadow-inner">
+                    <!-- Simulation mounts here -->
+                </div>
+            </div>
+
+            <!-- 13.3.4 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">4</span>
+                    אבטחת ענן כשירות (Cloud Security as a Service - SecaaS)
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    ארגון ה-CSA הגדיר עשר קטגוריות מרכזיות שבהן ניתן לספק שירותי אבטחה מבוססי ענן (איור 13.6):
+                </p>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded p-3 bg-white hover:bg-blue-50 transition">
+                        <strong class="text-blue-800 block">ניהול זהויות וגישה (IAM)</strong>
+                        <p class="text-sm mt-1 text-gray-600">ניהול האנשים, התהליכים והמערכות המשמשים לאימות זהויות (של משתמשים ושל רכיבים שאינם אנושיים - NPEs) ומתן הרשאות גישה מתאימות. קטגוריה זו כוללת מנגנוני הקצאת גישה (Provisioning) ושלילת גישה מהירה (Deprovisioning) של עובדים, ומחייבת את הספק לתמוך בחילופי מאפייני זהות מאובטחים מול ספק הזהויות של הארגון.</p>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white hover:bg-blue-50 transition">
+                        <strong class="text-blue-800 block">הצפנה (Encryption)</strong>
+                        <p class="text-sm mt-1 text-gray-600">שירות רוחבי להגנה על נתונים במנוחה, תעבורת מיילים, מידע ניהולי של הרשת הווירטואלית ופרטי זהות. הצפנת ענן מעלה אתגרים מורכבים בניהול מפתחות אבטחה, יישום רשתות VPN ואבטחת גישה לתוכן.</p>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white hover:bg-blue-50 transition">
+                        <strong class="text-blue-800 block">המשכיות עסקית והתאוששות מאסון (BC/DR)</strong>
+                        <p class="text-sm mt-1 text-gray-600">הבטחת עמידות תפעולית במקרה של תקלות או אסונות. יתרון הגודל של ספקי ענן מאפשר להם להציע פתרונות BC/DR מתקדמים הכוללים יתירות חומרה ופונקציות, ניטור שוטף, גיבויים במספר מרכזי נתונים המבוזרים גיאוגרפית ושרידות רשתית גבוהה.</p>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">מניעת אובדן נתונים (DLP)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">אבטחת אינטרנט (Web security)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">אבטחת דואר אלקטרוני (E-mail security)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">הערכות אבטחה (Security assessments)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">ניהול חדירות (Intrusion management)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">ניהול אירועים ומידע אבטחה (SIEM)</strong>
+                    </div>
+                    <div class="border border-gray-200 rounded p-3 bg-white flex items-center">
+                        <strong class="text-blue-800">אבטחת רשת (Network security)</strong>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.3.5 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">5</span>
+                    מקרה בוחן באבטחת ענן: רכיב Keystone בפלטפורמת OpenStack
+                </h3>
+                <p class="mb-4 leading-relaxed">
+                    פלטפורמת <strong>OpenStack</strong> היא פרויקט קוד פתוח המאפשר להקים ולנהל תשתיות ענן פרטיות או ציבוריות במודל IaaS.
+                </p>
+                <p class="mb-4 leading-relaxed bg-blue-50 p-4 rounded text-blue-900">
+                    רכיב ה-<strong>Keystone</strong> הוא מודול האבטחה המרכזי של הפלטפורמה, המספק שירותי אימות זהויות, ניהול טוקנים (Tokens), קטלוג שירותים (Service Catalog) ואכיפת מדיניות גישה (Policies) המגדירה אילו משתמשים מורשים לגשת לכל משאב.
+                </p>
+                <p class="mb-3 font-semibold text-gray-800">איור 13.7 מציג כיצד Keystone משתלב ומאמת את זרימת המידע בעת השקת מכונה וירטואלית (VM) חדשה בענן:</p>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <span class="text-blue-500 font-bold ml-2 w-16 shrink-0">Nova:</span>
+                        <span class="text-gray-700">תוכנת הניהול הראשית השולטת במחזור החיים של המכונות הווירטואליות (אחראית על השקה, תזמון והשבתה של המכונות על פי דרישה). Nova פונה ל-Keystone כדי לאמת את פרטי הלקוח (Credentials) המבקש להשיק את ה-VM.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 font-bold ml-2 w-16 shrink-0">Glance:</span>
+                        <span class="text-gray-700">שירות לרישום, חיפוש ואחזור של אימג'ים (Disk Images) של מערכות הפעלה המשמשים כבסיס להשקת המכונות הווירטואליות. בעת בקשת אימג', Glance מאמתת מול Keystone שהלקוח מורשה לקבלו.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-blue-500 font-bold ml-2 w-16 shrink-0">Swift:</span>
+                        <span class="text-gray-700">שירות לאחסון אובייקטים מבוזר, יתיר וסקלבילי, המשמש לשמירת נתונים סטטיים כגון קובצי אימג', גיבויים וארכיונים.</span>
+                    </li>
+                </ul>
+            </article>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+            <button onclick="showTab('tab-13-2')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>לפרק הקודם</span>
+            </button>
+            <button onclick="showTab('tab-13-4')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>לפרק הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div> <!-- End Tab 3 -->
+
+        <!-- Tab 4 -->
+        <div id="tab-13-4" class="tab-content">
+        <!-- Section 13.4 -->
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.4: האינטרנט של הדברים (The Internet of Things - IoT)</h2>
+
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי - מגוף אחד למערכת עצבים גלובלית</h3>
+                <p class="text-amber-800">עד עכשיו דיברנו על "המוח" – חוות השרתים הענקיות (הענן) שמעבדות נתונים. כעת, אנחנו הולכים לדבר על "מערכת העצבים" ועל "קצות האצבעות" (ה-IoT). תארו לעצמכם שהאינטרנט פעם היה כמו ספריה גדולה שאנשים ניגשים אליה כדי לקרוא ספרים. היום, האינטרנט יצא החוצה אל העולם הפיזי: המקרר שלכם, המכונית שלכם, מד הלחיצה של משאבת המים העירונית – כולם עכשיו מחוברים לרשת ומעבירים מידע בזמן אמת. ה-IoT הוא הדרך שלנו להפוך את העולם הפיזי ה"טיפש" לדיגיטלי וחכם.</p>
+            </div>
+
+            <!-- 13.4.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    מהות ה-IoT והאבולוציה הטכנולוגית
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    מושג ה-IoT מתייחס לאותה רשת עצומה (והולכת וגדלה) של מכשירים המקושרים ביניהם – החל ממנורה חכמה בסלון שלנו ועד לחיישן טמפרטורה בכור גרעיני. הרעיון שעליו הכל מבוסס הוא הטמעת שבבי תקשורת (מקלטים-משדרים) אלחוטיים לטווח קצר בתוך חפצים יומיומיים כדי לתת להם "קול" ו"אוזניים" ברשת.
+                </p>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    כבר היום המערכות הללו מקשרות מיליארדי אובייקטים. האובייקטים הללו אוספים מידע (באמצעות חיישנים), מעבירים אותו לעיבוד, מקבלים החלטות, ואף מבצעים פעולות פיזיות על הסביבה (באמצעות מפעילים - Actuators). בצורה כזו אנו מנהלים כיום ערים חכמות שלמות.
+                </p>
+                <p class="bg-gray-50 border border-gray-200 p-4 rounded text-gray-800 font-medium text-center shadow-sm">
+                    ההיסטוריה של המחשוב מחלקת את ההתפתחות לארבעה דורות. <strong>הדור הרביעי שבו אנו נמצאים כיום הוא עידן ה-IoT</strong>, שבו המחשבים כבר אינם רק קופסאות על השולחן, אלא מיליארדי מכשירים משובצים (Embedded devices) החבויים בסביבתנו הפיזית.
+                </p>
+            </article>
+
+            <!-- 13.4.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    ממה מורכב מכשיר IoT?
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">בואו נפתח מכשיר IoT טיפוסי ונראה מה יש בפנים. הוא מורכב מחמישה רכיבים פיזיים מרכזיים (איור 13.8):</p>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-center">
+                    <div class="bg-indigo-50 border-t-4 border-indigo-400 p-3 rounded shadow-sm hover:-translate-y-1 transition">
+                        <strong class="block text-indigo-900 mb-1">חיישן (Sensor)</strong>
+                        <p class="text-xs text-indigo-800">ה"עיניים והאוזניים". מודד פיזית את הסביבה (כגון טמפרטורה, לחץ, תנועה).</p>
+                    </div>
+                    <div class="bg-blue-50 border-t-4 border-blue-400 p-3 rounded shadow-sm hover:-translate-y-1 transition">
+                        <strong class="block text-blue-900 mb-1">מפעיל (Actuator)</strong>
+                        <p class="text-xs text-blue-800">ה"ידיים". רכיב המקבל פקודות ומבצע פעולות פיזיות (כגון פתיחת שסתום, הפעלת מנוע).</p>
+                    </div>
+                    <div class="bg-green-50 border-t-4 border-green-400 p-3 rounded shadow-sm hover:-translate-y-1 transition">
+                        <strong class="block text-green-900 mb-1">מיקרו-בקר (Microcontroller)</strong>
+                        <p class="text-xs text-green-800">ה"מוח המקומי". שבב קטן האחראי על עיבוד הנתונים הבסיסי וניהול המכשיר.</p>
+                    </div>
+                    <div class="bg-yellow-50 border-t-4 border-yellow-400 p-3 rounded shadow-sm hover:-translate-y-1 transition">
+                        <strong class="block text-yellow-900 mb-1">מקלט-משדר (Transceiver)</strong>
+                        <p class="text-xs text-yellow-800">ה"פה". רכיב התקשורת המאפשר העברת הנתונים אלחוטית החוצה (Wi-Fi, Bluetooth, Zigbee).</p>
+                    </div>
+                    <div class="bg-gray-50 border-t-4 border-gray-400 p-3 rounded shadow-sm hover:-translate-y-1 transition">
+                        <strong class="block text-gray-900 mb-1">תג RFID</strong>
+                        <p class="text-xs text-gray-800">ה"תעודת זהות". מאפשר זיהוי אלחוטי מהיר וייחודי של האובייקט בסביבה.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.4.3 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">3</span>
+                    ארכיטקטורת רשת ה-IoT והשילוב עם הענן (The IoT and Cloud Context)
+                </h3>
+                <p class="mb-6 leading-relaxed text-gray-700">תארו לעצמכם שיש לנו מיליון מדי-מים חכמים בעיר. אם כולם ישדרו כל שניה את הטמפרטורה ואת הלחץ ישירות לענן המרכזי – הרשת שלנו תקרוס מעומס תעבורה, והענן לא יעמוד בכמות המידע. לכן, ארכיטקטורת ה-IoT בנויה משלוש שכבות, המטפלות בנתונים בהדרגה (איור 13.9):</p>
+
+                <!-- Responsive representation of the ASCII Architecture -->
+                <div class="flex flex-col items-center mb-8 max-w-3xl mx-auto">
+                    <!-- Layer 1 -->
+                    <div class="w-full bg-blue-100 border-2 border-blue-400 rounded-lg p-5 text-center shadow relative overflow-hidden group hover:scale-[1.02] transition">
+                        <strong class="text-xl text-blue-900 block mb-1">1. שכבת הענן (Cloud Network / Data Centers)</strong>
+                        <span class="text-blue-800 text-sm">ה"מוח הגדול": אחסון נתונים לטווח ארוך, ביג-דאטה ואנליטיקה עמוקה.</span>
+                    </div>
+                    
+                    <!-- Arrow 1 -->
+                    <div class="flex flex-col items-center justify-center py-2 text-gray-500 text-sm font-medium">
+                        <span>Ethernet / WAN</span>
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </div>
+
+                    <!-- Layer 2 -->
+                    <div class="w-full bg-indigo-50 border-2 border-indigo-300 rounded-lg p-5 text-center shadow relative overflow-hidden group hover:scale-[1.02] transition">
+                        <strong class="text-xl text-indigo-900 block mb-1">2. שכבת הערפל (Fog Computing Network)</strong>
+                        <span class="text-indigo-800 text-sm">ה"מתווך": רכזות (Gateways) שמבצעות עיבוד מקומי קרוב לשטח, סינון וזיקוק הנתונים כדי לא להציף את הענן.</span>
+                    </div>
+
+                    <!-- Arrow 2 -->
+                    <div class="flex flex-col items-center justify-center py-2 text-gray-500 text-sm font-medium">
+                        <span>Wireless / Short-range (Wi-Fi, Zigbee)</span>
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </div>
+
+                    <!-- Layer 3 -->
+                    <div class="w-full bg-green-50 border-2 border-green-300 rounded-lg p-5 text-center shadow relative overflow-hidden group hover:scale-[1.02] transition">
+                        <strong class="text-xl text-green-900 block mb-1">3. שכבת הקצה (The Edge / Smart Objects)</strong>
+                        <span class="text-green-800 text-sm">ה"פועלים בשטח": החיישנים, המפעילים והמכשירים הפרוסים פיזית (כגון מצלמות, מדי חום).</span>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="border-r-4 border-indigo-400 pr-4 bg-indigo-50/30 py-4 px-2">
+                        <strong class="text-indigo-800 text-lg block mb-2">אז מהו בעצם "מחשוב ערפל" (Fog Computing)?</strong>
+                        <p class="text-gray-700 text-sm mb-3">דמיינו את הערפל כ"ענן שירד נמוך קרוב לאדמה". במקום שכל מצלמת אבטחה תשדר וידאו HD 24/7 לענן המרכזי שבארה"ב, אנחנו מציבים מחשב חזק קטן (Fog Node) ממש ברחוב, קרוב למצלמה. מחשב הערפל מבצע חמש משימות קריטיות לפני שהוא מדבר עם הענן:</p>
+                        <ul class="list-none space-y-2 text-sm text-gray-700 bg-white p-4 rounded border border-gray-100">
+                            <li><strong class="text-indigo-700">הערכה (Evaluation):</strong> האם יש בכלל תנועה בווידאו ששווה לשלוח?</li>
+                            <li><strong class="text-indigo-700">פרמוט (Formatting):</strong> התאמת קבצי הווידאו מכל סוגי המצלמות לפורמט יחיד סטנדרטי.</li>
+                            <li><strong class="text-indigo-700">הרחבה (Expanding):</strong> הוספת תגית זיהוי ומיקום גיאוגרפי לווידאו לפני שנשלח הלאה.</li>
+                            <li><strong class="text-indigo-700">זיקוק וצמצום (Distillation/reduction):</strong> זיהוי פנים והוצאת טקסט מתוך הווידאו – כך שלענן תשלח רק שורת טקסט ("אדם X עבר בשעה Y") במקום סרטון של ג'יגה בייט. חיסכון דרמטי בתעבורה!</li>
+                            <li><strong class="text-indigo-700">אומדן זמן-אמת (Assessment):</strong> אם מתגלה אירוע חירום (כמו שריפה במפעל או תנועה חשודה במצלמה) – מחשב הערפל יכול להורות <strong>מיד</strong> (בהשהיה של אלפיות שניה) למפעילים המקומיים לסגור שער או להפעיל אזעקה, בלי לחכות לתגובה מהענן המרוחק.</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- SIMULATION BOX 13.4 -->
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 my-8 shadow-sm">
+                <h3 class="text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+                    <span class="text-2xl">🕹️</span> התנסות מעשית: ארכיטקטורת נתונים ב-IoT
+                </h3>
+                <p class="text-blue-800 mb-4">
+                    כדי להבין עד כמה שכבת הערפל חיונית, בואו ננסה לנהל עיר חכמה בסימולציה הבאה. תוכלו לבחור לשלוח את המידע מהחיישנים (Edge) ישירות לענן, או להוסיף צומתי ערפל (Fog Nodes) בדרך. צפו כיצד ההחלטה שלכם משפיעה על עומס הרשת, צריכת האנרגיה, וזמני התגובה בזמן אמת.
+                </p>
+                
+                <div id="sim-container-13-4" dir="ltr" style="direction: ltr;" class="min-h-[500px] w-full bg-white rounded-lg border border-slate-200 overflow-hidden shadow-inner">
+                    <!-- Simulation mounts here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+            <button onclick="showTab('tab-13-3')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>לפרק הקודם</span>
+            </button>
+            <button onclick="showTab('tab-13-5')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>לפרק הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div> <!-- End Tab 4 -->
+
+        <!-- Tab 5 -->
+        <div id="tab-13-5" class="tab-content">
+        <!-- Section 13.5 (NEW) -->
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.5: אבטחת האינטרנט של הדברים (IoT Security)</h2>
+            <p class="mb-4 leading-relaxed text-gray-700">
+                אם נשאל מומחה אבטחה ממוצע מה מפחיד אותו ביותר, התשובה סביר להניח תהיה: אבטחת IoT. תחום זה נחשב כיום לאחד האזורים הפרוצים ביותר, מאחר שאנחנו לוקחים מיליארדי מכשירים קטנים וזולים ומחברים אותם לענן.
+            </p>
+            <p class="mb-4 font-semibold text-gray-800">האתגר הראשון שלנו מתחיל בכך שלא כל מכשירי ה-IoT נולדו שווים. ניתן לחלק אותם לשלושה סוגים מרכזיים:</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white border-r-4 border-indigo-500 rounded p-4 shadow-sm hover:-translate-y-1 transition">
+                    <strong class="text-indigo-800 block mb-1">1. מכשירים שאינם מוגבלים (Unconstrained Devices)</strong>
+                    <p class="text-sm text-gray-600">טלפונים חכמים או שרתי קצה. אלו מכשירים בעלי כוח עיבוד וסוללה חזקה, שמסוגלים להריץ הצפנות מורכבות ומערכות הפעלה מלאות (כמו Linux או Android). מבחינתנו, קל לאבטח אותם.</p>
+                </div>
+                <div class="bg-white border-r-4 border-red-500 rounded p-4 shadow-sm hover:-translate-y-1 transition">
+                    <strong class="text-red-800 block mb-1">2. מכשירים מוגבלים (Constrained Devices)</strong>
+                    <p class="text-sm text-gray-600">זהו עקב האכילס שלנו. חיישני טמפרטורה זעירים המופעלים מסוללת מטבע למשך חמש שנים, או רכיבי RFID. אין להם זיכרון ואין להם כוח מחשוב לבצע הצפנות מודרניות. הם עיוורים וחירשים לאיומים.</p>
+                </div>
+                <div class="bg-white border-r-4 border-blue-500 rounded p-4 shadow-sm hover:-translate-y-1 transition">
+                    <strong class="text-blue-800 block mb-1">3. שערי רשת (Gateways / Fog nodes)</strong>
+                    <p class="text-sm text-gray-600">הגיבורים של הרשת. הם ממוקמים בין המכשירים הזעירים לענן. השערים מבצעים המרה של פרוטוקולים טיפשים מתחום החיישנים (כמו Zigbee), בונים עבורם מנהרות הצפנה חזקות (כמו IPsec), ושולחים אותם בבטחה לאינטרנט. הם למעשה ה"שומר בפתח" של המכשירים המוגבלים.</p>
+                </div>
+            </div>
+
+            <!-- 13.5.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    נקודת השבירה - פגיעות ההטלאה (The Patching Vulnerability)
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    מומחה האבטחה ברוס שנייר הגדיר זאת כנקודת משבר של ממש. כשאנחנו קונים שרת או טלפון, אנחנו מצפים לקבל עבורו עדכוני אבטחה לאורך שנים. בעולם ה-IoT, זה פשוט לא קורה.
+                </p>
+                <p class="font-semibold text-gray-800 mb-2">למה אי אפשר פשוט לעדכן (Patch) מנורה חכמה או חיישן השקיה שגילו בו פרצת אבטחה?</p>
+                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700 bg-red-50 p-4 rounded border border-red-100 mb-4">
+                    <li><strong class="text-gray-900">כלכלה של סנטים:</strong> יצרני שבבי ה-IoT פועלים בשוק של מחירים רצפתיים. הם מפתחים קושחה (Firmware) במהירות שיא, בלי להשקיע בבדיקות אבטחה, רק כדי למכור מהר.</li>
+                    <li><strong class="text-gray-900">מיקוד בפונקציונליות ולא באבטחה:</strong> יצרני המכשירים (כמו יצרן מקרר) קונים את השבב הזול ביותר שאפשר כדי לבצע את הפעולה, בלי לבחון אם קוד הרשת שלו תקין.</li>
+                    <li><strong class="text-gray-900">העדר מנגנון עדכון מרחוק (OTA):</strong> לרוב מכשירי ה-IoT הקטנים פשוט אין תוכנה שיודעת לקבל ולהתקין עדכון באופן בטוח ללא מעורבות פיזית (שהיא בלתי אפשרית כשמדובר במיליארדי מכשירים).</li>
+                </ul>
+                <p class="text-sm bg-yellow-50 p-3 rounded border-r-4 border-yellow-400 text-gray-800">
+                    <strong>ההשלכה הקטסטרופלית:</strong> בעבר, פרצות במחשבים אפשרו להאקרים למחוק קבצים או לגנוב סיסמאות. כיום, פרצות במכשירי IoT מאפשרות להאקרים לפרוץ למפעילים פיזיים (Actuators). תוקף יכול לגרום למכונית חכמה לבלום בפתאומיות ב-100 קמ"ש, או לפתוח את שסתומי בקרת הלחץ במפעל כימי. הסייבר הפך לנשק קינטי (נשק שפוגע פיזית).
+                </p>
+            </article>
+
+            <!-- 13.5.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    הסטנדרטים הבינלאומיים - ארגון ITU-T
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    כדי להתמודד עם התוהו ובוהו הזה, איגוד הטלקומוניקציה הבינלאומי (ITU-T) הגדיר שורת דרישות אבטחה קריטיות (המלצות Y.2066 ו-Y.2067). בואו נראה מה המינימום הנדרש מרשת IoT, ובמיוחד משערי הרשת (Gateways) שמשמשים כחומה המגינה:
+                </p>
+                <div class="grid md:grid-cols-2 gap-3 text-sm text-gray-700">
+                    <div class="flex items-start bg-blue-50 p-2 rounded"><span class="ml-2 mt-1 w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span class="font-bold ml-1">זיהוי (Authentication):</span> אימות זהות אמין של כל התקן קצה. אנו חייבים לדעת שחיישן א' הוא באמת חיישן א'.</div>
+                    <div class="flex items-start bg-blue-50 p-2 rounded"><span class="ml-2 mt-1 w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span class="font-bold ml-1">אימות הדדי:</span> (Mutual Authentication) המכשיר בודק את הרשת והרשת בודקת את המכשיר.</div>
+                    <div class="flex items-start bg-blue-50 p-2 rounded"><span class="ml-2 mt-1 w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span class="font-bold ml-1">הצפנה מלאה:</span> הבטחת סודיות (Confidentiality) ושלמות (Integrity) הנתונים בזמן תעבורה לאינטרנט.</div>
+                    <div class="flex items-start bg-blue-50 p-2 rounded"><span class="ml-2 mt-1 w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span class="font-bold ml-1">אבחון ותיקון:</span> יכולת להתאושש עצמאית (Self-repair) מאירועי סייבר או תקלות.</div>
+                    <div class="flex items-start bg-blue-50 p-2 rounded"><span class="ml-2 mt-1 w-2 h-2 rounded-full bg-blue-400 shrink-0"></span><span class="font-bold ml-1">עדכונים:</span> הבטחת מסלול מאובטח לדחיפת עדכוני קושחה למכשירים.</div>
+                </div>
+            </article>
+
+            <!-- 13.5.3 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">3</span>
+                    מסגרת האבטחה של סיסקו ל-IoT (Cisco's IoT Security Framework)
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    חברת הענק <strong>Cisco</strong> הציעה מודל אבטחה שלם המסנכרן בין ארבע השכבות הלוגיות של רשת ה-IoT. בואו נראה איך מאבטחים כל שכבה:
+                </p>
+                
+                <ul class="space-y-3 mb-6">
+                    <li class="bg-gray-50 border border-gray-200 p-3 rounded">
+                        <strong class="text-gray-800 block">1. שכבת המכשירים המשובצים (Smart Objects):</strong> החיישנים והמפעילים בקצה. מכיוון שהם פרוסים בשטח ללא השגחה (כמו חיישן על עמוד תאורה), אנחנו חייבים קודם כל להגן עליהם מפני חבלה פיזית, ולהטמיע בהם רכיב פנימי (כגון TPM) שימנע שימוש במכשיר אם נפרץ.
+                    </li>
+                    <li class="bg-gray-50 border border-gray-200 p-3 rounded">
+                        <strong class="text-gray-800 block">2. רשת הערפל (Fog Network):</strong> השערים שלנו שמדברים באלחוט עם החיישנים. כאן אנחנו מטמיעים חומות אש חזקות ותוכנות לאכיפת מדיניות, כדי למנוע מחיישן נגוע להתפשט ולזהם את כל האזור.
+                    </li>
+                    <li class="bg-gray-50 border border-gray-200 p-3 rounded">
+                        <strong class="text-gray-800 block">3. רשת הליבה (Core Network):</strong> תשתיות התקשורת הארציות/עולמיות. האתגר פה הוא לא בהכרח זדוני, אלא עומס (Scale) – הרשת צריכה לאמת זהויות של מיליארדי חפצים ולהעביר את תעבורתם בצורה מוצפנת ואמינה (על גבי VPNs רחבים).
+                    </li>
+                    <li class="bg-gray-50 border border-gray-200 p-3 rounded">
+                        <strong class="text-gray-800 block">4. הענן / דאטה-סנטר (Cloud):</strong> אירוח האפליקציות והאנליטיקה המרכזית. כאן נפעיל מערכות ניתוח התנהגות (Behavioral Analytics) ומערכות SIEM כבדות שיזהו חריגות בפעילות העולמית של המכשירים.
+                    </li>
+                </ul>
+
+                <p class="font-semibold text-gray-800 mb-3">כדי לחבר את כל השכבות האלו יחד, סיסקו מגדירה ארבעה עקרונות פעולה רוחביים (איור 13.13):</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 border-t-4 border-blue-500 bg-white shadow-sm rounded">
+                        <strong class="block text-blue-900 mb-1">אימות (Authentication)</strong>
+                        <p class="text-sm text-gray-600">אנחנו צריכים שמערכת תוכל לזהות באופן אוטומטי ולא-אנושי שמד מים מסוים מורשה להתחבר לרשת (באמצעות תעודות דיגיטליות 802.1x).</p>
+                    </div>
+                    <div class="p-4 border-t-4 border-indigo-500 bg-white shadow-sm rounded">
+                        <strong class="block text-indigo-900 mb-1">הרשאה (Authorization)</strong>
+                        <p class="text-sm text-gray-600">בקרת גישה – מותר לך לשדר נתונים אלינו, אבל אסור לך להעביר פקודות ריצה לשרת! יישום גישת "הרשאות מינימליות" (RBAC).</p>
+                    </div>
+                    <div class="p-4 border-t-4 border-green-500 bg-white shadow-sm rounded">
+                        <strong class="block text-green-900 mb-1">מדיניות אכיפה (Network Enforced Policy)</strong>
+                        <p class="text-sm text-gray-600">הרשת עצמה (הנתבים והמתגים) חייבת לדחות נתונים או חיבורים שלא עומדים בחוקים, ולבודד מכשירים נגועים.</p>
+                    </div>
+                    <div class="p-4 border-t-4 border-yellow-500 bg-white shadow-sm rounded">
+                        <strong class="block text-yellow-900 mb-1">נראות ובקרה (Secure Analytics)</strong>
+                        <p class="text-sm text-gray-600">החזון של סיסקו שבו למנהל רשת במרכז שליטה יש נראות מלאה (Visibility) על כל חיישן בשטח, עם יכולת לאתר חריגות ולחסום איומים בלחיצת כפתור.</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 13.5.4 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">4</span>
+                    אבטחת הקצה בתנאים קשים: מודול MiniSec (למערכת TinyOS)
+                </h3>
+                <p class="mb-4 leading-relaxed text-gray-700">
+                    עד עכשיו דיברנו תיאוריה ומערכות גדולות. בואו נצלול לקצה – לאותו חיישן קטן שמופעל על ידי סוללה זעירה ויש לו רק 10KB של זיכרון RAM. החיישנים הללו מריצים לעיתים קרובות מערכת הפעלה ייעודית בשם <strong>TinyOS</strong>.
+                </p>
+                <p class="mb-3 font-semibold text-gray-800">
+                    איך אפשר להצפין תקשורת במכשיר כל כך חלש מבלי לרוקן לו את הסוללה בשעה? בדיוק לשם כך פותח מודול האבטחה <strong>MiniSec</strong>, שמיועד לספק אבטחת רשת אלחוטית (ברמת שכבת הקישור) במינימום תקורה (Overhead) אנרגטית.
+                </p>
+                
+                <h4 class="font-bold text-indigo-800 border-b border-indigo-100 pb-1 mb-3 mt-5">הסוד של MiniSec - האלגוריתמים:</h4>
+                <div class="space-y-4 mb-6">
+                    <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                        <strong class="text-indigo-900 block mb-1">הצפנת Skipjack:</strong>
+                        <p class="text-sm text-gray-700">אלגוריתם שפותח במקור על ידי ה-NSA האמריקאי. הוא משתמש במפתח קצר יחסית של 80 ביט. בעולם האמיתי מפתח כזה נחשב פריץ וחלש, אך עבור חיישן ששולח מעט מאוד מידע בקצבים איטיים – Skipjack מעניק את האיזון המושלם בין חסכון קיצוני בחשמל וזיכרון לבין רמת הגנה מספקת (שהרי עד שיפרצו את ההצפנה, החיישן כבר ישדר משהו אחר לא רלוונטי).</p>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                        <strong class="text-indigo-900 block mb-1">מצב הפעלה מתקדם OCB (Offset Codebook):</strong>
+                        <p class="text-sm text-gray-700">זהו ה"קסם" האמיתי של המערכת. במקום לקחת הודעה, לעבור עליה פעם אחת כדי להצפין אותה (בשביל סודיות), ואז לעבור עליה פעם שנייה כדי לייצר חתימה (בשביל שלמות ואימות) – מצב ה-OCB עושה את הכל במעבר אחד (One-pass). הוא מצפין וחותם במקביל! זה מקצץ את צריכת החשמל של החישוב הקריפטוגרפי בחצי.</p>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-green-800 border-b border-green-100 pb-1 mb-3">שני מצבי התקשורת של MiniSec:</h4>
+                <div class="space-y-4">
+                    <div class="border-r-4 border-green-500 pr-4">
+                        <strong class="text-gray-900 block">1. תקשורת אישית (MiniSec-U - Unicast):</strong>
+                        <p class="text-sm text-gray-700 mt-1">מיועד לתקשורת בין חיישן א' לחיישן ב' בלבד (1-על-1). כדי למנוע מ"האקר" להקליט הודעה לגיטימית ולשדר אותה שוב מאוחר יותר (Replay Attack), המערכת משתמשת במונים (Counters) מסונכרנים כחלק מההצפנה. אם מקבלים הודעה שהמונה שלה קטן או שווה למה שכבר ראינו – יודעים שזה זיוף ומשליכים אותה.</p>
+                    </div>
+                    <div class="border-r-4 border-blue-500 pr-4">
+                        <strong class="text-gray-900 block">2. הודעות תפוצה (MiniSec-B - Broadcast):</strong>
+                        <p class="text-sm text-gray-700 mt-1 mb-2">כאשר צומת אחד צריך לשדר הודעה לכולם, אי אפשר לשמור מונה אישי לכל חיישן (אין לנו זיכרון!). לכן עוברים לשיטה המשלבת חלוקת זמן לעידנים (Epochs). ההצפנה כוללת את חותמת העידן הנוכחי. אם מתקבלת הודעה מעידן ישן – היא נזרקת מיד. כדי למנוע התקפות שחזור ממש בתוך אותו עידן קצר, משתמשים במנגנון שנקרא מסנן בלום (Bloom Filter) – רשימה זעירה ויעילה במיוחד בזיכרון שאומרת לנו רק "האם כבר ראיתי את ההודעה הזו בשניה האחרונה?".</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- SIMULATION BOX 13.5 -->
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 my-8 shadow-sm">
+                <h3 class="text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+                    <span class="text-2xl">🕹️</span> התנסות מעשית: פשרת ה-IoT (MiniSec)
+                </h3>
+                <p class="text-blue-800 mb-4">
+                    בהנדסת מערכות מוגבלות (IoT Constrained Devices), חייבים לאזן בין רמת האבטחה לבין משך חיי הסוללה. בסימולציה הבאה נתנסה במכשיר הקצה. שחקו עם הגדרות ההצפנה (ללא הצפנה / הצפנה כפולה / שימוש ב-OCB) וצפו בזמן אמת כיצד הבחירה שלכם משפיעה על מהירות ריקון הסוללה ועל היכולת של המכשיר להתגונן ממתקפת הקלטה ושחזור (Replay Attack). המטרה שלכם היא להגיע למקסימום אבטחה במינימום צריכת זרם!
+                </p>
+                
+                <div id="sim-container-13-5" dir="ltr" style="direction: ltr;" class="min-h-[500px] w-full bg-white rounded-lg border border-slate-200 overflow-hidden shadow-inner">
+                    <!-- Simulation mounts here -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+            <button onclick="showTab('tab-13-4')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>לפרק הקודם</span>
+            </button>
+            <button onclick="showTab('tab-13-6')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>לפרק הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div> <!-- End Tab 5 -->
+
+        <!-- Tab 6 -->
+        <div id="tab-13-6" class="tab-content">
+        <!-- Section 13.6 (NEW) -->
+        <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 13.6: מונחי מפתח ושאלות חזרה (Key Terms and Review Questions)</h2>
+            
+            <!-- 13.6.1 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">1</span>
+                    מונחי מפתח מרכזיים בפרק 13
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Actuator (מפעיל)</strong> רכיב מכני המבצע פעולות פיזיות בהתאם לפקודות בקרה.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Backbone Network (רשת שדרה)</strong> תשתית הרשת המרכזית המחברת בין אזורים ומקטעים שונים.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Auditor (מבקר ענן)</strong> גוף עצמאי הבוחן את תאימות האבטחה והביצועים בענן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Broker (מתווך ענן)</strong> ישות המנהלת את השימוש, הביצועים והשילוב של שירותי הענן עבור הצרכן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Carrier (מוביל ענן)</strong> הגוף המתווך המספק את הקישוריות והעברת התעבורה בין הספק לצרכן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Computing (מחשוב ענן)</strong> מודל המאפשר גישה רשתית נוחה ועל פי דרישה למאגר משותף של משאבי מחשוב.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Service Consumer - CSC</strong> (צרכן שירותי ענן) המשתמש או הארגון הצורך את משאבי הענן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Cloud Service Provider - CSP</strong> (ספק שירותי ענן) הגוף האחראי על תפעול ואספקת שירותי הענן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Community Cloud (ענן קהילתי)</strong> תשתית ענן המשותפת למספר ארגונים בעלי עניין משותף.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Data Loss Prevention - DLP</strong> (מניעת אובדן נתונים) טכנולוגיה לזיהוי וחסימה של דליפת מידע רגיש אל מחוץ לארגון.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Edge / Fog (קצה / ערפל)</strong> שכבות מחשוב הממוקמות קרוב למקור יצירת הנתונים בקצה הרשת כדי לצמצם את עומסי הענן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Hybrid Cloud (ענן היברידי)</strong> שילוב של שני מודלי פריסת ענן או יותר (פרטי, ציבורי או קהילתי).</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Identity and Access Management - IAM</strong> מערכת לניהול ואימות זהות המשתמשים וקביעת הרשאותיהם.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Infrastructure as a Service - IaaS</strong> (תשתית כשירות) מודל שירות שבו הצרכן מקבל גישה למשאבי חומרה, מעבד ואחסון בסיסיים.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Internet of Things - IoT</strong> (האינטרנט של הדברים) רשת של מכשירים חכמים משובצים המקושרים לאינטרנט.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">MiniSec</strong> מודול אבטחה יעיל וקל משקל עבור רשתות אלחוטיות ומערכת ההפעלה TinyOS.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Multi-tenant Model (מודל ריבוי דיירים)</strong> מודל שבו משאבים פיזיים משותפים למספר לקוחות מופרדים לוגית.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">OpenStack</strong> פלטפורמת קוד פתוח מובילה לניהול ובניית תשתיות ענן (IaaS).</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Patching Vulnerability (פגיעות ההטלאה)</strong> הכשל באבטחת התקני קצה בשל היעדר מנגנוני עדכון קוד שוטפים.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Platform as a Service - PaaS</strong> (פלטפורמה כשירות) אספקת סביבת פיתוח והרצה מוכנה לשימוש הצרכן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Private / Public Cloud (ענן פרטי / ציבורי)</strong> מודלי פריסה המיועדים לשימוש ארגון בודד בלבד או פתוחים לציבור הרחב.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Radio-Frequency Identification - RFID</strong> טכנולוגיית תיוג וזיהוי אלחוטית של אובייקטים.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Security as a Service - SecaaS</strong> (אבטחה כשירות) אספקת שירותי אבטחה מנוהלים ישירות מתוך סביבת הענן.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Security Information and Event Management - SIEM</strong> מערכת לריכוז, ניתוח וניטור של אירועי אבטחה ברשת.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Sensor (חיישן)</strong> רכיב פיזי המודד ומנטר משתנים סביבתיים.</div>
+                    <div class="bg-gray-50 border border-gray-100 p-3 rounded shadow-sm text-sm"><strong class="text-blue-900 block">Software as a Service - SaaS</strong> (תוכנה כשירות) אפליקציה מוכנה לשימוש המופעלת ומנוהלת במלואה על ידי הספק.</div>
+                </div>
+            </article>
+
+            <!-- 13.6.2 -->
+            <article class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 w-8 h-8 rounded-full flex items-center justify-center mr-3 ml-3 font-bold text-sm">2</span>
+                    שאלות חזרה (Review Questions) של פרק 13
+                </h3>
+                <ol class="list-decimal list-inside space-y-3 text-gray-800 bg-gray-50 p-6 rounded-lg font-medium shadow-inner">
+                    <li><span class="mr-2">מנה חמישה מאפיינים חיוניים של מחשוב ענן.</span></li>
+                    <li><span class="mr-2">מנה והגדר בקצרה שלושה מודלי שירות בענן.</span></li>
+                    <li><span class="mr-2">הסבר בקצרה את מודלי הפריסה הנפוצים ביותר במחשוב ענן.</span></li>
+                    <li><span class="mr-2">תאר כמה מאיומי האבטחה הייחודיים והמובילים לסביבת הענן.</span></li>
+                    <li><span class="mr-2">מהי פלטפורמת OpenStack?</span></li>
+                    <li><span class="mr-2">הגדר את מושג האינטרנט של הדברים (IoT).</span></li>
+                    <li><span class="mr-2">מנה לפחות חמש המלצות אבטחה הכלולות בתקני ה-ITU-T עבור IoT.</span></li>
+                    <li><span class="mr-2">הגדר את פגיעות ההטלאה ועדכוני התוכנה (The Patching Vulnerability).</span></li>
+                    <li><span class="mr-2">מהי מסגרת אבטחת ה-IoT (של סיסקו)?</span></li>
+                    <li><span class="mr-2">מהם כמה ממאפייני המפתח של אלגוריתם ההצפנה Skipjack?</span></li>
+                </ol>
+            </article>
+        </section>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between">
+            <button onclick="showTab('tab-13-5')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>לפרק הקודם</span>
+            </button>
+        </div>
+        </div> <!-- End Tab 6 -->
+        
+        </div>
+    </main>
+    </div> <!-- Close main content area -->
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('main-content-area').scrollTop = 0;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentURL = window.location.href;
+            if (currentURL.includes('#')) {
+                const targetId = currentURL.split('#')[1];
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    const parentTab = targetElement.closest('.tab-content');
+                    if (parentTab) {
+                        showTab(parentTab.id);
+                        setTimeout(() => {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
+                    }
+                }
+            }
+        });
+    </script>
+    <!-- Simulation Logic -->
+    <script src="assets/js/sim_13_1_cloud_models.js"></script>
+    <script src="assets/js/sim_13_2_shared_resp.js"></script>
+    <script src="assets/js/sim_13_3_cloud_sec.js"></script>
+    <script src="assets/js/sim_13_4_iot_arch.js"></script>
+    <script src="assets/js/sim_13_5_iot_minisec.js"></script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תוכן עניינים - ספר תלת מימדי</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Assistant:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            /* צבעי נייר וזהב */
+            --paper-light: #fdfbf7;
+            --paper-mid: #f4ecde;
+            --paper-dark: #e6d7bf;
+            --paper-edge: #d4c2a3;
+            --gold-accent: #b38b4d;
+            --gold-hover: #d4af37;
+            
+            /* צבעי כריכה */
+            --leather-main: #4a2c11;
+            --leather-dark: #2a1707;
+            
+            /* טיפוגרפיה */
+            --text-main: #2b2b2b;
+            --text-desc: #5a5a5a;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 40%, #434750 0%, #17181c 100%);
+            font-family: 'Assistant', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* מניעת גלילה כללית במסך */
+        }
+
+        h1, h2, h3, .book-font {
+            font-family: 'Frank Ruhl Libre', serif;
+        }
+
+        .scene {
+            width: 100vw;
+            height: 100vh;
+            perspective: 2500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* הטיה של הספר כדי להתאים לזווית של התמונה (מבט מלמעלה-קדימה) */
+        .book-wrapper {
+            position: relative;
+            width: 90vw;
+            max-width: 1300px;
+            height: 70vh;
+            max-height: 800px;
+            transform-style: preserve-3d;
+            transform: rotateX(25deg) translateY(-20px);
+            transition: transform 0.5s ease;
+        }
+
+        /* הצללה כללית של הספר על השולחן */
+        .book-shadow {
+            position: absolute;
+            inset: 2% -2%;
+            background: rgba(0, 0, 0, 0.6);
+            filter: blur(40px);
+            transform: translateZ(-50px);
+            border-radius: 20px;
+        }
+
+        /* כריכת העור התחתונה */
+        .book-cover {
+            position: absolute;
+            inset: -25px -35px;
+            background: linear-gradient(135deg, var(--leather-main), var(--leather-dark));
+            border-radius: 12px;
+            box-shadow: 
+                inset 2px 2px 5px rgba(255,255,255,0.1),
+                inset -5px -5px 15px rgba(0,0,0,0.8),
+                0 10px 20px rgba(0,0,0,0.5);
+            /* טקסטורת עור עדינה בעזרת רעש SVG */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E"),
+            linear-gradient(135deg, var(--leather-main), var(--leather-dark));
+            z-index: 1;
+            transform: translateZ(-10px);
+        }
+
+        .pages-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            transform-style: preserve-3d;
+            z-index: 10;
+        }
+
+        /* עובי הדפים (החלק התחתון והצדדי שנראה בגלל הזווית) */
+        .page-thickness-right, .page-thickness-left {
+            position: absolute;
+            background: var(--paper-edge);
+            z-index: 5;
+        }
+
+        /* שימוש בהצללות כדי ליצור תחושת סטאק של דפים */
+        .page-block {
+            flex: 1;
+            position: relative;
+            transform-style: preserve-3d;
+            background: var(--paper-light);
+        }
+
+        .page-right {
+            border-radius: 0 8px 8px 0;
+            box-shadow: 
+                /* סטאק דפים תחתון ימני */
+                1px 2px 0 var(--paper-mid),
+                2px 4px 0 var(--paper-edge),
+                3px 6px 0 var(--paper-mid),
+                4px 8px 0 var(--paper-edge),
+                5px 10px 0 var(--paper-mid),
+                6px 12px 10px rgba(0,0,0,0.4),
+                /* קימור פנימי (שדרה) */
+                inset 30px 0 40px -15px rgba(0,0,0,0.15);
+            transform-origin: left center;
+        }
+
+        .page-left {
+            border-radius: 8px 0 0 8px;
+            box-shadow: 
+                /* סטאק דפים תחתון שמאלי */
+                -1px 2px 0 var(--paper-mid),
+                -2px 4px 0 var(--paper-edge),
+                -3px 6px 0 var(--paper-mid),
+                -4px 8px 0 var(--paper-edge),
+                -5px 10px 0 var(--paper-mid),
+                -6px 12px 10px rgba(0,0,0,0.4),
+                /* קימור פנימי (שדרה) */
+                inset -30px 0 40px -15px rgba(0,0,0,0.15);
+            transform-origin: right center;
+        }
+
+        /* השדרה המרכזית (Crease) */
+        .book-spine-crease {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            transform: translateX(-50%);
+            background: linear-gradient(to right, 
+                rgba(0,0,0,0) 0%,
+                rgba(0,0,0,0.1) 20%,
+                rgba(0,0,0,0.3) 50%,
+                rgba(0,0,0,0.1) 80%,
+                rgba(0,0,0,0) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* סימנייה */
+        .bookmark {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            width: 35px;
+            height: 120px;
+            background: #7a1f1f;
+            transform: translateX(-50%) translateZ(-5px);
+            box-shadow: 2px 5px 10px rgba(0,0,0,0.5);
+            /* חיתוך בצורת סרט */
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+            z-index: 2;
+        }
+
+        .page-content {
+            position: absolute;
+            inset: 0;
+            padding: 3% 6%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* חובה כדי לעמוד בדרישת 'ללא גלילה' */
+            /* טקסטורת נייר עדינה מאוד */
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+        }
+
+        /* רשימת הפרקים - Flexbox לפיזור מושלם ללא תלות בגובה המסך */
+        .chapters-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* מחלק את השטח הפנוי שווה בשווה */
+            margin-top: 2%;
+            padding-bottom: 2%;
+        }
+
+        .chapter-row {
+            display: flex;
+            align-items: baseline;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            /* שימוש ב-container queries או vw/vh לשמירה על פרופורציות */
+            font-size: clamp(0.75rem, 1.2vw, 1rem); 
+        }
+
+        .chapter-row:hover {
+            color: var(--gold-hover);
+            transform: scale(1.02);
+            padding-right: 5px;
+        }
+
+        .chapter-num {
+            font-family: 'Frank Ruhl Libre', serif;
+            font-weight: 900;
+            width: 3ch;
+            color: var(--gold-accent);
+        }
+
+        .chapter-title {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* הנקודות המחברות בין הכותרת לתיאור */
+        .chapter-dots {
+            flex: 1;
+            border-bottom: 1px dotted rgba(0,0,0,0.3);
+            margin: 0 10px;
+            position: relative;
+            top: -5px;
+        }
+
+        .chapter-desc {
+            color: var(--text-desc);
+            font-size: 0.9em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 45%; /* מגביל את אורך התיאור כדי שלא ישבור שורה */
+        }
+
+        .chapter-row:hover .chapter-dots {
+            border-bottom-color: var(--gold-hover);
+        }
+
+        .flipper {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            z-index: 50;
+            transform-style: preserve-3d;
+            pointer-events: none;
+            display: none; /* יופעל רק בעת לחיצה */
+        }
+
+        .flipper-front, .flipper-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            background: var(--paper-light);
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flipper-back {
+            transform: rotateY(180deg);
+            background-color: var(--paper-mid);
+        }
+
+        /* קלאסים דינמיים לאנימציה (צד ימין לצד שמאל) */
+        .flip-r-to-l {
+            right: 0;
+            transform-origin: left center;
+            display: block;
+            animation: flipRightToLeft 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+        }
+
+        @keyframes flipRightToLeft {
+            0% { transform: rotateY(0deg); box-shadow: -5px 0 15px rgba(0,0,0,0.2); }
+            50% { box-shadow: -20px 0 30px rgba(0,0,0,0.4); }
+            100% { transform: rotateY(180deg); box-shadow: 5px 0 15px rgba(0,0,0,0.1); }
+        }
+
+        /* צד שמאל לצד ימין */
+        .flip-l-to-r {
+            left: 0;
+            transform-origin: right center;
+            display: block;
+            animation: flipLeftToRight 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+        }
+
+        @keyframes flipLeftToRight {
+            0% { transform: rotateY(0deg); box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
+            50% { box-shadow: 20px 0 30px rgba(0,0,0,0.4); }
+            100% { transform: rotateY(-180deg); box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+        }
+
+        /* מסך מעבר לפרק (Overlay) */
+        #chapter-transition {
+            transition: all 0.8s ease;
+        }
+        
+        /* דקורציות זהב בעמוד */
+        .page-corner-tr { position: absolute; top: 15px; right: 15px; width: 30px; height: 30px; border-top: 2px solid var(--gold-accent); border-right: 2px solid var(--gold-accent); opacity: 0.5; }
+        .page-corner-bl { position: absolute; bottom: 15px; left: 15px; width: 30px; height: 30px; border-bottom: 2px solid var(--gold-accent); border-left: 2px solid var(--gold-accent); opacity: 0.5; }
+        .page-corner-tl { position: absolute; top: 15px; left: 15px; width: 30px; height: 30px; border-top: 2px solid var(--gold-accent); border-left: 2px solid var(--gold-accent); opacity: 0.5; }
+        .page-corner-br { position: absolute; bottom: 15px; right: 15px; width: 30px; height: 30px; border-bottom: 2px solid var(--gold-accent); border-right: 2px solid var(--gold-accent); opacity: 0.5; }
+
+    </style>
+</head>
+<body class="text-[#2b2b2b]">
+
+    <div class="scene">
+        <div class="book-wrapper" id="book-wrapper">
+            
+            <div class="book-shadow"></div>
+            <div class="book-cover"></div>
+            <div class="bookmark"></div>
+
+            <div class="pages-container">
+                
+                <!-- עמוד ימני (13 פרקים ראשונים) -->
+                <div class="page-block page-right">
+                    <div class="page-content" id="page-right-content">
+                        <!-- קישוטים -->
+                        <div class="page-corner-tr"></div>
+                        <div class="page-corner-bl"></div>
+                        
+                        <div class="text-center mb-1">
+                            <h1 class="text-3xl lg:text-4xl font-black text-[#b38b4d] book-font tracking-wide">תוכן עניינים</h1>
+                            <div class="h-[1px] w-1/2 bg-[#b38b4d] mx-auto mt-2 opacity-50"></div>
+                        </div>
+                        
+                        <!-- רשימת הפרקים מוזרקת לכאן כדי להבטיח מרווחים שווים -->
+                        <div class="chapters-list" id="chapters-right"></div>
+                    </div>
+                </div>
+
+                <!-- צל שדרה מרכזי -->
+                <div class="book-spine-crease"></div>
+
+                <!-- עמוד שמאלי (12 פרקים נותרים) -->
+                <div class="page-block page-left">
+                    <div class="page-content" id="page-left-content">
+                        <!-- קישוטים -->
+                        <div class="page-corner-tl"></div>
+                        <div class="page-corner-br"></div>
+
+                        <div class="text-center mb-1">
+                            <h1 class="text-3xl lg:text-4xl font-black text-transparent book-font select-none">.</h1>
+                            <div class="h-[1px] w-1/2 bg-transparent mx-auto mt-2"></div>
+                        </div>
+
+                        <!-- רשימת הפרקים מוזרקת לכאן -->
+                        <div class="chapters-list" id="chapters-left"></div>
+                    </div>
+                </div>
+
+                <!-- דף מתהפך לאנימציה (Flipper) -->
+                <div class="flipper" id="anim-flipper">
+                    <div class="flipper-front" id="flipper-front-content"></div>
+                    <div class="flipper-back">
+                        <!-- הלוגו/אייקון שיוצג בצד האחורי של הדף המתהפך -->
+                        <svg class="w-24 h-24 text-[#b38b4d] opacity-30" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="chapter-transition" class="fixed inset-0 bg-[#17181c]/95 z-[100] flex flex-col items-center justify-center opacity-0 pointer-events-none backdrop-blur-md">
+        <div class="text-center transform scale-95 transition-transform duration-700" id="transition-content">
+            <p class="text-[#b38b4d] font-serif text-2xl mb-2" id="trans-subtitle">מעבר לפרק</p>
+            <h2 class="text-white book-font text-6xl md:text-8xl font-bold mb-8" id="trans-title">שם הפרק</h2>
+            
+            <div class="flex items-center justify-center gap-4 text-[#b38b4d]">
+                <div class="w-16 h-[1px] bg-[#b38b4d]"></div>
+                <svg class="w-6 h-6 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                </svg>
+                <div class="w-16 h-[1px] bg-[#b38b4d]"></div>
+            </div>
+            
+            <button onclick="closeChapter()" class="mt-12 px-8 py-3 border border-[#b38b4d] text-[#b38b4d] rounded-full hover:bg-[#b38b4d] hover:text-[#17181c] transition-all duration-300">
+                חזרה לתוכן העניינים
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data for 25 Chapters (short descriptions to fit 1 line)
+        const chaptersData = [
+            { id: 1, title: "התעוררות", desc: "הצעד הראשון אל עבר הלא נודע." },
+            { id: 2, title: "צללים במדבר", desc: "מפגש עם הנוודים בשממה הצחיחה." },
+            { id: 3, title: "עיר האבן", desc: "הגעה למטרופוליס התת-קרקעית." },
+            { id: 4, title: "לחישות הרוח", desc: "קולות עתיקים המנחים את הדרך." },
+            { id: 5, title: "ברית דמים", desc: "הסכם מסוכן שנחתם בחשכה." },
+            { id: 6, title: "עין הסערה", desc: "שקט מתוח לפני הקרב הגדול." },
+            { id: 7, title: "שברים", desc: "התמודדות עם אובדן וחיפוש תקווה." },
+            { id: 8, title: "אורות הצפון", desc: "מפה סודית החבויה בכוכבים." },
+            { id: 9, title: "השומר העיוור", desc: "מבחן אמונה מול הרואה נסתרות." },
+            { id: 10, title: "מטבעות זהב", desc: "בגידה שנקנית בכסף רב." },
+            { id: 11, title: "נהר השכחה", desc: "חציית הנהר הדורשת מחיר יקר." },
+            { id: 12, title: "מראה סדוקה", desc: "עימות חזיתי מול פחדים פנימיים." },
+            { id: 13, title: "שערי ברזל", desc: "תכנון הפריצה למצודה הבלתי עבירה." }, // End of Right Page
+            
+            { id: 14, title: "בטן החיה", desc: "חדירה עמוקה אל מעוז האויב." }, // Start of Left Page
+            { id: 15, title: "ריקוד הלהבות", desc: "הסחת דעת קטלנית מאש חיה." },
+            { id: 16, title: "ספר החיים", desc: "פענוח הצפנים של המגילה העתיקה." },
+            { id: 17, title: "מילים רעילות", desc: "שקרים זורעים כאוס בחצר המלכות." },
+            { id: 18, title: "חרב שבורה", desc: "חיפוש נואש אחר נשק חלופי." },
+            { id: 19, title: "יער הענקים", desc: "סכנות אורבות בין עצי הפרא." },
+            { id: 20, title: "זעקת העורב", desc: "סימן אזהרה שמשנה את התוכנית." },
+            { id: 21, title: "מעגל סגור", desc: "חזרה למקורות עם תובנה חדשה." },
+            { id: 22, title: "הקורבן האחרון", desc: "החלטה גורלית למען עתיד הכלל." },
+            { id: 23, title: "שחר אדום", desc: "תחילתו של הקרב הסופי והמכריע." },
+            { id: 24, title: "אפר ותקווה", desc: "שקט שאחרי הסערה, בנייה מחדש." },
+            { id: 25, title: "אפילוג", desc: "מבט לאחור שנים לאחר המאורעות." }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const rightContainer = document.getElementById('chapters-right');
+            const leftContainer = document.getElementById('chapters-left');
+
+            // Render Chapters evenly
+            chaptersData.forEach((chapter, index) => {
+                const row = document.createElement('div');
+                row.className = 'chapter-row group';
+                // Passing side 'right' for 1-13, 'left' for 14-25
+                const side = index < 13 ? 'right' : 'left';
+                row.onclick = () => turnPageToChapter(chapter, side);
+                
+                row.innerHTML = `
+                    <span class="chapter-num">${chapter.id}.</span>
+                    <span class="chapter-title">${chapter.title}</span>
+                    <span class="chapter-dots"></span>
+                    <span class="chapter-desc">${chapter.desc}</span>
+                `;
+
+                if (side === 'right') {
+                    rightContainer.appendChild(row);
+                } else {
+                    leftContainer.appendChild(row);
+                }
+            });
+            
+            // Add subtle mouse tracking for 3D effect on the book (adds realism)
+            const scene = document.querySelector('.scene');
+            const bookWrapper = document.getElementById('book-wrapper');
+            
+            scene.addEventListener('mousemove', (e) => {
+                const x = (window.innerWidth / 2 - e.pageX) / 50;
+                const y = (window.innerHeight / 2 - e.pageY) / 50;
+                // Base rotation is 25deg X. Add slight variations based on mouse
+                bookWrapper.style.transform = `rotateX(${25 + y}deg) rotateY(${x}deg) translateY(-20px)`;
+            });
+            
+            scene.addEventListener('mouseleave', () => {
+                bookWrapper.style.transform = `rotateX(25deg) rotateY(0deg) translateY(-20px)`;
+            });
+        });
+
+        let isAnimating = false;
+
+        function turnPageToChapter(chapter, clickedSide) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const flipper = document.getElementById('anim-flipper');
+            const flipperFront = document.getElementById('flipper-front-content');
+            
+            // איפוס קלאסים של אנימציה
+            flipper.className = 'flipper';
+            void flipper.offsetWidth; // Reflow
+
+            // אנחנו יוצרים אשליה שהדף עליו לחצנו מתרומם ומתהפך
+            if (clickedSide === 'right') {
+                // המשתמש לחץ על צד ימין - ניקח "תמונת מצב" של צד ימין ונהפוך אותו לשמאל
+                const rightContentHTML = document.getElementById('page-right-content').innerHTML;
+                flipperFront.innerHTML = rightContentHTML;
+                // סגנון כדי שייראה בדיוק כמו הדף האמיתי
+                flipperFront.style.padding = '3% 6%';
+                flipperFront.style.flexDirection = 'column';
+                
+                flipper.classList.add('flip-r-to-l');
+            } else {
+                // המשתמש לחץ על צד שמאל - ניקח "תמונת מצב" של צד שמאל ונהפוך אותו לימין
+                const leftContentHTML = document.getElementById('page-left-content').innerHTML;
+                flipperFront.innerHTML = leftContentHTML;
+                flipperFront.style.padding = '3% 6%';
+                flipperFront.style.flexDirection = 'column';
+                
+                flipper.classList.add('flip-l-to-r');
+            }
+
+            // זום פנימה בזמן הדפדוף לתחושה דרמטית
+            const bookWrapper = document.getElementById('book-wrapper');
+            bookWrapper.style.transition = 'transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1)';
+            bookWrapper.style.transform = 'rotateX(15deg) scale(1.1) translateY(0)';
+
+            // לאחר שהדף התהפך (1.2 שניות), נציג את מסך התוכן של הפרק
+            setTimeout(() => {
+                showChapterOverlay(chapter);
+            }, 1000); // מעט לפני סיום הדפדוף כדי שהמעבר יהיה חלק
+        }
+
+        function showChapterOverlay(chapter) {
+            const overlay = document.getElementById('chapter-transition');
+            const content = document.getElementById('transition-content');
+            
+            document.getElementById('trans-subtitle').innerText = `פרק ${chapter.id}`;
+            document.getElementById('trans-title').innerText = chapter.title;
+            
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            overlay.classList.add('opacity-100', 'pointer-events-auto');
+            
+            // אפקט גדילה אלגנטי לטקסט
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 50);
+        }
+
+        function closeChapter() {
+            const overlay = document.getElementById('chapter-transition');
+            const content = document.getElementById('transition-content');
+            const flipper = document.getElementById('anim-flipper');
+            const bookWrapper = document.getElementById('book-wrapper');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            
+            overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+
+            // איפוס הספר למצבו הרגיל
+            setTimeout(() => {
+                flipper.className = 'flipper';
+                flipperFront = document.getElementById('flipper-front-content').innerHTML = '';
+                
+                bookWrapper.style.transition = 'transform 0.5s ease';
+                bookWrapper.style.transform = 'rotateX(25deg) translateY(-20px)';
+                
+                isAnimating = false;
+            }, 500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 12</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 12: אבטחת מערכות הפעלה</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-12-1')" id="btn-tab-12-1" class="nav-btn active-nav"><span>🔥 12.1 מבוא לאבטחת הפעלה</span></button>
+                <button onclick="showTab('tab-12-2')" id="btn-tab-12-2" class="nav-btn"><span>📋 12.2 תכנון המערכת</span></button>
+                <button onclick="showTab('tab-12-3')" id="btn-tab-12-3" class="nav-btn"><span>🛡️ 12.3 הקשחת הפעלה</span></button>
+                <button onclick="showTab('tab-12-4')" id="btn-tab-12-4" class="nav-btn"><span>📱 12.4 אבטחת אפליקציות</span></button>
+                <button onclick="showTab('tab-12-5')" id="btn-tab-12-5" class="nav-btn"><span>🔧 12.5 תחזוקת אבטחה</span></button>
+                <button onclick="showTab('tab-12-6')" id="btn-tab-12-6" class="nav-btn"><span>🐧 12.6 אבטחת Linux/Unix</span></button>
+                <button onclick="showTab('tab-12-7')" id="btn-tab-12-7" class="nav-btn"><span>🪟 12.7 אבטחת Windows</span></button>
+                <button onclick="showTab('tab-12-8')" id="btn-tab-12-8" class="nav-btn"><span>☁️ 12.8 וירטואליזציה</span></button>
+                <button onclick="showTab('tab-12-9')" id="btn-tab-12-9" class="nav-btn"><span>📝 12.9 מונחים ושאלות</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_11.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_13.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative" id="main-content-area">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+                <!-- Tab 1 -->
+                <!-- TAB 12.1 -->
+                <section id="tab-12-1" class="tab-content active">
+                    <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                        <header class="mb-12 border-b pb-6">
+                            <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">12.1 מבוא לאבטחת מערכות הפעלה</h2>
+                        </header>
+                        
+                        <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                            <p>שלום שוב! הגענו לפרק 12, ואנחנו הולכים לצלול לתוך הלב הפועם של כל מחשב או שרת - <strong>מערכת ההפעלה (OS)</strong>. למה אנחנו משקיעים פרק שלם רק בזה? תחשבו על מערכת ההפעלה כעל השומר בשער. היא זו שמנהלת את כל המשאבים של המחשב: מי מקבל גישה לזיכרון, איזה תהליך רץ על המעבד, ומי רשאי לקרוא את הקבצים בדיסק. אם מישהו מצליח לפרוץ אותה, הוא בעצם קיבל את "המפתחות לממלכה". כל האפליקציות וההצפנות שרצות מעל מערכת ההפעלה חסרות משמעות אם המערכת עצמה פרוצה.</p>
+                            
+                            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                                <h3 class="font-bold text-amber-900 mb-2 text-xl">💡 מודל מנטלי: חלון החשיפה המסוכן ביותר</h3>
+                                <p class="text-amber-800">האתגר הגדול ביותר מתחיל עוד לפני שהמערכת נכנסת לשימוש. תארו לכם שהרגע התקנתם שרת חדש. באותו רגע ממש, לפני שהספקתם להתקין עדכוני אבטחה, השרת שלכם חשוף. יש תולעי מחשב (Worms) שסורקות את האינטרנט ללא הרף בחיפוש אחר שרתים חדשים עם חולשות ידועות. שרת כזה עלול להיפרץ ולהידבק <strong>תוך דקות בודדות</strong> מרגע חיבורו לרשת! לכן, בניית שרת חייבת להיעשות בסביבה מבודדת וכהליך מתוכנן מראש.</p>
+                            </div>
+
+                            <p>כדי להתמודד עם האיום הזה, מכון התקנים הלאומי של ארה"ב, NIST, פרסם את מדריך <strong>SP 800-123</strong>, שמהווה מעין "ספר מתכונים" לאבטחת שרתים. לפי המדריך, ישנם 5 שלבי יסוד שאנחנו חייבים להעביר כל מערכת חדשה בארגון:</p>
+                            
+                            <ol class="list-decimal list-inside space-y-2 font-medium bg-blue-50 p-6 rounded-lg text-blue-900">
+                                <li><strong>הערכת סיכונים ותכנון:</strong> תכנון מקדים של פריסת המערכת בהתאם לצורך הארגוני.</li>
+                                <li><strong>הקשחת מערכת ההפעלה והאפליקציות:</strong> בניית "חומות מגן" סביב ה-Base OS.</li>
+                                <li><strong>הגנה על מידע רגיש:</strong> אבטחת הנתונים עצמם (Critical content).</li>
+                                <li><strong>הגנת רשת:</strong> החלת חומות אש מבוססות מארח (Host-based firewalls).</li>
+                                <li><strong>תחזוקה שוטפת:</strong> עדכונים, גיבויים, וניטור מתמיד.</li>
+                            </ol>
+
+                            <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">מודל שכבות האבטחה (The Layered Security Model)</h3>
+                            <p>בואו נסתכל על המחשב שלנו מלמטה למעלה. אנחנו מחלקים את המערכת ל-4 שכבות מרכזיות. חוק הברזל כאן הוא: <strong>כל שכבה פגיעה לתקיפה מהשכבה שמתחתיה</strong>. אם מישהו השיג שליטה פיזית בחומרה, זה לא משנה כמה מערכת ההפעלה מאובטחת. אם מישהו פרץ לליבה (Kernel), זה לא משנה כמה האפליקציה מאובטחת.</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                                <div class="p-6 border-r-4 border-slate-700 bg-slate-50 rounded-l-xl shadow-sm hover:shadow-md transition">
+                                    <strong class="block text-slate-900 text-xl mb-2">1. החומרה הפיזית (Hardware)</strong>
+                                    <span class="text-base text-slate-600">השכבה הבסיסית ביותר - המעבד, הזיכרון, הדיסקים, וגישה פיזית למארז המחשב.</span>
+                                </div>
+                                <div class="p-6 border-r-4 border-slate-600 bg-slate-100 rounded-l-xl shadow-sm hover:shadow-md transition">
+                                    <strong class="block text-slate-900 text-xl mb-2">2. BIOS / SMM (מערכת ניהול)</strong>
+                                    <span class="text-base text-slate-600">קוד חומרה הפועל ברמת הרשאות עצומה, לעיתים גם מאחורי גבה של מערכת ההפעלה (System Management Mode). פריצה כאן היא כמעט בלתי נראית.</span>
+                                </div>
+                                <div class="p-6 border-r-4 border-slate-500 bg-slate-200 rounded-l-xl shadow-sm hover:shadow-md transition">
+                                    <strong class="block text-slate-900 text-xl mb-2">3. ליבת מערכת ההפעלה (Kernel)</strong>
+                                    <span class="text-base text-slate-600">המנוע עצמו. מתפעל את מנהלי ההתקנים (Drivers), חלוקת המשאבים ובקרות הגישה. הרשאות root.</span>
+                                </div>
+                                <div class="p-6 border-r-4 border-slate-400 bg-slate-300 rounded-l-xl shadow-sm hover:shadow-md transition">
+                                    <strong class="block text-slate-900 text-xl mb-2">4. אפליקציות (User Applications)</strong>
+                                    <span class="text-base text-slate-600">השכבה העליונה והחשופה ביותר, כגון דפדפנים, מעבדי תמלילים ושרתי רשת שניגשים אליהם המשתמשים.</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Simulation Container for 12.1 -->
+                            <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+                                <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: מודל שכבות האבטחה ושרשרת הפריצה</h3>
+                                <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? צפו בהרצה האוטומטית המדגימה פריצה מלמטה-למעלה (Hardware -> Kernel -> App). לאחר מכן, במצב ידני, נסו "לפרוץ" שכבות שונות ולראות מה קורה לשכבות שמעליהן.</p>
+                                <div id="sim-container-12-1" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                            </div>
+
+                        </section>
+                    </div>
+                    
+                    <div style="clear: both; width: 100%; height: 1px;"></div>
+                    <hr class="border-slate-300 my-8 w-full opacity-75">
+                    <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                        <div></div>
+                        <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-12-2')">
+                            <span>הבא</span>
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        </button>
+                    </div>
+                </section>
+
+        <!-- TAB 12.2 -->
+        <div id="tab-12-2" class="tab-content">
+            <section id="sec-12-2" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.2 תכנון אבטחת המערכת (System Security Planning)</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        אחד הדברים שהכי מתסכלים בעולם אבטחת המידע הוא ניסיון "להלביש" אבטחה בדיעבד. תארו לכם שבניתם בית שלם, סיימתם לצבוע, הכנסתם ריהוט - ורק אז נזכרתם שאתם צריכים להעביר חוטי אזעקה בתוך הקירות. מה תעשו עכשיו? תשברו את הקירות מחדש? זה בדיוק מה שקורה כשמנסים לאבטח מערכת מחשב אחרי שהיא כבר עובדת ברשת. זה קשה, זה יקר, וזה בדרך כלל משאיר חורים עצומים.
+                    </p>
+
+                    <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-indigo-900 mb-2 text-xl">💡 למה התכנון המקדים כל כך קריטי?</h3>
+                        <p class="text-indigo-800">
+                            תכנון קפדני (Security Planning) הוא הצעד הראשון בפריסת כל מערכת מחשב חדשה. הוא לא נעשה בוואקום. תהליך זה חייב להיגזר מהערכת הסיכונים הרחבה של הארגון כולו (עליה נדבר בהרחבה בפרקים 14-15). המטרה שלנו כאן היא למקסם את רמת האבטחה, לעמוד בתקני הרגולציה המחמירים ביותר (כמו HIPAA או GDPR, תלוי בארגון), והכל תוך <strong>צמצום עלויות</strong> ומניעת שבירת קירות בדיעבד (התהליך שנקרא Retro-fitting).
+                        </p>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-4 pb-2 border-b">אלמנטים מרכזיים בתהליך התכנון</h3>
+                    <p>כשאנחנו באים לתכנן פריסה של שרת או מערכת חדשה, אנחנו צריכים לשבת עם דף ועט (או יותר נכון, עם אדריכל המערכת) ולמפות במדויק שלושה עוגנים מרכזיים:</p>
+                    
+                    <ul class="space-y-6 mt-6">
+                        <li class="flex items-start bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-blue-500 ml-4 mt-1 text-2xl">📋</span>
+                            <div>
+                                <strong class="text-slate-900 block text-xl mb-1">1. הגדרת דרישות האבטחה הייחודיות:</strong>
+                                <span class="text-slate-700">לא כל שרת נולד שווה. אנחנו חייבים להגדיר מה בדיוק צרכי האבטחה של המערכת הזו: אילו אפליקציות ירוצו עליה? מי הם המשתמשים שיגשו אליה? (עובדים בלבד או גם לקוחות מהאינטרנט?) ומהי רמת הרגישות של המידע שיעובד בה? (למשל, פרטי כרטיסי אש לעומת תפריט צהריים).</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-emerald-500 ml-4 mt-1 text-2xl">⚙️</span>
+                            <div>
+                                <strong class="text-slate-900 block text-xl mb-1">2. קבלת החלטות קונפיגורציה מונחות:</strong>
+                                <span class="text-slate-700">הדרישות שאספנו בשלב הקודם לא נשארות על הנייר; הן הופכות להנחיות מעשיות למנהלי המערכת. הן קובעות איזו מערכת הפעלה נבחר (Linux או Windows?), אילו שירותים נשבית, וכיצד נגדיר את בקרת הגישה (Access Control) וחשבונות המשתמשים.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-purple-500 ml-4 mt-1 text-2xl">👥</span>
+                            <div>
+                                <strong class="text-slate-900 block text-xl mb-1">3. משאבי אנוש והכשרה:</strong>
+                                <span class="text-slate-700">הטכנולוגיה הכי טובה בעולם שווה לאפס אם אין מי שיתפעל אותה נכון. עלינו לזהות ולהקצות את אנשי הצוות שיתקינו וינהלו את המערכת. אנחנו צריכים להגדיר אילו כישורים טכנולוגיים נדרשים מהם, ולספק להם את ההדרכות ותוכניות ההכשרה (Training) הנדרשות. עובד שלא יודע כיצד להגדיר כראוי חומת אש חדשה - עלול להשאיר אותה כבויה בטעות!</span>
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <!-- Simulation Container for 12.2 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: תכנון אבטחה (Retro-fitting vs Proper Planning)</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? צפו בהבדלים הדרמטיים בעלויות ובמאמץ בין הטמעת אבטחה בשלב התכנון המקדים, לבין הניסיון "לטלאות" אותה בדיעבד במערכת קיימת.</p>
+                        <div id="sim-container-12-2" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-1')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-3')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.3 -->
+        <div id="tab-12-3" class="tab-content">
+            <section id="sec-12-3" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.3 הקשחת מערכות הפעלה (Operating Systems Hardening)</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        אוקיי, תכננו את המערכת. עכשיו הגיע הזמן "ללכלך את הידיים". הצעד הקריטי הראשון בבניית המערכת שלנו הוא מה שנקרא <strong>הקשחה (Hardening)</strong> של מערכת ההפעלה. 
+                        למה צריך "להקשיח" אותה? כי רוב מערכות ההפעלה – בין אם זה Windows שאתם מכירים מהבית או התקנת לינוקס בסיסית – מגיעות מהיצרן כשהן מוגדרות למקסימום נוחות ומקסימום פונקציונליות. כדי שזה יקרה, המון שירותים פתוחים ורצים ברקע, גם כאלה שאתם בכלל לא צריכים. ובעולם האבטחה, <strong>נוחות באה לרוב על חשבון אבטחה</strong>.
+                    </p>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-6 pb-2 border-b">6 הצעדים להקשחת מערכת (לפי NIST SP 800-123)</h3>
+                    
+                    <div class="space-y-8 mt-6">
+                        <!-- Step 1 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-blue-600"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">1</span>
+                                התקנה בטוחה ועדכונים (Initial Setup and Patching)
+                            </h4>
+                            <p class="mb-3">אתם לא מתקינים שרת כשהוא מחובר לאינטרנט החשוף. כאמור, תולעים יכולות להדביק אותו לפני שסיימתם.</p>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li><strong>סביבה מבודדת:</strong> מבצעים התקנה ראשונית ברשת מנותקת (Air-gapped) או מאחורי חומת אש קפדנית ביותר.</li>
+                                <li><strong>ניהול טלאים (Patching):</strong> מיד לאחר ההתקנה, מעדכנים את המערכת. במערכות קריטיות לא עושים זאת אוטומטית לעיוור - קודם בודקים בסביבת טסטים (Test Environment) שהעדכון לא מרסק את המערכת.</li>
+                                <li><strong>זהירות מדרייברים:</strong> מנהלי התקנים (Drivers) רצים בתוך הליבה (Kernel) עם הרשאות אלוהיות. דרייבר זדוני יכול לעקוף אנטי-וירוס בקלות (כמו שעשתה תולעת Stuxnet המפורסמת). לכן חובה לוודא חתימות דיגיטליות של היצרן.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-red-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">2</span>
+                                צמצום משטחי תקיפה (הסרת המיותר)
+                            </h4>
+                            <p class="mb-3 text-red-900 font-medium">חוק ברזל: מה שלא קיים - אי אפשר לפרוץ אליו.</p>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li>אל תשתמשו בהתקנת "Next -> Next -> Finish". בצעו התקנה מותאמת אישית.</li>
+                                <li>מדריך NIST מדגיש: <strong>עדיף לא להתקין מראש מאשר להסיר בדיעבד!</strong> למה? כי תהליך הסרה (Uninstall) לרוב משאיר שאריות (קבצים ורשומות). בנוסף, אם רק השבתתם שירות, תוקף שהשיג דריסת רגל יכול פשוט להפעיל אותו מחדש.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-purple-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">3</span>
+                                משתמשים, קבוצות והרשאות (Authentication)
+                            </h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li>הגדרת בקרת גישה (DAC) קפדנית.</li>
+                                <li><strong>עקרון ההרשאה המינימלית (Least Privilege):</strong> המשתמש מקבל רק את ההרשאות הדרושות לו לעבודתו, ולא פסיק יותר.</li>
+                                <li>אפילו מנהלי המערכת (Admins) צריכים לעבוד בשגרה עם משתמש רגיל, ולהשתמש בחשבון הניהול (או לעשות "Run as administrator") רק כשהם צריכים לבצע פעולת ניהול. זה מקטין את הנזק אם המחשב שלהם נדבק בנוזקה!</li>
+                            </ul>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-emerald-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">4</span>
+                                בקרת משאבים (Resource Controls)
+                            </h4>
+                            <p class="text-slate-700 pr-10">הגדרת מגבלות (Quotas). אל תאפשרו למשתמש אחד (או לתוכנה אחת) להשתלט על כל משאבי הזיכרון או הדיסק של השרת, מה שעלול לגרום לקריסה או התקפת מניעת שירות (DoS) פנימית.</p>
+                        </div>
+
+                        <!-- Step 5 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-orange-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">5</span>
+                                תוכנות הגנה נוספות
+                            </h4>
+                            <p class="text-slate-700 pr-10">התקנת אנטי-וירוס, EDR (זיהוי ותגובה בתחנות קצה), וחומת אש מקומית (Host-based firewall). בעבר זה היה נחלת ה-Windows בלבד, היום גם שרתי לינוקס ומק מחייבים הגנה אקטיבית.</p>
+                        </div>
+
+                        <!-- Step 6 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-teal-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-teal-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow">6</span>
+                                בדיקות וסריקות (Test System Security)
+                            </h4>
+                            <p class="text-slate-700 pr-10">הגדרתם הכל? נהדר. עכשיו תקפו את עצמכם. השתמשו בסורקי חולשות (Vulnerability Scanners) כדי לוודא שלא פספסתם פורט פתוח או הגדרה שגויה.</p>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Container for 12.3 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: הקשחת שרת (OS Hardening Simulator)</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? לפניכם שרת שזה עתה הותקן (עם שירותים מיותרים והרשאות רחבות). נסו לתקוף אותו לפני ואחרי יישום 6 שלבי ההקשחה.</p>
+                        <div id="sim-container-12-3" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-2')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-4')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.4 -->
+        <div id="tab-12-4" class="tab-content">
+            <section id="sec-12-4" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.4 אבטחת אפליקציות (Application Security)</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        אחרי שהקשחנו את מערכת ההפעלה הבסיסית (Base OS) ואנחנו מרגישים שהיא סלע איתן, אנחנו צריכים להתקין את האפליקציות והשירותים שיגרמו לשרת הזה אשכרה <strong>לעשות משהו מועיל</strong>.
+                        אבל זכרו את הכלל ממודל השכבות שלנו מסעיף 12.1: אפליקציה פגיעה שרצה על גבי מערכת הפעלה מאובטחת, עדיין יכולה להוביל לפריצה של המערכת כולה! אז אנחנו לא יכולים להזניח אותה.
+                    </p>
+
+                    <div class="mb-8 mt-10 border border-slate-300 rounded-2xl overflow-hidden shadow-sm">
+                        <div class="bg-indigo-900 text-white text-center py-4 font-bold text-xl">
+                            היכן מתמקדים מאמצי האבטחה שלנו? תלוי בסוג המערכת:
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-300">
+                            <!-- Client Systems -->
+                            <div class="bg-white p-8 hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-indigo-900 mb-6 text-center pb-3 border-b border-indigo-100 text-2xl">מערכות לקוח (Client Systems)</h4>
+                                <p class="font-semibold text-slate-800 mb-4">התמקדות באפליקציות צד-לקוח פגיעות במיוחד שאנשים משתמשים בהן ביומיום. הפריצה בדרך כלל תגיע דרך קובץ או אתר זדוני.</p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-globe"></i></span> דפדפני אינטרנט ותוספים</li>
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-file-pdf"></i></span> קוראי מסמכים (PDF)</li>
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fab fa-java"></i></span> סביבות ריצה (Java, Flash ז"ל)</li>
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-file-word"></i></span> חבילות תוכנה עסקית (Microsoft Office)</li>
+                                </ul>
+                            </div>
+                            <!-- Server Systems -->
+                            <div class="bg-white p-8 hover:bg-slate-50 transition">
+                                <h4 class="font-bold text-indigo-900 mb-6 text-center pb-3 border-b border-indigo-100 text-2xl">מערכות שרת (Server Systems)</h4>
+                                <p class="font-semibold text-slate-800 mb-4">התמקדות באפליקציות שירות המאזינות לרשת ומאפשרות גישה מרחוק. הפריצה תגיע דרך ניצול פרוטוקול התקשורת או פגיעות בקוד השרת.</p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-server"></i></span> שרתי אינטרנט (Web Servers, Apache, IIS)</li>
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-database"></i></span> שרתי מסדי נתונים (SQL/NoSQL)</li>
+                                    <li class="flex items-center gap-3"><span class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i class="fas fa-folder-open"></i></span> שרתי שיתוף קבצים (FTP, SMB)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-4 pb-2 border-b">עקרונות הקשחת אפליקציות (App Configuration & Encryption)</h3>
+                    <p>תהליך האבטחה דומה מאוד לזה של מערכת ההפעלה:</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-blue-50 border border-blue-100 p-6 rounded-xl">
+                            <h4 class="font-bold text-blue-900 text-xl mb-4"><i class="fas fa-sliders-h ml-2"></i>1. קונפיגורציית אפליקציה</h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li><strong>צמצום משטח תקיפה:</strong> התקינו רק את התוספים שאתם צריכים לאפליקציה (כמו תוספי וורדפרס, למשל).</li>
+                                <li><strong>שינוי ברירת מחדל:</strong> <em>"Admin/Admin"</em> היא סיבה מספר 1 לפריצת נתבים ואפליקציות רשת. שנו סיסמאות מובנות!</li>
+                                <li><strong>הפרדת הרשאות (Jails/Sandboxing):</strong> אל תריצו את שרת ה-Web תחת משתמש Administrator. צרו משתמש מוגבל (כמו <code>www-data</code> בלינוקס). אם השרת נפרץ, התוקף כלוא בתוך ההרשאות הנמוכות של המשתמש הזה.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 p-6 rounded-xl">
+                            <h4 class="font-bold text-emerald-900 text-xl mb-4"><i class="fas fa-lock ml-2"></i>2. טכנולוגיות הצפנה</h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li><strong>הצפנת תעבורה (Data in Transit):</strong> האפליקציה מתקשרת החוצה? חובה להצפין את המידע. אם זה אתר - השתמשו ב-HTTPS (TLS). אם זה שרת ניהול - השתמשו ב-SSH עם מפתחות דיגיטליים, לא סיסמאות פשוטות.</li>
+                                <li><strong>הצפנה במנוחה (Data at Rest):</strong> אם האפליקציה שומרת מידע רגיש על הדיסק, השתמשו במערכות קבצים מוצפנות (כמו BitLocker או FileVault) או לפחות הצפינו את מסד הנתונים עצמו, למקרה שהדיסק הקשיח ייגנב פיזית.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Container for 12.4 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: Sandboxing והפרדת הרשאות באפליקציות</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? הפעילו אפליקציה פגיעה הרצה כ-Root לעומת אפליקציה הרצה ב-Sandbox. נסו "לפרוץ" את שתיהן וראו כיצד מתנהג התוקף לאחר הפריצה בתוך המערכת.</p>
+                        <div id="sim-container-12-4" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-3')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-5')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.5 -->
+        <div id="tab-12-5" class="tab-content">
+            <section id="sec-12-5" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.5 תחזוקת אבטחה (Security Maintenance)</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        חשבתם שסיימנו? בניתם את המערכת, התקנתם אותה, קינפגתם הכל והצפנתם... והיא באוויר. עכשיו אפשר לנוח?
+                        <strong>ממש לא.</strong> בעולם אבטחת המידע, עליה לאוויר (Production) היא רק קו הזינוק. מערכת מחשב היא דבר חי ונושם. 
+                        חולשות אבטחה (Vulnerabilities) מתגלות בתוכנות שלנו כל יום, משתמשים עושים טעויות, ותוקפים ממציאים שיטות חדשות. לכן, שמירת רמת האבטחה (Security Posture) דורשת תהליך תחזוקה שוטף.
+                    </p>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">💡 מודל מנטלי: חלודה מול צבע</h3>
+                        <p class="text-amber-800">הקשחת מערכת היא כמו לצבוע ספינה בחומר נגד חלודה. ביום הראשון הספינה מוגנת לחלוטין. אבל ככל שהיא שטה בים (מחוברת לרשת), מי המלח (איומי סייבר מתפתחים) מתחילים לאכל את ההגנה. אם לא נתחזק את הצבע, נבדוק שריטות (ניטור) ונחדש אותו (עדכונים), הספינה בסוף תטבע.</p>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-4 pb-2 border-b">יסודות התחזוקה (לפי NIST SP 800-123)</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-8 hover:shadow-md transition">
+                            <h4 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                                <span class="text-blue-500"><i class="fas fa-binoculars fa-lg"></i></span> רישום וניטור (Logging & Monitoring)
+                            </h4>
+                            <p class="text-slate-700 mb-4">אתם לא יכולים להגן מפני מה שאתם לא רואים. רישום שוטף (Logs) שומר מתעד כל פעולה במערכת: מי התחבר? איזו פקודה הריצו? איזו שגיאה קרתה? מערכת ללא לוגים היא עיוורת.</p>
+                            <p class="text-sm text-slate-500 italic">* הנושא מפורט בהרחבה ומהווה פרק בפני עצמו (פרק 18) בהמשך הקורס.</p>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-8 hover:shadow-md transition">
+                            <h4 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                                <span class="text-emerald-500"><i class="fas fa-archive fa-lg"></i></span> גיבוי ואירכוב (Backup and Archive)
+                            </h4>
+                            <p class="text-slate-700 mb-4">זהו קו ההגנה האחרון. אם הכל כשל, ונוזקת כופרה (Ransomware) הצפינה לכם את כל השרת, הדרך היחידה לחזור לעבוד היא לשחזר מגיבוי.</p>
+                            <ul class="space-y-3">
+                                <li class="bg-white p-3 rounded-lg border border-slate-100">
+                                    <strong class="text-slate-900 block mb-1">גיבוי (Backup):</strong> 
+                                    לשחזור קצר-טווח. המטרה היא להחזיר את המערכת לתפקוד בעקבות תקלה או תקיפה שקרתה לאחרונה (אתמול/לפני שבוע).
+                                </li>
+                                <li class="bg-white p-3 rounded-lg border border-slate-100">
+                                    <strong class="text-slate-900 block mb-1">אירכוב (Archive):</strong> 
+                                    לשחזור ארוך-טווח. שמירת מידע לצרכי רגולציה וחקירה היסטורית (חודשים ושנים אחורה). לרוב נשמר על מדיה זולה ואיטית יותר.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Container for 12.5 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: אסטרטגיית גיבוי מול כופרה (Ransomware vs Backups)</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? הפעילו את סימולציית הכופרה על השרת. נסו לשחזר נתונים ללא גיבוי, עם גיבוי מקומי (שגם הוא הוצפן), ועם גיבוי מבודד (Air-gapped) כדי להבין מדוע צורת הגיבוי קריטית לא פחות מעצם הגיבוי.</p>
+                        <div id="sim-container-12-5" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-4')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-6')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.6 -->
+        <div id="tab-12-6" class="tab-content">
+            <section id="sec-12-6" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.6 אבטחת מערכות Linux/Unix</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        עד עכשיו דיברנו על עקרונות כלליים שמתאימים לכל מערכת הפעלה. עכשיו בואו נדבר קצת "תכלס" על מערכות הפעלה ספציפיות. הראשונה היא <strong>Linux (או Unix)</strong>. 
+                        לינוקס היא המערכת השולטת בעולם השרתים (Web, Database, ענן). מכיוון שהיא מבוססת קוד פתוח (Open Source), היא שקופה מאוד, מה שמאפשר גם למגנים וגם לתוקפים ללמוד אותה לעומק.
+                    </p>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-6 pb-2 border-b">4 עמודי התווך של אבטחת לינוקס</h3>
+                    
+                    <div class="space-y-8 mt-6">
+                        <!-- Pillar 1 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-blue-600"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow"><i class="fas fa-sync-alt"></i></span>
+                                ניהול טלאים (Patch Management)
+                            </h4>
+                            <p class="mb-3">בלינוקס הכל מבוסס על מנהלי חבילות (Package Managers). עדכון של המערכת הוא פשוט מאוד, אבל כזכור - בשרת Production אנחנו לא מעדכנים אוטומטית לפני בדיקה.</p>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li>במערכות מבוססות <strong>Red Hat / CentOS / Fedora</strong>: משתמשים בכלי <code>yum</code> או <code>dnf</code>.</li>
+                                <li>במערכות מבוססות <strong>Debian / Ubuntu</strong>: משתמשים ב-<code>apt-get</code>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Pillar 2 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-emerald-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow"><i class="fas fa-users-cog"></i></span>
+                                ניהול חשבונות והרשאות
+                            </h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li><strong>היכן זה נשמר?</strong> בניגוד ל-Windows עם ה-Registry המורכב, בלינוקס "הכל הוא קובץ" (Everything is a file). הגדרות משתמשים שמורות בקבצי טקסט פשוטים: <code>/etc/passwd</code> (רשימת המשתמשים) ו-<code>/etc/shadow</code> (סיסמאות מגובבות).</li>
+                                <li><strong>PAM (Pluggable Authentication Modules):</strong> מנגנון מודולרי שמאפשר למנהל המערכת להגדיר איך מאמתים משתמשים (למשל, לחייב אימות דו-שלבי, או התחברות לשרת LDAP מרכזי).</li>
+                            </ul>
+                        </div>
+
+                        <!-- Pillar 3 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-purple-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow"><i class="fas fa-shield-alt"></i></span>
+                                בקרות רשת ובידוד
+                            </h4>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li><strong>חומת אש מובנית (iptables / firewalld):</strong> לינוקס מגיעה עם מנגנון סינון חבילות (Packet Filtering) ברמת הליבה (Kernel) שנקרא <code>netfilter</code>. ה-<code>iptables</code> הוא הכלי להגדרת החוקים. במערכות BSD/macOS תמצאו מקביל שנקרא <code>pf</code>.</li>
+                                <li><strong>כלא chroot:</strong> טכניקה ותיקה להרצת שירותי רשת (כמו שרת DNS) בתוך סביבה מבודדת, מנותקת משאר קבצי המערכת (דומה לקונספט של Sandbox שדיברנו עליו ב-12.4).</li>
+                            </ul>
+                        </div>
+
+                        <!-- Pillar 4 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm relative overflow-hidden">
+                            <div class="absolute right-0 top-0 bottom-0 w-2 bg-orange-500"></div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-3 flex items-center gap-3">
+                                <span class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow"><i class="fas fa-search"></i></span>
+                                בדיקות וניטור (Security Testing)
+                            </h4>
+                            <p class="mb-3 text-slate-700 pr-10">מנהלי לינוקס משתמשים בכלים חזקים כדי לוודא שאיש לא שיחק עם המערכת:</p>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700 pr-10">
+                                <li><strong>Tripwire:</strong> כלי גאוני שסורק את קבצי המערכת, מייצר לכל אחד חותמת דיגיטלית (Hash), ומתריע אם קובץ שונה פתאום (מה שעשוי להעיד על חדירת נוזקה מסוג Rootkit).</li>
+                                <li><strong>Nmap:</strong> סורק הפורטים הפופולרי בעולם. המנהל משתמש בו כדי לוודא שרק השירותים שהוא אישר באמת פתוחים לרשת.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Container for 12.6 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: ניהול הרשאות ומבנה קבצים בלינוקס (Chroot Jail)</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? לפניכם שורת פקודה המדמה שרת לינוקס. נסו לגלוש במערכת הקבצים כמשתמש רגיל, נסו לפרוץ ולגשת ל-<code>/etc/shadow</code>, ולאחר מכן בידקו כיצד מתנהגת סביבת כלא (Chroot) שאינה מורשית לצאת מהתיקייה שלה.</p>
+                        <div id="sim-container-12-6" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-5')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-7')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.7 -->
+        <div id="tab-12-7" class="tab-content">
+            <section id="sec-12-7" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.7 אבטחת מערכות Windows</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        עכשיו נעבור לשחקנית השניה והענקית: <strong>Windows מבית מיקרוסופט</strong>. מכיוון ש-Windows מהווה נתח שוק עצום (במיוחד בתחנות קצה של משתמשים וברשתות ארגוניות), היא היעד המועדף והמותקף ביותר על ידי תוקפים ונוזקות.
+                    </p>
+
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-8 my-8 shadow-sm">
+                        <h3 class="text-2xl font-bold text-indigo-900 mb-6 pb-2 border-b border-indigo-200">כיצד ווינדוס מנהלת אבטחה? (הבדלים מרכזיים מלינוקס)</h3>
+                        
+                        <div class="space-y-6">
+                            <!-- Topic 1 -->
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-xl mb-2 flex items-center gap-2"><i class="fas fa-users text-indigo-600"></i> ניהול משתמשים (Users Administration)</h4>
+                                <p class="text-slate-700">ב-Windows, כל משתמש (וקבוצה) לא מזוהה סתם על ידי שם, אלא מקבל מזהה מתמטי ארוך וייחודי הנקרא <strong>SID (Security Identifier)</strong>. ישנן שתי דרכים לנהל את המשתמשים הללו:</p>
+                                <ul class="list-disc list-inside mt-2 space-y-2 pr-6">
+                                    <li><strong>מקומית:</strong> שמור במסד נתונים סודי ומוצפן הנקרא <code>SAM (Security Account Manager)</code>. לכל מחשב יש SAM משלו.</li>
+                                    <li><strong>מרכזית בארגון:</strong> מחשבי Windows בארגונים מחוברים בדרך כלל ל-<strong>Active Directory (AD)</strong> - שרת מרכזי שמנהל את כל המשתמשים, הסיסמאות וההרשאות לכל הארגון ממקום אחד. מבוסס על פרוטוקול LDAP.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Topic 2 -->
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-xl mb-2 flex items-center gap-2"><i class="fas fa-cogs text-indigo-600"></i> Registry במקום קבצי טקסט</h4>
+                                <p class="text-slate-700">זוכרים שבלינוקס "הכל הוא קובץ טקסט"? ב-Windows זה הפוך. הכל (אבל הכל!) נשמר במסד נתונים היררכי עצום שנקרא <strong>Windows Registry (הרשם)</strong>. כל הגדרת אבטחה, צבע תפריט, או תצורה של תוכנה - נמצאת שם. מנהלי מערכות מבצעים הקשחה של Windows על ידי שינוי מפתחות ב-Registry באופן מרוכז (לרוב דרך כלי שנקרא Group Policy, שדוחף את ההגדרות מה-AD לכל המחשבים ברשת).</p>
+                            </div>
+
+                            <!-- Topic 3 -->
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-xl mb-2 flex items-center gap-2"><i class="fas fa-key text-indigo-600"></i> בקרות גישה (Access Controls - DAC & MIC)</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-2 pr-6">
+                                    <li><strong>DAC (רשימות בקרת גישה):</strong> כמו בלינוקס, גם כאן לכל קובץ יש רשימה (ACL) שאומרת "איזה SID מורשה לעשות מה".</li>
+                                    <li><strong>MIC (Mandatory Integrity Controls):</strong> זהו ה"נשק הסודי" (יחסית) של Windows. זהו מנגנון המבוסס על <em>מודל Biba</em> שלמדנו בעבר. הוא מתייג כל אובייקט ב-4 רמות שלמות (Low, Medium, High, System). <br><strong>למה זה טוב?</strong> אם מישהו מנצל פירצה בדפדפן האינטרנט שלכם (שרץ ברמת Low), והדפדפן מנסה לשנות קובץ מערכת (שמתויג System) - מנגנון ה-MIC יחסום אותו, אפילו אם למשתמש שלכם יש הרשאות Administrator! (כי רמת השלמות של היוזם נמוכה מזו של היעד).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">💡 מודל מנטלי: סכנת הרשתות המבודדות (תסמונת סטאקסנט)</h3>
+                        <p class="text-amber-800">הייתם חושבים שמחשב Windows שאינו מחובר לאינטרנט כלל (Air-gapped) הוא מוגן לחלוטין. אבל במתקפת Stuxnet (הנוזקה שפגעה בכור הגרעיני באיראן), התוקפים הדביקו מחשבי Windows <strong>מבודדים לחלוטין</strong>. איך? באמצעות Disk-on-Key (USB) נייד שאחד הטכנאים הכניס. הלקח: הקשחת Windows חייבת לכלול אנטי-וירוס, חסימת יציאות USB מיותרות וחומת אש פנימית, גם אם השרת נמצא בבונקר תת-קרקעי ללא כבל רשת.</p>
+                    </div>
+
+                    <!-- Simulation Container for 12.7 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-blue-600 to-indigo-800"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: MIC - Mandatory Integrity Controls</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? לפניכם סימולציה הממחישה את בקרת ה-MIC בווינדוס. נסו לגרום לתהליך פגוע (הפועל ברמת Low Integrity) לשנות קובץ מערכת (System Integrity) וצפו כיצד מודל Biba מגן על המערכת גם כאשר יש לכם הרשאות אדמין (DAC).</p>
+                        <div id="sim-container-12-7" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-6')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-8')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.8 -->
+        <div id="tab-12-8" class="tab-content">
+            <section id="sec-12-8" class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">12.8 אבטחת וירטואליזציה (Virtualization Security)</h2>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>
+                        הגענו לאחד הנושאים החשובים ביותר כיום. במקום לקנות שרת ברזל (Hardware) פיזי נפרד לכל תוכנה בארגון (מה שעולה המון כסף וחשמל), המצאנו את <strong>הווירטואליזציה</strong>. זהו קסם המאפשר הפשטה של משאבי המחשוב: שרת פיזי אחד חזק מריץ עליו תוכנה מיוחדת הנקראת <strong>Hypervisor (היפר-ויזור)</strong>. ההיפר-ויזור הזה מחלק את המשאבים ומאפשר להריץ בתוכו מספר "מכונות וירטואליות" (VMs) שלמות, שלכל אחת יש מערכת הפעלה עצמאית (Guest OS) ש"בטוחה" שהיא רצה על מחשב פיזי משלה.
+                    </p>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-6 pb-2 border-b">אילו סוגי וירטואליזציה קיימים?</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-6">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 hover:shadow-md transition">
+                            <div class="text-blue-600 text-3xl mb-4 text-center"><i class="fas fa-server"></i></div>
+                            <h4 class="font-bold text-blue-900 mb-2 text-center text-xl">Type 1 (Native / Bare-Metal)</h4>
+                            <p class="text-sm text-slate-700">ההיפר-ויזור (למשל VMware ESXi) מותקן <strong>ישירות</strong> על הברזל (החומרה הפיזית). אין "מערכת הפעלה מארחת" באמצע. הכי מהיר, הכי מאובטח, ומשמש בארגוני ענק כדי לבצע ניוד מכונות (VM Migration) בזמן אמת ללא השבתה.</p>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-6 hover:shadow-md transition">
+                            <div class="text-indigo-600 text-3xl mb-4 text-center"><i class="fas fa-laptop"></i></div>
+                            <h4 class="font-bold text-indigo-900 mb-2 text-center text-xl">Type 2 (Hosted)</h4>
+                            <p class="text-sm text-slate-700">ההיפר-ויזור (למשל VirtualBox או VMware Workstation) הוא פשוט <strong>תוכנה</strong> שאתם מתקינים על גבי מערכת ההפעלה הרגילה שלכם (כמו ה-Windows בלפטופ שלכם). איטי יותר ופחות מאובטח.</p>
+                        </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-xl p-6 hover:shadow-md transition">
+                            <div class="text-teal-600 text-3xl mb-4 text-center"><i class="fas fa-box-open"></i></div>
+                            <h4 class="font-bold text-teal-900 mb-2 text-center text-xl">קונטיינרים (Containers)</h4>
+                            <p class="text-sm text-slate-700">טכנולוגיה חדישה (כמו Docker). בניגוד ל-VM שכולל מערכת הפעלה שלמה (כבדה), קונטיינרים <strong>חולקים</strong> את אותה הליבה (Kernel) של המארח. הם קלי משקל, נדלקים בשניות, אך רמת הבידוד שלהם (Isolation) נמוכה יותר מ-VM.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">💡 מודל מנטלי: בית דירות מול בתים פרטיים</h3>
+                        <p class="text-amber-800">שרתים פיזיים נפרדים הם כמו <strong>בתים פרטיים</strong> - לכל אחד יש שטח, גדר וחשמל משלו. וירטואליזציה היא כמו להפוך את השטח ל<strong>בית דירות (בניין מגורים)</strong>. ההיפר-ויזור הוא ועד הבית שמחלק את המים והחשמל בין הדירות (ה-VMs). הסכנה? שריפה בדירה אחת עלולה להתפשט לדירות האחרות אם הקירות (הבידוד/Isolation) אינם חזקים מספיק.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
+                        <!-- Risks -->
+                        <div class="bg-red-50 p-6 rounded-2xl border border-red-200">
+                            <h3 class="text-xl font-bold text-red-800 mb-4 flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> סכנות ייחודיות לוירטואליזציה</h3>
+                            <ul class="space-y-4 text-slate-700">
+                                <li>
+                                    <strong class="text-slate-900 block">1. בריחת מכונה (VM Escape):</strong>
+                                    חלום הבלהות של מנהלי ענן. תוקף משתלט על VM אחד (דירה אחת), מנצל חולשה בהיפר-ויזור, ומצליח "לברוח" החוצה אל השרת הפיזי (הלובי של הבניין), ומשם משתלט על שאר ה-VMs (שאר הדירות).
+                                </li>
+                                <li>
+                                    <strong class="text-slate-900 block">2. גניבת תמונות מערכת (Snapshots):</strong>
+                                    בסוף, כל ה-VM היא פשוט <em>קובץ ענק</em> ששמור בדיסק של המארח (למשל קובץ vmdk). אם תוקף מצליח להעתיק את הקובץ הזה, הוא גנב שרת שלם כולל כל הסיסמאות שבו.
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Solutions -->
+                        <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-200">
+                            <h3 class="text-xl font-bold text-emerald-800 mb-4 flex items-center gap-2"><i class="fas fa-shield-check"></i> פתרונות והקשחה</h3>
+                            <ul class="space-y-4 text-slate-700">
+                                <li>
+                                    <strong class="text-slate-900 block">1. אבטחת ההיפר-ויזור (Host Hardening):</strong>
+                                    קודם כל ולפני הכל, חייבים להקשיח את שרת הברזל הפיזי עצמו. אם הוא נופל, כולם נופלים. חובה להגביל גישה אליו למנהלים בודדים ודרך רשת ניהול סגורה ומבודדת בלבד.
+                                </li>
+                                <li>
+                                    <strong class="text-slate-900 block">2. רשתות מוגדרות תוכנה (SDN - Software Defined Networks):</strong>
+                                    טכנולוגיות המאפשרות לנו לבנות "כבלים פיקטיביים" (VLANs ו-Overlay Networks כמו VXLAN) בין המכונות הווירטואליות בתוך השרת הפיזי (מבלי שהמידע ייצא החוצה לסוויץ' הפיזי). מאפשר בידוד מוחלט.
+                                </li>
+                                <li>
+                                    <strong class="text-slate-900 block">3. שרת מעוז (Bastion Host):</strong>
+                                    ניתן להקים VM מיוחד שתפקידו לשמש כחומת אש או IDS פנימי בתוך השרת הפיזי, ולנתב את כל התקשורת של שאר ה-VMs דרכו.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Container for 12.8 -->
+                    <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-8 mb-8 mt-12 shadow-2xl max-w-5xl mx-auto overflow-hidden relative">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-400 via-emerald-500 to-green-600"></div>
+                        <h3 class="font-bold text-white mb-2 pb-2 border-b border-slate-700 text-xl text-center">התנסות מעשית: מתקפת VM Escape ורשתות SDN</h3>
+                        <p class="text-sm text-slate-400 text-center mb-6">איך משתמשים? בנו טופולוגיה של מספר מכונות וירטואליות. נסו לתקוף מכונה אחת ולראות האם תצליחו "לדלוף" לשאר המכונות, ולאחר מכן הפעילו את בקרת ה-SDN ליצירת רשת בידוד ולמניעת התפשטות המתקפה.</p>
+                        <div id="sim-container-12-8" class="w-full relative min-h-[600px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800"></div>
+                    </div>
+
+                </section>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-7')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-9')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 12.9 -->
+        <div id="tab-12-9" class="tab-content">
+            <section id="sec-12-9" class="content-wrapper bg-blue-900 text-white p-8 rounded-3xl shadow-xl mb-8 border border-blue-800 relative overflow-hidden">
+                <!-- Background decoration -->
+                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-blue-800 opacity-50 blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-80 h-80 rounded-full bg-indigo-900 opacity-50 blur-3xl pointer-events-none"></div>
+                
+                <header class="mb-10 border-b border-blue-700/50 pb-6 relative z-10">
+                    <h2 class="text-4xl font-black text-white tracking-tight flex items-center gap-4">
+                        <i class="fas fa-graduation-cap text-blue-400"></i> 12.9 סיכום ושאלות חזרה
+                    </h2>
+                </header>
+                
+                <div class="relative z-10">
+                    <h3 class="text-2xl font-bold text-blue-200 mb-6 flex items-center gap-2">
+                        <i class="fas fa-key text-yellow-400"></i> מונחי מפתח שחובה לזכור
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                        <div class="bg-blue-800/60 backdrop-blur-sm p-6 rounded-2xl border border-blue-700/50">
+                            <ul class="space-y-4">
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-emerald-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">בקרות גישה (Access Controls)</strong>
+                                        <span class="text-blue-100 text-sm">הגבלת גישה למשאבים למשתמשים מורשים בלבד (Authentication + Authorization).</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-emerald-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">הקשחת מערכת (Hardening)</strong>
+                                        <span class="text-blue-100 text-sm">תהליך צמצום משטח התקיפה ע"י הסרת שירותים מיותרים, שינוי סיסמאות ברירת מחדל וסגירת פורטים.</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-emerald-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">היפר-ויזור (Hypervisor)</strong>
+                                        <span class="text-blue-100 text-sm">התוכנה המנהלת את המשאבים הפיזיים של השרת ומאפשרת למספר מכונות וירטואליות לרוץ עליו בבידוד.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-blue-800/60 backdrop-blur-sm p-6 rounded-2xl border border-blue-700/50">
+                            <ul class="space-y-4">
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-teal-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">וירטואליזציה מקורית (Type 1)</strong>
+                                        <span class="text-blue-100 text-sm">היפר-ויזור המותקן ישירות על החומרה (Bare-Metal). ביצועים ואבטחה מקסימליים.</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-teal-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">SDN (Software Defined Network)</strong>
+                                        <span class="text-blue-100 text-sm">יצירת רשתות וירטואליות מבודדות לחלוטין ברמת התוכנה, ללא תלות בכבלי התקשורת הפיזיים (VLAN, VXLAN).</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <div class="mt-1 text-teal-400"><i class="fas fa-check-circle"></i></div>
+                                    <div>
+                                        <strong class="text-white block text-lg mb-1">MIC (Mandatory Integrity Controls)</strong>
+                                        <span class="text-blue-100 text-sm">מנגנון הגנה ב-Windows המבוסס על מודל Biba, המונע מתהליך בעל רמת אמינות נמוכה לשנות קבצים בעלי רמת אמינות גבוהה.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-blue-200 mb-6 flex items-center gap-2">
+                        <i class="fas fa-question-circle text-orange-400"></i> בחנו את עצמכם (שאלות נבחרות)
+                    </h3>
+                    
+                    <div class="space-y-4 mb-6">
+                        <!-- Q1 -->
+                        <details class="bg-blue-800/80 rounded-xl border border-blue-600/50 overflow-hidden cursor-pointer group transition-all duration-300">
+                            <summary class="font-bold list-none p-5 flex justify-between items-center text-lg hover:bg-blue-700/50">
+                                <span class="flex gap-3"><span class="text-blue-400">שאלה 12.11:</span> מה ההבדל התהומי בין גיבוי (Backup) לאירכוב (Archive)?</span>
+                                <span class="text-blue-400 group-open:rotate-180 transition-transform duration-300"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 text-blue-50 text-base leading-relaxed bg-blue-900/50 border-t border-blue-700/50">
+                                <strong class="text-emerald-400">תשובה:</strong> המטרה שונה לחלוטין. <strong>גיבוי</strong> נועד לשחזור מהיר בטווח הקצר (קובץ שנמחק בטעות אתמול, או שרת שהוצפן ע"י כופרה הבוקר). הוא נשמר על מדיה מהירה. <strong>אירכוב</strong> נועד לשמירת מידע היסטורי לטווח ארוך מאוד (שנים) מסיבות חוקיות ורגולטוריות (למשל, חובה לשמור דוחות כספיים ל-7 שנים). הוא נשמר על מדיה זולה ואיטית, והשחזור ממנו ארוך.
+                            </div>
+                        </details>
+
+                        <!-- Q2 -->
+                        <details class="bg-blue-800/80 rounded-xl border border-blue-600/50 overflow-hidden cursor-pointer group transition-all duration-300">
+                            <summary class="font-bold list-none p-5 flex justify-between items-center text-lg hover:bg-blue-700/50">
+                                <span class="flex gap-3"><span class="text-blue-400">שאלה 12.26:</span> מהי "בריחת מכונה" (VM Escape) ולמה היא כל כך מסוכנת?</span>
+                                <span class="text-blue-400 group-open:rotate-180 transition-transform duration-300"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 text-blue-50 text-base leading-relaxed bg-blue-900/50 border-t border-blue-700/50">
+                                <strong class="text-emerald-400">תשובה:</strong> זהו מצב בו תוקף שהצליח לחדור למכונה וירטואלית אחת, מנצל פרצת אבטחה בתוכנת ההיפר-ויזור עצמה. הפרצה מאפשרת לו "לברוח" מהבידוד של המכונה שלו החוצה, אל השרת הפיזי המארח. משם, הוא יכול לגשת, לקרוא, ואף לשלוט בכל שאר המכונות הווירטואליות שרצות על אותו שרת. זו חולשה קריטית שמרסקת לחלוטין את מודל ההפרדה בענן.
+                            </div>
+                        </details>
+                        
+                        <!-- Q3 -->
+                        <details class="bg-blue-800/80 rounded-xl border border-blue-600/50 overflow-hidden cursor-pointer group transition-all duration-300">
+                            <summary class="font-bold list-none p-5 flex justify-between items-center text-lg hover:bg-blue-700/50">
+                                <span class="flex gap-3"><span class="text-blue-400">שאלה נוספת לתרגול:</span> מהו כלא (Chroot Jail) בלינוקס מתי נשתמש בו?</span>
+                                <span class="text-blue-400 group-open:rotate-180 transition-transform duration-300"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 text-blue-50 text-base leading-relaxed bg-blue-900/50 border-t border-blue-700/50">
+                                <strong class="text-emerald-400">תשובה:</strong> זוהי שיטה לבודד תהליך או משתמש מסוים. המערכת גורמת לתהליך לחשוב שתיקייה מסוימת היא "שורש" (Root) מערכת הקבצים. התהליך אינו יכול לראות או לגשת לאף קובץ שנמצא מחוץ לאותה תיקייה. נשתמש בזה לרוב עבור שירותי רשת (כמו שרת Web או DNS), כך שגם אם התוקף פרץ לשרת ה-Web, הוא "כלוא" ולא יכול לגשת לקבצי הסיסמאות של מערכת ההפעלה (כמו <code>/etc/shadow</code>).
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </section>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-12-8')">
+                    <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <div class="text-slate-400 italic">סוף פרק 12</div>
+            </div>
+        </div>
+        
+        </div>
+    </main>
+    </div> <!-- Close main content area -->
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('main-content-area').scrollTop = 0;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentURL = window.location.href;
+            if (currentURL.includes('#')) {
+                const targetId = currentURL.split('#')[1];
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    const parentTab = targetElement.closest('.tab-content');
+                    if (parentTab) {
+                        showTab(parentTab.id);
+                        setTimeout(() => {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
+                    }
+                }
+            }
+        });
+    </script>
+    <script src="assets/js/sim_12_1_sdlc.js"></script>
+    <script src="assets/js/sim_12_2_planning.js"></script>
+    <script src="assets/js/sim_12_3_hardening.js"></script>
+    <script src="assets/js/sim_12_4_appsec.js"></script>
+    <script src="assets/js/sim_12_5_backup.js"></script>
+    <script src="assets/js/sim_12_6_linux.js"></script>
+    <script src="assets/js/sim_12_7_windows.js"></script>
+    <script src="assets/js/sim_12_8_virtualization.js"></script>
+</body>
+</html>

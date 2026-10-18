@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אבטחת מסדי נתונים - פרק 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+        </script>
+    <style>
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-group-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: right;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn:hover {
+            background-color: #1e293b;
+            color: #fff;
+            padding-right: 1.5rem;
+        }
+
+        .nav-btn.active-nav {
+            background-color: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+            border-right: 4px solid #60a5fa;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark-scroll::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        aside {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .sidebar-collapsed aside {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            width: 1.5rem;
+            height: 4rem;
+            background-color: #475569;
+            color: #cbd5e1;
+            border-radius: 0.5rem 0 0 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s;
+            border: 1px solid #64748b;
+            border-right: none;
+        }
+
+        #sidebar-toggle-btn:hover {
+            background-color: #334155;
+            color: #fff;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+            right: 20rem;
+        }
+
+        body.sidebar-collapsed #sidebar-toggle-btn {
+            right: 0;
+            border-right: 1px solid #64748b;
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        #sidebar-toggle-icon {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 text-slate-800 font-sans leading-relaxed flex h-screen overflow-hidden selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar -->
+    <aside
+        class="sidebar w-80 bg-darker text-slate-300 shrink-0 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 md:p-8 border-b border-slate-800 bg-darker">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-black text-white tracking-tight flex items-center gap-3">
+                        <i class="fas fa-shield-alt text-blue-500"></i>
+                        אבטחת המרחב
+                    </h1>
+                    <p class="text-sm text-slate-400 mt-2 font-medium">פרק 5: אבטחת מסדי נתונים</p>
+                </div>
+            </div>
+
+            <a class="mt-6 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd"
+                            d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                            fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group-title">תוכן העניינים</div>
+
+            <!-- Navigation Menu -->
+            <nav class="space-y-2">
+                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-blue-500/10 text-blue-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-blue-500/20 shadow-inner">
+                            <i class="fas fa-database"></i>
+                        </span>
+                        <span class="truncate font-medium">מבוא ויחסיות</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-threats')" id="btn-tab-threats" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-red-500/10 text-red-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-red-500/20 shadow-inner">
+                            <i class="fas fa-shield-virus"></i>
+                        </span>
+                        <span class="truncate font-medium">איומים ובקרת גישה</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-encryption')" id="btn-tab-encryption" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-emerald-500/10 text-emerald-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-emerald-500/20 shadow-inner">
+                            <i class="fas fa-user-secret"></i>
+                        </span>
+                        <span class="truncate font-medium">הסקה והצפנה</span>
+                    </div>
+                </button>
+                <button onclick="showTab('tab-datacenter')" id="btn-tab-datacenter" class="nav-btn">
+                    <div class="flex items-center gap-3 w-full text-right">
+                        <span
+                            class="bg-purple-500/10 text-purple-400 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border border-purple-500/20 shadow-inner">
+                            <i class="fas fa-server"></i>
+                        </span>
+                        <span class="truncate font-medium">מרכזי נתונים (Data Centers)</span>
+                    </div>
+                </button>
+            </nav>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="chapter_4.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm"
+                href="chapter_6.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor"
+                    viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+
+            <!-- TAB 1: Intro -->
+            <section id="tab-intro" class="tab-content active animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+
+
+                    <section class="mb-10">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center">
+                            <span
+                                class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-md text-lg ml-3 shadow-sm">5.1</span>
+                            הצורך באבטחת מסדי נתונים: למה בכלל צריך את זה?
+                        </h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                בואו נתחיל מהבסיס: תחשבו על מסד הנתונים כעל הכספת המרכזית של הארגון. בעוד שמערכות הפעלה
+                                וחומות אש (Firewalls) משמשות כמו הגדר ההיקפית והשומרים בכניסה, מסד הנתונים הוא המקום שבו
+                                מאוחסן משאב המידע בעל הערך הגבוה ביותר. זה יכול להיות פרטי כרטיסי אשראי, תיקים רפואיים,
+                                סודות מסחריים או מאגרי לקוחות. בגלל הרגישות העצומה הזו, מסד הנתונים חייב להיות קו ההגנה
+                                האחרון (והקריטי ביותר) באבטחת המידע הארגוני.
+                            </p>
+
+                            <div class="bg-blue-50 border-r-4 border-blue-400 p-6 rounded-l-xl shadow-sm my-6">
+                                <h3 class="font-bold text-blue-900 mb-2">🧠 הראש של השאלה: למה שמערכת ההפעלה לא פשוט תגן
+                                    על זה?</h3>
+                                <p class="text-blue-800">
+                                    הרבה פעמים תלמידים שואלים אותי: "רגע, יש לי סיסמה לווינדוס והרשאות לקבצים, למה זה לא
+                                    מספיק?". התשובה נעוצה בהבדל העצום שבין <strong>קובץ רגיל</strong> לבין <strong>מסד
+                                        נתונים</strong>.
+                                    מערכת ההפעלה (כמו Windows או Linux) יודעת להגן על קבצים ברמת ה"מי רשאי לפתוח את קובץ
+                                    האקסל הזה". אבל היא לגמרי <em>עיוורת</em> למה שקורה <strong>בתוך</strong> הקובץ. היא
+                                    לא מבינה את הסמנטיקה (המשמעות) הפנימית ואת הקשרים המורכבים שבין פיסות המידע השונות.
+                                    לעומת זאת, במסד נתונים, יש לנו מיליוני רשומות המקושרות זו לזו (למשל, עובד מקושר לשכר
+                                    שמקושר למחלקת פיתוח), ומאות משתמשים שניגשים לחלקים שונים מאותו מאגר בדיוק באותה
+                                    שנייה. כאן אנחנו חייבים הגנה חכמה, מדויקת וכירורגית בהרבה (בקרת גישה גרנולרית), שתדע
+                                    להתמודד עם איומים מורכבים כמו SQL Injection או ניסיונות להסיק מידע חסוי (Inference)
+                                    מתוך שאילתות תמימות.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center">
+                            <span
+                                class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-md text-lg ml-3 shadow-sm">5.2</span>
+                            מערכות לניהול מסדי נתונים - בואו נכיר את ה-DBMS
+                        </h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>כדי להבין לעומק את הצורך באבטחה ממוקדת, בואו נשווה בין העולם הישן לעולם החדש:</p>
+
+                            <ul
+                                class="list-disc list-inside space-y-4 mr-4 p-6 bg-slate-50 rounded-lg border border-slate-200">
+                                <li class="pb-2 border-b border-slate-200">
+                                    <strong class="text-slate-900 text-lg">קובץ נתונים פשוט (Flat File):</strong>
+                                    <p class="mt-2 text-slate-700 mr-6">
+                                        תחשבו על גיליון אקסל פשוט או קובץ טקסט. זהו קובץ עצמאי המורכב מאוסף של רשומות
+                                        (שורות) המכילות טקסט או מספרים. המידע שם מבודד. הוא פשוט שוכב שם, ולא מקיים שום
+                                        קשר חכם או אוטומטי עם קבצים אחרים. אם תעדכנו שם של עובד בקובץ אחד, תצטרכו לזכור
+                                        לעדכן אותו ידנית בעוד 10 קבצים אחרים.
+                                    </p>
+                                </li>
+                                <li>
+                                    <strong class="text-slate-900 text-lg">מסד נתונים ארגוני (Database):</strong>
+                                    <p class="mt-2 text-slate-700 mr-6">
+                                        כאן הקסם קורה. זהו אוסף מובנה, דינמי ומאורגן של נתונים המשמש אפליקציות רבות.
+                                        המאפיין החשוב ביותר שלו הוא שהוא <strong>לא רק מאחסן את הנתונים
+                                            הגולמיים</strong>, אלא מנהל באופן אקטיבי את כל מערכות היחסים והקשרים הלוגיים
+                                        שביניהם.
+                                    </p>
+                                </li>
+                            </ul>
+
+                            <h3 class="font-bold text-lg text-slate-800 mt-8">איך זה נראה בעולם האמיתי? (דוגמת מחלקת
+                                שכר)</h3>
+                            <p>
+                                נניח שיש לנו קובץ עובדים פשוט. כל שורה היא עובד עם השם, התפקיד והשכר הבסיסי שלו. בעולם
+                                האמיתי, הנתונים האלו חייבים "לדבר" עם נתונים אחרים. למשל, עם מערכת שעון הנוכחות שמחשבת
+                                כמה שעות העובד עשה החודש. במסד נתונים, שתי הישויות הללו מחוברות בקשר דינמי. מערכת השכר
+                                יכולה להריץ שאילתה אחת ויחידה שמושכת בו-זמנית גם את שכר הבסיס מטבלת העובדים וגם את שעות
+                                העבודה מטבלת הנוכחות, ומפיקה תלוש משכורת מדויק.
+                            </p>
+
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm mt-6">
+                                <h4 class="font-bold text-indigo-900 text-xl mb-3 flex items-center gap-2">
+                                    <i class="fas fa-cogs"></i> הכירו את המנהל: ה-DBMS
+                                </h4>
+                                <p class="text-indigo-800">
+                                    מי שדואג לכל האופרציה המטורפת הזו, לבנייה, לתחזוקה ולניהול השוטף של הקשרים, נקרא
+                                    <strong>המערכת לניהול מסדי נתונים (DBMS - Database Management System)</strong>.
+                                    ה-DBMS הוא למעשה "שומר הסף" החכם. במקום שאפליקציות ייגשו ישירות לקבצים בכונן הקשיח,
+                                    הן שולחות שאילתות מסודרות בשפה מוסכמת (SQL) ל-DBMS. ה-DBMS בודק מי שואל, האם מותר
+                                    לו, מחפש את המידע, ומחזיר את התשובה. המנגנון הזה מאפשר למשתמשים מרובים ולאפליקציות
+                                    שונות לבצע קריאה וכתיבה בו-זמנית באופן מאובטח.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-10 border-b-2 border-slate-100 pb-10">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center">
+                            <span
+                                class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-md text-lg ml-3 shadow-sm">5.3</span>
+                            מבנה מסדי הנתונים היחסיים (Relational Databases)
+                        </h2>
+                        <div class="space-y-4 text-slate-700">
+                            <p>
+                                היום כמעט כל מערכת בעולם (החל מבנקים ועד למערכות רישום לאוניברסיטה) משתמשת בטכנולוגיית
+                                מסדי נתונים יחסיים (RDBMS). אז איך זה עובד מבפנים?
+                            </p>
+                            <p>
+                                אבן הבניין הבסיסית ביותר נקראת <strong>טבלה שטוחה (Relation)</strong>. זה נראה בדיוק כמו
+                                גיליון אקסל: שורות ועמודות. העמודה קובעת איזה "סוג" מידע יישמר כאן (למשל: "תאריך לידה"),
+                                וכל שורה מייצגת ישות אחת (למשל: "דני כהן").
+                            </p>
+
+                            <div
+                                class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto">
+                                <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור:
+                                    מודל הקבצים מול המודל היחסי</h3>
+                                <div id="sim-container-relational" class="w-full mt-4 mb-4"></div>
+                            </div>
+
+                            <h3 class="font-bold text-xl text-slate-900 mt-10 mb-4">מילון המושגים שחובה לדעת בראיון
+                                עבודה</h3>
+                            <p>כאנשי סייבר, כשאתם מדברים עם צוותי הפיתוח (DBA), אתם צריכים לדבר במונחים המקצועיים
+                                המדויקים. הנה הטבלה שאתם צריכים לזכור בעל פה:</p>
+
+                            <div class="overflow-x-auto mb-8 shadow-sm rounded-lg border border-slate-200">
+                                <table class="w-full text-right border-collapse">
+                                    <thead>
+                                        <tr class="bg-indigo-900 text-white">
+                                            <th scope="col" class="p-4 border-b font-bold w-1/3">המונח האקדמי הפורמלי
+                                                (Formal)</th>
+                                            <th scope="col" class="p-4 border-b font-bold w-1/3">איך קוראים לזה ביום-יום
+                                                (Common)</th>
+                                            <th scope="col" class="p-4 border-b font-bold w-1/3">משמעות בעברית</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 bg-white">
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="p-4 font-mono font-bold text-indigo-700">Relation</td>
+                                            <td class="p-4 font-mono text-slate-600">Table / File</td>
+                                            <td class="p-4">הטבלה כולה. הקונטיינר שמחזיק את המידע.</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition-colors bg-slate-50/50">
+                                            <td class="p-4 font-mono font-bold text-indigo-700">Tuple</td>
+                                            <td class="p-4 font-mono text-slate-600">Row / Record</td>
+                                            <td class="p-4">שורה בודדת (רשומה) המייצגת מופע אחד ספציפי (כמו לקוח אחד).
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="p-4 font-mono font-bold text-indigo-700">Attribute</td>
+                                            <td class="p-4 font-mono text-slate-600">Column / Field</td>
+                                            <td class="p-4">עמודה (שדה) המייצגת תכונה ספציפית (כמו "שנת לידה").</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                                <div class="bg-white p-6 rounded-xl border-t-4 border-blue-500 shadow-md">
+                                    <h4 class="font-bold text-xl text-slate-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-key text-blue-500"></i>
+                                        מפתח ראשי (Primary Key)
+                                    </h4>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        תעודת הזהות הייחודית של כל שורה. <strong>אסור</strong> שיהיו שתי שורות באותה
+                                        טבלה עם אותו ערך במפתח הראשי.
+                                        לדוגמה, בטבלת אזרחים, המפתח הראשי יהיה "תעודת זהות". בטבלת טלפונים, זה יכול
+                                        להיות מספר הטלפון. אפשר גם לייצר מפתח שמורכב מחיבור של שתי עמודות יחד כדי ליצור
+                                        זיהוי חד-חד-ערכי.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-6 rounded-xl border-t-4 border-emerald-500 shadow-md">
+                                    <h4 class="font-bold text-xl text-slate-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-link text-emerald-500"></i>
+                                        מפתח זר (Foreign Key)
+                                    </h4>
+                                    <p class="text-slate-700 leading-relaxed">
+                                        הקסם שמחבר טבלאות. אם אני רוצה לקשר טבלת "הזמנות" לטבלת "לקוחות", אני אשים בטבלת
+                                        ההזמנות עמודה עם תעודת הזהות של הלקוח. תעודת הזהות הזו נקראת כאן <em>מפתח
+                                            זר</em>.
+                                        בעוד שהמפתח הראשי חייב להיות ייחודי ויופיע פעם אחת, המפתח הזר יכול להופיע אלפי
+                                        פעמים (כי לקוח אחד יכול לעשות אלפי הזמנות). זה יוצר קשר של "אחד-לרבים"
+                                        (One-to-Many).
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="bg-slate-800 p-6 rounded-xl mt-8 text-slate-300 shadow-lg border border-slate-700">
+                                <h4 class="font-bold text-white mb-4 flex items-center gap-2">
+                                    <i class="fas fa-square-root-variable text-blue-400"></i>
+                                    המודל המופשט (איך כותבים את זה אקדמית)
+                                </h4>
+                                <p class="mb-4">
+                                    בבחינות או במאמרים אקדמיים, אתם תראו את ההגדרות האלו מיוצגות בנוסחאות. אל תיבהלו, זה
+                                    פשוט מאוד:
+                                </p>
+                                <ul class="space-y-3 font-mono text-sm mr-4">
+                                    <li class="flex items-center gap-3">
+                                        <span
+                                            class="bg-slate-700 text-blue-300 px-2 py-1 rounded w-8 text-center">$N$</span>
+                                        <span>מספר השורות (Tuples) בטבלה.</span>
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span
+                                            class="bg-slate-700 text-blue-300 px-2 py-1 rounded w-8 text-center">$M$</span>
+                                        <span>מספר העמודות (Attributes) בטבלה.</span>
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span
+                                            class="bg-slate-700 text-blue-300 px-2 py-1 rounded w-8 text-center">$A_j$</span>
+                                        <span>העמודה ה-$j$ בטבלה.</span>
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span
+                                            class="bg-slate-700 text-blue-300 px-2 py-1 rounded w-8 text-center">$A_j^*$</span>
+                                        <span>קבוצת כל הערכים החוקיים שאפשר להכניס לעמודה הזו (Domain).</span>
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span
+                                            class="bg-slate-700 text-emerald-300 px-2 py-1 rounded w-8 text-center">$x_{ij}$</span>
+                                        <span>הערך הספציפי שנמצא בתוך המשבצת (שורה $i$, עמודה $j$).</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- tab-intro footer nav -->
+                <div class="flex justify-end gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-threats')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: Threats -->
+            <section id="tab-threats" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+
+
+                    <!-- Appended Content (Mode B) -->
+                    <section class="mb-10">
+                        <h2
+                            class="text-2xl font-bold text-slate-900 mb-4 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                            <i class="fas fa-bug text-red-500"></i> מתקפות הזרקת קוד SQL (SQL Injection - SQLi)
+                        </h2>
+
+                        <div class="space-y-6 text-slate-700">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-2">1. הצורך והרקע לפגיעות - למה זה קורה?
+                                </h3>
+                                <p class="mb-3">
+                                    פעם, אתרי אינטרנט היו פשוט קבצי HTML סטטיים (כמו עלון פרסומת שלא משתנה). היום, אנחנו
+                                    עובדים עם אפליקציות רשת דינמיות. כשאתם נכנסים לחשבון הבנק שלכם, שרת האינטרנט לוקח את
+                                    שם המשתמש שלכם, מרכיב שאילתת SQL בזמן אמת, ושולח אותה למסד הנתונים כדי למשוך את
+                                    היתרה שלכם.
+                                </p>
+                                <p>
+                                    מתקפת הזרקת קוד (SQL Injection) מנצלת בדיוק את הערוץ הזה. במקום להכניס שם משתמש
+                                    רגיל, התוקף מכניס "חתיכת קוד" משלו. אם השרת לא בודק את הקלט מספיק טוב (כלומר, לא
+                                    מנקה אותו), הוא פשוט יצרף את הקוד של התוקף לשאילתה המקורית וישלח את זה למסד הנתונים.
+                                    מסד הנתונים, שהוא בסך הכל תוכנה שמצייתת לפקודות, פשוט יריץ את הקוד הזה. התוצאה?
+                                    התוקף יכול לשאוב מידע, למחוק טבלאות, או אפילו להשתלט על השרת.
+                                </p>
+                            </div>
+
+                            <div class="bg-red-50 p-6 rounded-xl border border-red-200 shadow-md">
+                                <h3 class="font-bold text-xl text-red-900 mb-4">2. בואו נראה איך פורצים: טכניקת ההזרקה
+                                </h3>
+                                <p class="text-red-800 mb-4">
+                                    מתקפת SQLi קלאסית מתבססת על טריק פשוט של שרשור מחרוזות. התוקף משתמש בתווים מיוחדים
+                                    של שפת SQL (כמו פסיק עליון ' או סימן הערה --) כדי "לשבור" את השאילתה המקורית של
+                                    המתכנת, ולשרשר פקודה חדשה משלו. בואו נראה דוגמה מהחיים:
+                                </p>
+
+                                <div class="bg-white p-4 rounded-lg mb-4 border border-red-100">
+                                    <strong class="text-slate-800 block mb-2">הקוד הפגיע (מה שהמתכנת כתב):</strong>
+                                    <p class="text-sm text-slate-600 mb-2">המתכנת רצה לשלוף את כל ההזמנות שנשלחו לעיר
+                                        מסוימת שהלקוח בחר:</p>
+                                    <pre dir="ltr"
+                                        class="bg-slate-800 text-green-400 p-4 rounded-md text-sm font-mono overflow-x-auto text-left">
+// הקלט שמגיע מהמשתמש דרך האתר
+var ShipCity = Request.form("ShipCity"); 
+
+// בניית השאילתה על ידי שרשור פשוט (הטעות הקריטית!)
+var sql = "SELECT * FROM OrdersTable WHERE ShipCity = '" + ShipCity + "'";</pre>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="bg-white p-4 rounded-lg border border-red-100">
+                                        <strong class="text-emerald-700 block mb-1"><i class="fas fa-check-circle"></i>
+                                            תרחיש תקין (משתמש לגיטימי):</strong>
+                                        <p class="text-sm text-slate-600 mb-2">המשתמש מקליד בתיבת החיפוש באתר:
+                                            <code>Redmond</code></p>
+                                        <p class="text-sm text-slate-600 mb-1">השרת משרשר ויוצר את השאילתה הבאה (שתרוץ
+                                            בהצלחה ותחזיר את המשלוחים לרדמונד):</p>
+                                        <div class="p-2 bg-slate-50 rounded border border-slate-200 overflow-x-auto text-slate-800 font-mono text-sm"
+                                            dir="ltr">
+                                            SELECT * FROM OrdersTable WHERE ShipCity = 'Redmond'
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-red-100 p-4 rounded-lg border border-red-300">
+                                        <strong class="text-red-900 block mb-1"><i class="fas fa-skull"></i> תרחיש פריצה
+                                            (האקר):</strong>
+                                        <p class="text-sm text-slate-700 mb-2">ההאקר מקליד בתיבת החיפוש את המחרוזת
+                                            המוזרה הבאה:</p>
+                                        <div class="p-2 bg-white rounded border border-red-300 overflow-x-auto text-red-900 font-mono text-sm font-bold mb-2"
+                                            dir="ltr">
+                                            Boston'; DROP table OrdersTable--
+                                        </div>
+                                        <p class="text-sm text-slate-700 mb-1">השרת (הפגיע) משרשר בעיוורון, ויוצר את
+                                            השאילתה הבאה שתישלח למסד הנתונים:</p>
+                                        <div class="p-2 bg-slate-50 rounded border border-red-300 overflow-x-auto text-red-900 font-mono text-sm"
+                                            dir="ltr">
+                                            SELECT * FROM OrdersTable WHERE ShipCity = 'Boston<span
+                                                class="bg-yellow-300 text-black px-1 font-bold">'; DROP table
+                                                OrdersTable--</span>'
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-yellow-50 p-4 rounded-lg mt-4 border border-yellow-200">
+                                    <h4 class="font-bold text-yellow-800 mb-2">ניתוח הפריצה - איך זה עבד?</h4>
+                                    <ul class="list-disc list-inside space-y-1 text-yellow-900 text-sm">
+                                        <li><strong>הפסיק העליון (<code>'</code>):</strong> "סוגר" למנוע את המחרוזת
+                                            הלגיטימית שהמתכנת פתח.</li>
+                                        <li><strong>נקודה פסיק (<code>;</code>):</strong> אומר ל-SQL "סיימתי את הפקודה
+                                            הזו, הנה הפקודה הבאה בתור!".</li>
+                                        <li><strong>הפקודה הזדונית (<code>DROP table...</code>):</strong> פקודת ההרס
+                                            שמצטרפת לחגיגה.</li>
+                                        <li><strong>מקף כפול (<code>--</code>):</strong> אומר ל-SQL "מכאן ועד סוף השורה
+                                            זו רק הערה". זה נועד למחוק את הפסיק העליון המקורי שהמתכנת השאיר בסוף
+                                            (<code>'"'</code>) שלא יגרום לשגיאת תחביר (Syntax Error).</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-4 mt-8">3. וקטורי התקפה: איך הפורצים
+                                    גונבים את המידע?</h3>
+                                <p class="mb-3">אחרי שהתוקף מצא נקודת תורפה להזרקה, הוא צריך לבחור באיזו דרך הוא רוצה
+                                    לשלוף את הנתונים חזרה אליו:</p>
+
+                                <div class="space-y-4">
+                                    <div
+                                        class="border border-slate-200 rounded-xl p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-lg text-indigo-700 mb-2">A. מתקפות בתוך הערוץ (In-band
+                                            SQLi)</h4>
+                                        <p class="text-slate-600 mb-3">התוקף משתמש באותו ערוץ ממש (דף האינטרנט) גם כדי
+                                            לשלוח את הקוד וגם כדי לראות את התוצאות מודפסות על המסך.</p>
+                                        <ul class="space-y-2 mr-4 border-r-2 border-indigo-200 pr-4">
+                                            <li>
+                                                <strong class="text-slate-800">טאוטולוגיה (Tautology - "אמת
+                                                    מוחלטת"):</strong>
+                                                <p class="text-sm">השיטה הקלאסית למעקף מסך התחברות (Login). התוקף מזין
+                                                    בשם המשתמש: <code class="bg-slate-100 px-1 rounded"
+                                                        dir="ltr">admin' OR 1=1 --</code>.
+                                                    בגלל ש-<code dir="ltr">1=1</code> זה תמיד נכון (True), התנאי הופך
+                                                    לאמת מוחלטת, מסד הנתונים מבין ש"כל השורות מתאימות", והמערכת פשוט
+                                                    מכניסה אותנו בתור המשתמש הראשון שמצאה (לרוב האדמין).</p>
+                                            </li>
+                                            <li>
+                                                <strong class="text-slate-800">שאילתות "על הגב" (Piggybacked
+                                                    queries):</strong>
+                                                <p class="text-sm">כמו שראינו בדוגמה הקודמת. אנחנו פשוט "רוכבים" על
+                                                    השאילתה המקורית, מוסיפים <code>;</code> ומריצים פקודה נפרדת לחלוטין
+                                                    (כמו מחיקת טבלה או הוספת משתמש חדש).</p>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div
+                                        class="border border-slate-200 rounded-xl p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-lg text-indigo-700 mb-2">B. מתקפות עיוורות (Blind
+                                            SQLi)</h4>
+                                        <p class="text-slate-600 text-sm">
+                                            מה קורה אם האפליקציה כתובה טוב ולא מדפיסה נתונים מה-DB למסך? (למשל סתם מציגה
+                                            "הודעה נשלחה בהצלחה"). התוקף משחק "20 שאלות" מול מסד הנתונים. הוא מריץ תנאים
+                                            בוליאניים (True/False) ובודק איך האפליקציה מגיבה.
+                                            לדוגמה: הוא גורם ל-DB להמתין 5 שניות אם האות הראשונה של סיסמת האדמין היא
+                                            'A'. אם האתר נטען לאט – הוא יודע שהוא צדק, וממשיך לאות הבאה. זה ארוך, אבל
+                                            עובד.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto">
+                                <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור:
+                                    פריצת Login באמצעות Tautology</h3>
+                                <div id="sim-container-sqli" class="w-full mt-4 mb-4"></div>
+                            </div>
+
+                            <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-200 shadow-sm mt-8">
+                                <h3 class="font-bold text-xl text-emerald-900 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-shield-alt"></i> איך מתגוננים? (SQLi Countermeasures)
+                                </h3>
+                                <p class="text-emerald-800 mb-4">כאנשי סייבר, הפתרון שלנו מתחלק לשלוש שכבות:</p>
+                                <ul class="space-y-4 text-emerald-900">
+                                    <li class="bg-white p-4 rounded border border-emerald-100 shadow-sm">
+                                        <strong>1. קידוד הגנתי (הפתרון המוחלט):</strong>
+                                        שימוש ב-<strong>Prepared Statements</strong> (שאילתות פרמטריות). בשיטה זו, אנחנו
+                                        לא משרשרים מחרוזות. אנחנו שולחים ל-DB את ה"תבנית" של השאילתה מראש, ורק אחר כך
+                                        שולחים את הקלט כפרמטרים מבודדים. מסד הנתונים יתייחס לקלט כטקסט בלבד ולא משנה כמה
+                                        <code>'</code> או <code>--</code> יהיו בו. הוא פשוט יחפש מישהו שקוראים לו
+                                        מילולית "admin' OR 1=1".
+                                    </li>
+                                    <li class="bg-white p-4 rounded border border-emerald-100 shadow-sm">
+                                        <strong>2. חומת אש אפליקטיבית (WAF - Web Application Firewall):</strong>
+                                        הגנה ברמת הרשת שמנתחת את כל תעבורת ה-HTTP הנכנסת ומחפשת חתימות (Signatures) של
+                                        מתקפות SQLi מוכרות (כמו מילות המפתח UNION או DROP בתוך שדות חיפוש).
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2
+                            class="text-2xl font-bold text-slate-900 mb-4 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                            <i class="fas fa-user-shield text-blue-500"></i> מי רשאי לעשות מה? (Access Control & RBAC)
+                        </h2>
+
+                        <div class="space-y-6 text-slate-700">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-2">1. בקרת גישה מבוססת SQL</h3>
+                                <p class="mb-2">
+                                    כדי למנוע מאנשים לגשת לנתונים שלא מיועדים להם, ה-DBA (מנהל מסד הנתונים) משתמש בשתי
+                                    מילות קסם בשפת SQL: המילה <strong>GRANT</strong> (כדי לתת כוח) והמילה
+                                    <strong>REVOKE</strong> (כדי לקחת אותו חזרה).
+                                </p>
+                                <p>
+                                    למשל, אם אנחנו רוצים לתת למנהל בשם כהן הרשאה לקרוא נתונים מכל טבלה במערכת, נכתוב:
+                                </p>
+                                <div class="my-3 p-3 bg-slate-800 text-green-400 font-mono rounded border border-slate-700 overflow-x-auto text-left"
+                                    dir="ltr">
+                                    GRANT SELECT ON ANY TABLE TO cohen;
+                                </div>
+                                <p class="mb-3 mt-4">איזה סוגי כוחות (Privileges) קיימים בעולם המסד נתונים?</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mr-4 mb-4">
+                                    <div class="bg-white p-4 shadow-sm rounded-xl border border-slate-200">
+                                        <strong class="text-blue-700 block mb-1">SELECT (הזכות לראות)</strong>
+                                        <p class="text-sm">מאפשר לבצע שאילתות ולקרוא מידע. אפשר להעניק את זה לכל מסד
+                                            הנתונים, לטבלה ספציפית, או אפילו לעמודה אחת בלבד (למשל: "מותר לך לראות שמות,
+                                            אבל לא משכורות").</p>
+                                    </div>
+                                    <div class="bg-white p-4 shadow-sm rounded-xl border border-slate-200">
+                                        <strong class="text-emerald-700 block mb-1">INSERT / UPDATE (הזכות
+                                            לשנות)</strong>
+                                        <p class="text-sm">הזכות להוסיף רשומות חדשות (INSERT) או לעדכן רשומות קיימות
+                                            (UPDATE). שוב, אפשר להגביל את זה לעמודות ספציפיות.</p>
+                                    </div>
+                                    <div class="bg-white p-4 shadow-sm rounded-xl border border-slate-200">
+                                        <strong class="text-red-700 block mb-1">DELETE (הזכות להשמיד)</strong>
+                                        <p class="text-sm">סמכות מסוכנת שמאפשרת למחוק שורות שלמות מהטבלה.</p>
+                                    </div>
+                                    <div class="bg-white p-4 shadow-sm rounded-xl border border-slate-200">
+                                        <strong class="text-purple-700 block mb-1">REFERENCES (הזכות לקשר)</strong>
+                                        <p class="text-sm">מאפשר למשתמש ליצור "מפתח זר" בטבלה שלו, שמצביע לטבלה שמישהו
+                                            אחר יצר. (למה צריך על זה הרשאה? כדי שמישהו לא ייצור קשר שימנע ממני למחוק את
+                                            הרשומות של עצמי!)</p>
+                                    </div>
+                                </div>
+
+                                <p class="mt-4">ואם כהן עשה בעיות? ניקח לו את ההרשאה מיד:</p>
+                                <div class="my-3 p-3 bg-slate-800 text-red-400 font-mono rounded border border-slate-700 overflow-x-auto text-left"
+                                    dir="ltr">
+                                    REVOKE SELECT ON ANY TABLE FROM cohen;
+                                </div>
+                            </div>
+
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm mt-6">
+                                <h3 class="font-bold text-xl text-indigo-900 mb-4">2. הרשאות משורשרות - "תעביר את זה
+                                    הלאה" (Cascading Authorizations)</h3>
+                                <p class="mb-4 text-indigo-800">
+                                    לפעמים ה-DBA רוצה לתת למישהו לא רק את הזכות לקרוא, אלא גם את <strong>הזכות להרשות
+                                        לאחרים לקרוא</strong> (זה נקרא <code>Grant Option</code>).
+                                    הדבר הזה יוצר "עץ משפחה" של הרשאות, וזה מגיע עם כאב ראש ענק כשרוצים לבטל הרשאה.
+                                    בואו נסתכל על סיפור שממחיש את זה (התרשים המפורסם של אן ובוב):
+                                </p>
+
+                                <div class="flex flex-col md:flex-row gap-6 items-center bg-white p-4 rounded-lg">
+                                    <div class="flex-1 space-y-2 text-sm text-slate-700 mr-2">
+                                        <p><strong>t=10:</strong> אן (Ann), הבוסית הגדולה, נותנת הרשאה לבוב (Bob) יחד עם
+                                            זכות להעביר הלאה.</p>
+                                        <p><strong>t=20:</strong> אן נותנת את אותה הרשאה גם לכריס (Chris).</p>
+                                        <p><strong>t=30:</strong> בוב מנצל את הזכות שלו ומעביר את ההרשאה לדייוויד
+                                            (David).</p>
+                                        <p><strong>t=40:</strong> דייוויד מעביר את ההרשאה לאלן (Ellen).</p>
+                                        <p class="text-amber-700 font-bold"><strong>t=50:</strong> כריס מחליט גם לתת
+                                            לדייוויד הרשאה (עכשיו לדייוויד יש "גיבוי" - גם בוב וגם כריס נתנו לו).</p>
+                                        <p><strong>t=60:</strong> אלן מעבירה לג'ים (Jim).</p>
+                                        <p><strong>t=70:</strong> דייוויד מעביר לפרנק (Frank).</p>
+                                    </div>
+                                    <div class="flex-1 w-full bg-slate-800 text-slate-200 p-4 rounded text-xs font-mono text-center leading-loose"
+                                        dir="ltr">
+                                        <span class="text-emerald-400">Ann</span>
+                                        ├──(t=10)── <span class="text-blue-300">Bob</span>
+                                        │ └──(t=30)── <span class="text-purple-300">David</span>
+                                        │ ├──(t=40)── <span class="text-pink-300">Ellen</span>
+                                        │ │ └──(t=60)── <span class="text-slate-400">Jim</span>
+                                        │ └──(t=70)── <span class="text-orange-300">Frank</span>
+                                        └──(t=20)── <span class="text-blue-300">Chris</span>
+                                        └──(t=50)── <span class="text-purple-300">David</span> (Again)
+                                    </div>
+                                </div>
+
+                                <div class="bg-amber-100 p-4 rounded-lg mt-6 border border-amber-300">
+                                    <h4 class="font-bold text-amber-900 mb-2">🤔 מבחן אמריקאי: מה קורה אם אן מפטרת את
+                                        בוב? (REVOKE)</h4>
+                                    <p class="text-amber-800 mb-2 text-sm">
+                                        אם אן מריצה <code>REVOKE</code> על בוב, חוק הביטול המשורשר (Cascaded Revocation)
+                                        מופעל. מסד הנתונים הולך לגזום את כל הענף של בוב.
+                                        בוב מאבד את ההרשאה, ולכן באופן אוטומטי ההרשאה שהוא נתן לדייוויד מבוטלת.
+                                        <strong>אבל שימו לב למלכודת!</strong> דייוויד קיבל את ההרשאה גם מכריס (בזמן
+                                        t=50). מכיוון שלדייוויד יש מקור כוח חלופי ולגיטימי, ההרשאה שלו
+                                        <strong>שורדת</strong>, ולכן גם אלן, ג'ים ופרנק שומרים על ההרשאות שלהם! המנגנון
+                                        של מסד הנתונים חכם מספיק כדי לחתוך רק ענפים מתים.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-10">
+                                <h3 class="font-bold text-xl text-slate-900 mb-4">3. בקרת גישה מבוססת תפקידים (RBAC) -
+                                    החיים האמיתיים</h3>
+                                <p class="mb-4">
+                                    שיטת ה-GRANT וה-REVOKE היא מעולה למערכות קטנות, אבל תארו לכם ארגון עם 5,000 עובדים.
+                                    ה-DBA לא יכול לכתוב <code>GRANT</code> לכל עובד שמגיע ולזכור לעשות
+                                    <code>REVOKE</code> כשהוא עוזב. זה מתכון לאסון. הפתרון הוא מודל ה-<strong>RBAC
+                                        (Role-Based Access Control)</strong>.
+                                </p>
+                                <p class="mb-4">
+                                    במודל הזה, אנחנו לא נותנים הרשאות לבני אדם (יוסי או דנה), אלא
+                                    ל<strong>תפקידים</strong> (למשל: "נציג שירות", "מנהל כספים"). יוסי מקבל את התפקיד
+                                    "נציג שירות" ויורש את כל ההרשאות. כשדנה מחליפה אותו, פשוט מעבירים לה את התפקיד.
+                                    ההרשאות של התפקידים עצמם כמעט אף פעם לא משתנות!
+                                </p>
+                                <p class="font-bold text-slate-800 mb-3">במסדי נתונים, יש לנו שלוש רמות של תפקידים:</p>
+
+                                <div class="space-y-4">
+                                    <div
+                                        class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                        <span
+                                            class="bg-blue-100 text-blue-800 px-3 py-1 rounded-md text-sm font-bold ml-4 mt-1 whitespace-nowrap shadow-sm"><i
+                                                class="fas fa-server ml-1"></i> Server Roles</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">תפקידי שרת קבועים (Fixed Server
+                                                Roles):</strong>
+                                            <p class="text-sm text-slate-600">האלוהים של המערכת. אלו תפקידים שמוגדרים
+                                                ברמת השרת כולו. מי שמקבל אותם יכול לעשות פעולות ברמת המכונה: לכבות את
+                                                השרת, לעשות גיבויים, או להקים מסדי נתונים חדשים מ-0.</p>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                        <span
+                                            class="bg-purple-100 text-purple-800 px-3 py-1 rounded-md text-sm font-bold ml-4 mt-1 whitespace-nowrap shadow-sm"><i
+                                                class="fas fa-database ml-1"></i> DB Roles</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">תפקידי מסד נתונים קבועים (Fixed
+                                                Database Roles):</strong>
+                                            <p class="text-sm text-slate-600">תפקידים שמגיעים "מהקופסה" בתוך מסד נתונים
+                                                ספציפי. למשל: תפקיד <code>db_datareader</code> שנותן אישור לקרוא הכל,
+                                                אבל אסור לו לכתוב כלום. ה-DBA פשוט מכניס משתמשים לקבוצה הזו.</p>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                        <span
+                                            class="bg-teal-100 text-teal-800 px-3 py-1 rounded-md text-sm font-bold ml-4 mt-1 whitespace-nowrap shadow-sm"><i
+                                                class="fas fa-user-tag ml-1"></i> User-Defined</span>
+                                        <div>
+                                            <strong class="text-slate-800 block">תפקידים מוגדרי משתמש (User-defined
+                                                Roles):</strong>
+                                            <p class="text-sm text-slate-600">זה הלחם והחמאה שלנו. תפקידים מותאמים אישית
+                                                שה-DBA יוצר מאפס כדי להתאים לחברה. למשל, תפקיד "מבקר_תקציב" שיש לו
+                                                הרשאות קריאה רק לטבלת הוצאות, והרשאת כתיבה רק לטבלת הערות_ביקורת.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- tab-threats footer nav -->
+                <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-intro')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-encryption')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: Encryption -->
+            <section id="tab-encryption" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+
+
+                    <section class="mb-10">
+                        <h2
+                            class="text-2xl font-bold text-slate-900 mb-4 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                            <i class="fas fa-brain text-purple-500"></i> איום ההסקה (Inference) - מתי הגיון הופך לנשק?
+                        </h2>
+
+                        <div class="space-y-6 text-slate-700">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-3">1. מה זה בכלל הסקה (Inference)?</h3>
+                                <p class="mb-3">
+                                    תארו לכם שאתם בלשים. אין לכם גישה לתיק הרפואי החסוי של החשוד, אבל אתם רואים שהוא
+                                    קונה כדורים נגד אלרגיה לחתולים בכל יום חמישי, ואתם יודעים שביום חמישי הוא מבקר את
+                                    חברתו. מה המסקנה? לחברה יש חתול.
+                                </p>
+                                <p>
+                                    <strong>זה בדיוק איום ההסקה במסדי נתונים.</strong> התוקף לא פורץ שום דבר! הוא משתמש
+                                    בגישה החוקית והמורשית שלו למידע <strong>לא מסווג</strong> (הקבלות מבית המרקחת), חושב
+                                    קצת, ומסיק מזה מידע <strong>סודי ביותר</strong> (התיק הרפואי) שאסור היה לו לדעת.
+                                    הערוץ הבלתי נראה הזה, שדרכו דולף המידע, נקרא "ערוץ הסקה" (Inference Channel).
+                                </p>
+                            </div>
+
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-md">
+                                <h3 class="font-bold text-xl text-indigo-900 mb-4">2. מקרה בוחן 1: טריק מיזוג המבטים
+                                    (Merging Views)</h3>
+                                <p class="mb-4 text-indigo-800">
+                                    בואו נראה איך טעות תמימה של מנהל ה-DB (ה-DBA) מאפשרת לעובדים זוטרים לראות את המחיר
+                                    הסודי של פריטים בחנות.
+                                    יש לנו טבלת מלאי (Inventory) עם: פריט, מחיר, זמינות ומחלקה.
+                                    <strong>החוק הנוקשה:</strong> לעובד רגיל אסור לדעת מה המחיר של פריט ספציפי!
+                                </p>
+
+                                <div class="bg-white p-4 rounded-lg mb-4 border border-indigo-100">
+                                    <p class="font-bold text-slate-800 mb-2">ה-DBA מנסה להיות חכם ויוצר לעובדים שני
+                                        "חלונות הצצה" (Views) חוקיים:</p>
+                                    <div class="space-y-3">
+                                        <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                                            <span class="font-bold text-blue-700">מבט 1 (V1):</span> "אתם יכולים לראות
+                                            כמה עולה משהו (Cost) ומה הזמינות שלו (Availability), אבל אני מצנזר לכם את שם
+                                            הפריט!"
+                                        </div>
+                                        <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                                            <span class="font-bold text-purple-700">מבט 2 (V2):</span> "אתם יכולים לראות
+                                            את שם הפריט (Item) והמחלקה (Department), אבל אני מצנזר את המחיר!"
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-red-50 p-4 rounded-lg border border-red-200 mt-4">
+                                    <h4 class="font-bold text-red-800 mb-2">איך התוקף מסיק את המידע החסוי?</h4>
+                                    <p class="text-sm text-red-900 mb-3">
+                                        התוקף שם לב לדבר פשוט: מסד הנתונים יוצר את שני המבטים האלו מאותה טבלת מקור,
+                                        ו<strong>שומר על סדר השורות</strong>.
+                                        אם שורה מספר 3 במבט V1 מראה "זמינות: 5, מחיר: 100$" ושורה מספר 3 במבט V2 מראה
+                                        "פריט: פטיש, מחלקה: כלי עבודה", התוקף פשוט פותח אקסל, מדביק עמודה ליד עמודה
+                                        (ממזג אותן), ומגלה שהמחיר של הפטיש הוא 100$! הוא שבר את מערכת האבטחה בלי לכתוב
+                                        שורת קוד זדונית אחת.
+                                    </p>
+
+                                    <div class="w-full mt-4 mb-2 bg-white rounded-lg shadow-inner overflow-hidden border border-red-100 p-2"
+                                        id="sim-container-inference1">
+                                        <!-- סימולציה 1: מיזוג מבטים -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mt-8">
+                                <h3 class="font-bold text-xl text-slate-900 mb-4">3. מקרה בוחן 2: המלכודת של "תאריך
+                                    תחילת עבודה"</h3>
+                                <p class="mb-4">
+                                    דוגמה נוספת וכואבת הרבה יותר (שקרתה במציאות לא פעם). חברה רוצה להסתיר כמה מרוויח כל
+                                    עובד. היא מפצלת את הנתונים לשתי טבלאות, ולעובד הזוטר (משה) יש גישה אליהן:
+                                </p>
+
+                                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                                    <div
+                                        class="flex-1 bg-white p-4 rounded-lg shadow-sm border border-slate-200 text-center">
+                                        <strong class="text-blue-700 block mb-2">טבלת עובדים (גלויה)</strong>
+                                        <p class="text-sm text-slate-600 font-mono" dir="ltr">Employees (ID, Name,
+                                            Address)</p>
+                                        <span class="text-xs text-slate-400 mt-1 block">יש שמות, אין משכורות.
+                                            מצוין!</span>
+                                    </div>
+                                    <div
+                                        class="flex-1 bg-white p-4 rounded-lg shadow-sm border border-slate-200 text-center">
+                                        <strong class="text-emerald-700 block mb-2">טבלת משכורות (גלויה)</strong>
+                                        <p class="text-sm text-slate-600 font-mono" dir="ltr">Salaries (SalaryID,
+                                            SalaryAmount)</p>
+                                        <span class="text-xs text-slate-400 mt-1 block">יש משכורות, לא יודעים למי.
+                                            מצוין!</span>
+                                    </div>
+                                </div>
+
+                                <p class="mb-4">
+                                    רק למנהל הבכיר יש גישה לטבלת הקשר (מי מרוויח כמה). הכל בטוח, נכון?
+                                    ואז מחלקת משאבי אנוש מבקשת בקשה תמימה: <span class="italic">"אנחנו צריכים לעקוב ממתי
+                                        משולמת המשכורת. בואו נוסיף עמודת 'תאריך התחלה' לטבלת המשכורות."</span>
+                                </p>
+
+                                <div class="bg-red-100 p-4 rounded-lg mb-4 border-l-4 border-red-500">
+                                    <h4 class="font-bold text-red-900 mb-1">האסון קורה (היווצרות ערוץ ההסקה)</h4>
+                                    <p class="text-red-800 text-sm">
+                                        עכשיו טבלת המשכורות הגלויה נראית כך:
+                                        <code>Salaries (SalaryID, SalaryAmount, StartDate)</code>.<br>
+                                        משה רואה שכר של 35,000 ש"ח עם תאריך התחלה של ה-01/04/2022.
+                                        הוא יודע שדנה מהפיתוח הייתה היחידה שהצטרפה לחברה בתאריך הזה.
+                                        <strong>בום.</strong> משה הסיק את המשכורת של דנה!
+                                    </p>
+                                </div>
+
+                                <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200 mt-4">
+                                    <h4 class="font-bold text-emerald-900 mb-1">הפתרון הנכון (איך ה-DBA היה צריך לפעול)
+                                    </h4>
+                                    <p class="text-emerald-800 text-sm">
+                                        תאריך תחילת העבודה קשור לעובד, לא למשכורת עצמה! היה צריך להוסיף את עמודת
+                                        <code>StartDate</code> לטבלת ה-<code>Employees</code> (הטבלה הגלויה עם השמות).
+                                        ככה כולם רואים מתי דנה התחילה לעבוד, וטבלת המשכורות נשארת אנונימית ומנותקת
+                                        לחלוטין מזהויות.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-800 p-4 rounded-xl text-center">
+                                <p class="text-sm text-slate-300">
+                                    <i class="fas fa-lightbulb text-yellow-400 mr-1"></i> האם אפשר למנוע הסקה ב-100%?
+                                    לצערנו לא תמיד. במסדי נתונים סטטיסטיים (כמו של הלשכה המרכזית לסטטיסטיקה), אם תחפשו
+                                    את הממוצע של "גברים, מעל גיל 90, שגרים ברחוב הרצל 5 בירוחם", כנראה שתקבלו תוצאה של
+                                    אדם אחד בלבד, וכך תגלו את הנתונים שלו דרך "ממוצע". זהו תחום מחקר מרתק באקדמיה שנקרא
+                                    <span class="font-bold text-white">Differential Privacy</span>.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2
+                            class="text-2xl font-bold text-slate-900 mb-4 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                            <i class="fas fa-lock text-teal-600"></i> איך מחפשים משהו שאי אפשר לקרוא? (הצפנת מסדי
+                            נתונים)
+                        </h2>
+
+                        <div class="space-y-6 text-slate-700">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-2">1. הפרדוקס של הצפנת מסדי נתונים</h3>
+                                <p class="mb-3">
+                                    כולנו מסכימים שמידע רגיש (כמו מספרי אשראי או סיסמאות) חייב להיות מוצפן. זוהי חומת
+                                    ההגנה האחרונה. אבל אם נצפין את כל הנתונים במסד הנתונים, אנחנו נתקלים בשתי בעיות
+                                    עצומות:
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-red-50 p-4 rounded border border-red-200">
+                                        <h4 class="font-bold text-red-800 mb-1">בעיה 1: ניהול מפתחות (Key Management)
+                                        </h4>
+                                        <p class="text-sm">למי אנחנו נותנים את מפתח הפענוח? אם ניתן אותו לשרת מסד
+                                            הנתונים (ה-DB), ואז האקר יפרוץ ל-DB, הוא יגנוב גם את הנתונים וגם את המפתח,
+                                            ולא עשינו בזה כלום!</p>
+                                    </div>
+                                    <div class="bg-red-50 p-4 rounded border border-red-200">
+                                        <h4 class="font-bold text-red-800 mb-1">בעיה 2: חוסר גמישות מתמטית</h4>
+                                        <p class="text-sm">איך אפשר להריץ שאילתה כמו
+                                            <code>"תביא לי עובדים שמרוויחים מעל 50,000"</code>, כשהמספר 50,000 מוצפן
+                                            למחרוזת ג'יבריש כמו <code>X&9pL@</code>? מחרוזות ג'יבריש אי אפשר לסדר לפי
+                                            גודל!</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-teal-50 p-6 rounded-xl border border-teal-200">
+                                <h3 class="font-bold text-xl text-teal-900 mb-3">2. הפתרון: ארכיטקטורת הפרדת רשויות</h3>
+                                <p class="mb-4 text-teal-800">
+                                    כדי לפתור את הבעיה הראשונה (הגנה על המפתח), המציאו מודל חכם שבו השרת שמחזיק את
+                                    הנתונים (ה-DB) הוא <strong>"עיוור" לחלוטין</strong>. המפתח אף פעם לא מגיע אליו!
+                                </p>
+                                <div class="space-y-3 mb-6">
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-teal-100">
+                                        <i class="fas fa-building text-2xl text-slate-400 w-8 text-center"></i>
+                                        <div>
+                                            <strong class="text-slate-800">בעל הנתונים (Data Owner)</strong>
+                                            <p class="text-sm">החברה עצמה (למשל, הבנק). מגדירה מי מורשה לגשת למה.</p>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-teal-100">
+                                        <i class="fas fa-desktop text-2xl text-blue-500 w-8 text-center"></i>
+                                        <div>
+                                            <strong class="text-blue-800">לקוח (Client / Application)</strong>
+                                            <p class="text-sm">התוכנה שהפקיד בבנק מפעיל. <strong>רק הלקוח מחזיק במפתח
+                                                    ההצפנה והפענוח!</strong></p>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-teal-100 relative">
+                                        <div
+                                            class="absolute -right-2 -top-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded shadow animate-pulse">
+                                            עיוור!</div>
+                                        <i class="fas fa-server text-2xl text-slate-700 w-8 text-center"></i>
+                                        <div>
+                                            <strong class="text-slate-800">השרת (Database Server)</strong>
+                                            <p class="text-sm">מאחסן הרים של ג'יבריש. מקבל בקשות לחפש ג'יבריש, ומחזיר
+                                                ג'יבריש. אין לו מושג מה הוא שומר.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-4 rounded border border-teal-100">
+                                    <h4 class="font-bold text-teal-800 mb-2">איך זה עובד בפועל (שליפה מדויקת)?</h4>
+                                    <ol class="list-decimal list-inside space-y-1 text-sm text-teal-900 ml-4">
+                                        <li>המשתמש רוצה למצוא את "מחלקה 15".</li>
+                                        <li>תוכנת הלקוח לוקחת את "15", מצפינה אותו עם המפתח שלה, ומקבלת "Qz9$".</li>
+                                        <li>הלקוח שולח לשרת: "תחזיר לי את כל השורות איפה שמחלקה = Qz9$".</li>
+                                        <li>השרת מחפש "Qz9$", מוצא שורה אחת שהיא כולה ג'יבריש, ומחזיר אותה ללקוח.</li>
+                                        <li>הלקוח מקבל את הג'יבריש, מפענח אותו, ומציג למשתמש: "מחלקת כספים".</li>
+                                    </ol>
+                                    <p class="text-xs text-slate-500 mt-2 font-bold text-center">מסקנה: השרת אף פעם לא
+                                        ידע שמישהו חיפש את מחלקה 15!</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-4 mt-8">3. מנגנון האינדקסים: איך מחפשים
+                                    "גדול מ..."?</h3>
+                                <p class="mb-3">
+                                    ראינו שחיפוש מדויק ("שווה ל-15") הוא קל. אבל מה עושים כשהמשתמש רוצה למצוא את כל מי
+                                    שמרוויח "פחות מ-300"? השרת העיוור לא יכול לעשות את זה (כי 299 מוצפן לא נראה קטן יותר
+                                    מ-300 מוצפן).
+                                    כדי לפתור זאת, הומצא מנגנון ה-<strong>Partitions (חלוקה למקטעים)</strong>.
+                                </p>
+
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                    <h4 class="font-bold text-slate-800 mb-3">הטריק: נותנים לשרת רמזים (אינדקסים)</h4>
+                                    <p class="text-sm mb-4">
+                                        הלקוח מחלק את העולם לקטגוריות. למשל: כל מזהי העובדים (eid) מ-1 עד 200 יקבלו את
+                                        התווית "אינדקס 1". כל העובדים מ-201 עד 400 יקבלו "אינדקס 2".
+                                        הלקוח שומר לעצמו (ולא מגלה לשרת!) את <strong>מפת המטא-נתונים</strong> הזו.
+                                    </p>
+
+                                    <p class="font-bold text-slate-700 mb-2">כך השרת שומר את הנתונים:</p>
+                                    <div class="bg-slate-800 text-slate-300 p-4 rounded-lg font-mono text-sm overflow-x-auto text-left mb-4"
+                                        dir="ltr">
+                                        // השורה מוצפנת כולה, אבל לידה יש עמודות עזר לא מוצפנות (רק מספרים סתמיים)
+                                        [ בלוק_מוצפן_לחלוטין ] | I(eid)=1 | I(ename)=2 | I(salary)=4
+                                    </div>
+
+                                    <div class="border-l-4 border-indigo-500 pl-4 py-2 mt-4 bg-white rounded shadow-sm">
+                                        <h5 class="font-bold text-indigo-900 mb-1">הריקוד המשולב (איך שולפים טווח):</h5>
+                                        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700">
+                                            <li>המשתמש מבקש: "תביא עובדים עם eid קטן מ-300".</li>
+                                            <li>הלקוח מסתכל במפה שלו ואומר: "קטן מ-300? זה אומר שאני צריך את אינדקס 1
+                                                (עד 200) ואינדקס 2 (עד 400)".</li>
+                                            <li>הלקוח אומר לשרת: "תביא לי את כל השורות המוצפנות שיש להן I(eid)=1 או
+                                                I(eid)=2".</li>
+                                            <li>השרת מחזיר ערימה של שורות מוצפנות (חלקן מיותרות, כי אינדקס 2 כולל גם
+                                                עובדים עד 400).</li>
+                                            <li>הלקוח מפענח את כל הערימה אצלו בזיכרון, זורק את המיותרים (עובדים
+                                                301-400), ומציג למשתמש בדיוק את מה שביקש!</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto">
+                                <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור:
+                                    חיפוש מוצפן ומנגנון אינדקסים</h3>
+                                <div id="sim-container-dbencryption" class="w-full mt-4 mb-4"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- tab-encryption footer nav -->
+                <div class="flex justify-between gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-threats')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-datacenter')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 4: Datacenter -->
+            <section id="tab-datacenter" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+
+
+                    <section class="mb-10">
+                        <h2
+                            class="text-2xl font-bold text-slate-900 mb-4 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                            <i class="fas fa-server text-purple-600"></i> אבטחת מרכזי נתונים (Data Centers) - המבצר
+                            הפיזי והלוגי
+                        </h2>
+
+                        <div class="space-y-6 text-slate-700">
+                            <div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-2">1. מה קורה מאחורי הקלעים של הענן?</h3>
+                                <p class="mb-4">
+                                    כשאתם מעלים תמונה ל"ענן", היא לא מרחפת בשמיים. היא נשמרת בתוך מבנה פיזי עצום, מבוצר
+                                    ומקורר היטב שנקרא <strong>מרכז נתונים (Data Center)</strong>.
+                                    מרכז הנתונים הוא הלב הפועם של האינטרנט המודרני: זהו מתקן המאחסן אלפי שרתים, התקני
+                                    אחסון אדירים, ורכיבי רשת.
+                                    כדי להבטיח שהמידע שלכם תמיד זמין, מרכזי נתונים כוללים:
+                                </p>
+                                <ul class="list-disc list-inside space-y-2 mb-4 mr-4">
+                                    <li>מערכות אל-פסק וגנרטורים ענקיים (שנדלקים אוטומטית כשיש הפסקת חשמל).</li>
+                                    <li>מערכות מיזוג אוויר עוצמתיות (HVAC), כי אלפי שרתים פולטים חום שיכול להתיך אותם.
+                                    </li>
+                                    <li>מערכות כיבוי אש מיוחדות בגז (כי מים וחשמל לא הולכים ביחד).</li>
+                                    <li>אבטחה פיזית מחמירה: שומרים, מצלמות, וזיהוי ביומטרי.</li>
+                                </ul>
+
+                                <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                                    <h4 class="font-bold text-purple-900 mb-2">טכנולוגיות הרשת החדשות (SDN ו-Overlay)
+                                    </h4>
+                                    <p class="mb-2 text-sm">פעם, כשרצינו לשנות משהו ברשת, היינו צריכים לרדת לחדר השרתים
+                                        ולהעביר כבלים פיזיים ממקום למקום. היום, הכל מנוהל בתוכנה:</p>
+                                    <ul class="space-y-3 mr-4">
+                                        <li>
+                                            <strong class="text-purple-800 text-sm">רשתות מוגדרות תוכנה (SDN):</strong>
+                                            <p class="text-sm">אנחנו מגדירים את הניתוב והחוקים דרך ממשק ניהול מרכזי
+                                                (תוכנה), במקום להגדיר כל נתב ומתג בנפרד (חומרה). זה מאפשר גמישות
+                                                ושינויים מיידיים.</p>
+                                        </li>
+                                        <li>
+                                            <strong class="text-purple-800 text-sm">רשתות שכנות (Overlay
+                                                Networks):</strong>
+                                            <p class="text-sm">תארו לכם שעל גבי התשתית הפיזית האמיתית (הכבלים), אנחנו
+                                                "מציירים" רשתות וירטואליות נפרדות לחלוטין. חברת A וחברת B יכולות להשתמש
+                                                באותם כבלים פיזיים בתוך מרכז הנתונים, אבל מבחינה לוגית, התעבורה שלהן
+                                                מופרדת ומוצפנת לחלוטין כאילו היו בשתי רשתות נפרדות. זה מאפשר לנו להציב
+                                                חומות אש וירטואליות בכל נקודה שנרצה.</p>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <h3 class="font-bold text-xl text-slate-900 mb-4">2. הארכיטקטורה הפיזית (איך הכל מחובר?)
+                                </h3>
+                                <p class="mb-4">
+                                    אם ניכנס למרכז נתונים, לא נראה סתם גיבוב של כבלים. הכל מחולק לאזורים מסודרים מאוד
+                                    (לפי התקן). בואו נעשה סיור וירטואלי:
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                                    <div
+                                        class="bg-white p-4 border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-indigo-700 mb-1 border-b pb-1">1. חדר הכניסה (Entrance
+                                            Room)</h4>
+                                        <p class="text-sm text-slate-600">זהו "שער הגבול". לכאן נכנסים הסיבים האופטיים
+                                            של ספקי האינטרנט החיצוניים. זהו המפגש בין העולם החיצון למרכז הנתונים.</p>
+                                    </div>
+                                    <div
+                                        class="bg-white p-4 border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-indigo-700 mb-1 border-b pb-1">2. אזור ההפצה הראשי
+                                            (MDA)</h4>
+                                        <p class="text-sm text-slate-600">"המוח המרכזי". כאן יושבים נתבי הליבה (Core
+                                            Routers) והמתגים הראשיים. כל המידע עובר דרך כאן כדי להיות מנותב למיקום
+                                            הנכון.</p>
+                                    </div>
+                                    <div
+                                        class="bg-white p-4 border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-indigo-700 mb-1 border-b pb-1">3. אזור ההפצה האופקי
+                                            (HDA)</h4>
+                                        <p class="text-sm text-slate-600">"המרכזיות האזוריות". מקשר בין המוח המרכזי
+                                            (MDA) לבין השורות של ארונות השרתים. כאן יושבים מתגי רשתות האחסון (SAN).</p>
+                                    </div>
+                                    <div
+                                        class="bg-white p-4 border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-indigo-700 mb-1 border-b pb-1">4. אזור הציוד (EDA)
+                                        </h4>
+                                        <p class="text-sm text-slate-600">ה"שטח". כאן נמצאים ארונות השרתים האמיתיים
+                                            (Racks) שבהם מאוחסן המידע שלכם.</p>
+                                    </div>
+                                    <div
+                                        class="bg-white p-4 border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow col-span-1 lg:col-span-2 border-l-4 border-l-blue-500">
+                                        <h4 class="font-bold text-blue-700 mb-1 border-b pb-1">מתגי ToR (Top-of-Rack)
+                                        </h4>
+                                        <p class="text-sm text-slate-600">טכניקה מודרנית: במקום להעביר כבל נפרד מכל שרת
+                                            לאזור ה-HDA, שמים מתג קטן בראש כל ארון שרתים (Top of Rack). כל השרתים בארון
+                                            מתחברים למתג הזה בכבלים קצרים, והמתג מעביר כבל אחד עבה (לרוב סיב אופטי עצום
+                                            של 100Gbps) החוצה אל שאר הרשת. זה חוסך המון "ספגטי כבלים".</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <h3 class="font-bold text-xl text-slate-900 mb-4">3. תקן האמינות TIA-942 (דירוג ה-Tiers)
+                                </h3>
+                                <p class="mb-4">
+                                    איך יודעים עד כמה מרכז נתונים הוא אמין? לפי הדירוג שלו. ככל שהדירוג (Tier) גבוה
+                                    יותר, כך הוא יכול לשרוד תקלות בצורה טובה יותר. הכל סובב סביב מילה אחת:
+                                    <strong>יתירות (Redundancy) - כפילות של מערכות.</strong>
+                                </p>
+
+                                <div class="space-y-4">
+                                    <div
+                                        class="flex flex-col md:flex-row border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
+                                        <div
+                                            class="bg-slate-100 p-4 md:w-1/4 font-bold text-slate-800 border-b md:border-b-0 md:border-l border-slate-200 flex flex-col justify-center items-center text-center">
+                                            <span class="text-2xl mb-1">Tier 1</span>
+                                            <span class="text-xs font-normal bg-slate-200 px-2 py-1 rounded-full">הבסיסי
+                                                ביותר</span>
+                                        </div>
+                                        <div class="p-4 md:w-3/4">
+                                            <p class="text-sm mb-2"><strong class="text-red-600">אין יתירות.</strong> יש
+                                                קו חשמל אחד וקו קירור אחד. אם יש הפסקת חשמל או שצריך להחליף כבל, מרכז
+                                                הנתונים <strong>מושבת</strong> לחלוטין.</p>
+                                            <p class="text-xs text-slate-500 font-mono" dir="ltr">Uptime: 99.671% (Max
+                                                downtime: 28.8 hours/year)</p>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="flex flex-col md:flex-row border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
+                                        <div
+                                            class="bg-slate-200 p-4 md:w-1/4 font-bold text-slate-800 border-b md:border-b-0 md:border-l border-slate-300 flex flex-col justify-center items-center text-center">
+                                            <span class="text-2xl mb-1">Tier 2</span>
+                                            <span class="text-xs font-normal bg-slate-300 px-2 py-1 rounded-full">קצת
+                                                יתירות</span>
+                                        </div>
+                                        <div class="p-4 md:w-3/4">
+                                            <p class="text-sm mb-2">יש <strong>רכיבי קצה חלופיים</strong> (למשל, יש עוד
+                                                מערכת אל-פסק או עוד משאבת מים לקירור), אבל עדיין יש רק <strong>נתיב הפצה
+                                                    אחד</strong> (צינור מים אחד, כבל חשמל ראשי אחד). אם הצינור מתפוצץ,
+                                                המערכת קורסת.</p>
+                                            <p class="text-xs text-slate-500 font-mono" dir="ltr">Uptime: 99.741% (Max
+                                                downtime: 22.0 hours/year)</p>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="flex flex-col md:flex-row border border-indigo-200 rounded-lg overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
+                                        <div
+                                            class="bg-indigo-100 p-4 md:w-1/4 font-bold text-indigo-900 border-b md:border-b-0 md:border-l border-indigo-200 flex flex-col justify-center items-center text-center">
+                                            <span class="text-2xl mb-1">Tier 3</span>
+                                            <span
+                                                class="text-xs font-normal bg-indigo-200 px-2 py-1 rounded-full text-indigo-800">תחזוקה
+                                                ללא השבתה</span>
+                                        </div>
+                                        <div class="p-4 md:w-3/4">
+                                            <p class="text-sm mb-2">הסטנדרט המקובל לחברות גדולות. יש <strong>מספר נתיבי
+                                                    הפצה</strong> (למשל 2 קווי מתח), אבל רק אחד עובד והשני ממתין כגיבוי.
+                                                היתרון העצום: <strong>אפשר לתקן ולהחליף כל רכיב מבלי לכבות את
+                                                    השרתים</strong> (Concurrently Maintainable). תקלה חמורה ופתאומית
+                                                (Unplanned) עדיין עלולה לגרום לנפילה קצרה.</p>
+                                            <p class="text-xs text-indigo-700 font-mono font-bold" dir="ltr">Uptime:
+                                                99.982% (Max downtime: 1.6 hours/year)</p>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="flex flex-col md:flex-row border border-emerald-300 rounded-lg overflow-hidden bg-white shadow-lg hover:shadow-xl transition-shadow relative">
+                                        <div class="absolute -top-3 -right-3 text-3xl animate-bounce"><i
+                                                class="fas fa-crown text-yellow-500 drop-shadow-md"></i></div>
+                                        <div
+                                            class="bg-emerald-100 p-4 md:w-1/4 font-bold text-emerald-900 border-b md:border-b-0 md:border-l border-emerald-300 flex flex-col justify-center items-center text-center">
+                                            <span class="text-2xl mb-1">Tier 4</span>
+                                            <span
+                                                class="text-xs font-normal bg-emerald-200 px-2 py-1 rounded-full text-emerald-800">חסינות
+                                                תקלות (FT)</span>
+                                        </div>
+                                        <div class="p-4 md:w-3/4">
+                                            <p class="text-sm mb-2"><strong class="text-emerald-700">רמת ביטחון לאומית /
+                                                    מוסדות פיננסיים.</strong> יש מספר נתיבי חשמל וקירור <strong>שפועלים
+                                                    כולם בו-זמנית</strong> (Active-Active). המבנה חסין תקלות לחלוטין
+                                                (Fault Tolerant). גם התקלה הכי גרועה שיש (Worst-case) לא תפיל את השרתים,
+                                                כי המערכות המקבילות לוקחות את העומס במאית השנייה.</p>
+                                            <p class="text-xs text-emerald-800 font-mono font-bold" dir="ltr">Uptime:
+                                                99.995% (Max downtime: ~24 minutes/year)</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto">
+                                <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור:
+                                    תקלות במרכזי נתונים (Tiers 1-4)</h3>
+                                <div id="sim-container-datacenter" class="w-full mt-4 mb-4"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- tab-datacenter footer nav -->
+                <div class="flex justify-start gap-4 mt-6 border-t border-slate-200 pt-6 px-6 pb-6">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-encryption')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                </div>
+        </div>
+        </section>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+
+
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <script src="assets/js/simulations_chap5.js"></script>
+</body>
+
+</html>

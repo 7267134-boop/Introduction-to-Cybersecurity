@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 25</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        .code-term { @apply font-mono bg-slate-100 text-indigo-700 px-1.5 py-0.5 rounded text-sm border border-slate-200 shadow-sm mx-1; }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 25: אבטחת לינוקס</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav"><span>🐧 25.1-25.2 מודל הרשאות</span></button>
+                <button onclick="showTab('tab-dac')" id="btn-tab-dac" class="nav-btn"><span>🗂️ 25.3 בקרת DAC לעומק</span></button>
+                <button onclick="showTab('tab-vulns')" id="btn-tab-vulns" class="nav-btn"><span>🐛 25.4 פגיעויות ו-BOF</span></button>
+                <button onclick="showTab('tab-hardening')" id="btn-tab-hardening" class="nav-btn"><span>🛡️ 25.5 הקשחת מערכת</span></button>
+                <button onclick="showTab('tab-mac')" id="btn-tab-mac" class="nav-btn"><span>🔒 25.6-25.7 אפליקציות ו-MAC</span></button>
+            </div>
+        </div>
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_24.html">
+                <svg class="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_26.html">
+                <span>הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB 1: Intro & Linux Model -->
+            <section id="tab-intro" class="tab-content active">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מבוא לאבטחת לינוקס ומודל ההרשאות המסורתי</h2>
+                    </header>
+                    <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>ברוכים הבאים לפרק על לינוקס! מערכת ההפעלה הזו מריצה כמעט כל שרת אינטרנט שתבקרו בו, תשתיות ענן, ואפילו את הראוטר שיש לכם בבית. מצד אחד היא פתוחה, מודולרית וגמישה להפליא. מצד שני, בגלל שהיא כל כך נפוצה ומלאה בתכונות, יש לה <strong>שטח תקיפה רחב (Broad Attack Surface)</strong>.</p>
+                        
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🛡️ חומות וחלונות</h3>
+                            <p class="text-amber-800">תחשבו על לינוקס כמו על מצודה מימי הביניים: יש לה חומות חזקות (מנגנוני אבטחה מובנים), אך יש לה גם הרבה חלונות ודלתות (שירותים, תהליכים, פורטים). בפרק הזה נלמד להכיר את השומרים שעל החומות, את מנגנוני הנעילה, ואיך להקשיח את המערכת בצורה שאפילו אם פורץ הצליח להיכנס – הוא לא יוכל לזוז בפנים!</p>
+                        </div>
+                        
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">מודל האבטחה המסורתי: "משחק סכום אפס"</h3>
+                        <p>מודל האבטחה הישן והקלאסי של לינוקס נשען על חוק פשוט ודי מפחיד: יש במערכת "אל" אחד שיכול לעשות הכל, וכל השאר הם משתמשים "פשוטי העם" עם יכולות מוגבלות. ה"אל" הזה נקרא <span class="code-term font-bold text-red-600">root</span> (Superuser / מנהל המערכת).</p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-8 mt-6">
+                            <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                                <h4 class="text-xl font-bold text-slate-800 mb-3 text-red-600"><i class="fas fa-skull mr-2"></i> למה "משחק סכום אפס"?</h4>
+                                <p class="text-slate-600 leading-relaxed text-sm">
+                                    מבחינת האקר שפורץ למערכת, כל המטרה שלו מתרכזת בלהפוך להיות root (תהליך הנקרא "הסלמת הרשאות" - Privilege Escalation). אם הוא הצליח, המערכת אבודה לחלוטין. הוא יכול לכבות הגנות, למחוק קבצי יומן, ולהסתיר תהליכים. בגלל שברגע שאתה root - אתה "לוקח הכל", אנחנו קוראים לזה <strong>Root Takes All</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                                <h4 class="text-xl font-bold text-slate-800 mb-3 text-blue-600"><i class="fas fa-users mr-2"></i> מנגנון DAC</h4>
+                                <p class="text-slate-600 leading-relaxed text-sm">
+                                    כדי למנוע ממשתמשים רגילים לגשת לקבצים אחד של השני, לינוקס משתמשת במודל הנקרא <strong>DAC (Discretionary Access Control)</strong> - בקרת גישה לפי שיקול דעת. במודל זה, הבעלים של קובץ מחליט (לפי שיקול דעתו) למי מותר לקרוא, לכתוב או להריץ אותו.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATION 25.2 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-terminal text-blue-400 mr-2"></i> סימולציה 25.2: מסוף לינוקס - כוחו של ה-Root</h3>
+                                <span class="bg-blue-500/20 text-blue-300 text-xs px-2 py-1 rounded border border-blue-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                נסו לקרוא את קובץ סיסמאות המערכת (<span class="code-term bg-slate-800 border-none text-red-400">/etc/shadow</span>) כמשתמש רגיל לעומת ביצוע הפעולה כ-root.
+                            </p>
+                            <div id="sim_container_25_2" class="relative w-full h-[350px] rounded-lg overflow-hidden bg-black border border-slate-700"></div>
+                        </div>
+
+                        <div class="bg-blue-50 p-6 border-r-4 border-blue-500 rounded-l-lg mt-8 shadow-sm">
+                            <h3 class="font-bold text-blue-900 mb-2"><i class="fas fa-lightbulb text-yellow-500 mr-2"></i> רגע של הבנה: תהליכים נגד קבצים</h3>
+                            <p class="text-blue-800 mb-3">איך בעצם מערכת ההפעלה אוכפת את ההרשאות? היא עושה את זה בשני שלבים:</p>
+                            <ol class="list-decimal list-inside space-y-2 text-sm ml-2 text-blue-800">
+                                <li><strong>לפני ההרצה:</strong> הקובץ יושב על הדיסק. כדי שבכלל נוכל להפעיל אותו, אנחנו צריכים שתהיה לנו הרשאת הרצה.</li>
+                                <li><strong>בזמן ההרצה:</strong> הפעלנו את הקובץ. עכשיו הוא הופך ל<strong>תהליך (Process)</strong> בזיכרון. לכל תהליך יש את הזהות של המשתמש שהפעיל אותו. המערכת בודקת את הרשאות הפעולה העתידית מול אותה זהות נוכחית.</li>
+                            </ol>
+                        </div>
+                        
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-dac')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: DAC IN DEPTH -->
+            <section id="tab-dac" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">בקרת גישה (DAC) לעומק</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            אחד המשפטים המפורסמים ביותר בעולם היוניקס והלינוקס הוא: <strong class="bg-yellow-100 px-2 py-0.5 rounded">"Everything is a file" (הכל הוא קובץ)</strong>. 
+                            מקלדת? קובץ. מסך? קובץ. תיקייה? קובץ שכתובה בו רשימה של קבצים אחרים. 
+                            לכן, הבנת הרשאות הקבצים היא הבסיס לכל הגנה.
+                        </p>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl">שילוש ה-RWX הקדוש</h3>
+                            <p class="text-sm mb-4">לכל קובץ יש שלושה גורמים שניגשים אליו:</p>
+                            <ul class="list-disc list-inside space-y-2 text-sm ml-4 mb-4">
+                                <li><strong class="text-blue-600">User (u)</strong> - המשתמש הבעלים.</li>
+                                <li><strong class="text-emerald-600">Group (g)</strong> - הקבוצה המשויכת לקובץ.</li>
+                                <li><strong class="text-orange-600">Other (o)</strong> - כל שאר המשתמשים.</li>
+                            </ul>
+                            <p class="text-sm">עבור כל אחד מהם אנו יכולים להגדיר קריאה (r), כתיבה (w) או הרצה (x).</p>
+                        </div>
+
+                        <!-- SIMULATION 25.3 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-sliders-h text-emerald-400 mr-2"></i> סימולציה 25.3: מחשבון הרשאות חכם</h3>
+                                <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-1 rounded border border-emerald-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                שחקו עם המתגים לקבוצות השונות וראו כיצד הייצוג האוקטלי (למשל 0755) והמחרוזת משתנים.
+                            </p>
+                            <div id="sim_container_25_3" class="relative w-full h-[380px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-8">
+                            <div class="bg-indigo-50 border-t-4 border-indigo-500 p-6 rounded-b-xl shadow-sm">
+                                <h4 class="font-bold text-indigo-800 mb-3"><i class="fas fa-folder text-indigo-600 mr-2"></i> הרשאות על תיקיות</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                                    הרשאות על תיקייה פועלות בצורה שונה מקבצים:
+                                </p>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-slate-700 ml-2">
+                                    <li><strong>קריאה (r):</strong> מאפשרת לראות את שמות הקבצים בלבד.</li>
+                                    <li><strong>כתיבה (w):</strong> מאפשרת ליצור <strong>או למחוק</strong> קבצים (אפילו אם הקובץ עצמו שייך למישהו אחר!).</li>
+                                    <li><strong>הרצה (x):</strong> מאפשרת להיכנס לתיקייה (`cd`) ולגשת לקבצים.</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-pink-50 border-t-4 border-pink-500 p-6 rounded-b-xl shadow-sm">
+                                <h4 class="font-bold text-pink-800 mb-3"><i class="fas fa-thumbtack text-pink-600 mr-2"></i> הביט הדביק (Sticky Bit)</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                                    כדי למנוע מאנשים למחוק קבצים של אחרים בתיקייה משותפת המאפשרת כתיבה (כמו `/tmp`), מדליקים את ה-Sticky Bit (האות 't').
+                                </p>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    ברגע שמופעל, משתמש יכול למחוק קובץ בתיקייה <strong>אך ורק אם הוא הבעלים של אותו הקובץ</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6 mt-8 shadow-sm">
+                            <h4 class="font-bold text-red-800 mb-2 text-xl"><i class="fas fa-radiation text-red-600 mr-2"></i> מנגנוני SetUID / SetGID: האיום הגדול</h4>
+                            <p class="text-base mb-3 text-red-900">
+                                איך משתמש רגיל משנה סיסמה לתוך קובץ ה-shadow ששייך ל-root? בעזרת SetUID!
+                            </p>
+                            <p class="text-base leading-relaxed text-red-900">
+                                כאשר מסמנים קובץ הרצה עם הרשאת SetUID (האות 's'), התהליך ירוץ עם ההרשאות של <strong>הבעלים של הקובץ</strong>, ולא של המפעיל. זה אומר שפקודת החלפת הסיסמה רצה למעשה בתור root. אם האקר מוצא פירצה בתוכנה שכזו, הוא יכול להריץ פקודות זדוניות כ-root, והמערכת שלנו תיפול!
+                            </p>
+                        </div>
+                        
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-intro')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-vulns')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: VULNERABILITIES -->
+            <section id="tab-vulns" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פגיעויות בלינוקס ו-Buffer Overflows</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            אפילו אם הגדרנו הרשאות DAC מושלמות, חולשות קוד תמיד יכולות להפיל את ההגנות.
+                        </p>
+
+                        <div class="flex flex-col md:flex-row gap-4 mb-8 mt-6">
+                            <div class="bg-rose-50 p-6 rounded-xl flex-1 border border-rose-200">
+                                <span class="font-extrabold text-rose-700 text-xl block mb-2"><i class="fas fa-exclamation-triangle"></i> פגיעות (Vulnerability)</span>
+                                <span class="text-slate-700 text-base leading-relaxed block">חולשה פנימית או באג. "החור בגדר".</span>
+                            </div>
+                            <div class="bg-amber-50 p-6 rounded-xl flex-1 border border-amber-200">
+                                <span class="font-extrabold text-amber-700 text-xl block mb-2"><i class="fas fa-fire"></i> איום (Threat)</span>
+                                <span class="text-slate-700 text-base leading-relaxed block">תוקף המנצל את הפגיעות באמצעות נתיב תקיפה ממשי.</span>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">מתקפת שחיטת חוצץ (Buffer Overflow)</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            זוהי אולי מתקפת הלינוקס הקלאסית ביותר. מה קורה אם מתכנת מקצה מקום ל-50 תווים בזיכרון, אבל מאפשר למשתמש להזין 200 תווים בלי בדיקה? התווים הנוספים "יגלשו" וידרסו מידע חשוב במחסנית הזיכרון (Stack). 
+                            התוקף יכול לשכתב את <strong>כתובת החזרה (Return Address)</strong> כך שתצביע אל הקוד הזדוני שהוא עצמו הזריק!
+                        </p>
+
+                        <!-- SIMULATION 25.4 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-memory text-red-500 mr-2"></i> סימולציה 25.4: פריצת Buffer Overflow</h3>
+                                <span class="bg-red-500/20 text-red-300 text-xs px-2 py-1 rounded border border-red-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                הזינו מחרוזת ארוכה אל תוך חוצץ קטן. צפו בזיכרון נדרס בזמן אמת, וכיצד כתובת החזרה מוחלפת כדי להריץ Shellcode.
+                            </p>
+                            <div id="sim_container_25_4" class="relative w-full h-[450px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700 flex items-center justify-center"></div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mt-8">
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-slate-800 mb-3 text-red-600">תנאי מרוץ (Race Conditions)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    פגיעות הנובעת מהזמן שעובר בין רגע בדיקת ההרשאה לביצוע בפועל (TOCTOU). תוקף מחליף מהר את הקובץ התקין בקישור (Symlink) לקובץ סיסמאות אחרי שהבדיקה עברה.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                                <h4 class="font-bold text-slate-800 mb-3 text-red-600">רוטקיטים (Rootkits)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    רוטקיטים הם כלים המוזרקים לתוך ליבת המערכת (LKMs) במטרה להסתיר את התוקף. הם מיירטים את פקודות מערכת ההפעלה ומעלימים הוכחות (מעלימים את קבצי התוקף, התהליכים והתעבורה שלו).
+                                </p>
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-hardening')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 4: HARDENING -->
+            <section id="tab-hardening" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הקשחת מערכת: System Hardening</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>התפקיד שלנו הוא לחזק את המערכת ולהקטין את שטח התקיפה שלה ככל האפשר.</p>
+
+                        <div class="space-y-6 mt-8">
+                            <div class="flex items-start gap-6 bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 text-2xl shadow-lg mt-1"><i class="fas fa-sync-alt"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-xl mb-2">ניהול תיקונים (Patch Management)</h4>
+                                    <p class="text-base text-slate-600 leading-relaxed">ההגנה החשובה ביותר. עדכון שוטף סוגר חולשות מוכרות, ומהווה את ההגנה הכי טובה מפני וירוסים ו-Worms המנצלים פרצות אוטומטית.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-6 bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 text-2xl shadow-lg mt-1"><i class="fas fa-user-shield"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-xl mb-2">שימוש ב-Sudo על פני Root</h4>
+                                    <p class="text-base text-slate-600 leading-relaxed">עבוד תמיד כמשתמש רגיל, ובקש כוח זמני בעזרת <code>sudo</code>. פעולה זו מתעדת כל צעד שלך בקובץ היומן ומאפשרת מעקב צמוד.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-6 bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 text-2xl shadow-lg mt-1"><i class="fas fa-key"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-xl mb-2">ניהול סיסמאות מוקפד</h4>
+                                    <p class="text-base text-slate-600 leading-relaxed">הפעלת אורך חיים (Password aging), אלץ עובדים להחליף סיסמה כל כמה חודשים ודרוש סיסמאות חזקות למניעת Brute-Force.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-6 bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 text-2xl shadow-lg mt-1"><i class="fas fa-clipboard-list"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-xl mb-2">סבב יומנים (Log Rotation)</h4>
+                                    <p class="text-base text-slate-600 leading-relaxed">מערכות כותבות לוגים כל הזמן. בלי לארכב ולמחוק לוגים ישנים (בעזרת `logrotate`), הדיסק יתמלא והשרת יקרוס.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATION 25.5 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 my-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-server text-emerald-400 mr-2"></i> סימולציה 25.5: חדר הבקרה - הקשחת שרת</h3>
+                                <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-1 rounded border border-emerald-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                הפעילו הגנות אל מול מתקפות סייבר קשות המנסות להפיל את השרת שלכם!
+                            </p>
+                            <div id="sim_container_25_5" class="relative w-full h-[350px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-vulns')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mac')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 5: MAC & APP SEC -->
+            <section id="tab-mac" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">אבטחת אפליקציות ומערכת ה-MAC</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="grid md:grid-cols-2 gap-6 mb-8 mt-6">
+                            <div class="bg-purple-50/30 border border-purple-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-slate-800 mb-2 text-xl"><i class="fas fa-box text-purple-500 mr-2"></i> הרצה ב"כלא" Chroot</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">
+                                    אנחנו משנים לאפליקציה את תיקיית השורש שלה כך שהיא חושבת שתיקייה מסוימת היא כל העולם. כך, גם אם יפרצו אליה, הפורץ לא יוכל לצאת ממנה ולגשת לקבצי מערכת רגישים (Jail/Sandbox).
+                                </p>
+                            </div>
+                            <div class="bg-purple-50/30 border border-purple-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-slate-800 mb-2 text-xl"><i class="fas fa-users-cog text-purple-500 mr-2"></i> משתמשים לא-פריבילגיים</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">
+                                    שרת לעולם לא ירוץ כ-root. הוא ירוץ כמשתמש בעל אפס יכולות במערכת ההפעלה.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6 border-b pb-4">מערכות MAC (בקרת גישה חובה)</h3>
+                        <p class="text-slate-700 leading-relaxed mb-4 text-lg">
+                            החיסרון ב-DAC הוא ש-root שולט בהכל. <strong>SELinux (Security-Enhanced Linux)</strong> מביא את מודל ה-MAC. הוא כופה פוליטיקת אבטחה גלובלית שאי אפשר לעקוף, וגם ל-root אסור לחרוג ממנה.
+                        </p>
+                        
+                        <div class="bg-slate-800 rounded-2xl p-8 shadow-xl text-slate-300 my-8">
+                            <h4 class="text-white text-2xl font-bold mb-4 flex items-center gap-2"><i class="fab fa-linux text-indigo-400"></i> אכיפת טיפוסים (Type Enforcement) ב-SELinux</h4>
+                            <p class="text-base text-slate-400 mb-6 leading-relaxed">
+                                SELinux עובדת על ידי מתן תווית לכל דבר. לשרת האינטרנט התווית `httpd_t`. לקבצי המשתמש התווית `user_home_t`. ואז המערכת בודקת חוק נוקשה: "האם לתהליך מסוג X מותר לגשת לקובץ מסוג Y?". אם לא, הגישה תידחה (Access Denied) למרות שההרשאות הרגילות (DAC) מאשרות. 
+                                בניגוד ל-SELinux, קיימת גם <strong>AppArmor</strong>, מערכת MAC דומה אך פשוטה יותר, הפועלת לפי נתיבים מלאים של קבצים.
+                            </p>
+                        </div>
+
+                        <!-- SIMULATION 25.7 -->
+                        <div class="bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 mt-8">
+                            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                                <h3 class="text-white font-bold text-lg"><i class="fas fa-ban text-red-500 mr-2"></i> סימולציה 25.7: המגן האחרון - SELinux</h3>
+                                <span class="bg-purple-500/20 text-purple-300 text-xs px-2 py-1 rounded border border-purple-500/30">אינטראקטיבי</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-4">
+                                פרצו כהאקר לשרת ונסו לגשת למידע פרטי. ראו את ה-DAC נכשל ואת ה-SELinux חוסם!
+                            </p>
+                            <div id="sim_container_25_7" class="relative w-full h-[400px] rounded-lg overflow-hidden bg-slate-950 border border-slate-700"></div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-hardening')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <a class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" href="chapter_26.html">
+                        <span>הבא לפרק 26</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active-nav'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnId = 'btn-' + tabId;
+            const activeBtn = document.getElementById(btnId);
+            if(activeBtn) activeBtn.classList.add('active-nav');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabId === 'tab-intro' && window.initRootSim) window.initRootSim();
+            if (tabId === 'tab-dac' && window.initDacSim) window.initDacSim();
+            if (tabId === 'tab-vulns' && window.initBofSim) window.initBofSim();
+            if (tabId === 'tab-hardening' && window.initHardeningSim) window.initHardeningSim();
+            if (tabId === 'tab-mac' && window.initMacSim) window.initMacSim();
+        }
+
+        window.addEventListener('load', () => {
+            showTab('tab-intro');
+        });
+    </script>
+    
+    <!-- Load Simulation Scripts -->
+    <script src="assets/js/sim_25_2_linux_model.js"></script>
+    <script src="assets/js/sim_25_3_dac.js"></script>
+    <script src="assets/js/sim_25_4_vulns.js"></script>
+    <script src="assets/js/sim_25_5_hardening.js"></script>
+    <script src="assets/js/sim_25_7_mac.js"></script>
+</body>
+</html>

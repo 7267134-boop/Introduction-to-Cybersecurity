@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 2</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <script src="assets/js/simulations_chap2.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-group-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: right;
+            padding: 0.85rem 1rem 0.85rem 3rem;
+            border-radius: 0.5rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .nav-btn:hover {
+            background-color: #1e293b;
+            color: #fff;
+            padding-right: 1.5rem;
+        }
+
+        .nav-btn.active-nav {
+            background-color: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+            border-right: 4px solid #60a5fa;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark-scroll::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        aside {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .sidebar-collapsed aside {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #sidebar-toggle-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            width: 1.5rem;
+            height: 4rem;
+            background-color: #475569;
+            color: #cbd5e1;
+            border-radius: 0.5rem 0 0 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s;
+            border: 1px solid #64748b;
+            border-right: none;
+        }
+
+        #sidebar-toggle-btn:hover {
+            background-color: #334155;
+            color: #fff;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn {
+            right: 20rem;
+        }
+
+        body.sidebar-collapsed #sidebar-toggle-btn {
+            right: 0;
+            border-right: 1px solid #64748b;
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        #sidebar-toggle-icon {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside
+        class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span
+                    class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 2: כלי קריפטוגרפיה</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd"
+                            d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                            fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav"><span>🏠 הצפנה
+                        סימטרית</span></button>
+                <button onclick="showTab('tab-hash')" id="btn-tab-hash" class="nav-btn"><span>🔑 פונקציות גיבוב ומק
+                        (MAC)</span></button>
+                <button onclick="showTab('tab-public')" id="btn-tab-public" class="nav-btn"><span>🔓 מפתח
+                        ציבורי</span></button>
+                <button onclick="showTab('tab-certs')" id="btn-tab-certs" class="nav-btn"><span>📜 תעודות
+                        ויישומים</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm"
+                href="chapter_1.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform"
+                    fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm"
+                href="chapter_3.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor"
+                    viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+
+            <!-- TAB 1: Intro -->
+            <section id="tab-intro" class="tab-content active animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    <div
+                        class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white p-8 rounded-3xl shadow-xl relative overflow-hidden mb-12">
+                        <div class="absolute opacity-10 -top-10 left-0 text-9xl transform -rotate-12"><i
+                                class="fas fa-shield-alt"></i></div>
+                        <div class="relative z-10">
+                            <span
+                                class="inline-block bg-blue-500/30 text-blue-100 text-sm font-bold uppercase tracking-wider py-1.5 px-4 rounded-full mb-4 border border-blue-400/50">פרק
+                                2</span>
+                            <h1 class="text-4xl lg:text-5xl font-extrabold mb-2 tracking-tight">כלי קריפטוגרפיה</h1>
+                            <p class="text-xl text-blue-200 font-light">(Cryptographic Tools)</p>
+                        </div>
+                    </div>
+
+                    <section class="space-y-8">
+                        <p
+                            class="text-lg md:text-xl text-slate-700 font-medium leading-relaxed bg-blue-50/50 p-6 rounded-2xl border-r-4 border-blue-500 shadow-sm">
+                            ברוכים הבאים לפרק השני! כאן אנחנו הולכים לצלול אל תוך ה"פטיש והמסמר" האמיתיים של עולם אבטחת המידע: <strong>קריפטוגרפיה (הצפנה)</strong>. תחשבו על זה ככה – כל עוד המידע שלנו נמצא על המחשב שלנו בבית, הוא די בטוח (בתקווה). אבל ברגע שאנחנו צריכים לשלוח אותו דרך האינטרנט הפרוץ, כל האקר, ספקית אינטרנט או גורם ביניים יכול להאזין. לכן אנחנו חייבים להפוך את המידע שלנו ל"ג'יבריש" מוחלט עבור כל מי שאין לו את ה"מפתח" המתאים.
+                            <br><br>
+                            בואו נתחיל עם הכלי ההיסטורי, הראשון והנפוץ ביותר שעליו נלמד. זהו מנגנון שקיים מאז ימי יוליוס קיסר, הלא הוא <strong>הצפנה סימטרית (Symmetric Encryption)</strong>.
+                        </p>
+                        <div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-lg">
+                            <h3 class="text-2xl font-bold mb-6 text-center text-slate-800 border-b pb-4">תרשים מפורט: האנטומיה השלמה של תהליך הצפנה סימטרית</h3>
+                            <div id="sim-container-symmetric"></div>
+                            <div class="mt-6 text-sm text-slate-500 text-center leading-relaxed bg-white p-4 rounded-xl border border-slate-100">
+                                <strong class="text-slate-700">שימו לב:</strong> המפתח (K) משותף גם לבוב וגם לאליס. המנועים המתמטיים E (הצפנה) ו-D (פענוח) יכולים להיות גלויים ומפורסמים לכל (ואפילו עדיף שכך), אבל כל עוד K נשמר בסוד – התוקף (Eve) שמצותת לאינטרנט לא יוכל לעשות שום דבר מועיל עם הטקסט המוצפן (Y).
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                                <div class="bg-blue-100 text-blue-600 p-2 rounded-lg"><i
+                                        class="fas fa-question-circle"></i></div>
+                                מהי בעצם הצפנה סימטרית? בואו נבין לעומק
+                            </h2>
+                            <div class="space-y-6 text-slate-600 text-lg leading-relaxed bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <p>
+                                    כשאנחנו מדברים על <strong>הצפנה סימטרית</strong> (שלפעמים תשמעו שקוראים לה "הצפנה קונבנציונלית" או "הצפנת מפתח יחיד"), אנחנו בעצם מדברים על הטכניקה האוניברסלית והבסיסית ביותר לאספקת <strong>סודיות (Confidentiality)</strong>. בין אם מדובר בנתונים במנוחה (Data at rest - כמו קבצים ששמורים אצלכם בהארד-דיסק) ובין אם מדובר בנתונים בתנועה (Data in transit - כמו הודעת וואטסאפ שעוברת עכשיו באוויר), המטרה היא להבטיח שאף גורם לא מורשה לא יוכל לקרוא אותם.
+                                </p>
+                                <p>
+                                    למה קוראים לה "סימטרית"? מהסיבה הפשוטה וההגיונית ביותר: <strong>אותו מפתח בדיוק משמש גם לנעילת המידע (הצפנה) וגם לפתיחתו (פענוח).</strong> תחשבו על דלת של בית – אתם משתמשים באותו המפתח כדי לנעול אותה כשאתם יוצאים, וכדי לפתוח אותה כשאתם חוזרים. הסימטריה הזו היא מה שהופך את המערכת למאוד מהירה ויעילה מצד אחד, אבל גם למאוד בעייתית להפצה מהצד השני (כי איך אעביר לכם את המפתח בלי שמישהו יגנוב אותו בדרך?).
+                                </p>
+                                <div class="bg-indigo-50 border-r-4 border-indigo-500 p-4 rounded-l-lg text-indigo-900 font-medium">
+                                    <i class="fas fa-lightbulb text-indigo-500 ml-2"></i> <strong>הידעתם?</strong> זוהי למעשה שיטת ההצפנה היחידה שהייתה קיימת בעולם מאז ימי יוליוס קיסר (שהיה מצפין הודעות לגנרלים שלו על ידי הזזת אותיות), ועד המצאת ההצפנה הא-סימטרית המהפכנית רק בשנות ה-70 של המאה ה-20! אלפי שנות היסטוריה נשענו אך ורק על המודל הסימטרי.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="border-t border-slate-100 pt-12">
+                        <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg"><i
+                                    class="fas fa-project-diagram"></i></div>
+                            חמשת המרכיבים של מערכת הצפנה סימטרית
+                        </h2>
+
+                        <!-- Flowchart UI -->
+                        <div
+                            class="bg-slate-50 p-8 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar relative mb-10 shadow-inner">
+                            <div class="min-w-[800px] flex flex-col items-center">
+                                <!-- Keys Row -->
+                                <div class="w-full flex justify-around mb-6 px-32">
+                                    <div class="flex flex-col items-center">
+                                        <div
+                                            class="bg-yellow-100 border-2 border-yellow-400 text-yellow-800 px-6 py-3 rounded-xl shadow-md font-bold flex items-center gap-3 z-10 relative">
+                                            <i class="fas fa-key text-xl"></i> מפתח סודי (K) משותף
+                                        </div>
+                                        <div class="h-8 border-l-4 border-dashed border-slate-300"></div>
+                                        <i class="fas fa-chevron-down text-slate-400 -mt-2 text-xl"></i>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div
+                                            class="bg-yellow-100 border-2 border-yellow-400 text-yellow-800 px-6 py-3 rounded-xl shadow-md font-bold flex items-center gap-3 z-10 relative">
+                                            <i class="fas fa-key text-xl"></i> מפתח סודי (K) משותף
+                                        </div>
+                                        <div class="h-8 border-l-4 border-dashed border-slate-300"></div>
+                                        <i class="fas fa-chevron-down text-slate-400 -mt-2 text-xl"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Process Row -->
+                                <div class="w-full flex items-center justify-between text-center relative z-20">
+                                    <!-- Plaintext In -->
+                                    <div class="flex-1 px-4">
+                                        <div class="bg-white border-2 border-slate-300 p-5 rounded-2xl shadow-lg">
+                                            <h3 class="font-bold text-slate-800 text-lg">טקסט גלוי (X)</h3>
+                                            <span class="text-sm text-slate-500 font-mono mt-1 block">Plaintext</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-2 text-indigo-400"><i class="fas fa-arrow-left text-3xl"></i></div>
+
+                                    <!-- Encryption -->
+                                    <div class="flex-1 px-4">
+                                        <div
+                                            class="bg-indigo-600 text-white p-5 rounded-2xl shadow-lg border-b-4 border-indigo-800 transform hover:-translate-y-1 transition">
+                                            <h3 class="font-bold text-lg">אלגוריתם הצפנה</h3>
+                                            <span class="text-sm text-indigo-200 font-mono mt-1 block">Encryption</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-2 text-indigo-400"><i class="fas fa-arrow-left text-3xl"></i></div>
+
+                                    <!-- Ciphertext -->
+                                    <div class="flex-1 px-4">
+                                        <div class="bg-rose-50 border-2 border-rose-300 p-5 rounded-2xl shadow-lg">
+                                            <h3 class="font-bold text-rose-800 text-lg">טקסט מוצפן (Y)</h3>
+                                            <span class="text-sm text-rose-500 font-mono mt-1 block">Ciphertext</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-2 text-indigo-400"><i class="fas fa-arrow-left text-3xl"></i></div>
+
+                                    <!-- Decryption -->
+                                    <div class="flex-1 px-4">
+                                        <div
+                                            class="bg-teal-600 text-white p-5 rounded-2xl shadow-lg border-b-4 border-teal-800 transform hover:-translate-y-1 transition">
+                                            <h3 class="font-bold text-lg">אלגוריתם פענוח</h3>
+                                            <span class="text-sm text-teal-200 font-mono mt-1 block">Decryption</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="px-2 text-indigo-400"><i class="fas fa-arrow-left text-3xl"></i></div>
+
+                                    <!-- Plaintext Out -->
+                                    <div class="flex-1 px-4">
+                                        <div class="bg-white border-2 border-slate-300 p-5 rounded-2xl shadow-lg">
+                                            <h3 class="font-bold text-slate-800 text-lg">טקסט גלוי (X)</h3>
+                                            <span class="text-sm text-slate-500 font-mono mt-1 block">Plaintext</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div
+                                class="bg-white border-t-4 border-slate-400 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group">
+                                <div
+                                    class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600 mb-5 text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="far fa-file-alt"></i></div>
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">1. טקסט גלוי (Plaintext - X)</h3>
+                                <p class="text-slate-600 text-base leading-relaxed">
+                                    זהו המסר המקורי שלנו, הקלט הראשוני שאנחנו רוצים להגן עליו. זה יכול להיות כל דבר: קובץ טקסט, תמונה, סיסמה או תעבורת רשת שלמה. ברמת המחשב, זהו פשוט רצף של ביטים (אפסים ואחדים) שהאלגוריתם הולך "ללעוס".
+                                </p>
+                            </div>
+                            <div
+                                class="bg-white border-t-4 border-indigo-500 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group">
+                                <div
+                                    class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-5 text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-cogs"></i></div>
+                                <h3 class="text-xl font-bold text-indigo-900 mb-3">2. מנוע הצפנה (Encryption - E)</h3>
+                                <p class="text-slate-600 text-base leading-relaxed">
+                                    זהו המנוע המתמטי שלנו. הוא מקבל כקלט את הטקסט הגלוי ואת המפתח הסודי, ומבצע סדרה ארוכה ומסובכת של החלפות וערבובים (Substitutions & Permutations). המטרה שלו היא לייצר תוצאה שתיראה אקראית לחלוטין וללא שום קשר לטקסט המקורי.
+                                </p>
+                            </div>
+                            <div
+                                class="bg-white border-t-4 border-yellow-400 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group">
+                                <div
+                                    class="w-14 h-14 bg-yellow-50 rounded-2xl flex items-center justify-center text-yellow-600 mb-5 text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-key"></i></div>
+                                <h3 class="text-xl font-bold text-yellow-900 mb-3">3. מפתח סודי (Secret key - K)</h3>
+                                <p class="text-slate-600 text-base leading-relaxed">
+                                    החתיכה החשובה ביותר בפאזל! מדובר ברצף ביטים אקראי לחלוטין שמהווה קלט נוסף לאלגוריתם. האלגוריתם יפיק פלט <strong>שונה לחלוטין</strong> עבור כל מפתח שונה שניתן לו. כלומר, האבטחה לא מסתמכת על סודיות האלגוריתם, אלא אך ורק על סודיות המפתח.
+                                </p>
+                            </div>
+                            <div
+                                class="bg-white border-t-4 border-rose-500 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group">
+                                <div
+                                    class="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600 mb-5 text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-user-secret"></i></div>
+                                <h3 class="text-xl font-bold text-rose-900 mb-3">4. טקסט מוצפן (Ciphertext - Y)</h3>
+                                <p class="text-slate-600 text-base leading-relaxed">
+                                    זהו התוצר הסופי שיוצא ממנוע ההצפנה. המסר שלנו כעת מעורבל לחלוטין. אם תנסו לפתוח טקסט מוצפן תראו רק "ג'יבריש". זהו המידע שמועבר בבטחה ברשת האינטרנט ללא חשש שגורם זר יבין אותו.
+                                </p>
+                            </div>
+                            <div
+                                class="bg-white border-t-4 border-teal-500 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 group">
+                                <div
+                                    class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-600 mb-5 text-2xl group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-unlock-alt"></i></div>
+                                <h3 class="text-xl font-bold text-teal-900 mb-3">5. מנוע פענוח (Decryption - D)</h3>
+                                <p class="text-slate-600 text-base leading-relaxed">
+                                    זהו למעשה אלגוריתם ההצפנה שמופעל ברברס (או אלגוריתם מקביל). בצד של המקבל, המנוע הזה לוקח את הטקסט המוצפן, ובעזרת <strong>אותו מפתח סודי (K)</strong> בדיוק, מצליח לבטל את כל הערבובים ולשחזר את הטקסט הגלוי (X) באופן מושלם.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        class="bg-slate-900 text-white rounded-3xl p-8 md:p-12 relative overflow-hidden shadow-2xl mt-12 mb-12">
+                        <div class="absolute -top-10 -left-10 text-9xl text-slate-800 opacity-30 transform -rotate-12"><i
+                                class="fas fa-gavel"></i></div>
+                        <div class="relative z-10">
+                            <h2 class="text-3xl md:text-4xl font-extrabold mb-6 border-b border-slate-700 pb-4">שני תנאי הברזל לאבטחה סימטרית</h2>
+                            <p class="text-slate-300 mb-10 text-lg leading-relaxed">כדי שנוכל לישון בשקט בלילה ולסמוך על ההצפנה הסימטרית שלנו, ישנן שתי דרישות קריטיות (תנאי חובה!) שבלעדיהן כל המערכת קורסת כמגדל קלפים:</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div
+                                    class="bg-slate-800/90 p-8 rounded-2xl border-t-4 border-blue-500 backdrop-blur-md shadow-lg transform hover:-translate-y-1 transition-all">
+                                    <div
+                                        class="bg-blue-500 text-white w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-2xl font-black shadow-lg shadow-blue-500/40">
+                                        1</div>
+                                    <h3 class="text-2xl font-bold text-blue-300 mb-4">אלגוריתם הצפנה חזק (מתמטית)</h3>
+                                    <div class="space-y-4 text-slate-300 leading-relaxed text-base">
+                                        <p>
+                                            החוק הראשון בקריפטוגרפיה מודרנית נקרא "עיקרון קרקהוף" (Kerckhoffs's principle): <strong>אנחנו תמיד מניחים שהאויב מכיר את האלגוריתם שלנו בעל-פה.</strong> אין דבר כזה "אבטחה באמצעות הסתרה" (Security by obscurity). 
+                                        </p>
+                                        <p>
+                                            האלגוריתם חייב להיות בנוי כך שגם אם לתוקף יש גישה להרבה מאוד טקסטים מוצפנים, ואפילו אם הוא יודע איזה טקסט גלוי יצר אותם (Known-Plaintext Attack), הוא עדיין לא יצליח לנחש או להסיק בצורה מתמטית מהו המפתח הסודי.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div
+                                    class="bg-slate-800/90 p-8 rounded-2xl border-t-4 border-yellow-500 backdrop-blur-md shadow-lg transform hover:-translate-y-1 transition-all">
+                                    <div
+                                        class="bg-yellow-500 text-slate-900 w-14 h-14 rounded-2xl flex items-center justify-center mb-6 text-2xl font-black shadow-lg shadow-yellow-500/40">
+                                        2</div>
+                                    <h3 class="text-2xl font-bold text-yellow-300 mb-4">הפצה ושמירה בטוחה של המפתח</h3>
+                                    <div class="space-y-4 text-slate-300 leading-relaxed text-base">
+                                        <p>
+                                            כאן נמצאת נקודת התורפה הגדולה ביותר, <strong>עקב אכילס</strong> האמיתי של ההצפנה הסימטרית. השולח והמקבל חייבים להסכים על מפתח סודי עוד לפני תחילת התקשורת, והם חייבים להעביר אותו אחד לשני בדרך מאובטחת לחלוטין (למשל, פגישה פנים מול פנים, או באמצעות בלדר מאובטח).
+                                        </p>
+                                        <p>
+                                            אם האקר מצליח לשים את ידיו על המפתח הסודי הזה (למשל דרך פריצה למחשב של אחד הצדדים) - המשחק נגמר. הוא יוכל לקרוא את כל התקשורת העתידית, וגרוע מכך - לפענח את כל התקשורת בעבר שהוא שמר בצד!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="border-t border-slate-200 pt-16">
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-rose-100 text-rose-600 p-3 rounded-xl shadow-inner"><i class="fas fa-biohazard"></i></div>
+                            כיצד תוקפים הצפנה סימטרית?
+                        </h2>
+                        <p class="mb-10 text-slate-700 text-xl leading-relaxed max-w-4xl">כשאנחנו בונים מערכת אבטחה, אנחנו חייבים לחשוב כמו האקר. מהן הדרכים שבהן האויב ינסה לשבור את הדלת שלנו? בעולם ההצפנה הסימטרית, לתוקפים יש שתי משפחות עיקריות של התקפות. בואו נכיר אותן:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <!-- Cryptanalysis -->
+                            <div
+                                class="bg-white border border-rose-200 p-8 rounded-3xl shadow-md hover:shadow-2xl transition-all duration-300 relative overflow-hidden group">
+                                <div class="absolute -right-16 -top-16 text-rose-100 text-9xl transform rotate-12 opacity-50 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <div class="relative z-10">
+                                    <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm border border-rose-200">
+                                        <i class="fas fa-search-chart"></i>
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-rose-900 mb-4">קריפטואנליזה (Cryptanalysis)</h3>
+                                    <p class="text-slate-700 mb-6 leading-relaxed text-lg">
+                                        זוהי הגישה החכמה והמתמטית. התוקף מנתח לעומק את המבנה הפנימי של אלגוריתם ההצפנה (זוכרים שכולם מכירים אותו?). הוא מחפש חולשות סטטיסטיות, דפוסים מתמטיים, או קיצורי דרך חישוביים שמפתחי האלגוריתם פספסו.
+                                        לעיתים קרובות ההתקפה דורשת שילוב של כמויות אדירות של <strong>טקסט מוצפן ביחד עם הטקסט הגלוי התואם שלו</strong> כדי למצוא את המפתח.
+                                    </p>
+                                    <div class="bg-rose-50 text-rose-800 p-5 rounded-2xl text-base font-medium border-l-4 border-rose-500 shadow-sm">
+                                        <h4 class="font-bold flex items-center gap-2 mb-2"><i class="fas fa-skull-crossbones"></i> משמעות השבירה:</h4>
+                                        אם קריפטואנליטיקאי מצליח למצוא דרך לחשב את המפתח בפחות זמן מהזמן שנדרש לבדוק את כל המפתחות - האלגוריתם נחשב ל"שבור" אקדמית!
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Brute-force -->
+                            <div
+                                class="bg-white border border-orange-200 p-8 rounded-3xl shadow-md hover:shadow-2xl transition-all duration-300 relative overflow-hidden group">
+                                <div class="absolute -left-16 -top-16 text-orange-100 text-9xl transform -rotate-12 opacity-50 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-fist-raised"></i>
+                                </div>
+                                <div class="relative z-10">
+                                    <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm border border-orange-200">
+                                        <i class="fas fa-hammer"></i>
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-orange-900 mb-4">התקפת כוח גס (Brute-force)</h3>
+                                    <p class="text-slate-700 mb-6 leading-relaxed text-lg">
+                                        זוהי הגישה ה"טיפשה" אך הבלתי-נמנעת. אם המתמטיקה של האלגוריתם מושלמת, לתוקף נשארת רק אפשרות אחת: <strong>לבדוק כל מפתח אפשרי ביקום</strong>, אחד אחרי השני, עד שהוא נתקל במפתח הנכון שמייצר טקסט קריא. זהו ניסיון שיטתי שדורש כוח מחשוב מטורף.
+                                    </p>
+                                    <div class="bg-orange-50 text-orange-900 p-5 rounded-2xl text-base font-medium border-l-4 border-orange-500 shadow-sm">
+                                        <h4 class="font-bold flex items-center gap-2 mb-2"><i class="fas fa-stopwatch"></i> חוק המספרים הגדולים:</h4>
+                                        ככל שאורך המפתח (בביטים) גדול יותר, כך הזמן הנדרש להתקפת כוח גס גדל בצורה אקספוננציאלית. מפתח של 128 ביט דורש טריליוני שנים לפיצוח במחשבי-העל של היום!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="border-t border-slate-200 pt-16">
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-cyan-100 text-cyan-600 p-3 rounded-xl shadow-inner"><i class="fas fa-cubes"></i></div>
+                            משפחת צופני הבלוקים (Block Ciphers)
+                        </h2>
+                        <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm mb-10 text-lg text-slate-700 leading-relaxed">
+                            <p class="mb-4">
+                                חשוב שנבין קונספט מרכזי: איך בכלל האלגוריתם "לועס" את המידע? גישה אחת נקראת "צופן זרם" (Stream Cipher), שבה אנחנו מצפינים כל ביט (או בית) באופן עצמאי אחד אחרי השני, כמו זרם של מים. 
+                            </p>
+                            <p>
+                                אבל הגישה הנפוצה יותר, עליה מבוססים התקנים החשובים ביותר היום, היא <strong>צופן בלוקים (Block Cipher)</strong>. בשיטה זו, אנחנו חותכים את המסר הגלוי לגושים שווים בגודלם (למשל, כל גוש הוא בדיוק 128 ביטים). האלגוריתם לוקח בלוק שלם כקלט, מעבד אותו כמקשה אחת ביחד עם המפתח, ופולט בלוק שלם של טקסט מוצפן. 
+                            </p>
+                            <div class="mt-6 inline-block bg-cyan-50 border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium text-base">
+                                <i class="fas fa-lightbulb text-cyan-600 ml-2"></i> אם המסר קצר מדי כדי להשלים בלוק שלם, מוסיפים לו "ריפוד" (Padding) של ביטים ריקים.
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mb-8 border-b-2 border-slate-100 pb-3">שלושת דורות האלגוריתמים הבולטים בהיסטוריה:</h3>
+                        <div class="space-y-8">
+                            <!-- DES -->
+                            <div
+                                class="flex flex-col lg:flex-row gap-8 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300">
+                                <div class="lg:w-1/4 border-b lg:border-b-0 lg:border-l border-slate-200 pb-6 lg:pb-0 lg:pl-8">
+                                    <div
+                                        class="inline-block bg-slate-800 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-3 shadow-sm">
+                                        האב המייסד (1977)</div>
+                                    <h3 class="text-4xl font-black text-slate-900 mb-1">DES</h3>
+                                    <p class="text-xs text-slate-500 uppercase tracking-widest font-bold">Data Encryption Standard</p>
+                                </div>
+                                <div class="lg:w-3/4">
+                                    <p class="text-slate-600 mb-4 leading-relaxed">
+                                        זהו התקן הראשון שאי פעם אימצה ממשלת ארה"ב (NIST). פותח ברובו על ידי IBM. הוא קידם את התעשייה שנות אור קדימה.
+                                    </p>
+                                    <div class="grid sm:grid-cols-2 gap-6">
+                                        <ul class="space-y-3 text-base text-slate-600">
+                                            <li class="flex items-start gap-3"><i class="fas fa-microchip text-slate-400 mt-1"></i><span>גודל בלוק: <strong>64 ביטים</strong> (מיושן מאוד).</span></li>
+                                            <li class="flex items-start gap-3"><i class="fas fa-key text-slate-400 mt-1"></i><span>אורך מפתח: <strong>56 ביטים בלבד</strong>.</span></li>
+                                        </ul>
+                                        <div class="bg-red-50 text-red-800 p-4 rounded-xl border border-red-100">
+                                            <strong class="block mb-1"><i class="fas fa-skull-crossbones"></i> הוכרז כמת:</strong> בגלל מפתח כה קצר, כוח המחשוב המודרני מאפשר לשבור אותו ב<strong>התקפת כוח גס תוך שעות בודדות!</strong> אסור בתכלית האיסור לשימוש כיום.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Triple DES -->
+                            <div
+                                class="flex flex-col lg:flex-row gap-8 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300">
+                                <div class="lg:w-1/4 border-b lg:border-b-0 lg:border-l border-slate-200 pb-6 lg:pb-0 lg:pl-8">
+                                    <div
+                                        class="inline-block bg-slate-600 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-3 shadow-sm">
+                                        תחליף החירום (שנות ה-90)</div>
+                                    <h3 class="text-4xl font-black text-slate-900 mb-1">3DES</h3>
+                                    <p class="text-xs text-slate-500 uppercase tracking-widest font-bold">Triple DES</p>
+                                </div>
+                                <div class="lg:w-3/4">
+                                    <p class="text-slate-600 mb-4 leading-relaxed">
+                                        כשהבינו ש-DES נפרץ בקלות, חיפשו פתרון מהיר שלא דורש המצאה של אלגוריתם חדש מאפס. הפתרון? להפעיל את DES <strong>שלוש פעמים ברצף</strong> על כל בלוק, כל פעם עם מפתח שונה!
+                                    </p>
+                                    <div class="grid sm:grid-cols-2 gap-6">
+                                        <ul class="space-y-3 text-base text-slate-600">
+                                            <li class="flex items-start gap-3"><i class="fas fa-shield-alt text-slate-400 mt-1"></i><span>מפתח יעיל: <strong>112 או 168 ביטים</strong>. פתר את בעיית הכוח הגס.</span></li>
+                                            <li class="flex items-start gap-3"><i class="fas fa-hourglass-half text-slate-400 mt-1"></i><span>גודל בלוק: נשאר 64 ביטים (עדיין בעייתי).</span></li>
+                                        </ul>
+                                        <div class="bg-yellow-50 text-yellow-800 p-4 rounded-xl border border-yellow-200">
+                                            <strong class="block mb-1"><i class="fas fa-exclamation-triangle"></i> פתרון איטי:</strong> הפעלה משולשת פירושה שהאלגוריתם היה איטי במיוחד בתוכנה. הוא הוצא משימוש רשמי בסוף 2023.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AES -->
+                            <div
+                                class="flex flex-col lg:flex-row gap-8 bg-blue-50/50 p-8 rounded-3xl border-2 border-blue-200 shadow-md hover:shadow-xl transition-all duration-300 relative overflow-hidden group">
+                                <div class="absolute -right-10 -top-10 text-blue-200 text-9xl transform rotate-12 opacity-50"><i class="fas fa-crown"></i></div>
+                                
+                                <div class="lg:w-1/4 border-b lg:border-b-0 lg:border-l border-blue-200 pb-6 lg:pb-0 lg:pl-8 relative z-10">
+                                    <div
+                                        class="inline-block bg-blue-600 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-3 shadow-md">
+                                        מלך ההצפנה הנוכחי (2001 - היום)</div>
+                                    <h3 class="text-4xl font-black text-slate-900 mb-1">AES</h3>
+                                    <p class="text-xs text-blue-600 uppercase tracking-widest font-bold">Advanced Encryption Standard</p>
+                                </div>
+                                <div class="lg:w-3/4 relative z-10">
+                                    <p class="text-slate-700 mb-4 leading-relaxed font-medium">
+                                        לאחר תחרות עולמית פתוחה שנמשכה כמעט 5 שנים, נבחר אלגוריתם (Rijndael) להיות הסטנדרט החדש של ממשלת ארה"ב והעולם כולו. זהו האלגוריתם שמאבטח כיום כמעט כל טרנזקציה בנקאית, חיבור וואטסאפ וגלישה באינטרנט.
+                                    </p>
+                                    <div class="grid sm:grid-cols-2 gap-6">
+                                        <ul class="space-y-3 text-base text-slate-700 font-medium">
+                                            <li class="flex items-start gap-3"><i class="fas fa-check-circle text-blue-600 mt-1"></i><span>בלוקים גדולים ובטוחים של <strong>128 ביטים</strong>.</span></li>
+                                            <li class="flex items-start gap-3"><i class="fas fa-key text-blue-600 mt-1"></i><span>מפתחות ארוכים: <strong>128, 192 או 256 ביטים</strong>.</span></li>
+                                        </ul>
+                                        <div class="bg-blue-600 text-white p-5 rounded-2xl shadow-md">
+                                            <strong class="block mb-2 text-lg"><i class="fas fa-rocket"></i> למה כולם משתמשים בו?</strong>
+                                            הוא מהיר בצורה יוצאת דופן (גם בתוכנה וגם בחומרה), אלגנטי מתמטית, ועד היום לא נמצאה שום התקפה פרקטית שיכולה לשבור אותו. הוא פשוט מנצח בכל פרמטר.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Block Cipher Modes -->
+                            <div class="mt-12 bg-white p-8 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-2 h-full bg-indigo-400"></div>
+                                <h4 class="font-extrabold text-2xl text-slate-800 mb-4 flex items-center gap-3">
+                                    <i class="fas fa-layer-group text-indigo-500"></i>
+                                    אופני פעולה של צופני בלוקים (Modes of Operation)
+                                </h4>
+                                <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-4xl">
+                                    כשיש לנו מסר ארוך שמחולק למאות בלוקים (למשל סרט שלם), אנחנו לא יכולים סתם להצפין כל בלוק בפני עצמו בעזרת AES. אם נעשה זאת, דפוסים זהים בטקסט המקורי ייצרו דפוסים זהים בטקסט המוצפן (מה שנקרא "הפינגווין של לינוקס"). כדי לפתור זאת, ישנן שיטות (Modes) לשרשר את הבלוקים יחד:
+                                </p>
+                                <div class="grid md:grid-cols-3 gap-6">
+                                    <div class="bg-slate-50 p-6 rounded-2xl shadow-inner border border-slate-200">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg">ECB (Electronic Codebook)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            השיטה הנאיבית. מצפין כל בלוק לחלוטין בנפרד. 
+                                            <br><strong class="text-red-500 mt-2 block">התוצאה:</strong> מסוכן ביותר. דפוסים ויזואליים או מבניים נשמרים. לעולם אין להשתמש בזה למידע שאורכו עולה על בלוק בודד.
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg flex items-center gap-2"><i class="fas fa-link text-indigo-400"></i> CBC (Cipher Block Chaining)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            הגישה החכמה. כל בלוק גלוי מעורבב (בפעולת XOR) עם הבלוק המוצפן הקודם <strong>לפני</strong> שהוא נכנס לאלגוריתם ההצפנה. 
+                                            <br><strong class="text-indigo-600 mt-2 block">התוצאה:</strong> מסתיר דפוסים לחלוטין. כדי להתחיל את השרשרת לבלוק הראשון, משתמשים בוקטור אתחול (IV) אקראי.
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                        <div class="font-bold text-slate-800 mb-2 text-lg flex items-center gap-2"><i class="fas fa-stopwatch text-indigo-400"></i> CTR (Counter Mode)</div>
+                                        <div class="text-sm text-slate-600 leading-relaxed">
+                                            הגישה המהירה. באופן מבריק, השיטה הזו לא מצפינה את המידע שלנו בכלל! היא מצפינה "מונה" מיוחד שהולך וגדל. התוצאה המוצפנת של המונה מעורבבת עם המידע שלנו.
+                                            <br><strong class="text-indigo-600 mt-2 block">התוצאה:</strong> מאפשרת ביצוע פעולות במקביל (Parallel processing). יעילה במיוחד ונמצאת בשימוש רחב כיום.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 mt-12 shadow-inner max-w-5xl mx-auto">
+                            <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">השוואה חזותית: אופני הפעולה המרכזיים של צופני בלוקים</h3>
+                            <div class="grid md:grid-cols-3 gap-6 text-right">
+                                <!-- ECB -->
+                                <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">לא מומלץ</span>
+                                            <h4 class="font-bold text-red-900 text-lg">ECB</h4>
+                                        </div>
+                                        <p class="text-xs text-red-700 mb-4 font-mono">Electronic Codebook</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-red-200 flex items-center justify-between">
+                                                <span>בלוק גלוי 1</span>
+                                                <span class="text-red-500 font-bold">➔ הצפנה ➔</span>
+                                                <span class="font-mono text-red-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-red-200 flex items-center justify-between">
+                                                <span>בלוק גלוי 2</span>
+                                                <span class="text-red-500 font-bold">➔ הצפנה ➔</span>
+                                                <span class="font-mono text-red-800">C2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-red-200 text-xs text-red-800 font-medium">
+                                        ⚠️ בלוקים זהים מניבים תוצאה מוצפנת זהה! מסוכן למסרים ארוכים.
+                                    </div>
+                                </div>
+
+                                <!-- CBC -->
+                                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">מאובטח</span>
+                                            <h4 class="font-bold text-indigo-900 text-lg">CBC</h4>
+                                        </div>
+                                        <p class="text-xs text-indigo-700 mb-4 font-mono">Cipher Block Chaining</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-indigo-200 flex items-center justify-between">
+                                                <span>IV + בלוק 1</span>
+                                                <span class="text-indigo-600 font-bold">➔ XOR ➔ E</span>
+                                                <span class="font-mono text-indigo-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-indigo-200 flex items-center justify-between">
+                                                <span>C1 + בלוק 2</span>
+                                                <span class="text-indigo-600 font-bold">➔ XOR ➔ E</span>
+                                                <span class="font-mono text-indigo-800">C2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-indigo-200 text-xs text-indigo-800 font-medium">
+                                        🔗 שרשור בלוקים: כל בלוק תלוי בבלוק הקודם שלו. מונע דפוסים.
+                                    </div>
+                                </div>
+
+                                <!-- CTR -->
+                                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">מהיר ומקבילי</span>
+                                            <h4 class="font-bold text-emerald-900 text-lg">CTR</h4>
+                                        </div>
+                                        <p class="text-xs text-emerald-700 mb-4 font-mono">Counter Mode</p>
+                                        <div class="space-y-2 text-xs">
+                                            <div class="bg-white p-2 rounded border border-emerald-200 flex items-center justify-between">
+                                                <span>מונה 1 ➔ E</span>
+                                                <span class="text-emerald-600 font-bold">➔ XOR בלוק 1 ➔</span>
+                                                <span class="font-mono text-emerald-800">C1</span>
+                                            </div>
+                                            <div class="bg-white p-2 rounded border border-emerald-200 flex items-center justify-between">
+                                                <span>מונה 2 ➔ E</span>
+                                                <span class="text-emerald-600 font-bold">➔ XOR בלוק 2 ➔</span>
+                                                <span class="font-mono text-emerald-800">C2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-emerald-200 text-xs text-emerald-800 font-medium">
+                                        ⚡ הצפנת מונה במקביל. מאפשרת ביצועים סופר מהירים.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div> <!-- End of tab-intro white wrapper -->
+
+                <!-- Tab-intro footer nav -->
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-hash')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section> <!-- End of tab-intro -->
+
+            <!-- TAB 2: Hash and MAC -->
+            <section id="tab-hash" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    
+                    <!-- Intro to Hash -->
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4 border-b border-slate-100 pb-4">
+                        <div class="bg-teal-100 text-teal-600 p-3 rounded-xl shadow-inner"><i class="fas fa-fingerprint"></i></div>
+                        מהי פונקציית גיבוב (Hash Function)?
+                    </h2>
+                    <p class="text-lg text-slate-700 mb-6 leading-relaxed">
+                        עד עכשיו דיברנו על <strong>סודיות</strong> (הצפנה). אבל מה לגבי <strong>שלמות המידע</strong>? איך אני יכול להיות בטוח שהקובץ שהורדתי, או ההודעה שקיבלתי, לא השתנו בדרך (אפילו בביט אחד)? כאן נכנסת לתמונה פונקציית הגיבוב.
+                    </p>
+                    <p class="text-lg text-slate-700 mb-8 leading-relaxed">
+                        דמיינו מטחנת בשר מתמטית. אתם יכולים לזרוק פנימה כל דבר: קובץ טקסט קטן, תמונה, או אפילו סרט באורך מלא של 10 ג'יגה-בייט. המטחנה תמיד, אבל תמיד, תוציא לכם מצידה השני מחרוזת תווים קצרה באורך קבוע (למשל 256 ביטים). התוצאה הזו נקראת <strong>Hash</strong>, והיא משמשת כ"טביעת האצבע" הייחודית של המידע המקורי.
+                    </p>
+
+                    <!-- Intro to MAC -->
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4 mt-12 border-b border-slate-100 pb-4">
+                        <div class="bg-indigo-100 text-indigo-600 p-3 rounded-xl shadow-inner"><i class="fas fa-shield-alt"></i></div>
+                        קוד אימות מסרים (MAC - Message Authentication Code)
+                    </h2>
+                    <p class="text-lg text-slate-700 mb-6 leading-relaxed">
+                        פונקציית Hash לבדה אינה מספיקה. אם האקר ישנה את ההודעה שלי, הוא יכול פשוט לחשב Hash חדש עבור ההודעה המזויפת ולשלוח לי. איך נוודא שההודעה (וה-Hash שלה) הגיעו <strong>מהשולח המקורי</strong>?
+                    </p>
+                    <p class="text-lg text-slate-700 mb-8 leading-relaxed">
+                        התשובה היא MAC: טביעת אצבע שניתן לייצר אותה <strong>רק</strong> אם יודעים את <strong>המפתח הסודי</strong> (Secret Key). ברגע שאנחנו מכניסים מפתח סודי לתמונה, אנחנו מקבלים גם שלמות (ההודעה לא שונתה) וגם אימות (היא נשלחה על ידי מישהו שמכיר את הסוד).
+                    </p>
+
+                    <!-- Keyed Hash MAC -->
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4 mt-12">
+                        <div class="bg-rose-100 text-rose-600 p-3 rounded-xl shadow-inner"><i class="fas fa-bolt"></i></div>
+                        Keyed Hash MAC (HMAC) - המהירה והחכמה מכולן
+                    </h2>
+                    <p class="text-lg text-slate-700 mb-6 leading-relaxed">
+                        הצפנה מתמטית (כמו AES) היא פעולה יחסית "יקרה" מבחינת זמן מעבד. חוקרים חיפשו דרך ליצור MAC בלי להשתמש באלגוריתם הצפנה כבד. הפתרון המבריק שמצאו היה להשתמש בפונקציית Hash (שהיא מהירה מאוד), פשוט על ידי ערבוב המפתח הסודי יחד עם ההודעה!
+                    </p>
+                    <div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute left-0 top-0 w-2 h-full bg-rose-400"></div>
+                        <h3 class="text-2xl font-bold mb-6 text-center text-slate-800">איך אליס מכינה HMAC?</h3>
+                        <div class="grid md:grid-cols-4 gap-3 text-center my-6">
+                            <div class="bg-amber-100 border border-amber-300 p-3 rounded-xl">
+                                <div class="text-xs font-bold text-amber-800 mb-1">1. מפתח K</div>
+                                <div class="text-xs text-amber-900 font-mono">Padding ➔ K+</div>
+                            </div>
+                            <div class="bg-blue-100 border border-blue-300 p-3 rounded-xl">
+                                <div class="text-xs font-bold text-blue-800 mb-1">2. מפתח פנימי</div>
+                                <div class="text-xs text-blue-900 font-mono">Si = K+ ⊕ ipad</div>
+                            </div>
+                            <div class="bg-pink-100 border border-pink-300 p-3 rounded-xl">
+                                <div class="text-xs font-bold text-pink-800 mb-1">3. גיבוב פנימי</div>
+                                <div class="text-xs text-pink-900 font-mono">H_in = Hash(Si || M)</div>
+                            </div>
+                            <div class="bg-emerald-100 border border-emerald-300 p-3 rounded-xl">
+                                <div class="text-xs font-bold text-emerald-800 mb-1">4. תוצאת HMAC</div>
+                                <div class="text-xs text-emerald-900 font-mono">Hash(So || H_in)</div>
+                            </div>
+                        </div>
+                        <ul class="text-lg space-y-4 text-slate-700 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                            <li class="flex items-start gap-3"><i class="fas fa-check text-rose-500 mt-1"></i><span>אליס לוקחת את ההודעה שלה ו"עוטפת" אותה במפתח הסודי משני הצדדים: <code class="bg-rose-50 text-rose-800 px-2 py-1 rounded font-mono text-sm border border-rose-100" dir="ltr">Hash ( K || M || K )</code></span></li>
+                            <li class="flex items-start gap-3"><i class="fas fa-check text-rose-500 mt-1"></i><span>היא שולחת לחלל הרשת <strong>רק את ההודעה הגלויה ואת ה-Hash הסופי (ה-MAC)</strong>. המפתח הסודי עצמו לעולם לא עובר ברשת!</span></li>
+                            <li class="flex items-start gap-3"><i class="fas fa-shield-alt text-rose-500 mt-1"></i><span>אם האקר באמצע הדרך ישנה את ההודעה, בוב שמקבל אותה יחשב את ה-Hash מחדש (הוא הרי יודע את המפתח K), יגלה שהתוצאות לא תואמות, ויזרוק את ההודעה לפח.</span></li>
+                        </ul>
+                    </div>
+
+                    <div
+                        class="inline-block bg-teal-100 text-teal-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 mt-12 shadow-sm border border-teal-200">
+                        עמודים 64-66</div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                        <div class="bg-cyan-100 text-cyan-600 p-3 rounded-xl shadow-inner"><i class="fas fa-list-ol"></i></div>
+                        שש הדרישות מפונקציית גיבוב (Hash) מאובטחת
+                    </h2>
+                    <p class="text-slate-700 text-xl mb-10 leading-relaxed max-w-5xl">
+                        לא כל פונקציה שמערבבת מספרים מתאימה להיות פונקציית Hash קריפטוגרפית. כדי שנוכל לסמוך עליה ליצירת טביעות אצבע איכותיות, היא <strong>חייבת</strong> לעמוד בשש דרישות נוקשות. אנחנו מחלקים אותן ל-3 דרישות תפעוליות פרקטיות, ו-3 דרישות אבטחה מתמטיות קשות:
+                    </p>
+                    
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6 border-b-2 border-slate-100 pb-2">דרישות תפעוליות (הבסיס):</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                        <div class="bg-white border border-slate-200 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute -left-4 -top-4 text-slate-100 text-6xl opacity-50 transform rotate-12 group-hover:scale-110 transition-transform"><i class="fas fa-expand-arrows-alt"></i></div>
+                            <div class="relative z-10">
+                                <div class="bg-slate-800 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4 shadow-md">1</div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-900">גודל קלט משתנה</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">אני חייב להיות מסוגל להזין לפונקציה קובץ של 1 קילו-בייט או סרט וידאו של 500 ג'יגה-בייט. הפונקציה אמורה לדעת "לבלוע" קלט <strong>בכל גודל אפשרי</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute -left-4 -top-4 text-slate-100 text-6xl opacity-50 transform rotate-12 group-hover:scale-110 transition-transform"><i class="fas fa-compress"></i></div>
+                            <div class="relative z-10">
+                                <div class="bg-slate-800 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4 shadow-md">2</div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-900">גודל פלט קבוע</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">לא משנה מה הכנסנו לפונקציה, התוצאה הסופית חייבת להיות באורך <strong>קבוע מראש</strong> (למשל, 256 ביטים בדיוק ב-SHA-256). זה קריטי כדי שנוכל לאחסן ולעבוד עם טביעות האצבע ביעילות.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                            <div class="absolute -left-4 -top-4 text-slate-100 text-6xl opacity-50 transform rotate-12 group-hover:scale-110 transition-transform"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="relative z-10">
+                                <div class="bg-slate-800 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4 shadow-md">3</div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-900">יעילות חישובית</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">המחשב שלי צריך להיות מסוגל לחשב את פונקציית ה-Hash <strong>במהירות ובקלות</strong>. אם ייקח למחשב שעה לחשב Hash להודעה אחת, המערכת פשוט לא תהיה שמישה בעולם האמיתי.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6 border-b-2 border-slate-100 pb-2">דרישות אבטחה (הליבה הקריפטוגרפית):</h3>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 md:p-8 mb-12 shadow-inner max-w-5xl mx-auto">
+                        <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b text-xl text-center">תרשים אנליטי: 6 הדרישות מפונקציית Hash קריפטוגרפית</h3>
+                        <div class="grid md:grid-cols-2 gap-6 text-right">
+                            <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 shadow-sm">
+                                <h4 class="font-bold text-blue-900 text-lg mb-3 pb-2 border-b border-blue-200">🛠️ דרישות תפעוליות</h4>
+                                <ul class="space-y-2 text-sm text-blue-800">
+                                    <li>• <strong>1. גודל קלט משתנה:</strong> מקבלת כל גודל של קובץ/הודעה.</li>
+                                    <li>• <strong>2. גודל פלט קבוע:</strong> מחזירה אורך קבוע (למשל 256 ביט).</li>
+                                    <li>• <strong>3. יעילות חישובית:</strong> מחושבת במהירות ובקלות בתוכנה ובחומרה.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-5 shadow-sm">
+                                <h4 class="font-bold text-rose-900 text-lg mb-3 pb-2 border-b border-rose-200">🛡️ דרישות אבטחה קריפטוגרפיות</h4>
+                                <ul class="space-y-2 text-sm text-rose-800">
+                                    <li>• <strong>4. חסינות למקור:</strong> פונקציה חד-כיוונית (אי אפשר לשחזר את ההודעה מ-Hash).</li>
+                                    <li>• <strong>5. חסינות למקור שני:</strong> קשה למצוא הודעה נוספת עם אותה תוצאה.</li>
+                                    <li>• <strong>6. חסינות להתנגשויות:</strong> קשה למצוא זוג הודעות כלשהו עם Hash זהה.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-6 mb-12">
+                        <div class="flex flex-col md:flex-row gap-6 bg-red-50/40 border border-red-100 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all group">
+                            <div class="md:w-1/6 flex justify-center items-center">
+                                <div class="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner border border-red-200 group-hover:scale-110 transition-transform">4</div>
+                            </div>
+                            <div class="md:w-5/6">
+                                <h4 class="font-bold text-2xl mb-2 text-red-900 flex items-center gap-2"><i class="fas fa-ban text-red-500"></i> חסינות למקור (Pre-image Resistance)</h4>
+                                <h5 class="text-sm font-semibold text-red-700 mb-3 uppercase tracking-wider">One-way Function</h5>
+                                <p class="text-lg text-slate-700 leading-relaxed">
+                                    פונקציית Hash היא פעולה "חד-כיוונית". זה אומר שאם אני נותן לכם את התוצאה הסופית (ה-Hash), <strong>בלתי אפשרי מבחינה מתמטית (או חישובית) ללכת אחורה</strong> ולגלות מה הייתה ההודעה המקורית שיצרה אותה. זה כמו לנסות להפוך המבורגר בחזרה לפרה - פשוט אי אפשר!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-6 bg-orange-50/40 border border-orange-100 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all group">
+                            <div class="md:w-1/6 flex justify-center items-center">
+                                <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner border border-orange-200 group-hover:scale-110 transition-transform">5</div>
+                            </div>
+                            <div class="md:w-5/6">
+                                <h4 class="font-bold text-2xl mb-2 text-orange-900 flex items-center gap-2"><i class="fas fa-copy text-orange-500"></i> חסינות למקור שני (Second Pre-image Resistance)</h4>
+                                <h5 class="text-sm font-semibold text-orange-700 mb-3 uppercase tracking-wider">Weak Collision Resistance</h5>
+                                <p class="text-lg text-slate-700 leading-relaxed">
+                                    תארו לכם שאני חותם על חוזה חוקי ויש לו Hash מסוים. התוקף יודע מה החוזה, אבל הוא רוצה לייצר <strong>חוזה אחר לגמרי</strong> שייתן בדיוק את אותו ה-Hash. חסינות למקור שני קובעת שזה חייב להיות בלתי אפשרי למצוא הודעה שניה (M2) שתניב Hash זהה להודעה ספציפית נתונה (M1).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-6 bg-rose-50/40 border border-rose-200 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all group">
+                            <div class="md:w-1/6 flex justify-center items-center">
+                                <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner border border-rose-200 group-hover:scale-110 transition-transform">6</div>
+                            </div>
+                            <div class="md:w-5/6">
+                                <h4 class="font-bold text-2xl mb-2 text-rose-900 flex items-center gap-2"><i class="fas fa-meteor text-rose-500"></i> חסינות להתנגשויות (Collision Resistance)</h4>
+                                <h5 class="text-sm font-semibold text-rose-700 mb-3 uppercase tracking-wider">Strong Collision Resistance</h5>
+                                <p class="text-lg text-slate-700 leading-relaxed">
+                                    זוהי הדרישה החזקה ביותר. כאן התוקף חופשי לבחור <strong>כל זוג הודעות שבא לו</strong> בעולם (M1 ו-M2), העיקר ששתיהן שונות זו מזו, אך יניבו בדיוק את אותו ה-Hash.
+                                    מכיוון שמרחב ה-Hash מוגבל, מתמטית ברור שקיימות התנגשויות (לפי 'עקרון שובך היונים'). הדרישה שלנו היא שיהיה <strong>קשה מאוד עד בלתי אפשרי מעשית למצוא אותן</strong> באמצעות כוח המחשוב הקיים.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SHA Section -->
+                    <div class="mt-16 bg-slate-50 p-8 md:p-10 rounded-3xl border border-slate-200 shadow-inner">
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-emerald-100 text-emerald-600 p-3 rounded-xl shadow-sm"><i class="fas fa-fingerprint"></i></div>
+                            משפחת אלגוריתמי SHA (Secure Hash Algorithm)
+                        </h2>
+                        <p class="text-slate-700 text-lg mb-8 leading-relaxed max-w-4xl">
+                            אז מי באמת מייצר את טביעות האצבע האלו בפועל? התקן העולמי הבלתי מעורער היום הוא משפחת אלגוריתמי ה-<strong>SHA</strong>. המשפחה הזו פותחה במקור על ידי סוכנות הביטחון הלאומית האמריקאית (NSA) ואומצה כתקן על ידי NIST. מעניין לראות איך המשפחה הזו התפתחה לאורך השנים, מכישלונות מפוארים ועד לסטנדרט הברזל של האינטרנט כיום.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- SHA-1 -->
+                            <div class="bg-white p-6 rounded-2xl border-2 border-red-100 shadow-sm opacity-80 hover:opacity-100 hover:border-red-300 transition-all flex flex-col h-full">
+                                <h3 class="font-black text-2xl text-slate-800 mb-2 font-mono tracking-tight">SHA-1</h3>
+                                <div class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block self-start border border-red-200">
+                                    <i class="fas fa-skull-crossbones ml-1"></i> שבור ופסול לשימוש
+                                </div>
+                                <p class="text-base text-slate-600 flex-grow leading-relaxed">
+                                    האלגוריתם ששלט פעם באינטרנט. מייצר טביעת אצבע קצרה יחסית של 160 ביטים. בשנת 2005 חוקרים סינים מצאו בו חולשות, וב-2017 חוקרי גוגל הוכיחו סופית שאפשר לייצר עבורו התנגשויות (שני מסמכים שונים עם אותו Hash). <strong>כיום אסור להשתמש בו בשום מערכת חדשה!</strong>
+                                </p>
+                            </div>
+                            <!-- SHA-2 -->
+                            <div class="bg-white p-6 rounded-2xl border-2 border-emerald-400 shadow-lg relative transform md:-translate-y-4 flex flex-col h-full z-10 ring-4 ring-emerald-50">
+                                <div class="absolute -top-4 -right-4 text-3xl"><i class="fas fa-crown text-yellow-400 drop-shadow-md"></i></div>
+                                <h3 class="font-black text-2xl text-emerald-900 mb-2 font-mono tracking-tight">SHA-2</h3>
+                                <div class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block self-start border border-emerald-200">
+                                    <i class="fas fa-check-circle ml-1"></i> מלך האינטרנט הנוכחי
+                                </div>
+                                <p class="text-base text-slate-700 flex-grow leading-relaxed font-medium">
+                                    זוהי למעשה משפחה של פונקציות (שהמוכרת בהן היא <strong>SHA-256</strong>). האלגוריתם הזה הוא עמוד השדרה של האבטחה העולמית כיום. כל אתר HTTPS שאתם גולשים בו, וכל מטבע ביטקוין שנכרה, מסתמכים עליו באופן מוחלט. נכון להיום, הוא נחשב בטוח לחלוטין.
+                                </p>
+                            </div>
+                            <!-- SHA-3 -->
+                            <div class="bg-white p-6 rounded-2xl border-2 border-indigo-100 shadow-sm hover:border-indigo-300 transition-all flex flex-col h-full">
+                                <h3 class="font-black text-2xl text-slate-800 mb-2 font-mono tracking-tight">SHA-3</h3>
+                                <div class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block self-start border border-indigo-200">
+                                    <i class="fas fa-rocket ml-1"></i> תוכנית הגיבוי לעתיד
+                                </div>
+                                <p class="text-base text-slate-600 flex-grow leading-relaxed">
+                                    כשהתחילו לחשוש ש-SHA-2 אולי יישבר (כי הוא מבוסס על מתמטיקה דומה ל-SHA-1), NIST ערכה תחרות פומבית לבחירת יורש. האלגוריתם הזוכה (Keccak) הוכרז כ-SHA-3. הוא בנוי בצורה שונה לחלוטין (נקראת Sponge) ומהווה את תעודת הביטוח שלנו למקרה ש-SHA-2 יתגלה כפגיע.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End of tab-hash white wrapper -->
+
+                <!-- Tab-hash footer nav -->
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-intro')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-public')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section> <!-- End of tab-hash -->
+
+            <!-- TAB 3: Public Key -->
+            <section id="tab-public" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+                    <section class="pt-2">
+                        
+                        <!-- Intro to Asymmetric -->
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4 border-b border-slate-100 pb-4">
+                            <div class="bg-amber-100 text-amber-600 p-3 rounded-xl shadow-inner"><i class="fas fa-key"></i></div>
+                            הצפנה א-סימטרית: המהפכה הגדולה
+                        </h2>
+                        <p class="text-lg text-slate-700 mb-6 leading-relaxed">
+                            הצפנה סימטרית היא מהירה ומצוינת, אבל יש לה עקב אכילס נוראי: <strong>בעיית הפצת המפתחות</strong>. אם אליס ובוב מעולם לא נפגשו פנים אל פנים, איך הם יכולים להסכים על מפתח סודי (K) מבלי שמישהו שמצותת לרשת יגנוב אותו? הרי אם אליס תשלח את המפתח לבוב ברשת הגלויה, ההאקר יראה אותו, וההצפנה שלנו חסרת ערך!
+                        </p>
+                        <p class="text-lg text-slate-700 mb-8 leading-relaxed">
+                            במשך אלפי שנים זו נחשבה לבעיה בלתי פתירה. עד שבשנת 1976, שני גאונים בשם <strong>ויטפילד דיפי ומרטין הלמן</strong> (יחד עם ראלף מרקל) הציגו רעיון מדע-בדיוני: מה אם לכל אדם יהיו <strong>שני</strong> מפתחות במקום אחד? מפתח אחד ציבורי שכולם יכולים לראות, ומפתח שני פרטי שרק הוא מכיר! 
+                        </p>
+
+                        <div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                            <div class="absolute left-0 top-0 w-2 h-full bg-amber-400"></div>
+                            <h3 class="text-2xl font-bold mb-6 text-center text-slate-800">איך אליס שולחת הודעה לבוב? (הצפנה א-סימטרית)</h3>
+                        <div class="grid md:grid-cols-4 gap-4 text-center my-8">
+                            <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl shadow-sm">
+                                <div class="text-xl mb-1">👤 אליס</div>
+                                <div class="text-xs text-blue-900 font-bold">1. יוצרת הודעה M</div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl shadow-sm">
+                                <div class="text-xl mb-1">🔑 מפתח ציבורי</div>
+                                <div class="text-xs text-emerald-900 font-bold">2. מצפינה עם PU_b</div>
+                            </div>
+                            <div class="bg-pink-50 border border-pink-200 p-4 rounded-2xl shadow-sm">
+                                <div class="text-xl mb-1">🌐 מעבר ברשת</div>
+                                <div class="text-xs text-pink-900 font-bold">3. טקסט מוצפן C</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl shadow-sm">
+                                <div class="text-xl mb-1">🛡️ בוב (מפתח פרטי)</div>
+                                <div class="text-xs text-amber-900 font-bold">4. מפענח עם PR_b</div>
+                            </div>
+                        </div>
+                            <ul class="text-lg space-y-4 text-slate-700 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                                <li class="flex items-start gap-3"><i class="fas fa-lock text-amber-500 mt-1"></i><span>בוב מייצר זוג מפתחות ומפרסם את <strong>המפתח הציבורי שלו</strong> לכל העולם. זה כמו להפיץ מנעולים פתוחים עם השם שלו.</span></li>
+                                <li class="flex items-start gap-3"><i class="fas fa-box text-amber-500 mt-1"></i><span>אליס לוקחת את המפתח הציבורי של בוב (המנעול הפתוח שלו), שמה את ההודעה בתיבה, ונועלת אותה איתו.</span></li>
+                                <li class="flex items-start gap-3"><i class="fas fa-key text-amber-500 mt-1"></i><span>ברגע שהתיבה ננעלה, <strong>אפילו אליס לא יכולה לפתוח אותה שוב!</strong> היחיד בעולם שיכול לפתוח את התיבה הוא בוב, באמצעות <strong>המפתח הפרטי</strong> שלו, שמעולם לא עזב את המחשב שלו.</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="inline-block bg-teal-100 text-teal-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 mt-12 shadow-sm border border-teal-200">
+                            עמודים 67-69</div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <div class="bg-amber-100 text-amber-600 p-2 rounded-lg"><i class="fas fa-list-check"></i>
+                            </div>
+                            ששת התנאים להצפנת מפתח ציבורי
+                        </h2>
+                        <p class="text-slate-700 text-lg mb-8 leading-relaxed max-w-4xl">
+                            כאשר דיפי והלמן הגו את הרעיון המהפכני הזה, הם הבינו שכדי שהוא יעבוד, האלגוריתם המתמטי שמאחוריו <strong>חייב</strong> לקיים שישה תנאים קפדניים. בואו נבין את ה"דרישות לתפקיד" של כל אלגוריתם הצפנה א-סימטרי:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- 1 -->
+                            <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-amber-300 transition-all group">
+                                <div class="bg-amber-100 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">1</div>
+                                <h3 class="font-bold text-xl mb-3 text-slate-800">קלות יצירה</h3>
+                                <p class="text-slate-600 leading-relaxed text-sm">המחשב של בוב צריך להיות מסוגל לייצר זוג מפתחות (<code class="bg-slate-100 px-1 rounded text-slate-800 font-mono text-xs">Public & Private</code>) <strong>במהירות ובקלות</strong>. אם ייקח חודש לייצר מפתח, אף אחד לא ישתמש בזה.</p>
+                            </div>
+                            <!-- 2 -->
+                            <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-amber-300 transition-all group">
+                                <div class="bg-amber-100 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">2</div>
+                                <h3 class="font-bold text-xl mb-3 text-slate-800">קלות הצפנה</h3>
+                                <p class="text-slate-600 leading-relaxed text-sm">כשאליס רוצה לשלוח הודעה, המחשב שלה לוקח את המפתח הציבורי של בוב ומצפין באמצעותו. פעולת ההצפנה צריכה להיות <strong>יעילה וקלה לחישוב</strong>.</p>
+                                <div class="mt-3 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center"><code class="text-amber-700 font-mono font-bold text-sm" dir="ltr">C = Encrypt(PU_b, M)</code></div>
+                            </div>
+                            <!-- 3 -->
+                            <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-amber-300 transition-all group">
+                                <div class="bg-amber-100 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">3</div>
+                                <h3 class="font-bold text-xl mb-3 text-slate-800">קלות פענוח</h3>
+                                <p class="text-slate-600 leading-relaxed text-sm">כאשר בוב מקבל את ההודעה המוצפנת, המחשב שלו משתמש במפתח הפרטי כדי לפענח. הפעולה הזו צריכה להיות <strong>קלה ומהירה</strong> רק עבור מי שמחזיק במפתח הנכון.</p>
+                                <div class="mt-3 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center"><code class="text-amber-700 font-mono font-bold text-sm" dir="ltr">M = Decrypt(PR_b, C)</code></div>
+                            </div>
+                            <!-- 4 -->
+                            <div class="bg-red-50/50 border border-red-100 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-red-300 transition-all group">
+                                <div class="bg-red-100 text-red-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">4</div>
+                                <h3 class="font-bold text-xl mb-3 text-red-900">חסינות המפתח הפרטי</h3>
+                                <p class="text-red-800 leading-relaxed text-sm">זהו <strong>התנאי הקריטי ביותר!</strong> הרי המפתח הציבורי גלוי לכולם. זה חייב להיות <strong>בלתי אפשרי מבחינה מתמטית (או חישובית)</strong> להסיק מהו המפתח הפרטי מתוך המפתח הציבורי.</p>
+                            </div>
+                            <!-- 5 -->
+                            <div class="bg-red-50/50 border border-red-100 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-red-300 transition-all group">
+                                <div class="bg-red-100 text-red-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">5</div>
+                                <h3 class="font-bold text-xl mb-3 text-red-900">חסינות ההודעה</h3>
+                                <p class="text-red-800 leading-relaxed text-sm">אם האקר מיירט את ההודעה המוצפנת (C), ויש לו גם גישה חופשית למפתח הציבורי שבו היא הוצפנה, זה עדיין חייב להיות <strong>בלתי אפשרי</strong> עבורו לשחזר את ההודעה המקורית (M).</p>
+                            </div>
+                            <!-- 6 -->
+                            <div class="bg-blue-50/50 border border-blue-100 p-6 rounded-3xl shadow-sm hover:shadow-md hover:border-blue-300 transition-all group">
+                                <div class="bg-blue-100 text-blue-700 w-12 h-12 rounded-xl flex items-center justify-center font-black text-2xl mb-4 group-hover:scale-110 transition-transform">6</div>
+                                <h3 class="font-bold text-xl mb-3 text-blue-900">הפיכות (תנאי רשות)</h3>
+                                <p class="text-blue-800 leading-relaxed text-sm">תנאי בונוס: אם אני מצפין עם המפתח הפרטי שלי, אפשר לפענח עם הציבורי שלי! זה אולי נשמע מוזר (למה שאצפין משהו שכולם יכולים לפתוח?), אבל זה בדיוק מה שמאפשר <strong>חתימות דיגיטליות</strong>.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-16">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-8 border-b border-slate-200 pb-2">למה באמת אנחנו משתמשים במפתחות ציבוריים ביומיום?</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-file-signature text-2xl text-purple-600"></i>
+                                </div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-800">חתימה דיגיטלית</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">אני משתמש במפתח <strong>הפרטי שלי</strong> כדי לחתום על מסמך. מכיוון שרק לי יש את המפתח הזה, כל אחד בעולם יכול לקחת את המפתח <strong>הציבורי שלי</strong> ולוודא מעל לכל ספק שאני הוא זה שחתם.</p>
+                            </div>
+                            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-handshake text-2xl text-blue-600"></i>
+                                </div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-800">הפצת מפתח סימטרי (Session Key)</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">במקום להצפין סרט באורך מלא בעזרת מפתח ציבורי איטי, אנחנו משתמשים בו רק כ<strong>"מעטפת משוריינת"</strong> שנועדה להעביר מפתח סימטרי קטן ומהיר בין שני צדדים.</p>
+                            </div>
+                            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="w-14 h-14 bg-teal-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-key text-2xl text-teal-600"></i>
+                                </div>
+                                <h4 class="font-bold text-xl mb-3 text-slate-800">הצפנת מפתחות סודיים</h4>
+                                <p class="text-base text-slate-600 leading-relaxed">הגנה על המפתחות החשובים ביותר (Master Keys) מפני גניבה מתוך שרתי החברה, על ידי הצפנתם במפתח הציבורי הראשי של מנהל האבטחה.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="bg-slate-900 text-white rounded-[2.5rem] p-8 md:p-12 mt-20 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+                        <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-delay: 2s;"></div>
+                        
+                        <div class="relative z-10">
+                            <h2 class="text-3xl md:text-4xl font-extrabold mb-10 flex items-center gap-4 border-b border-slate-700 pb-6">
+                                <div class="bg-blue-900/50 p-3 rounded-2xl"><i class="fas fa-microchip text-blue-400"></i></div>
+                                ארבעת האלגוריתמים הגדולים
+                            </h2>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <!-- RSA -->
+                                <div class="bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:border-blue-400 transition-colors group">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <h3 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 font-mono">RSA</h3>
+                                        <span class="bg-blue-900/50 text-blue-300 text-xs font-bold py-1.5 px-3 rounded-full border border-blue-800">1977</span>
+                                    </div>
+                                    <p class="text-slate-300 text-base mb-4 leading-relaxed">
+                                        הסבא האגדי של ההצפנה הא-סימטרית. הוא מבוסס על רעיון מתמטי גאוני: <strong>קל מאוד לכפול שני מספרים ראשוניים ענקיים, אבל קשה להחריד לקחת את התוצאה ולפרק אותה בחזרה (פירוק לגורמים).</strong> 
+                                    </p>
+                                    <p class="text-slate-400 text-sm leading-relaxed mt-4 p-3 bg-slate-900/50 rounded-xl border border-slate-700/50">
+                                        <i class="fas fa-star text-yellow-500 mr-2"></i><strong>היתרון הגדול:</strong> זהו האלגוריתם היחיד שיודע לעשות הכל - גם הצפנה, גם חתימה וגם חלוקת מפתחות. מפתח סטנדרטי שלו היום הוא לפחות 1024 ביטים (ורצוי 2048).
+                                    </p>
+                                </div>
+
+                                <!-- Diffie-Hellman -->
+                                <div class="bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:border-purple-400 transition-colors group">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-300 font-mono tracking-tighter">Diffie-Hellman</h3>
+                                        <span class="bg-purple-900/50 text-purple-300 text-xs font-bold py-1.5 px-3 rounded-full border border-purple-800">1976</span>
+                                    </div>
+                                    <p class="text-slate-300 text-base mb-4 leading-relaxed">
+                                        האלגוריתם ששינה את העולם והמציא את ההצפנה הא-סימטרית. בניגוד ל-RSA, הוא בכלל לא נועד להצפין קבצים או לחתום על מסמכים! יש לו מטרה אחת ויחידה:
+                                    </p>
+                                    <p class="text-slate-400 text-sm leading-relaxed mt-4 p-3 bg-slate-900/50 rounded-xl border border-slate-700/50">
+                                        <i class="fas fa-handshake text-purple-400 mr-2"></i><strong>הסכם מפתחות:</strong> שני צדדים שולחים זה לזה נתונים מתמטיים מבולגנים ברשת, ומתוך הבלאגן הזה, שניהם מצליחים לייצר <strong>מפתח משותף זהה</strong> שאף אחד אחר לא יכול לחשב. קסם.
+                                    </p>
+                                </div>
+
+                                <!-- DSS -->
+                                <div class="bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:border-emerald-400 transition-colors group">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <h3 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 font-mono">DSS</h3>
+                                        <span class="bg-emerald-900/50 text-emerald-300 text-xs font-bold py-1.5 px-3 rounded-full border border-emerald-800">NIST Standard</span>
+                                    </div>
+                                    <p class="text-slate-300 text-base mb-4 leading-relaxed">
+                                        תקן החתימה הדיגיטלית האמריקאי (Digital Signature Standard). זהו אלגוריתם "מומחה" - הוא יודע לעשות דבר אחד בלבד ועושה אותו מצוין: <strong>לייצר ולאמת חתימות דיגיטליות</strong>.
+                                    </p>
+                                    <p class="text-slate-400 text-sm leading-relaxed mt-4 p-3 bg-slate-900/50 rounded-xl border border-slate-700/50">
+                                        <i class="fas fa-exclamation-circle text-emerald-400 mr-2"></i>לא ניתן להשתמש בו להצפנת הודעות או להחלפת מפתחות בשום צורה.
+                                    </p>
+                                </div>
+
+                                <!-- ECC -->
+                                <div class="bg-slate-800/80 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:border-amber-400 transition-colors group relative overflow-hidden">
+                                    <div class="absolute -left-6 -bottom-6 text-9xl text-amber-500/5 group-hover:scale-110 transition-transform"><i class="fas fa-shopping-cart"></i></div>
+                                    <div class="relative z-10">
+                                        <div class="flex justify-between items-start mb-6">
+                                            <h3 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300 font-mono">ECC</h3>
+                                            <span class="bg-amber-900/50 text-amber-300 text-xs font-bold py-1.5 px-3 rounded-full border border-amber-800">Modern E-commerce</span>
+                                        </div>
+                                        <p class="text-slate-300 text-base mb-4 leading-relaxed">
+                                            הצפנת עקומים אליפטיים (Elliptic Curve Cryptography). זהו המתחרה המודרני ל-RSA. במקום לעבוד עם מספרים ראשוניים פשוטים, הוא משתמש בגיאומטריה מסובכת במרחב הדו-מימדי.
+                                        </p>
+                                        <p class="text-slate-400 text-sm leading-relaxed mt-4 p-3 bg-slate-900/50 rounded-xl border border-slate-700/50 border-l-4 border-l-amber-500">
+                                            <i class="fas fa-bolt text-amber-400 mr-2"></i><strong>למה צריך אותו?</strong> כי הוא נותן את אותה רמת אבטחה של RSA, אבל משתמש במפתחות זעירים! זה חוסך המון כוח עיבוד, מה שהופך אותו למושלם לאתרי קניות ולטלפונים ניידים.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="border-t-2 border-dashed border-slate-200 pt-16 mt-16">
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-purple-100 text-purple-600 p-3 rounded-xl shadow-inner"><i
+                                    class="fas fa-file-contract"></i></div>
+                            האנטומיה של חתימה דיגיטלית (Digital Signature)
+                        </h2>
+                        
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mb-10 leading-relaxed text-lg text-slate-700">
+                            <p class="mb-4">
+                                בואו נחבר עכשיו בין שני מושגים שכבר למדנו: <strong>פונקציית גיבוב (Hash)</strong> ו<strong>הצפנה א-סימטרית</strong>. השילוב ביניהם יוצר את אחד הכלים החשובים ביותר באבטחת מידע - החתימה הדיגיטלית!
+                            </p>
+                            <p>
+                                על פי ארגון NIST, חתימה דיגיטלית חייבת להבטיח שלושה דברים במכה אחת:
+                            </p>
+                            <ul class="list-none mt-4 space-y-3">
+                                <li><i class="fas fa-check-circle text-emerald-500 ml-2"></i><strong>אימות מקור (Authentication):</strong> הוכחה חד משמעית שאני באמת שלחתי את ההודעה.</li>
+                                <li><i class="fas fa-shield-alt text-emerald-500 ml-2"></i><strong>שלמות הנתונים (Data Integrity):</strong> הבטחה שההודעה לא שונתה אפילו בביט אחד בדרך.</li>
+                                <li><i class="fas fa-gavel text-emerald-500 ml-2"></i><strong>מניעת התכחשות (Non-repudiation):</strong> אני לא יכול לשלוח את ההודעה ואז לטעון בבית משפט "זה לא אני".</li>
+                            </ul>
+                        </div>
+
+                        <!-- Signature Flowchart Mermaid -->
+                        <div class="bg-slate-50 p-8 rounded-3xl border border-slate-200 mb-10">
+                            <h3 class="text-2xl font-bold text-center mb-8 text-slate-800">איך יוצרים ובודקים חתימה דיגיטלית?</h3>
+                            
+                            <div id="sim-container-asymmetric"></div>
+                            
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                                <h4 class="font-bold text-lg mb-3">למה אנחנו לא מצפינים את כל ההודעה?</h4>
+                                <p class="text-slate-600 text-sm leading-relaxed">
+                                    הצפנה א-סימטרית (כמו RSA) היא <strong>איטית מאוד</strong>. אם ננסה להצפין קובץ וידאו שלם בעזרת המפתח הפרטי שלנו כדי "לחתום" עליו, זה ייקח שעות. במקום זה, אנחנו מעבירים את הקובץ דרך פונקציית גיבוב (שעובדת בשבריר שנייה), מקבלים טביעת אצבע קטנה (Hash), ו<strong>רק אותה</strong> אנחנו מצפינים. התוצאה היא אותה תוצאה: אם הקובץ ישתנה אפילו קצת, הטביעת אצבע תשתנה, והחתימה לא תתאים יותר!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-l-2xl text-red-900 shadow-sm flex gap-4 items-start">
+                            <i class="fas fa-exclamation-triangle text-3xl text-red-500 mt-1"></i> 
+                            <div>
+                                <h4 class="font-black text-xl mb-2">אזהרה: חתימה דיגיטלית לא מספקת סודיות!</h4>
+                                <p class="text-base leading-relaxed">
+                                    טעות נפוצה היא לחשוב ש"שלחתי מסמך עם חתימה דיגיטלית - עכשיו הוא מוצפן!". <strong>זה לא נכון.</strong> ההודעה עצמה נשלחת ברשת כטקסט גלוי לחלוטין. החתימה נועדה אך ורק להוכיח שזה אכן נשלח ממך ושלא שינו את התוכן בדרך. אם אתה רוצה סודיות, תצטרך <strong>גם</strong> להצפין את ההודעה בעזרת המפתח הציבורי של הנמען.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mt-12">
+                        <div
+                            class="bg-gradient-to-l from-slate-900 to-slate-800 text-white p-8 md:p-10 rounded-3xl relative overflow-hidden shadow-xl border border-slate-700">
+                            <div
+                                class="absolute top-1/2 right-10 transform -translate-y-1/2 text-8xl text-slate-700 opacity-30">
+                                <i class="fas fa-user-ninja"></i>
+                            </div>
+                            <div class="relative z-10 md:w-2/3">
+                                <h2 class="text-3xl font-bold mb-4 text-rose-400">בעיית הפצת המפתחות המזויפים</h2>
+                                <p class="text-slate-300 mb-6 leading-relaxed">
+                                    אנחנו נתקלים כאן (כפי שמוסבר בעמוד 74) בחולשה קריטית בקונספט של מפתח ציבורי: הרי אם כל הפואנטה היא שהמפתח
+                                    מפורסם בחינם לכולם, <strong>איך אליס בכלל יכולה להיות בטוחה שהמפתח הציבורי שכתוב לידו "שייך לבוב",
+                                        באמת שייך לבוב?</strong>
+                                </p>
+                                <p
+                                    class="text-slate-400 text-sm mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                                    כל האקר יכול לייצר זוג מפתחות, לפרסם את המפתח הציבורי ברשת תחת השם "המפתח של בוב",
+                                    ולחכות. אליס תצפין סודות בעזרת המפתח המזויף הזה (מתוך מחשבה שהיא שולחת לבוב), אבל
+                                    בפועל רק ההאקר יוכל לפענח אותם!
+                                </p>
+                                <div
+                                    class="inline-flex items-center gap-3 bg-rose-500/20 text-rose-300 px-5 py-2.5 rounded-full font-bold border border-rose-500/30">
+                                    <i class="fas fa-arrow-left"></i> הפתרון: תעודות דיגיטליות (בחלק הבא)
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div> <!-- End of tab-public white wrapper -->
+
+                <!-- Tab-public footer nav -->
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-hash')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button
+                        class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-certs')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section> <!-- End of tab-public -->
+
+            <!-- TAB 4: Certs -->
+            <section id="tab-certs" class="tab-content animate-fade-in">
+                <div
+                    class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+
+                    <section class="pt-2">
+                        <div
+                            class="inline-block bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1 rounded-full mb-3">
+                            עמודים 74-76</div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-4 flex items-center gap-3">
+                            <div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg"><i
+                                    class="fas fa-certificate"></i></div>
+                            1. תעודות דיגיטליות (Public-Key Certificates)
+                        </h2>
+                        
+                        <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm mb-10 leading-relaxed text-lg text-slate-700">
+                            <p class="mb-4">
+                                זוכרים את "בעיית המפתחות המזויפים" מהסעיף הקודם? הפתרון התעשייתי לבעיה הזו הוא <strong>תעודה דיגיטלית</strong>. תחשבו על זה כמו על תעודת זהות, או דרכון של האינטרנט.
+                            </p>
+                            <p class="mb-4">
+                                במקום שבוב פשוט יפרסם את המפתח הציבורי שלו ויקווה שאליס תאמין שזה שלו, הוא הולך ל<strong>גורם שלישי מהימן</strong> שנקרא <strong>CA (Certificate Authority - רשות אישורים)</strong>. זה כמו משרד הפנים של האינטרנט. ה-CA מוודא שבוב הוא מי שהוא טוען שהוא, ואז חותם עבורו על "תעודת יוחסין" דיגיטלית שקושרת בין השם "בוב" לבין המפתח הציבורי הספציפי שלו. 
+                            </p>
+                        </div>
+                        
+                        <div class="my-10 p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                            <h3 class="text-2xl font-bold mb-8 text-center text-slate-800">איך מנפיקים ומאמתים דרכון אינטרנטי?</h3>
+                            
+                            <div class="mermaid text-center w-full flex justify-center mb-8" dir="ltr">
+                                sequenceDiagram
+                                    autonumber
+                                    actor Bob as בוב (המבקש)
+                                    participant CA as CA - רשות אישורים (צד שלישי נאמן)
+                                    actor Alice as אליס (המאמתת)
+                                    
+                                    rect rgb(240, 249, 255)
+                                    Note over Bob,CA: שלב 1: הרשמה והנפקה (X.509)
+                                    Bob->>Bob: יצירת זוג מפתחות (PR_b, PU_b) באופן מקומי
+                                    Bob->>CA: שולח בקשת אישור CSR המכילה:<br>1. המפתח הציבורי PU_b<br>2. פרטי זיהוי (שם, ארגון)<br>3. הוכחת שליטה (חתומה ע"י PR_b)
+                                    
+                                    Note over CA: ה-CA מבצע אימות זהות<br>למשל אימות שליטה בדומיין (DCV)
+                                    CA->>CA: יוצר מבנה תעודת X.509 עבור בוב
+                                    CA->>CA: מבצע גיבוב לתעודה (SHA-256)
+                                    CA->>CA: חותם על הגיבוב בעזרת המפתח הפרטי של ה-CA (PR_ca)
+                                    
+                                    CA-->>Bob: מחזיר לבוב את התעודה החתומה X.509
+                                    end
+                                    
+                                    rect rgb(248, 250, 252)
+                                    Note over Bob,Alice: שלב 2: תקשורת (חודשים מאוחר יותר)
+                                    Bob->>Alice: "שלום, אני בוב!"
+                                    Bob->>Alice: שולח את התעודה החתומה שלו
+                                    end
+                                    
+                                    rect rgb(236, 253, 245)
+                                    Note over Alice: שלב 3: תהליך האימות
+                                    Alice->>Alice: בודקת אם ה-CA נמצא במאגר האמון שלה
+                                    Alice->>Alice: שולפת את המפתח הציבורי של ה-CA (PU_ca) מהמאגר
+                                    Alice->>Alice: מפענחת את חתימת התעודה בעזרת PU_ca -> משחזרת את הגיבוב המקורי
+                                    Alice->>Alice: מבצעת גיבוב בעצמה לתעודה -> מחשבת גיבוב חדש
+                                    
+                                    alt הגיבובים תואמים והתעודה בתוקף
+                                        Alice-->>Bob: "אימות הצליח! המפתח הציבורי שייך לך."
+                                        Note over Alice: כעת אליס יכולה להשתמש בבטחה<br>ב-PU_b כדי להצפין מפתח שיחה לבוב.
+                                    else חוסר התאמה בגיבוב או תעודה פגת תוקף
+                                        Alice-->>Bob: "התקשרות בוטלה! תעודה לא חוקית!"
+                                    end
+                                    end
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative mt-8">
+                                <!-- Step 1 -->
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                                    <div class="bg-emerald-100 text-emerald-700 w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4">1</div>
+                                    <h4 class="font-bold text-slate-900 mb-3 text-lg">בקשת התעודה מבוב</h4>
+                                    <p class="text-sm text-slate-600 leading-relaxed">בוב מייצר לעצמו זוג מפתחות במחשב האישי שלו. הוא אורז את <strong>המפתח הציבורי שלו</strong> יחד עם פרטיו האישיים (שם, אימייל) לקובץ הנקרא "תעודה לא חתומה", ושולח אותו באופן מאובטח ל-CA.</p>
+                                </div>
+
+                                <!-- Step 2 -->
+                                <div class="bg-emerald-50/50 p-6 rounded-2xl border border-emerald-300 shadow-sm hover:border-emerald-500 transition-colors">
+                                    <div class="bg-emerald-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4">2</div>
+                                    <h4 class="font-bold text-emerald-900 mb-3 text-lg">חתימת ה-CA (הקסם)</h4>
+                                    <p class="text-sm text-emerald-800 leading-relaxed">ה-CA בודק את זהותו של בוב. אם הכל תקין, ה-CA מחשב Hash של התעודה <strong>ומצפין אותו בעזרת המפתח הפרטי הסודי של ה-CA</strong>. החתימה הזו מצורפת לתעודה והופכת אותה ל"תעודה חתומה".</p>
+                                </div>
+
+                                <!-- Step 3 -->
+                                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                                    <div class="bg-emerald-100 text-emerald-700 w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl mb-4">3</div>
+                                    <h4 class="font-bold text-slate-900 mb-3 text-lg">האימות של אליס</h4>
+                                    <p class="text-sm text-slate-600 leading-relaxed">אליס מקבלת את התעודה. כדי לוודא שהיא אותנטית, היא מפענחת את חתימת ה-CA בעזרת <strong>המפתח הציבורי המוכר של ה-CA</strong>. אם ה-Hash תואם - היא יודעת בוודאות שמשרד הפנים (CA) אישר שזהו בוב.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-xl text-blue-900 shadow-sm">
+                                <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fas fa-certificate text-blue-500"></i> תקן X.509</h4>
+                                <p class="text-sm leading-relaxed">
+                                    בתעשייה, התעודות האלו אינן סתם קבצי טקסט אקראיים. הן בנויות לפי פורמט תקני בינלאומי מחמיר שנקרא <strong>X.509</strong>. זהו התקן שעליו מבוסס פרוטוקול <strong>HTTPS/TLS</strong> – אותו מנעול ירוק קטן שאתם רואים בדפדפן בכל פעם שאתם נכנסים לאתר מאובטח.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <section class="border-t-2 border-dashed border-slate-200 pt-16 mt-16">
+                        <div class="inline-block bg-indigo-100 text-indigo-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-indigo-200">
+                            עמוד 76
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-indigo-100 text-indigo-600 p-3 rounded-xl shadow-inner"><i
+                                    class="fas fa-envelope-open-text"></i></div>
+                            2. מעטפות דיגיטליות (Digital Envelopes)
+                        </h2>
+                        
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mb-10 leading-relaxed text-lg text-slate-700">
+                            <p class="mb-4">
+                                דמיינו שאתם צריכים לשלוח סרט וידאו שלם (קובץ ענק) באופן מאובטח לאליס.
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                <div class="bg-rose-50 p-5 rounded-2xl border-l-4 border-rose-400">
+                                    <h4 class="font-bold text-rose-800 mb-2 flex items-center gap-2"><i class="fas fa-times-circle text-rose-500"></i> הבעיה עם א-סימטרי (RSA)</h4>
+                                    <p class="text-sm text-rose-700">איטי להחריד! להצפין קובץ ענק עם RSA ייקח שעות במקרה הטוב.</p>
+                                </div>
+                                <div class="bg-amber-50 p-5 rounded-2xl border-l-4 border-amber-400">
+                                    <h4 class="font-bold text-amber-800 mb-2 flex items-center gap-2"><i class="fas fa-exclamation-triangle text-amber-500"></i> הבעיה עם סימטרי (AES)</h4>
+                                    <p class="text-sm text-amber-700">מהיר מאוד, אבל איך נעביר לאליס את המפתח הסודי ($K_s$) מבלי שהאקר בדרך יגנוב אותו?</p>
+                                </div>
+                            </div>
+                            <p class="mt-6 font-bold text-xl text-indigo-700 text-center">
+                                הפתרון הוא השילוב המושלם ביניהם: מעטפה דיגיטלית!
+                            </p>
+                        </div>
+
+                        <!-- Envelope Simulation Container -->
+                        <div id="sim-container-envelope"></div>
+                    </section>
+
+                    <section class="border-t-2 border-dashed border-slate-200 pt-16 mt-16">
+                        <div class="inline-block bg-cyan-100 text-cyan-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-cyan-200">
+                            עמודים 77-79
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-cyan-100 text-cyan-600 p-3 rounded-xl shadow-inner"><i class="fas fa-dice"></i></div>
+                            3. אקראיות קריפטוגרפית (Random & Pseudorandom)
+                        </h2>
+                        
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mb-10 leading-relaxed text-lg text-slate-700">
+                            <p class="mb-4">
+                                מספרים אקראיים הם הדלק האמיתי של הקריפטוגרפיה. בלי אקראיות טובה, כל המנגנונים המתמטיים קורסים. למה אנחנו חייבים מספרים אקראיים?
+                            </p>
+                            <ul class="list-none space-y-3 mb-6">
+                                <li><i class="fas fa-key text-cyan-500 ml-2"></i><strong>יצירת מפתחות:</strong> כל מפתח RSA או AES חייב להיווצר ממספרים אקראיים כדי שהאקר לא יוכל לנחש אותו.</li>
+                                <li><i class="fas fa-stream text-cyan-500 ml-2"></i><strong>זרם מפתחות:</strong> בצופני זרם, כל זרם המפתחות בנוי על מחולל פסידו-אקראי.</li>
+                                <li><i class="fas fa-ticket-alt text-cyan-500 ml-2"></i><strong>Nonces (Number Used Once):</strong> יצירת "כרטיסים חד-פעמיים" לפרוטוקולים כמו HTTPS כדי למנוע מאדם להקליט תקשורת ולשדר אותה שוב (Replay Attack).</li>
+                            </ul>
+                            
+                            <p class="font-bold text-slate-900 border-t pt-4 border-slate-100">
+                                קריפטוגרפיה דורשת שני תנאים קפדניים כדי להכריז על רצף מספרים כ"אקראי מספיק":
+                            </p>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                            <div class="bg-gradient-to-br from-slate-50 to-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-chart-bar"></i></div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-3">1. אקראיות סטטיסטית (Randomness)</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    <strong>התפלגות אחידה:</strong> לכל מספר יש סיכוי שווה בדיוק להופיע.<br>
+                                    <strong>חוסר תלות:</strong> אי אפשר להסיק מהופעה של מספר אחד שום דבר לגבי הסיכוי של מספר אחר להופיע. הסדרה צריכה לעבור סדרת מבחנים סטטיסטיים מחמירים.
+                                </p>
+                            </div>
+                            <div class="bg-gradient-to-br from-slate-50 to-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-eye-slash"></i></div>
+                                <h3 class="font-bold text-xl text-slate-900 mb-3">2. חוסר יכולת חיזוי (Unpredictability)</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    זוהי <strong>הדרישה הקריפטוגרפית האמיתית</strong>: גם אם תוקף הצליח לאסוף מיליון מספרים קודמים מהמחולל שלכם, עדיין אין לו שום יכולת מתמטית לחשב מה יהיה המספר הבא (Forward Unpredictability).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- PRNG vs TRNG Comparison Table -->
+                        <div class="bg-slate-800 p-8 rounded-3xl shadow-xl relative overflow-hidden text-slate-200">
+                            <div class="absolute -right-8 -top-8 text-8xl text-slate-700/30 opacity-50"><i class="fas fa-microchip"></i></div>
+                            <h3 class="text-2xl font-extrabold text-white mb-8 text-center relative z-10">הבעיה הגדולה: איך מייצרים אקראיות?</h3>
+                            
+                            <p class="text-center max-w-2xl mx-auto mb-10 text-slate-300 relative z-10">
+                                מחשבים הם המכונות הכי דטרמיניסטיות בעולם - מתוכנתים לעשות בדיוק את מה שאומרים להם. אז איך גורמים למחשב לייצר משהו "אקראי"? אנחנו עושים זאת באמצעות שתי גישות:
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+                                <!-- PRNG -->
+                                <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-700 hover:border-cyan-500/50 transition-colors">
+                                    <div class="flex justify-between items-start mb-6 border-b border-slate-700 pb-4">
+                                        <div>
+                                            <h4 class="font-black text-2xl text-cyan-400">PRNG</h4>
+                                            <p class="text-xs text-slate-500 font-mono mt-1">Pseudorandom Number Generator</p>
+                                        </div>
+                                        <span class="bg-slate-800 text-cyan-300 text-xs font-bold px-3 py-1.5 rounded-full border border-slate-700">תוכנה (מתמטיקה)</span>
+                                    </div>
+                                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                                        אלגוריתם מתמטי (תוכנה) שמקבל קלט סודי וקטן שנקרא <strong>"גרעין" (Seed)</strong>, ובעזרת פעולות מתמטיות סבוכות פורש אותו לסדרה ארוכה מאוד של מספרים שנראים אקראיים.
+                                    </p>
+                                    <ul class="text-sm space-y-2 mb-6 text-slate-400">
+                                        <li><i class="fas fa-times text-rose-400 ml-2"></i> לא באמת אקראי (דטרמיניסטי)</li>
+                                        <li><i class="fas fa-check text-emerald-400 ml-2"></i> מהיר מאוד</li>
+                                        <li><i class="fas fa-exclamation-circle text-amber-400 ml-2"></i> האבטחה תלויה בזהות הגרעין: אם ההאקר מנחש את ה-Seed, הוא מנחש הכל!</li>
+                                    </ul>
+                                </div>
+
+                                <!-- TRNG -->
+                                <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-700 hover:border-emerald-500/50 transition-colors relative overflow-hidden">
+                                    <div class="absolute -left-10 -bottom-10 text-9xl text-emerald-500/5"><i class="fas fa-atom"></i></div>
+                                    <div class="flex justify-between items-start mb-6 border-b border-slate-700 pb-4 relative z-10">
+                                        <div>
+                                            <h4 class="font-black text-2xl text-emerald-400">TRNG</h4>
+                                            <p class="text-xs text-slate-500 font-mono mt-1">True Random Number Generator</p>
+                                        </div>
+                                        <span class="bg-slate-800 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-full border border-slate-700">חומרה (פיזיקה)</span>
+                                    </div>
+                                    <p class="text-sm text-slate-300 leading-relaxed mb-6 relative z-10">
+                                        מבוסס על תופעות כאוטיות מהעולם הפיזיקלי האמיתי. חיישן מודד רעש תרמי במעבד, שינויים במתח החשמלי, או תזוזות מזעריות של העכבר, ומתרגם אותם לביטים.
+                                    </p>
+                                    <ul class="text-sm space-y-2 mb-6 text-slate-400 relative z-10">
+                                        <li><i class="fas fa-check text-emerald-400 ml-2"></i> אקראיות מוחלטת באמת</li>
+                                        <li><i class="fas fa-times text-rose-400 ml-2"></i> איטי ויקר (דורש חומרה)</li>
+                                        <li><i class="fas fa-lightbulb text-amber-400 ml-2"></i> <strong>הפתרון המעשי:</strong> משתמשים ב-TRNG כדי לייצר Seed אקראי אמיתי, ומזינים אותו למנוע PRNG מהיר כדי לייצר המון מפתחות!</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- PRNG Simulation Container -->
+                        <div id="sim-container-prng" class="my-8"></div>
+                    </section>
+
+                    <section class="border-t-2 border-dashed border-slate-200 pt-16 pb-12 mt-16">
+                        <div class="inline-block bg-slate-200 text-slate-800 text-sm font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-slate-300">
+                            עמודים 79-80
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 flex items-center gap-4">
+                            <div class="bg-slate-200 text-slate-700 p-3 rounded-xl shadow-inner"><i class="fas fa-hdd"></i></div>
+                            4. הצפנת נתונים מאוחסנים (Data at Rest)
+                        </h2>
+                        
+                        <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm mb-10 leading-relaxed text-lg text-slate-700">
+                            <p class="mb-4">
+                                עד כה דיברנו בעיקר על נתונים שעוברים ברשת ("Data in Transit"). אבל מה קורה למידע כשהוא פשוט יושב על הדיסק הקשיח שלנו, או בחוות שרתים (Data at Rest)?
+                            </p>
+                            <div class="bg-red-50 p-6 rounded-2xl border-l-4 border-red-500 mb-6">
+                                <h4 class="font-bold text-red-900 mb-2 flex items-center gap-2"><i class="fas fa-user-secret text-red-600"></i> איום הגניבה הפיזית</h4>
+                                <p class="text-sm text-red-800">
+                                    אם מישהו פורץ למשרד וגונב מחשב נייד או קלטת גיבוי, שום חומת אש או פרוטוקול רשת לא יעזרו. ההאקר פשוט יחבר את הדיסק למחשב אחר ויקרא את כל המידע!
+                                </p>
+                            </div>
+                            <p class="font-bold text-slate-800">
+                                כדי למנוע זאת, אנחנו חייבים להצפין את המידע בעודו יושב על הדיסק. ישנן ארבע רמות שונות שבהן נוכל ליישם זאת:
+                            </p>
+                        </div>
+
+                        <!-- Data at Rest Simulation Container -->
+                        <div id="sim-container-disk" class="my-8"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <!-- PGP -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-lg transition-all duration-300 group">
+                                <div class="w-14 h-14 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-file-pdf"></i></div>
+                                <h3 class="font-bold text-slate-900 text-xl mb-3 border-b pb-2">תוכנות הצפנה (PGP)</h3>
+                                <span class="inline-block bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded mb-3">ברמת האפליקציה</span>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    משתמשים בתוכנה ייעודית (כמו PGP) כדי להצפין <strong>קבצים או תיקיות ספציפיים</strong> לפני ששומרים אותם. זה ידני, אבל מאפשר שליטה נקודתית על כל קובץ.
+                                </p>
+                            </div>
+
+                            <!-- Back-end appliance -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-lg transition-all duration-300 group">
+                                <div class="w-14 h-14 bg-purple-50 text-purple-500 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-purple-500 group-hover:text-white transition-colors"><i class="fas fa-server"></i></div>
+                                <h3 class="font-bold text-slate-900 text-xl mb-3 border-b pb-2">מכשירי קצה (Appliances)</h3>
+                                <span class="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded mb-3">ברמת הרשת</span>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    חומרת תיווך פיזית שיושבת בחוות השרתים. <strong>כל מידע</strong> שנכתב לשרת האחסון עובר דרכה, ומוצפן אוטומטית ובמהירות בזמן אמת.
+                                </p>
+                            </div>
+
+                            <!-- Tape Encryption -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-lg transition-all duration-300 group">
+                                <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-blue-500 group-hover:text-white transition-colors"><i class="fas fa-tape"></i></div>
+                                <h3 class="font-bold text-slate-900 text-xl mb-3 border-b pb-2">הצפנת קלטות גיבוי</h3>
+                                <span class="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded mb-3">ברמת החומרה</span>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    כונן הקלטות עצמו מכיל צ'יפ הצפנה. ברגע שקלטת הגיבוי יוצאת מהכונן, המידע עליה הוא ג'יבריש מוחלט. <strong>מעולה להגנה מפני גניבה פיזית של גיבויים.</strong>
+                                </p>
+                            </div>
+
+                            <!-- Full Disk Encryption -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-lg transition-all duration-300 group">
+                                <div class="w-14 h-14 bg-emerald-50 text-emerald-500 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-emerald-500 group-hover:text-white transition-colors"><i class="fas fa-laptop-code"></i></div>
+                                <h3 class="font-bold text-slate-900 text-xl mb-3 border-b pb-2">הצפנת דיסק מלאה (FDE)</h3>
+                                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded mb-3">ברמת מערכת ההפעלה</span>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    השיטה הנפוצה ביותר כיום (כמו <strong>BitLocker</strong> של ווינדוס או <strong>FileVault</strong> של מאק). כל הכונן הקשיח מוצפן ברקע באופן שקוף לגמרי למשתמש!
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                </div> <!-- End of tab-certs white wrapper -->
+
+                <!-- Tab-certs footer nav -->
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button
+                        class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2"
+                        onclick="showTab('tab-public')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path clip-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                fill-rule="evenodd"></path>
+                        </svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+
+
+
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (window.innerWidth < 1024) {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                showTab(hash);
+            }
+        });
+    </script>
+</body>
+
+</html>

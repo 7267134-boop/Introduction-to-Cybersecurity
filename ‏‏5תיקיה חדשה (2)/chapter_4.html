@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 4: בקרת גישה (Access Control)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <style>
+        body { font-family: 'Heebo', sans-serif; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.75rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 4: בקרת גישה</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-dac')" id="btn-tab-dac" class="nav-btn active-nav"><span>🏛️ מודלים יסודיים (DAC/MAC)</span></button>
+                <button onclick="showTab('tab-rbac')" id="btn-tab-rbac" class="nav-btn"><span>👥 מבוסס תפקידים (RBAC)</span></button>
+                <button onclick="showTab('tab-abac')" id="btn-tab-abac" class="nav-btn"><span>🎚️ מבוסס מאפיינים (ABAC)</span></button>
+                <button onclick="showTab('tab-icam')" id="btn-tab-icam" class="nav-btn"><span>🤝 מסגרות אמון (ICAM/OITF)</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_3.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_5.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+            
+            <!-- TAB 1: DAC/MAC -->
+            <section id="tab-dac" class="tab-content active animate-fade-in">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">הקשר הרחב: האקו-סיסטם של מערכת ההרשאות</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>שלום שוב! בואו נצלול פנימה אל אחד הנושאים החשובים ביותר בעולם האבטחה: בקרת גישה (Access Control). תחשבו על בקרת גישה כאל "שוטר התנועה" של המערכת. הוא עומד בכניסה לכל קובץ, שרת, או חדר תקשורת, ובודק אם מותר לכם להיכנס. כדי להבין איך השוטר הזה פועל, אנחנו צריכים קודם כל להכיר את שלושת השלבים של האימות וההרשאה במערכות מידע.</p>
+
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 הראש של השאלה: מודל 3 השלבים (AAA)</h3>
+                            <p class="text-amber-800">לפני שמערכת מאפשרת לכם לקרוא קובץ, היא מבצעת 3 בדיקות נפרדות. כשאנחנו מתכננים מערכת, עלינו להפריד ביניהן לחלוטין:</p>
+                            <ol class="list-decimal list-inside mt-4 space-y-2 font-medium">
+                                <li><strong>אימות (Authentication) - מי אתה?</strong> המערכת מוודאת שאתם אכן מי שאתם טוענים שאתם (למשל, בעזרת סיסמה או טביעת אצבע).</li>
+                                <li><strong>בקרת גישה (Access Control / Authorization) - מה מותר לך לעשות?</strong> המערכת בודקת ברשימות שלה האם למי שזיהינו בשלב 1 מותר לגשת לקובץ הספציפי.</li>
+                                <li><strong>ביקורת (Auditing / Accounting) - מה עשית?</strong> המערכת רושמת ביומן (Log) בדיוק מתי נכנסתם ומה עשיתם, למקרה שנצטרך לחקור פריצה בעתיד.</li>
+                            </ol>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">ארבע משפחות של מדיניות בקרת גישה</h3>
+                        <p>עכשיו שאנחנו מבינים איפה בקרת הגישה יושבת בתוך התהליך, בואו נדבר על ה"איך". במשך עשרות שנים של מדעי המחשב, התפתחו ארבע משפחות עיקריות של מודלים. נסקור אותן כעת בקצרה, ונתעמק בהן בהמשך:</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-xl text-blue-700 mb-3">א. לפי שיקול דעת (DAC)</h4>
+                                <p class="text-slate-600">זוהי הגישה המסורתית שאתם מכירים מ-Windows או UNIX. היא מבוססת על <strong>זהות</strong> המבקש. המאפיין הקריטי כאן: בעל המשאב יכול <strong>על דעת עצמו</strong> להעניק או לשלול הרשאות מאחרים (החלטה דיסקרטית שלו).</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-xl text-red-700 mb-3">ב. מנדטורית (MAC)</h4>
+                                <p class="text-slate-600">גישה נוקשה מאוד הנפוצה בצבא ובמודיעין. המערכת משווה <strong>תווית סיווג</strong> של המידע (למשל "סודי ביותר") מול סיווג המשתמש. למשתמש אין שום שיקול דעת! רק מנהל האבטחה (המערכת) קובע.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-xl text-emerald-700 mb-3">ג. מבוססת תפקידים (RBAC)</h4>
+                                <p class="text-slate-600">הגישה המנצחת בארגונים מודרניים. ההרשאות אינן ניתנות לאדם עצמו (אליס), אלא ל<strong>תפקיד</strong> (למשל: "רופאה בכירה"). ברגע שאליס מקבלת את התפקיד, היא יורשת את כל ההרשאות שלו באופן אוטומטי. מונע כאב ראש ניהולי עצום!</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-xl text-purple-700 mb-3">ד. מבוססת מאפיינים (ABAC)</h4>
+                                <p class="text-slate-600">הגישה הגמישה והמתקדמת ביותר (נפוצה בענן). ההרשאה אינה סטטית, אלא מחושבת בזמן אמת על בסיס משתנים רבים (Attributes): תכונות המשתמש (מיקום), תכונות המשאב (רגישות), ותנאי הסביבה (שעת צהריים מול שעת לילה).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-12 shadow-inner max-w-4xl mx-auto overflow-hidden">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">השילוש הקדוש: אנטומיה של מערכת הרשאות (מודל פורמלי)</h3>
+                            <p class="text-center text-slate-600 mb-8">המודל הפורמלי (לפי Lampson, Graham, Denning) קובע שכל מערכת הגנה בעולם מורכבת מ-3 ישויות מתמטיות. כדי לפקח עליהן בצורה יעילה, אנחנו משתמשים ב<strong>בקרים (Controllers)</strong> לכל אובייקט. בואו נכיר אותן:</p>
+                            <div class="flex flex-col md:flex-row gap-6 justify-center">
+                                <div class="flex-1 bg-blue-100 p-6 rounded-xl text-center shadow-sm">
+                                    <h4 class="font-bold text-blue-900 text-lg mb-2">1. נושא (Subject)</h4>
+                                    <p class="text-sm text-blue-800">הגורם האקטיבי (תהליך או יוזר). שימו לב שמשתמש לא ניגש ישירות למשאב, אלא דרך "תהליך" היורש את תכונותיו (בעלים, קבוצה, או שאר העולם).</p>
+                                </div>
+                                <div class="flex-1 bg-emerald-100 p-6 rounded-xl text-center shadow-sm">
+                                    <h4 class="font-bold text-emerald-900 text-lg mb-2">2. אובייקט (Object)</h4>
+                                    <p class="text-sm text-emerald-800">הגורם הפסיבי. זה יכול להיות קובץ, אזור זיכרון, התקן חומרה, ואפילו תהליך אחר (שניתן לעצור או למחוק).</p>
+                                </div>
+                                <div class="flex-1 bg-amber-100 p-6 rounded-xl text-center shadow-sm">
+                                    <h4 class="font-bold text-amber-900 text-lg mb-2">3. זכויות גישה (Rights)</h4>
+                                    <p class="text-sm text-amber-800">r (קריאה), w (כתיבה), x (הפעלה). ניתן להוסיף גם זכויות ניהוליות כמו מחיקה ויצירה.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">האתגר של מטריצת הגישה וכיצד פותרים אותו</h3>
+                        <p>מבחינה מתמטית תיאורטית, המערכת מתחזקת <strong>מטריצה דו-ממדית</strong>: שורות למשתמשים, עמודות לקבצים. בתאים יש הרשאות. הבעיה? אם יש לי 10,000 עובדים ו-5 מיליון קבצים, המטריצה הזו היא בגודל של 50 מיליארד תאים! רובה מוחלט יהיה ריק (Sparse Matrix). אי אפשר באמת לשמור אותה ככה בזיכרון. לכן, מערכות הפעלה חותכות אותה לאורך או לרוחב:</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100">
+                                <h4 class="font-bold text-indigo-900 mb-2">פתרון 1: ACLs (פירוק לפי עמודות)</h4>
+                                <p class="text-indigo-800"><strong>רשימות בקרת גישה (Access Control Lists):</strong> חותכים את המטריצה לעמודות, ולוקחים כל עמודה (רשימת הרשאות) ומדביקים אותה על הקובץ הרלוונטי. 
+                                <br><br><strong>יתרון ענק:</strong> מאפשר לראות בקלות רבה למי יש גישה לקובץ מסוים.
+                                <br><strong>חיסרון אדיר:</strong> מאוד קשה לגלות "לאילו קבצים לדני מותר לגשת?", כי נצטרך לסרוק את כל חמשת מיליון הקבצים בארגון.</p>
+                            </div>
+                            <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
+                                <h4 class="font-bold text-purple-900 mb-2">פתרון 2: Capability Tickets (פירוק לפי שורות)</h4>
+                                <p class="text-purple-800"><strong>כרטיסי יכולת:</strong> חותכים את המטריצה לשורות, ונותנים לכל משתמש מעין "צרור מפתחות/כרטיסים" שאומרים לו לאיזה קבצים מותר לו לגשת.
+                                <br><br><strong>יתרון ענק:</strong> קל מאוד לראות מה דני יכול לעשות – מסתכלים על הכרטיסים שלו. 
+                                <br><strong>חיסרון אדיר:</strong> קשה לראות למי יש גישה לקובץ בודד.
+                                <br><strong>אבטחה:</strong> חייבים לוודא שהכרטיסים בלתי ניתנים לזיוף (Unforgeable).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50 p-6 border-l-4 border-emerald-500 rounded-r-lg mt-8 shadow-sm">
+                            <h4 class="font-bold text-emerald-900 mb-2">מתחמי הגנה (Protection Domains) וירושה</h4>
+                            <p class="text-emerald-800">חשוב לזכור, המטריצה אינה סטטית. ישנם כללים כיצד לעדכן אותה: בעלים יכול להעניק (Grant) הרשאה, ואם למשתמש יש דגל העתקה (Copy Flag - *), הוא רשאי להעביר את ההרשאה שלו הלאה.<br><br>כדי ליישם את עיקרון צמצום הנזקים (Least Privilege), הומצאו <strong>מתחמי הגנה</strong>. שורה במטריצה לא באמת מייצגת "משתמש", אלא מתחם. כשמשתמש מריץ תוכנה זרה, התוכנה רצה ב"מתחם מוגבל" (User Mode) שמכיל רק חלק קטן מההרשאות הכלליות שלו, כך שגם אם יש בה וירוס – הוא לא יוכל להרוס את הכל!</p>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">יישום בפועל: בקרת הגישה המסורתית של UNIX (12 הביטים)</h3>
+                        <p>בואו נראה איך ה-DAC מיושם בפועל במערכת ההפעלה הנפוצה בעולם השרתים (UNIX/Linux). ב-UNIX, המידע נשמר ב-<strong>Inode (צומת אינדקס)</strong> המכיל את כל המידע הקריטי על הקובץ, כולל הרשאות. ה-Inode שומר את הרשאות הגישה בפורמט גאוני של 12 סיביות. בארגונים גדולים זה לא מספיק, לכן קיימות "מסכות" (Masks) ורשימות מורחבות המאפשרות לדרוס ולכוון בדיוק מי ייגש לאן, כשהכלל שנתפס ראשון - הוא שקובע.</p>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-6 shadow-inner max-w-4xl mx-auto">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור 12 הביטים של UNIX</h3>
+                            <div id="sim-container-dac" class="w-full mt-6 mb-6 flex justify-center"></div>
+                            <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">שחקו עם 9 סיביות הבסיס (rwx ל-Owner, Group, ו-Other) וראו בזמן אמת כיצד הרשאות המערכת משתנות. שימו לב להבדל המשמעותי בין הרשאת `x` בקובץ (הרצה) לבין ספרייה (יכולת להיכנס פנימה, לחפש קבצים).</p>
+                        </div>
+
+                        <div class="bg-red-50 p-6 border-r-4 border-red-500 rounded-l-lg mt-8 shadow-sm">
+                            <h4 class="font-bold text-red-900 mb-2">⚠️ אזהרת אבטחה: הסיביות המיוחדות (SetUID / Sticky Bit)</h4>
+                            <p class="text-red-800">מעבר ל-9 סיביות, ישנן 3 סיביות מיוחדות:<br>
+                            1. <strong>הסיבית הדביקה (Sticky Bit):</strong> מופעלת על ספריות משותפות (/tmp). היא מבטיחה שרק הבעלים של קובץ ספציפי יוכל למחוק אותו מהספרייה המשותפת, גם אם לכולם יש אליה הרשאת כתיבה מלאה.<br>
+                            2. <strong>SetUID:</strong> "הכפתור האדום". כשהוא דולק, כל מי שיפעיל את התוכנה יקבל <strong>זמנית</strong> את ההרשאות של היוצר שלה. אם היוצר הוא מנהל המערכת (Root), התוכנה רצה בהרשאות-על! זה מאפשר למשתמש רגיל להחליף סיסמה בצורה בטוחה, אבל מהווה סיכון קריטי אם יש באג בקוד שמאפשר השתלטות עוינת.</p>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-rbac')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB 2: RBAC -->
+            <section id="tab-rbac" class="tab-content animate-fade-in">
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    
+
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">מודל RBAC: כשהיררכיה פוגשת אבטחה</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>אחרי שהבנו את המגבלות של הגישה המסורתית (DAC), בואו נחשוב יחד על הבעיה העסקית האמיתית. דמיינו שאתם מנהלים רשת של בית חולים. יש לכם 500 אחיות שעובדות במשמרות. אם תנסו לנהל הרשאות ישירות לכל אחות בנפרד, אתם תטבעו בים של עדכונים! כל פעם שאחות מתחלפת מחלקה, תצטרכו למחוק 50 קבצים ולהוסיף 30 אחרים. כאן נכנס לתמונה המודל שהציל את ה-IT הארגוני: <strong>RBAC (Role-Based Access Control)</strong>.</p>
+
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 הראש של השאלה: הפרדת המשתמש מההרשאה</h3>
+                            <p class="text-amber-800">הרעיון המהפכני של RBAC הוא שבירת הקשר הישיר בין המשתמש (יוסי) לבין ההרשאות (קריאת קובץ). במקום זה, אנחנו מייצרים "תפקיד" לוגי (למשל: "מנהל חשבונות"). 
+                            <br><br>כעת, נוצרים לנו שני קשרי "רבים-לרבים" (Many-to-Many):</p>
+                            <ul class="list-disc list-inside mt-4 space-y-2 font-medium">
+                                <li><strong>יוסי &harr; תפקיד:</strong> יוסי יכול להיות גם "מנהל חשבונות" וגם "חבר ועד". לתפקיד "מנהל חשבונות" משויכים מאות עובדים.</li>
+                                <li><strong>תפקיד &harr; הרשאות:</strong> לתפקיד "מנהל חשבונות" מחוברות אלפי זכויות גישה (קריאת דוחות, אישור תשלומים).</li>
+                            </ul>
+                            <p class="text-amber-800 mt-4"><strong>הקסם:</strong> כשיוסי עוזב את המחלקה, אנחנו לא נוגעים בהרשאות! אנחנו פשוט מנתקים את יוסי מהתפקיד "מנהל חשבונות". כל ההרשאות שלו נמחקות בשנייה אחת. פשוט וגאוני.</p>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">המשפחה המורחבת: מודלי הייחוס של Sandhu (1996)</h3>
+                        <p>בשנת 1996, פורסם מודל שמסדר את כל משפחת ה-RBAC ל-4 רמות. כל רמה מוסיפה יכולת קריטית לארגון. בואו נעבור עליהן:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-xl shadow-sm hover:shadow-md transition">
+                                <span class="block text-4xl mb-3">📦</span>
+                                <h4 class="font-bold text-slate-800 text-xl mb-2">RBAC0: מודל הבסיס</h4>
+                                <p class="text-slate-600 mb-3">מגדיר את 4 הישויות הבסיסיות: משתמש, תפקיד, הרשאה, <strong>והפעלה (Session)</strong>.</p>
+                                <div class="bg-white p-3 rounded border border-slate-200 text-sm">
+                                    <strong class="text-blue-700">למה צריך Session?</strong><br>
+                                    זהו מימוש של עיקרון <em>Least Privilege</em>. גם אם מנהל הרשת יכול לעשות הכל, כשהוא קורא מיילים הוא פותח Session רק עם התפקיד הזוטר שלו, כך שוירוס לא יוכל למחוק את השרת!
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 border border-blue-200 p-6 rounded-xl shadow-[0_0_15px_rgba(59,130,246,0.1)] hover:shadow-md transition">
+                                <span class="block text-4xl mb-3">👑</span>
+                                <h4 class="font-bold text-blue-800 text-xl mb-2">RBAC1: היררכיה וירושה</h4>
+                                <p class="text-blue-900 mb-3">מוסיף את מושג ה<strong>ירושה (Inheritance)</strong>. משקף את המבנה ההיררכי של הארגון.</p>
+                                <ul class="list-disc list-inside text-sm text-blue-800">
+                                    <li>תפקיד "רופא בכיר" יורש אוטומטית את כל ההרשאות של "רופא זוטר".</li>
+                                    <li>אם נוסיף הרשאה חדשה לרופא זוטר, היא תחלחל אוטומטית למעלה לכל הבכירים! אין צורך בעדכון כפול.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.1)] hover:shadow-md transition">
+                                <span class="block text-4xl mb-3">⛔</span>
+                                <h4 class="font-bold text-amber-800 text-xl mb-2">RBAC2: אילוצים (Constraints)</h4>
+                                <p class="text-amber-900 mb-3">אכיפת חוקים למניעת ניגוד עניינים וקנוניות. מוסיף <strong>הפרדת סמכויות (SoD)</strong>.</p>
+                                <ul class="list-disc list-inside text-sm text-amber-800">
+                                    <li>תפקידים מוציאים זה את זה (Mutually Exclusive). אי אפשר להיות גם הקניין וגם המאשר הפיננסי.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 p-6 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.1)] hover:shadow-md transition">
+                                <span class="block text-4xl mb-3">⭐</span>
+                                <h4 class="font-bold text-emerald-800 text-xl mb-2">RBAC3: המודל המאוחד</h4>
+                                <p class="text-emerald-900 mb-3">מערכת מושלמת שמכילה את הכל: גם תפקידי בסיס (0), גם ירושה (1), וגם אילוצים והפרדת סמכויות (2).</p>
+                                <p class="text-sm text-emerald-800 font-bold mt-2">זהו הסטנדרט דה-פקטו במערכות Enterprise מודרניות כיום.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-12 shadow-inner max-w-4xl mx-auto">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור ההיררכיה והאילוצים (RBAC1+RBAC2)</h3>
+                            <div id="sim-container-rbac" class="w-full mt-6 mb-6 flex justify-center"></div>
+                            <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">נסו להקצות למשתמש תפקידים בעץ ההיררכיה. שימו לב כיצד הרשאות "מחלחלות" כלפי מעלה. לאחר מכן, נסו להקצות לאותו משתמש את תפקיד "מזמין הרכש" ו-"מאשר התקציב" בו זמנית, וראו כיצד מנגנון האילוצים של ה-RBAC2 חוסם אתכם (SoD).</p>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">הפרדת סמכויות מורחבת (SoD) ואילוץ הרשאות</h3>
+                        <p>מניעת קנוניות (Collusion) היא אולי המטרה הקריטית ביותר של אבטחת מידע פנים-ארגונית. אם אדם אחד מחזיק ביותר מדי כוח, הפיתוי למעול גדל. RBAC2 נותן לנו שני כלים חזקים ליישום הפרדת סמכויות (Separation of Duty):</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-white p-6 rounded-xl border border-red-200 shadow-sm">
+                                <h4 class="font-bold text-red-700 mb-2 border-b border-red-100 pb-2">יישום ברמת המשתמש</h4>
+                                <ul class="space-y-4 text-sm text-slate-700 mt-4">
+                                    <li>
+                                        <strong class="text-slate-900 block">1. יישום סטטי (Static SoD):</strong>
+                                        המערכת מסרבת לחלוטין (ברמת מסד הנתונים) לשייך יוזר אחד לשני תפקידים מנוגדים. יוסי פשוט לא יכול להיות רשום גם כקניין וגם כרואה חשבון. נקודה.
+                                    </li>
+                                    <li>
+                                        <strong class="text-slate-900 block">2. יישום דינמי (Dynamic SoD):</strong>
+                                        יוסי מוכשר בשני התחומים ומוגדר מנהלתית בשני התפקידים. אבל! המערכת מונעת ממנו להפעיל את שניהם במקביל <strong>באותה הפעלה (Session)</strong>. כדי לאשר טופס שהוא עצמו הגיש, הוא יצטרך להתנתק, להיכנס עם "הכובע" השני, מה שמשאיר עקבות ברורים בביקורת (Auditing).
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-blue-200 shadow-sm flex flex-col justify-center">
+                                <h4 class="font-bold text-blue-700 mb-2 border-b border-blue-100 pb-2">יישום ברמת ההרשאה (אילוץ הרשאות)</h4>
+                                <p class="text-sm text-slate-700 mt-2">כדי שהפרדת הסמכויות תהיה 100% הרמטית, לא מספיק להפריד תפקידים. המערכת אוסרת גם על שיוך של <strong>אותה הרשאה בודדת</strong> לשני תפקידים מנוגדים.</p>
+                                <p class="text-sm text-slate-700 mt-4">זה מבטיח שאף תפקיד לא יכיל בטעות הרשאה שמאפשרת לו "לעקוף" את ההגבלות של התפקיד הנגדי שלו. עיצוב זה (Non-overlapping Permissions) הוא קריטי כדי לוודא שאין "פרצות פילוסופיות" בתוך מבנה ההרשאות של הארגון.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-dac')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-abac')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB 3: ABAC -->
+            <section id="tab-abac" class="tab-content animate-fade-in">
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    
+
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl font-black text-emerald-700 tracking-tight mb-4">מודל ABAC: בקרת גישה לעידן הענן</h2>
+                    </header>
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>ה-RBAC הוא מודל מעולה לארגונים מסורתיים. אבל מה קורה כשהארגון עובר לענן? דמיינו מערכת שבה 10,000 עובדים מתחברים מכל העולם, מהטלפון או מהלפטופ, בשעות שונות. אם ננסה לתת תפקיד לכל קומבינציה ("רופא-שמתחבר-מהבית-בלילה"), נגיע למצב של <strong>"פיצוץ תפקידים" (Role Explosion)</strong>. כאן הומצא ה-<strong>ABAC (Attribute-Based Access Control)</strong>: בקרת גישה שמבוססת על <em>מאפיינים</em> בזמן אמת, ולא על תפקידים קשיחים.</p>
+
+                        <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                            <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 הראש של השאלה: מעבר מתפקידים למאפיינים (Attributes)</h3>
+                            <p class="text-amber-800">במקום לשאול "האם יוסי הוא מנהל?", המערכת של ABAC מתנהגת כמו מאבטח חכם בשדה התעופה שאוסף נתונים (Attributes) מ-3 מקורות שונים באותו רגע:</p>
+                            <ul class="list-disc list-inside mt-4 space-y-2 font-medium">
+                                <li><strong>1. מאפייני הנושא (Subject):</strong> מי מבקש גישה? (יוסי, גיל 35, מחלקת כספים, סיווג ביטחוני 'סודי ביותר').</li>
+                                <li><strong>2. מאפייני האובייקט (Object):</strong> למה הוא מנסה לגשת? (קובץ אקסל, סיווג 'סודי', שייך למחלקת משאבי אנוש).</li>
+                                <li><strong>3. מאפייני הסביבה (Environment):</strong> מאיפה ומתי? (כתובת IP מישראל, שעה 14:00, מכשיר מאובטח).</li>
+                            </ul>
+                            <p class="text-amber-800 mt-4">המערכת אוספת את כל המאפיינים האלו <em>בזמן אמת</em>, זורקת אותם למכונת חוקים (Policy Engine), ומקבלת החלטה - Allow או Deny.</p>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-12 shadow-inner max-w-4xl mx-auto overflow-hidden">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור הערכת פוליסי (ABAC Rules Engine)</h3>
+                            <div id="sim-container-abac" class="w-full mt-8 mb-8 flex justify-center min-h-[400px]"></div>
+                            <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">שחקו עם מאפייני הנושא והסביבה. שנו את השעה ל-02:00 בלילה או התחברו מכתובת IP זרה, וראו כיצד מנוע החוקים הדינמי דוחה את הבקשה למרות שהמשתמש הוא "מנהל".</p>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-emerald-800 border-b border-emerald-200 pb-3 mb-4 mt-12">המודל המתמטי של פוליסי ABAC (Yuan & Tong)</h3>
+                        <p>כדי שהמחשב יבין את החוקים המורכבים האלו, אנחנו חייבים להגדיר אותם מתמטית. פוליסי (Policy) אינו סתם טקסט, אלא פונקציה בוליאנית מדויקת.</p>
+                        
+                        <div class="bg-slate-800 text-slate-100 p-8 rounded-xl font-mono text-sm space-y-8 my-6 shadow-lg">
+                            <div>
+                                <h4 class="text-emerald-400 font-bold mb-3 text-lg font-sans border-b border-slate-700 pb-2">1. קבוצות היסוד (Sets):</h4>
+                                <ul class="space-y-2 ml-4 text-slate-300">
+                                    <li><span class="text-white">$S$, $O$, $E$</span> &larr; קבוצות הנושאים, האובייקטים והסביבות (Subjects, Objects, Environments).</li>
+                                    <li><span class="text-white">$SA_k$</span> &larr; קבוצת מאפייני הנושא (למשל: תפקיד, גיל).</li>
+                                    <li><span class="text-white">$OA_m$</span> &larr; קבוצת מאפייני האובייקט (למשל: סוג קובץ, רמת סודיות).</li>
+                                    <li><span class="text-white">$EA_n$</span> &larr; קבוצת מאפייני הסביבה (למשל: זמן, מיקום).</li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-emerald-400 font-bold mb-3 text-lg font-sans border-b border-slate-700 pb-2">2. יחסי שיוך המאפיינים (ATTR):</h4>
+                                <p class="text-slate-300 mb-3 font-sans">הקשר בין הישויות הספציפיות לערכי המאפיינים שלהן. כל ישות מקבלת "וקטור" של מאפיינים:</p>
+                                <div class="bg-slate-900 p-4 rounded border border-slate-700 text-emerald-200">
+                                    $$ATTR(s) \subseteq SA_1 \times SA_2 \times \dots \times SA_K$$
+                                    $$ATTR(o) \subseteq OA_1 \times OA_2 \times \dots \times OA_M$$
+                                    $$ATTR(e) \subseteq EA_1 \times EA_2 \times \dots \times EA_N$$
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-emerald-400 font-bold mb-3 text-lg font-sans border-b border-slate-700 pb-2">3. פונקציית החוק (Rule):</h4>
+                                <p class="text-slate-300 mb-3 font-sans">החוק הסופי שמחזיר True (אפשר לגשת) או False (גישה נדחית). הפונקציה לוקחת את כל הוקטורים האלו ומשקללת אותם:</p>
+                                <div class="bg-slate-900 p-4 rounded border border-amber-900 text-amber-300 text-center text-lg">
+                                    $$Rule: can\_access(s, o, e) \rightarrow f(ATTR(s), ATTR(o), ATTR(e))$$
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-indigo-800 border-b border-indigo-200 pb-3 mb-4 mt-12">מקרה בוחן (Case Study): "פיצוץ התפקידים" מול פשטות החוקים</h3>
+                        <p>בואו נבין את הכוח של ABAC בעזרת דוגמה פשוטה. דמיינו חנות סרטים אינטרנטית כמו נטפליקס. אנחנו רוצים להגביל צפייה לפי <strong>גיל</strong> (סרטי R מותרים רק ל-17+) ולפי <strong>סוג מנוי</strong> (סרטים חדשים מותרים רק למנוי פרימיום).</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-8 mt-6">
+                            <div class="border border-red-200 bg-white p-6 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-red-700 mb-3 text-xl flex items-center gap-2"><span class="text-2xl">❌</span> בעיית ה-RBAC</h4>
+                                <p class="text-slate-700 mb-4">כדי ליישם זאת ב-RBAC, נצטרך לייצר תפקידים סטטיים קשיחים. מאחר ותפקיד הוא צירוף של מצבים, נצטרך להכפיל את כל האפשרויות:</p>
+                                <div class="bg-red-50 p-4 rounded border border-red-100 text-center font-mono text-red-900 mb-4">
+                                    $$\text{Roles} = \text{Ages} \times \text{Subscriptions}$$
+                                </div>
+                                <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                    <li>"ילד-מנוי-רגיל"</li>
+                                    <li>"ילד-מנוי-פרימיום"</li>
+                                    <li>"מבוגר-מנוי-רגיל"</li>
+                                    <li>"מבוגר-מנוי-פרימיום"</li>
+                                </ul>
+                                <p class="text-red-700 font-bold mt-4 text-sm">התוצאה: אם נוסיף עוד משתנה (כמו "מדינה"), כמות התפקידים תוכפל שוב. זהו פיצוץ תפקידים!</p>
+                            </div>
+
+                            <div class="border border-emerald-200 bg-white p-6 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-emerald-700 mb-3 text-xl flex items-center gap-2"><span class="text-2xl">✅</span> הפתרון של ABAC</h4>
+                                <p class="text-slate-700 mb-4">ב-ABAC אין תפקידים בכלל. יש רק שני חוקים בוליאניים פשוטים שנבדקים בזמן אמת:</p>
+                                
+                                <div class="space-y-3">
+                                    <div class="bg-emerald-50 p-3 rounded border border-emerald-100 font-mono text-sm text-emerald-900">
+                                        <span class="font-bold block mb-1">R1 (חוק גיל):</span>
+                                        $Age(s) \ge 17 \lor Rating(o) \ne 'R'$
+                                    </div>
+                                    <div class="bg-emerald-50 p-3 rounded border border-emerald-100 font-mono text-sm text-emerald-900">
+                                        <span class="font-bold block mb-1">R2 (חוק מנוי):</span>
+                                        $Sub(s) = 'Premium' \lor IsNew(o) = False$
+                                    </div>
+                                    <div class="bg-slate-800 text-white p-3 rounded font-mono text-center mt-4">
+                                        $$Access = R1 \land R2$$
+                                    </div>
+                                </div>
+                                <p class="text-emerald-700 font-bold mt-4 text-sm">המערכת אלגנטית לחלוטין. אם נוסיף עוד משתנה, פשוט נוסיף עוד שורת חוק אחת.</p>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-12 shadow-inner max-w-4xl mx-auto">
+                            <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור מנוע החוקים בזמן אמת (ABAC)</h3>
+                            <div id="sim-container-abac" class="w-full mt-6 mb-6 flex justify-center"></div>
+                        </div>
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-rbac')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-icam')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- TAB 4: ICAM/OITF -->
+            <section id="tab-icam" class="tab-content animate-fade-in">
+                <div class="content-wrapper overflow-hidden clear-both w-full block bg-white px-6 md:px-10 pb-6 md:pb-10 pt-4 md:pt-6 rounded-3xl shadow-sm mb-8">
+                    
+
+
+        <!-- Section 15: Trust Chains -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow border border-slate-100">
+            <h2 class="text-2xl font-bold text-blue-700 mb-6">שרשראות יחסי האמון (Trust Chains): איך באמת בודקים מי אתם?</h2>
+            <p class="text-slate-600 mb-6">עד עכשיו דיברנו על מודלים של הרשאות (מי רשאי לעשות מה). אבל איך המערכת בכלל יודעת מי אתם? כאן נכנס מושג <strong>שרשרת האמון (Trust Chain)</strong>. בואו נראה איך זה השתנה מהעבר להווה:</p>
+            
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="flex-1 border border-slate-200 p-5 rounded-xl">
+                    <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs">השיטה הישנה (ACL)</span> שרשרת קווית
+                    </h3>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 mt-4">
+                        <li>יוסי מקליד שם וסיסמה.</li>
+                        <li>המערכת בודקת במסד הנתונים אם הסיסמה נכונה.</li>
+                        <li>יוסי מנסה לפתוח את הקובץ.</li>
+                        <li>המערכת בודקת את ה-ACL של הקובץ: "האם השם 'יוסי' נמצא ברשימה?".</li>
+                    </ol>
+                    <p class="mt-4 text-xs text-slate-500 italic bg-slate-50 p-2 rounded">הבעיה: הכל מרוכז וקשיח. המערכת סומכת רק על עצמה ורק על מזהה פשוט.</p>
+                </div>
+                
+                <div class="flex-1 border border-emerald-200 bg-emerald-50 p-5 rounded-xl">
+                    <h3 class="font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                        <span class="bg-emerald-200 text-emerald-800 px-2 py-1 rounded text-xs">השיטה המודרנית (ABAC)</span> שרשרת דינמית ומבוזרת
+                    </h3>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 mt-4">
+                        <li>יוסי מתחבר, אבל הזהות לבדה <strong>לא מספיקה</strong>.</li>
+                        <li>המערכת פונה ל<strong>מאגרי מאפיינים סמכותיים (Authoritative Stores)</strong> כדי לשאוב עליו נתונים (למשל, שולפת את גילו ממרשם האוכלוסין או את תפקידו מ-HR).</li>
+                        <li>האמון נשען על המאגרים האלו, לא על הקובץ עצמו.</li>
+                        <li>המערכת בודקת את החוקים (Rules) ורק אז מאשרת.</li>
+                    </ol>
+                    <p class="mt-4 text-xs text-emerald-700 italic bg-white p-2 rounded">היתרון: אמון מבוזר וקבלת החלטות עשירה ומדויקת.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 16: ICAM -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow border border-slate-100 mt-8">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">התמונה הגדולה: מסגרת ICAM</h2>
+            <div class="bg-indigo-50 text-indigo-900 p-4 rounded-xl border border-indigo-100 mb-6 text-sm">
+                <strong>Identity, Credential, and Access Management (ICAM):</strong> ארגון ענק לא יכול לנהל זהויות בטבלאות אקסל. ICAM היא המסגרת המקיפה (ה-Framework) שמגדירה כיצד מטפלים בזהות העובד מהיום שהוא נכנס לחברה, ועד היום שהוא עוזב.
+            </div>
+            
+            <h3 class="text-lg font-bold text-slate-800 mb-4 text-center mt-8 border-b pb-2">4 עמודי התווך של ICAM</h3>
+            <div class="grid md:grid-cols-4 gap-4">
+                <!-- Identity -->
+                <div class="bg-white border-2 border-indigo-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-indigo-100 text-indigo-700 flex items-center justify-center rounded-lg mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-indigo-900 mb-2 text-sm border-b pb-2">1. ניהול זהויות<br><span class="text-xs font-normal text-slate-500">Identity Mgmt</span></h4>
+                    <p class="text-xs text-slate-600 mb-2">קליטת עובד חדש (On-boarding), יצירת פרופיל ארגוני אחיד, וחקירת רקע.</p>
+                </div>
+
+                <!-- Credential -->
+                <div class="bg-white border-2 border-blue-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-blue-100 text-blue-700 flex items-center justify-center rounded-lg mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-blue-900 mb-2 text-sm border-b pb-2">2. ניהול אישורים<br><span class="text-xs font-normal text-slate-500">Credential Mgmt</span></h4>
+                    <p class="text-xs text-slate-600 mb-2">הנפקת כרטיסים חכמים, מפתחות הצפנה או אישורים דיגיטליים שישמשו כהוכחת הזהות (Enrollment & Issuance).</p>
+                </div>
+
+                <!-- Access -->
+                <div class="bg-white border-2 border-emerald-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-emerald-100 text-emerald-700 flex items-center justify-center rounded-lg mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-emerald-900 mb-2 text-sm border-b pb-2">3. ניהול גישה<br><span class="text-xs font-normal text-slate-500">Access Mgmt</span></h4>
+                    <p class="text-xs text-slate-600 mb-2">אכיפת הפוליסי בפועל - ניהול הרשאות הגישה לרשת (לוגית) ולמבנים (פיזית).</p>
+                </div>
+
+                <!-- Federation -->
+                <div class="bg-white border-2 border-purple-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-purple-100 text-purple-700 flex items-center justify-center rounded-lg mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    </div>
+                    <h4 class="font-bold text-purple-900 mb-2 text-sm border-b pb-2">4. פדרציה<br><span class="text-xs font-normal text-slate-500">Identity Federation</span></h4>
+                    <p class="text-xs text-slate-600 mb-2">היכולת לסמוך על זהויות של סוכנויות חוץ ושותפים עסקיים בלי לרשום אותם מחדש במערכת שלנו.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-12 shadow-inner max-w-4xl mx-auto">
+                <h3 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">סימולטור פדרציית זהויות ו-ICAM</h3>
+                <div id="sim-container-icam" class="w-full mt-6 mb-6 flex justify-center"></div>
+                <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg">ראו כיצד משתמש מארגון אחד מסוגל להתחבר למשאב בארגון אחר (Relying Party) באמצעות מנגנון הפדרציה (OITF/SSO) ותקשורת בין ספקי זהויות (IDP), ללא יצירת משתמש חדש במסד הנתונים.</p>
+            </div>
+        </section>
+
+        <!-- Section 18: Identity Federation & Trust Frameworks -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow border border-slate-100 mt-8">
+            <h2 class="text-2xl font-bold text-purple-700 mb-6">לסמוך על זרים: מסגרת האמון OITF והסכמים</h2>
+            
+            <div class="bg-purple-50 p-6 rounded-xl border border-purple-200 mb-8">
+                <h3 class="font-bold text-purple-900 mb-3 text-lg">מה הבעיה עם הסכמים דו-צדדיים (Bilateral Agreements)?</h3>
+                <p class="text-sm text-purple-800 mb-4">בעבר, אם חברת "דן" רצתה לאפשר לעובדי "אגד" להתחבר למערכת שלה, שני המנכ"לים חתמו על חוזה, והמתכנתים יצרו חיבור ישיר בין השרתים. <strong>אבל מה קורה באינטרנט?</strong> יש מיליוני אתרים. אי אפשר שכל אתר יחתום פיזית מול גוגל או פייסבוק כדי לאפשר התחברות עם החשבון שלהם (SSO). זה פשוט לא סקיילבילי (Scalable).</p>
+            </div>
+
+            <p class="text-slate-600 mb-4 font-bold border-r-4 border-slate-400 pr-3">הפתרון: OITF (Open Identity Trust Framework)</p>
+            <p class="text-sm text-slate-600 mb-6">מפרט פתוח עולמי שמגדיר סטנדרט טכני ומשפטי אחד שכולם עובדים לפיו. במקום חוזים פרטניים, כולם מתחברים לאותה רשת תחת תנאים מוסכמים. בואו נכיר את השחקנים המרכזיים בשרשרת ה-AXN (Attribute Exchange Network):</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 mt-6">
+                <!-- IDP -->
+                <div class="bg-white border border-blue-200 p-5 rounded-xl shadow-sm flex gap-4 items-start">
+                    <div class="text-3xl">🛡️</div>
+                    <div>
+                        <h4 class="font-bold text-blue-800">ספק הזהות (IDP - Identity Provider)</h4>
+                        <p class="text-sm text-slate-600 mt-1">אחראי לאמת מי האדם. הוא ערב לזהותו ומוציא לו אישור חיבור. (למשל: גוגל, מיקרוסופט Azure AD).</p>
+                    </div>
+                </div>
+                <!-- AP -->
+                <div class="bg-white border border-emerald-200 p-5 rounded-xl shadow-sm flex gap-4 items-start">
+                    <div class="text-3xl">📊</div>
+                    <div>
+                        <h4 class="font-bold text-emerald-800">ספק המאפיינים (AP - Attribute Provider)</h4>
+                        <p class="text-sm text-slate-600 mt-1">לא מאמת זהות, אלא מספק נתוני מאפיינים מאומתים. (למשל: לשכת האשראי שיודעת מה דירוג האשראי שלך, או משרד הרישוי שיודע שאתה מעל 18).</p>
+                    </div>
+                </div>
+                <!-- RP -->
+                <div class="bg-white border border-amber-200 p-5 rounded-xl shadow-sm flex gap-4 items-start">
+                    <div class="text-3xl">🏢</div>
+                    <div>
+                        <h4 class="font-bold text-amber-800">הצד המסתמך (RP - Relying Party)</h4>
+                        <p class="text-sm text-slate-600 mt-1">ספק השירות (למשל: האתר של רשות המיסים, או חנות אונליין). הוא לא מאמת אתכם, אלא <em>מסתמך</em> על ה-IDP שיוכיח מי אתם, ועל ה-AP שיביא את המאפיינים הדרושים.</p>
+                    </div>
+                </div>
+                <!-- Subject -->
+                <div class="bg-white border border-slate-300 p-5 rounded-xl shadow-sm flex gap-4 items-start">
+                    <div class="text-3xl">👤</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">הנושא (Subject)</h4>
+                        <p class="text-sm text-slate-600 mt-1">אתם! משתמש הקצה שמנסה לקבל שירות ונותן הסכמה להעברת הנתונים.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-200 p-5 rounded-xl mt-8">
+                <h3 class="font-bold text-rose-800 mb-2">🔒 עקרון הצורך לדעת (Need-to-Know) ופרטיות</h3>
+                <p class="text-sm text-rose-700">בזכות ה-OITF ופיצול התפקידים, ה-RP (למשל, אתר לממכר אלכוהול) יכול לבקש מה-AP (משרד הפנים) רק לאמת <em>האם המשתמש מעל 18</em>, מבלי לקבל את תאריך הלידה המדויק או את שמו! זוהי שמירה חסרת תקדים על פרטיות המשתמש במרחב המקוון.</p>
+            </div>
+        </section>
+
+        <!-- Section 20: Case Study - Dresdner Bank -->
+        <section class="bg-white p-6 md:p-8 rounded-2xl shadow border border-slate-100 mt-8">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 border-b pb-4">
+                <span class="bg-blue-100 text-blue-700 p-2 rounded-lg">🏦</span>
+                מקרה בוחן אמיתי: בנק דרזדנר (Dresdner Bank)
+            </h2>
+            
+            <p class="text-slate-600 mb-6 text-sm">הבנק הזה הדגים באופן מושלם למה חייבים לעבור ממערכות ישנות ל-RBAC מנוהל הייטב. בעבר, מנהל האבטחה היה צריך לעדכן ידנית גישה לכל אפליקציה בנפרד (מבוזר). זה יצר סרבול מטורף. כשעברו ל-RBAC, הם חילקו את הניהול ל-3 מחלקות כדי למנוע ריכוז כוח (הפרדת סמכויות ניהולית):</p>
+
+            <div class="grid md:grid-cols-3 gap-6 text-center mb-8">
+                <div class="bg-white border-2 border-blue-200 rounded-xl p-5 shadow-sm">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">1</div>
+                    <div class="font-bold text-blue-900 mb-2">משאבי אנוש (HR)</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">מנהלים רק מי הוא העובד ומה התפקיד העסקי שלו, בלי לדעת כלום על מחשבים.</p>
+                </div>
+                <div class="bg-white border-2 border-emerald-200 rounded-xl p-5 shadow-sm">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">2</div>
+                    <div class="font-bold text-emerald-900 mb-2">מנהלי האפליקציות</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">מגדירים רק אילו פעולות קיימות בתוכנה שלהם (למשל: "אישור הלוואה"), בלי לדעת מי העובדים.</p>
+                </div>
+                <div class="bg-white border-2 border-purple-200 rounded-xl p-5 shadow-sm">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">3</div>
+                    <div class="font-bold text-purple-900 mb-2">אדמין אבטחה (Auth Admin)</div>
+                    <p class="text-xs text-slate-600 leading-relaxed">החוליה המקשרת: מחבר בין התפקיד (מה-HR) להרשאות (מהאפליקציה) ויוצר פרופיל.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-300 pb-2">קומבינציית תפקידים: כוחה של הירושה</h3>
+                <p class="text-sm text-slate-700 mb-4">בבנק הגדירו את התפקיד כתרכובת: <code>Role = Job Function + Official Position</code>.</p>
+                <div class="space-y-3 font-mono text-sm">
+                    <div class="bg-white p-3 rounded border border-slate-200 shadow-sm">
+                        <strong class="text-indigo-700">תפקיד A (אנליסט זוטר):</strong> מקבל סל פונקציות בסיסי (קריאת דוחות).
+                    </div>
+                    <div class="bg-white p-3 rounded border border-blue-300 shadow-sm relative">
+                        <strong class="text-blue-700">תפקיד B (אנליסט + מנהל קבוצה):</strong> 
+                        <br><span class="text-slate-500 mr-4">יורש אוטומטית את כל זכויות A</span>
+                        <br><span class="text-blue-600 mr-4">+ תוספת של סמכויות חתימה על תקציב.</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-4">בצורה כזו, שמר הבנק על היררכיה פשוטה, מנע כפילויות, והבטיח שמנהלים בכירים יקבלו את כל הסמכויות של הכפופים להם בלא הגדרות נוספות.</p>
+            </div>
+        </section>
+                </div>
+
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-abac')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div>
+                </div>
+            </section>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            
+
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+    <script src="assets/js/simulations_chap4.js"></script>
+</body>
+</html>

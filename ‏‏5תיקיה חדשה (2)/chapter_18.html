@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 18: ביקורת אבטחה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; }
+        .nav-btn.active-nav { background-color: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2); border-right: 4px solid #818cf8; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-indigo-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 18: ביקורת אבטחה</p>
+            
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-indigo-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-indigo-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">נושאי הפרק</div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-0')" id="btn-tab-18-0" class="nav-btn active-nav group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🎯</span>
+                            <span>מושגי יסוד בביקורת</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-1')" id="btn-tab-18-1" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🏛️</span>
+                            <span>18.1 ארכיטקטורת ביקורת</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-2')" id="btn-tab-18-2" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">📜</span>
+                            <span>18.2 נתיב ביקורת (Audit Trail)</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-3')" id="btn-tab-18-3" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">📝</span>
+                            <span>18.3 יישום הרישום (Logging)</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-4')" id="btn-tab-18-4" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🔎</span>
+                            <span>18.4 ניתוח הנתונים (Analysis)</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-5')" id="btn-tab-18-5" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🌐</span>
+                            <span>18.5 SIEM</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-18-6')" id="btn-tab-18-6" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">📚</span>
+                            <span>18.6 מונחים ושאלות</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_17.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-indigo-900 border border-indigo-800 rounded-xl transition-all hover:bg-indigo-800 hover:border-indigo-700 text-indigo-100 font-bold text-[11px] shadow-sm" href="chapter_19.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-indigo-300 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+        
+        <!-- Tab 18.0: Intro -->
+        <div id="tab-18-0" class="tab-content active">
+            <header class="bg-indigo-900 text-white p-8 rounded-3xl shadow-lg mb-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+                <div class="relative z-10">
+                    <h1 class="text-3xl md:text-5xl font-extrabold mb-4">פרק 18: ביקורת אבטחה (Security Auditing)</h1>
+                    <p class="text-indigo-100 text-lg leading-relaxed max-w-4xl">
+                        שלום שוב! עד עכשיו התעסקנו הרבה במנגנוני הגנה - חומות אש, אימות משתמשים, והצפנות. אבל מה קורה כשהמערכת שלנו כבר עובדת ואנחנו רוצים "לשים עין" על מה שמתרחש בתוכה? כאן נכנסת לתמונה <strong class="text-white">ביקורת האבטחה</strong>.
+                    </p>
+                    <p class="text-indigo-100 text-lg leading-relaxed mt-2 max-w-4xl">
+                        המטרה שלנו בביקורת היא לאסוף תיעוד מסודר ורציף (לוגים) של פעולות במערכת. זה מאפשר לנו לגלות אם מישהו מנסה לפרוץ אלינו עכשיו, ולחקור בדיעבד מאיפה התוקף חדר אם כבר נפרצנו.
+                    </p>
+                </div>
+            </header>
+
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-indigo-600">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">למה אנחנו צריכים את זה?</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">🕵️‍♂️</span>
+                            <h3 class="font-bold text-indigo-900 text-xl">חקירה שלאחר מעשה</h3>
+                        </div>
+                        <p class="text-slate-700">כשיש אירוע אבטחה, נרצה לדעת *בדיוק* מה קרה. מי ניגש לאיזה קובץ? באיזו שעה? מאיזו כתובת IP? התיעוד מספק לצוות הפורנזיקה את העקבות שהתוקף השאיר.</p>
+                    </div>
+                    <div class="bg-purple-50/50 p-6 rounded-2xl border border-purple-100">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">📊</span>
+                            <h3 class="font-bold text-purple-900 text-xl">קביעת "נורמליות"</h3>
+                        </div>
+                        <p class="text-slate-700">אם נאסוף מידע על האופן שבו המערכת עובדת ביום-יום, נוכל להגדיר מהי "התנהגות נורמלית". ברגע שמשהו יחרוג מהנורמה הזו (אנומליה) – נוכל להקפיץ אזעקה.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <h3 class="font-bold text-slate-900 text-lg mb-4">שני מושגי ברזל שכדאי לזכור:</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="text-blue-600 mt-1">📌</span>
+                            <div>
+                                <strong class="text-slate-900">ביקורת אבטחה (Security Audit):</strong> התהליך עצמו של בחינת הרישומים והפעילויות. מטרתו לוודא שאמצעי ההגנה עובדים, שאנשים מצייתים לנהלים, ולזהות פרצות שאולי פספסנו.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-blue-600 mt-1">📌</span>
+                            <div>
+                                <strong class="text-slate-900">נתיב ביקורת אבטחה (Security Audit Trail):</strong> אלו ה"לוגים" עצמם. אותו יומן כרונולוגי שרושם כל פעולה ופעולה שקורית במערכת.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <div class="mt-12 flex justify-end">
+                <button class="px-8 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center gap-2" onclick="showTab('tab-18-1')">
+                    <span>בוא נתחיל - ארכיטקטורת הביקורת</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.1: Architecture -->
+        <div id="tab-18-1" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-sky-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">18.1 ארכיטקטורת ביקורת אבטחה</h2>
+                
+                <p class="text-slate-700 text-lg mb-6 leading-relaxed">
+                    איך בעצם עובדת מערכת שאוספת לוגים? תקן בשם <strong>ITU-T X.816</strong> מגדיר לנו את החלקים השונים בפאזל הזה. בוא נכיר את השחקנים המרכזיים בשרשרת שמייצרת ומטפלת בלוגים.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-sky-50 p-6 rounded-2xl border border-sky-100">
+                        <strong class="text-sky-900 block text-lg mb-2">1. מפלה אירועים (Event discriminator)</strong>
+                        <p class="text-slate-700">זהו "השומר" של הליבה. זה חתיכת קוד בתוך מערכת ההפעלה שמסתכל על הפעולות שמתרחשות ובוחר "מי מעניין אותנו ומי לא". ברגע שהוא מזהה אירוע רלוונטי, הוא מעביר אותו הלאה.</p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                        <strong class="text-blue-900 block text-lg mb-2">2. מקליט הביקורת (Audit recorder)</strong>
+                        <p class="text-slate-700">אליו מגיעים כל האירועים המעניינים. תפקידו הוא לכתוב אותם בצורה מסודרת (בפורמט קבוע) אל תוך היומן שלנו - מה שנקרא <strong>נתיב הביקורת (Audit Trail)</strong>.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+                        <strong class="text-indigo-900 block text-lg mb-2">3. מעבד אזעקות (Alarm processor)</strong>
+                        <p class="text-slate-700">לפעמים אירוע הוא לא סתם מידע לתיעוד, אלא מצב חירום מיידי! חלק מהאירועים מוגדרים מראש כ"אזעקות", ואז מעבד האזעקות נוקט פעולה מיידית (למשל סוגר חיבור או מקפיץ התרעה לנייד של המנהל).</p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-2xl border border-purple-100">
+                        <strong class="text-purple-900 block text-lg mb-2">4. מנתח ביקורת (Audit analyzer)</strong>
+                        <p class="text-slate-700">קוד שסורק את היומנים (ה-Audit trail) ברקע, מחפש דפוסי התנהגות או אנומליות, ויכול ליצור אירועים חדשים או אזעקות בעקבות מה שמצא.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 mb-8">
+                    <h3 class="font-bold text-slate-800 text-lg mb-3">ומה עושים בארגון ענק עם מאות שרתים? (ביקורת מבוזרת)</h3>
+                    <p class="text-slate-700 mb-4">אנחנו לא רוצים שכל שרת ישמור את הלוגים רק אצלו (הרי אם תוקף יפרוץ לשרת, הוא ימחק את הלוגים המקומיים!). לכן, אנחנו משתמשים בארכיטקטורה מבוזרת:</p>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-3">
+                            <span class="text-xl">📡</span>
+                            <span class="text-slate-700"><strong>משגר ביקורת (Audit dispatcher):</strong> רכיב שיושב בשרת המקומי ותפקידו היחיד הוא לשלוח את הלוגים לשרת איסוף מרכזי.</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="text-xl">🗄️</span>
+                            <span class="text-slate-700"><strong>אספן מרכזי (Audit trail collector):</strong> שרת מוגן ומאובטח במיוחד שקולט לוגים מכל הרשת וממזג אותם ליומן אחד גדול ומרכזי.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Simulation 18.1 Container -->
+                <div class="my-8">
+                    <div id="sim-container-18-1" dir="ltr"></div>
+                </div>
+            </section>
+            
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-0')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-2')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.2: Audit Trail -->
+        <div id="tab-18-2" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-amber-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">18.2 נתיב ביקורת (Audit Trail) - הדילמה של מנהל האבטחה</h2>
+                
+                <p class="text-slate-700 text-lg mb-6 leading-relaxed">
+                    תארו לכם שאתם מחליטים להקליט בוידאו את כל מה שקורה במשרד. אם תקליטו כל פינה 24/7 באיכות 4K, יגמר לכם המקום בכוננים מהר מאוד, והמערכת תתאמץ. מצד שני, אם תקליטו רק מתי שיש אזעקה, אולי תפספסו מה התוקף עשה לפני הפריצה!
+                </p>
+
+                <div class="bg-amber-50 p-6 rounded-2xl border border-amber-100 mb-8 flex gap-4">
+                    <div class="text-4xl">⚖️</div>
+                    <div>
+                        <h3 class="font-bold text-amber-900 text-lg">הטרייד-אוף הגדול: כמות מול ביצועים</h3>
+                        <p class="text-amber-800 mt-2">
+                            אם נרשום בלוגים <strong>כל דבר שזז</strong>, השרת שלנו יהיה איטי מאוד (כי כתיבה לדיסק לוקחת זמן) ויהיו לנו הרים של נתונים שקשה לנתח. אם נרשום <strong>מעט מדי</strong>, אנחנו נהיה עיוורים במקרה של פריצה. זהו משחק עדין של איזון.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">מאיפה אנחנו אוספים מידע? (4 רמות)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="border border-slate-200 p-5 rounded-xl">
+                        <strong class="text-slate-900 block mb-2">1. רמת המערכת (System-Level)</strong>
+                        <p class="text-sm text-slate-600">מתעד את מה שקורה במערכת ההפעלה עצמה. כניסות למערכת, הדלקות/כיבויים, והרצה של פקודות מיוחדות כמו su (קבלת הרשאות Root).</p>
+                    </div>
+                    <div class="border border-slate-200 p-5 rounded-xl">
+                        <strong class="text-slate-900 block mb-2">2. רמת האפליקציה (Application-Level)</strong>
+                        <p class="text-sm text-slate-600">קריטי לאפליקציות רגישות. מתעד איזו שאילתת SQL בוצעה למסד הנתונים, מי שלח איזה אימייל למי, ואילו נתונים פיננסיים שונו.</p>
+                    </div>
+                    <div class="border border-slate-200 p-5 rounded-xl">
+                        <strong class="text-slate-900 block mb-2">3. רמת המשתמש (User-Level)</strong>
+                        <p class="text-sm text-slate-600">מעקב ישיר אחרי משתמש ספציפי. מה הוא עשה מהרגע שהוא התחבר? לאילו קבצים הוא ניגש? זה עוזר מאוד בזיהוי התנהגות אנומלית.</p>
+                    </div>
+                    <div class="border border-slate-200 p-5 rounded-xl">
+                        <strong class="text-slate-900 block mb-2">4. גישה פיזית (Physical Access)</strong>
+                        <p class="text-sm text-slate-600">לוגים שמגיעים מקוראי כרטיסים, מצלמות ושערי כניסה בבניין המשרדים. למשל, אם העובד נכנס למשרד ב-03:00 לפנות בוקר - כדאי לדעת מזה.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">איך מגנים על הלוגים?</h3>
+                <p class="text-slate-700 mb-4">לוגים הם מטרה מועדפת להאקרים שרוצים לטשטש עקבות. לכן אנו חייבים ליישם:</p>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-start gap-3 bg-red-50 p-4 rounded-xl">
+                        <span class="text-red-500 font-bold mt-0.5">🔒 שלמות (Integrity):</span>
+                        <span class="text-slate-700">נוודא שהתוקף לא יכול למחוק או לשנות רשומות (למשל, על ידי שמירת הלוגים בשרת מרוחק או שימוש בחתימות דיגיטליות על הלוג).</span>
+                    </li>
+                    <li class="flex items-start gap-3 bg-indigo-50 p-4 rounded-xl">
+                        <span class="text-indigo-500 font-bold mt-0.5">👁️ סודיות (Confidentiality):</span>
+                        <span class="text-slate-700">לוגים מכילים לעיתים מידע רגיש (כמו סיסמאות שהוקלדו בטעות). אנחנו חייבים להצפין את הלוגים כדי למנוע דליפת מידע.</span>
+                    </li>
+                </ul>
+
+                <!-- Simulation 18.2 Container -->
+                <div class="my-8">
+                    <div id="sim-container-18-2" dir="ltr"></div>
+                </div>
+
+            </section>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-1')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-3')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.3: Implementation of Logging -->
+        <div id="tab-18-3" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-emerald-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">18.3 יישום פונקציית הרישום (Logging Implementation)</h2>
+                
+                <p class="text-slate-700 text-lg mb-6 leading-relaxed">
+                    אז איך בעצם המערכת "כותבת" את הלוגים בפועל? לכל מערכת הפעלה יש את השיטות שלה. בואו נכיר את שני השחקנים המרכזיים בזירת המערכות.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <!-- Windows -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-xl mb-3 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                            Windows Event Log
+                        </h3>
+                        <p class="text-slate-700 text-sm mb-4">מערכת חלונות שומרת את האירועים בפורמט מובנה (XML). יש לה 9 קטגוריות מרכזיות, למשל "אירועי כניסה לחשבון" שעוזרים לנו לזהות האקר שמנסה לנחש סיסמה (מתקפת כוח גס).</p>
+                    </div>
+                    
+                    <!-- Linux/Syslog -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-xl mb-3 flex items-center gap-2">
+                            <span class="text-2xl">🐧</span>
+                            Syslog (UNIX/Linux)
+                        </h3>
+                        <p class="text-slate-700 text-sm mb-4">זהו פרוטוקול ותיק וסופר-פופולרי ששולח הודעות לוג. לכל הודעת Syslog יש שני פרמטרים מרכזיים:</p>
+                        <ul class="list-disc list-inside text-sm text-slate-700 space-y-2">
+                            <li><strong>מקור (Facility):</strong> מי שלח את ההודעה? (הקרנל, שרת המייל, תוכנת האבטחה).</li>
+                            <li><strong>חומרה (Severity):</strong> עד כמה זה דחוף? מ-Debug (מידע כללי לשימוש מתכנתים) ועד Emerg (השרת עולה באש!).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">ומה קורה באפליקציות שאינן מדווחות?</h3>
+                <p class="text-slate-700 mb-4">לפעמים יש לנו תוכנה רגישה בארגון (למשל תוכנת הנהלת חשבונות ישנה) שאינה שולחת לוגים, ואין לנו יכולת לשנות את הקוד שלה. איך נעשה עליה ביקורת? הנה שתי טכניקות מתוחכמות להתערב מבלי לשנות את הקוד המקורי:</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="p-5 border-l-4 border-emerald-500 bg-emerald-50/30 rounded-r-lg">
+                        <strong class="text-slate-900 block mb-1">א. ספריות תיווך (Interposable Libraries)</strong>
+                        <p class="text-sm text-slate-700">אנחנו יוצרים ספרייה עם פונקציות בשמות זהים לאלו של מערכת ההפעלה. בזמן שהאפליקציה נטענת, היא "מרומה" לפנות לספרייה שלנו. אנחנו רושמים את הפעולה ללוג, ומעבירים את הבקשה הלאה לפונקציה המקורית (עובד רק בתוכנות המקושרות דינמית).</p>
+                    </div>
+                    <div class="p-5 border-l-4 border-teal-500 bg-teal-50/30 rounded-r-lg">
+                        <strong class="text-slate-900 block mb-1">ב. שכתוב בינארי דינמי (Dynamic Binary Rewriting)</strong>
+                        <p class="text-sm text-slate-700">כאן המערכת עוצרת את האפליקציה רגע לפני שהיא רצה, וממש מזריקה פקודות רישום (Hooks) אל תוך מרחב הזיכרון של התוכנה. זו שיטה מורכבת יותר שעובדת גם על תוכנות סטטיות.</p>
+                    </div>
+                </div>
+
+                <!-- Simulation 18.3 Container -->
+                <div class="my-8">
+                    <div id="sim-container-18-3" dir="ltr"></div>
+                </div>
+
+            </section>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-2')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-4')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.4: Analysis -->
+        <div id="tab-18-4" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-rose-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">18.4 ניתוח הנתונים (Audit Analysis) - לחפש מחט בערימת שחת</h2>
+                
+                <p class="text-slate-700 text-lg mb-6 leading-relaxed">
+                    יופי, אספנו הרים של לוגים. עכשיו אנחנו צריכים להבין מה קורה בהם. התקן דורש מאיתנו יכולת לבצע חיפושים מתקדמים ולסנן את המידע כדי למצוא התנהגויות זדוניות.
+                </p>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">מתי מנתחים? (3 סוגי עיתויים)</h3>
+                <ul class="grid md:grid-cols-3 gap-4 mb-8">
+                    <li class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-rose-600 block mb-1">לאחר אירוע</strong>
+                        <span class="text-sm text-slate-700">"היה פה פריצה אתמול". הולכים ללוגים וחוקרים לאחור (פורנזיקה).</span>
+                    </li>
+                    <li class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-rose-600 block mb-1">סקירה תקופתית</strong>
+                        <span class="text-sm text-slate-700">אחת לשבוע, מנהל האבטחה עובר על סיכומים כדי לזהות טרנדים או עובדים סוררים.</span>
+                    </li>
+                    <li class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <strong class="text-rose-600 block mb-1">זמן אמת</strong>
+                        <span class="text-sm text-slate-700">מערכת (כמו IDS) שקוראת לוגים ומתריעה *באותו רגע* שמתרחשת חריגה.</span>
+                    </li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">4 שיטות להפעלת התרעות (Approaches to Analysis)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <div class="flex gap-4 p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                        <div class="text-3xl">🔔</div>
+                        <div>
+                            <strong class="text-slate-900 block">התרעה בסיסית (Basic Alerting)</strong>
+                            <p class="text-sm text-slate-600">כלל פשוט מאוד: "אם אירוע X קורה - תן התרעה". למשל, אם מישהו מריץ פקודת מחיקת דיסק שלם (format).</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                        <div class="text-3xl">📈</div>
+                        <div>
+                            <strong class="text-slate-900 block">סף התרעה (Thresholding)</strong>
+                            <p class="text-sm text-slate-600">הגדרת גבול מספרי. אם משתמש טעה בסיסמה פעם אחת - הכל בסדר. אבל אם הוא טעה 10 פעמים ב-60 שניות - זו כבר אזעקה (כוח גס).</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                        <div class="text-3xl">⏰</div>
+                        <div>
+                            <strong class="text-slate-900 block">חלון זמנים (Windowing)</strong>
+                            <p class="text-sm text-slate-600">חריגה על ציר הזמן. העובד דני מתחבר תמיד בין 08:00 ל-17:00. פתאום יש חיבור של דני ב-02:30 בלילה. זה מחשיד ומרים התרעה.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+                        <div class="text-3xl">🔗</div>
+                        <div>
+                            <strong class="text-slate-900 block">קורלציה (Correlation)</strong>
+                            <p class="text-sm text-slate-600">יצירת קשר בין אירועים. למשל: פיירוול מדווח על סריקת פורטים מכתובת 1.1.1.1, ודקה אחר כך שרת ה-Web מדווח על כניסה מוצלחת מאותה הכתובת. הקשר בין שני הלוגים מרמז על פריצה מוצלחת.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation 18.4 Container -->
+                <div class="my-8">
+                    <div id="sim-container-18-4" dir="ltr"></div>
+                </div>
+            </section>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-3')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-5')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.5: SIEM -->
+        <div id="tab-18-5" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-fuchsia-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6">18.5 שירות SIEM (ניהול אירועי אבטחת מידע)</h2>
+                
+                <p class="text-slate-700 text-lg mb-6 leading-relaxed">
+                    ראינו שאיסוף לוגים ידני בארגון הוא כמו לנסות לשתות מצינור כיבוי אש. כאן נכנס הקסם שנקרא <strong>SIEM</strong> (Security Information and Event Management). זוהי מערכת מרכזית ענקית ששואבת אליה את כל הלוגים בארגון (מחשבים, נתבים, מצלמות, פיירוולים, אנטי וירוסים) ועושה סדר בבלאגן באופן אוטומטי.
+                </p>
+
+                <h3 class="text-xl font-bold text-slate-900 mb-4">איך הלוגים מגיעים אליו? (Agentless)</h3>
+                <p class="text-slate-700 mb-4">אנחנו לא תמיד רוצים להתקין תוכנה קטנה ("Agent") על כל מארח. במקום זאת, מערכות SIEM מאפשרות עבודה <strong>ללא סוכן</strong> בשתי שיטות עיקריות:</p>
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <strong class="text-fuchsia-600 block mb-2 text-lg">⬇️ משיכה (Pull)</strong>
+                        <p class="text-sm text-slate-700">שרת ה-SIEM מתחבר למארח (עם הרשאות מתאימות), שואל "יש לך לוגים חדשים?" ומושך אותם אליו באופן אקטיבי.</p>
+                    </div>
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <strong class="text-fuchsia-600 block mb-2 text-lg">⬆️ דחיפה (Push)</strong>
+                        <p class="text-sm text-slate-700">המארחים מקונפגים לשלוח את הלוגים שלהם ברשת (לרוב כ-Syslog) היישר אל שרת ה-SIEM בכל פעם שנוצר אירוע חדש.</p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 mb-8">
+                    <h3 class="font-bold text-indigo-900 text-lg mb-3">הכוח האמיתי של SIEM: נרמול וקורלציה</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="text-xl">🛠️</span>
+                            <div>
+                                <strong class="text-slate-900 block">נרמול (Normalization)</strong>
+                                <p class="text-sm text-slate-700">כל מערכת מדברת בשפה אחרת (הפיירוול בפורמט X, הווינדוס ב-XML). ה-SIEM מפרק את הלוגים האלו ומסדר אותם בטבלה אחידה (למשל עמודת "Source IP", עמודת "Username"). ככה קל לחפש בהם אח"כ.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-xl">🔗</span>
+                            <div>
+                                <strong class="text-slate-900 block">קורלציה (Correlation)</strong>
+                                <p class="text-sm text-slate-700">אחרי הכל מסודר באותה השפה, מנוע ה-SIEM יכול להצליב אירועים. 5 לוגים כושלים מהפיירוול + לוג אחד על שינוי סיסמה בווינדוס = התרעה אדומה למנהל!</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Simulation 18.5 Container -->
+                <div class="my-8">
+                    <div id="sim-container-18-5" dir="ltr"></div>
+                </div>
+
+            </section>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-4')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-6')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 18.6: Terms and Questions -->
+        <div id="tab-18-6" class="tab-content">
+            <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 border-t-4 border-cyan-500">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6 border-b-2 border-slate-100 pb-4">סעיף 18.6: מונחי מפתח ושאלות חזרה</h2>
+                
+                <h3 class="text-xl font-semibold text-slate-800 mb-4 text-indigo-900">1. מונחי מפתח (Key Terms)</h3>
+                <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm mb-8">
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Anomaly detection</dt><dd class="text-slate-700">גילוי אנומליות - זיהוי פעילות זדונית על בסיס סטייה מפרופיל התנהגות תקין.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Application-level audit trail</dt><dd class="text-slate-700">נתיב ביקורת המתעד אירועים בתוך אפליקציה ספציפית.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Audit</dt><dd class="text-slate-700">ביקורת - בחינה עצמאית של רישומים ופעילויות מערכת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Audit review</dt><dd class="text-slate-700">סקירת ביקורת - ממשק המאפשר קריאה וסינון רשומות ביקורת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Audit trail</dt><dd class="text-slate-700">נתיב ביקורת (לוג) - תיעוד כרונולוגי של אירועי המערכת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Audit trail analysis</dt><dd class="text-slate-700">ניתוח נתיבי ביקורת - שימוש בכלים לזיהוי מגמות ואנומליות בלוגים.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Baselining</dt><dd class="text-slate-700">קביעת קו בסיס - מדידת פעילות שגרתית להגדרת התנהגות נורמלית.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Dynamic binary rewriting</dt><dd class="text-slate-700">שכתוב בינארי דינמי - הזרקת קוד ביקורת ישירות למרחב הכתובות של האפליקציה בזמן הטעינה.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Dynamically linked shared library</dt><dd class="text-slate-700">ספרייה שקישורה לאפליקציה נדחה לזמן הריצה.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Interposable library</dt><dd class="text-slate-700">ספריית תיווך - ליירוט קריאות לפונקציות ספריות משותפות לביקורת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Loadable modules</dt><dd class="text-slate-700">מודולים נטענים - רכיבי קוד הנטענים לפי דרישה למערכת ההפעלה או האפליקציה.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Log</dt><dd class="text-slate-700">יומן רישום - קובץ המתעד אירועים בודדים במערכת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Physical access audit trail</dt><dd class="text-slate-700">לוגים ממערכות בקרת כניסה פיזיות.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Security audit</dt><dd class="text-slate-700">ביקורת אבטחה - בחינה להערכת יעילות הבקרות והתאימות.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Security audit trail</dt><dd class="text-slate-700">יומן מפורט של אירועים הקשורים ישירות לאבטחת המידע.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">SIEM</dt><dd class="text-slate-700">מערכת מרכזית לאיסוף, סינון וניתוח לוגים מרובים ברשת.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Shared library</dt><dd class="text-slate-700">קובץ המכיל פונקציות לשימוש תוכנות מרובות במקביל.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Statically linked library</dt><dd class="text-slate-700">ספרייה המשולבת בקובץ הריצה באופן מלא וקבוע בקומפילציה.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Syslog</dt><dd class="text-slate-700">פרוטוקול העברת הודעות לוג ב-UNIX/Linux.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">System-level audit trail</dt><dd class="text-slate-700">יומן אירועי מערכת ההפעלה (כמו התחברות/כיבוי).</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Thresholding</dt><dd class="text-slate-700">סף התרעה - חריגה מערך כמותי או תדירותי המפעילה התרעה.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">User-level audit trail</dt><dd class="text-slate-700">יומן העוקב אחר משתמש קצה ספציפי.</dd></div>
+                    <div class="border-b border-slate-100 pb-2"><dt class="font-bold text-slate-900">Windowing</dt><dd class="text-slate-700">חלון זמנים - זיהוי אירועים מחוץ לטווח הזמנים השגרתי.</dd></div>
+                </dl>
+
+                <h3 class="text-xl font-semibold text-slate-800 mb-4 text-indigo-900">2. שאלות חזרה נבחרות (Review Questions)</h3>
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <ol class="list-decimal list-inside space-y-3 text-slate-800">
+                        <li><strong class="text-indigo-700">18.1:</strong> הסבר את ההבדל בין הודעת ביקורת אבטחה (Security audit message) לבין אזעקת אבטחה (Security alarm).</li>
+                        <li><strong class="text-indigo-700">18.2:</strong> מנה ותאר בקצרה את הרכיבים של מודל הביקורת והאזעקות של תקן X.816.</li>
+                        <li><strong class="text-indigo-700">18.3:</strong> מנה ותאר בקצרה את פונקציות ביקורת האבטחה המרכזיות (לפי מפרט ה-Common Criteria).</li>
+                        <li><strong class="text-indigo-700">18.4:</strong> באילו תחומים (קטגוריות של מידע) יש לאסוף נתוני ביקורת?</li>
+                        <li><strong class="text-indigo-700">18.5:</strong> מנה והסבר את ההבדלים בין ארבע הקטגוריות השונות של נתיבי ביקורת (System-level, Application-level, User-level, Physical access).</li>
+                        <li><strong class="text-indigo-700">18.6:</strong> מהם שני מאפייני המפתח של מערכת להגנה על נתוני נתיב הביקורת? (רמז: סודיות ושלמות).</li>
+                        <li><strong class="text-indigo-700">18.7:</strong> הסבר כיצד ניתן להשתמש בספריית תיווך (Interposable library) לצורך ביצוע ביקורת ברמת האפליקציה.</li>
+                        <li><strong class="text-indigo-700">18.8:</strong> הסבר את ההבדל בין סקירת ביקורת (Audit review) לבין ניתוח ביקורת (Audit analysis).</li>
+                        <li><strong class="text-indigo-700">18.9:</strong> הסבר את המושגים קביעת קו בסיס (Baselining), סף התרעה (Thresholding), וחלון זמנים (Windowing).</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-18-5')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+            </div>
+        </div>
+
+        </div>
+    </main>
+
+    <!-- Simulation Scripts -->
+    <!-- Scripts will be created separately -->
+    <script src="assets/js/sim_18_1_architecture.js"></script>
+    <script src="assets/js/sim_18_2_audit_trail.js"></script>
+    <script src="assets/js/sim_18_3_logging.js"></script>
+    <script src="assets/js/sim_18_4_analysis.js"></script>
+    <script src="assets/js/sim_18_5_siem.js"></script>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+</body>
+</html>

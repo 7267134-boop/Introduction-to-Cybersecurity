@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 9: חומות אש ומערכות מניעת חדירות</title>
+
+    <!-- Google Fonts: Heebo -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Base Styles -->
+    <style>
+        body { 
+            background-color: #f8fafc; 
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px); 
+            background-size: 32px 32px; 
+            font-family: 'Heebo', sans-serif; 
+        }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        
+        /* Sidebar transition */
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        
+        /* Sidebar Toggle Button */
+        #sidebar-toggle-btn { 
+            position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; 
+            width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; 
+            border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; 
+            cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); 
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; 
+            border: 1px solid #64748b; border-right: none; 
+        }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        
+        /* Glassmorphism Classes for special elements */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 9: מערכות חומת אש (Firewalls) ו-IPS</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן עניינים: פרק 9</div>
+                <button onclick="showTab('tab-9-1')" id="btn-tab-9-1" class="nav-btn active-nav"><span>🧱 9.1 הצורך בחומות אש</span></button>
+                <button onclick="showTab('tab-9-2')" id="btn-tab-9-2" class="nav-btn"><span>📋 9.2 מאפיינים ומדיניות</span></button>
+                <button onclick="showTab('tab-9-3')" id="btn-tab-9-3" class="nav-btn"><span>⚔️ 9.3 סוגי חומות אש (Stateful vs Static)</span></button>
+                <button onclick="showTab('tab-9-4')" id="btn-tab-9-4" class="nav-btn"><span>📍 9.4 מיקום חומת האש (Basing)</span></button>
+                <button onclick="showTab('tab-9-5')" id="btn-tab-9-5" class="nav-btn"><span>🏛️ 9.5 ארכיטקטורות רשת ו-DMZ</span></button>
+                <button onclick="showTab('tab-9-6')" id="btn-tab-9-6" class="nav-btn"><span>🚨 9.6 מערכות מניעת חדירות (IPS)</span></button>
+            </div>
+        </div>
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_8.html">
+                <svg class="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                </svg>
+                <span>הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_10.html">
+                <span>הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative w-full pb-32">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12">
+            
+            <!-- ==================== TAB 9.1 ==================== -->
+            <section id="tab-9-1" class="tab-content active">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <!-- Accent Ribbon -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full font-bold text-sm mb-4 border border-blue-200 shadow-sm">פרק 9</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">חומות אש <span class="text-blue-600">(Firewalls)</span> ומערכות הגנה היקפיות</h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            עד כה דיברנו על סוגי תקיפות ותוכנות זדוניות. כעת, הגיע הזמן לבנות את קו ההגנה המרכזי הראשון שלנו. בואו נבין יחד מדוע אנחנו בכלל צריכים חומת אש מרכזית, וכיצד התפתחות הרשתות הפכה אותה להכרח קיומי.
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="flex flex-col md:flex-row gap-6 items-start">
+                            <div class="w-full md:w-2/3 space-y-6">
+                                <h3 class="text-2xl font-bold text-slate-900 border-r-4 border-blue-500 pr-4">סעיף 9.1: הצורך בחומות אש (The Need for Firewalls)</h3>
+                                <p>
+                                    לפני שנתחיל לדבר על טכנולוגיה (פורטים, IP ופרוטוקולים), חשוב שנבין את תמונת המקרו. <strong>למה בעצם אנחנו צריכים שומר בשער?</strong><br>
+                                    כדי לענות על זה, תחשבו על מחשבי המיינפריים (Mainframe) הישנים משנות ה-70. הם היו מפלצות מתכת ענקיות שישבו בתוך חדר נעול, ללא שום חיבור חיצוני. הדרך היחידה לתקוף אותם הייתה להיכנס פיזית לחדר עם גרזן. זו הייתה טירה סגורה ללא דלתות.
+                                </p>
+                                <p>
+                                    אבל רצינו להתפתח. רצינו לחבר מחשבים במשרד זה לזה (LAN - Local Area Network). פתאום, הטירה פתחה דלתות פנימיות. ואז הגיע האינטרנט, ורצינו להתחבר לעולם כולו. לפתע, הטירה שלנו מחוברת באלפי כבישים לכל עיר אחרת בעולם (Internet). הגישה הנוחה הזו היא ברכה לעסקים, אבל <strong>סיוט לאבטחת מידע</strong>. הפכנו להיות נגישים לכל האקר על פני כדור הארץ בלחיצת כפתור.
+                                </p>
+                            </div>
+                            <div class="w-full md:w-1/3 bg-blue-50 p-6 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute -right-4 -bottom-4 text-8xl opacity-10">🏰</div>
+                                <h4 class="font-bold text-blue-900 mb-2">אנלוגיית הטירה והחומות</h4>
+                                <p class="text-blue-800 text-sm">ככל שיש לארגון יותר "דלתות" (נקודות גישה לרשת), כך שטח הפנים שלו (Attack Surface) גדל. חומת האש משמשת כ"צוואר בקבוק" - היא מכריחה את כולם לעבור דרך שער אחד מרכזי ומפוקח.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-blue-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-blue-500"></i> התנסות מעשית: התפתחות הרשתות</h4>
+                            <p class="text-slate-700 text-sm">בסימולציה האינטראקטיבית שלפניכם, תוכלו לראות כיצד התפתחות הרשת חייבה אותנו להוסיף חומת אש.<br>
+                            <strong>איך משתמשים?</strong> לחצו על הכפתורים בראש הסימולציה כדי לעבור בין התקופות ההיסטוריות: מתקופת המיינפריים הסגורה (Era 1), דרך רשת המשרד המקומית (Era 2), ועד לחיבור האינטרנט הפתוח והמסוכן (Era 3). שימו לב מה קורה כשמצטרפים לתמונה האקרים ("נקודות אדומות") מבחוץ, ואיך רק חומת אש (Firewall) מצליחה לעצור אותם בשער.</p>
+                        </div>
+
+                        <!-- SIMULATION 9.1 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-10 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
+                            <!-- placeholder for sim_9_1.js -->
+                            <div id="sim-container-9-1" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+
+                        <div class="bg-white border-2 border-red-100 p-8 rounded-2xl shadow-sm mt-10 relative">
+                            <div class="absolute top-0 right-8 bg-red-100 text-red-800 font-bold px-4 py-1 rounded-b-lg text-sm border-x-2 border-b-2 border-red-200">שאלת הבנה קלאסית</div>
+                            <h3 class="text-2xl font-bold text-slate-800 mb-4 mt-2">למה לא לאבטח פשוט כל מחשב בנפרד (Host-Based)?</h3>
+                            <p class="mb-4">
+                                נניח שאתם מנהלי רשת. אתם אומרים: "רגע, למה להשקיע בחומת אש יקרה בפתח הרשת? בואו פשוט נתקין אנטי-וירוס וחומת אש קטנה (כמו Windows Defender) על כל מחשב ומחשב בחברה!".
+                            </p>
+                            <p class="font-medium text-red-800 mb-4">
+                                הגישה הזו נקראת <em>הגנה מבוססת-מארח (Host-Based Security)</em>, והיא <strong>לא מספיקה בפני עצמה</strong>. למה?
+                            </p>
+                            <ul class="list-disc list-inside space-y-3 pr-4">
+                                <li><strong>בעיית קנה מידה (Scale):</strong> בארגון מודרני יש אלפי מחשבים, טלפונים חכמים, מדפסות רשת, ומצלמות אבטחה (IoT). אתם באמת יכולים לוודא ש*כולם* מעודכנים בתיקוני האבטחה האחרונים (Patches)? מספיק עובד אחד שלא עדכן את הלפטופ שלו, והרשת כולה נפרצת.</li>
+                                <li><strong>ריכוזיות:</strong> הרבה יותר קל לנהל, לנטר ולתעד (Log) תעבורה כשהיא עוברת דרך חומת אש מרכזית אחת (נקודת חנק - Choke Point), מאשר לנסות לאסוף לוגים מ-5,000 מחשבים נפרדים.</li>
+                            </ul>
+                        </div>
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button disabled class="px-6 py-2 rounded-xl bg-slate-100 text-slate-400 font-bold flex items-center gap-2 cursor-not-allowed border border-slate-200">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <button onclick="showTab('tab-9-2')" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-blue-500">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 9.2 ==================== -->
+            <section id="tab-9-2" class="tab-content">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-indigo-100 text-indigo-700 rounded-full font-bold text-sm mb-4 border border-indigo-200 shadow-sm">סעיף 9.2</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">מאפייני חומת אש <span class="text-indigo-600">ומדיניות גישה</span> (Access Policy)</h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            עכשיו כשהבנו מדוע חומת האש חיונית, בואו נפרק את צורת העבודה שלה. חומת האש היא כמו סלקטור קפדן במועדון. יש לה רשימה (מדיניות חוקים) והיא בודקת כל חבילת נתונים (Packet) שמנסה לעבור.
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="bg-indigo-50 border-r-4 border-indigo-500 p-6 rounded-l-xl shadow-sm mb-8">
+                            <h3 class="font-bold text-indigo-900 text-xl mb-3">יעד מספר 1: מעבר חובה בלעדי</h3>
+                            <p class="text-indigo-800">
+                                כלל ברזל באבטחת רשת (לפי מודל Bellovin & Cheswick): <strong>כל תעבורה, ללא יוצא מן הכלל, חייבת לעבור פיזית דרך חומת האש.</strong><br>
+                                תארו לכם שהשקעתם מיליון דולר בחומת אש משוכללת, אבל עובד במשרד חיבר מודם סלולרי פרטי (או פתח Hotspot מהטלפון) למחשב שלו. הוא פשוט פתח "דלת אחורית" עוקפת, והפך את חומת האש לחסרת משמעות. לכן, אבטחה פיזית ולוגית של נתיבי הרשת קודמת לכל.
+                            </p>
+                        </div>
+
+                        <h3 class="text-3xl font-bold text-slate-800 mt-12 mb-6">4 הקריטריונים של הסלקטור (NIST SP 800-41)</h3>
+                        <p class="mb-6">כאשר חומת אש בוחנת האם לאפשר מעבר (Positive Filter - ברירת מחדל חסימה) או לחסום (Negative Filter - ברירת מחדל פתוח), היא מבססת את החלטתה על 4 קטגוריות ראשיות:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Criterion 1 -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl font-bold mb-4">1</div>
+                                <h4 class="text-xl font-bold text-slate-800 mb-2">כתובת IP וערכי פרוטוקול</h4>
+                                <p class="text-gray-600 text-base">הבדיקה הבסיסית ביותר: מאיזו כתובת IP הגעת (מקור), לאיזו כתובת IP אתה מיועד (יעד), ובאיזה "דלת" (Port, לדוגמה פורט 80 לאינטרנט) אתה מנסה להיכנס. זה הבסיס לסינון פקטים סטטי.</p>
+                            </div>
+                            <!-- Criterion 2 -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl font-bold mb-4">2</div>
+                                <h4 class="text-xl font-bold text-slate-800 mb-2">פרוטוקול אפליקציה</h4>
+                                <p class="text-gray-600 text-base">בדיקה עמוקה יותר המנתחת את ה<strong>תוכן</strong> ולא רק את הכתובת. מיושם באמצעות שערי אפליקציה (Proxies). לדוגמה: לוודא שהתעבורה בפורט 25 היא אכן הודעות דואר (SMTP) תקניות ולא וירוסים שמתחזים לדואר.</p>
+                            </div>
+                            <!-- Criterion 3 -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl font-bold mb-4">3</div>
+                                <h4 class="text-xl font-bold text-slate-800 mb-2">זהות משתמש (User Identity)</h4>
+                                <p class="text-gray-600 text-base">התרת גישה על סמך אימות אנושי/הצפנתי. למשל, עובד המתחבר מהבית דרך חיבור VPN מוצפן (IPSec). חומת האש בודקת את תעודת הזהות הקריפטוגרפית שלו לפני שהיא מרשה לו להיכנס לרשת הפנימית.</p>
+                            </div>
+                            <!-- Criterion 4 -->
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-300 transition-colors">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl font-bold mb-4">4</div>
+                                <h4 class="text-xl font-bold text-slate-800 mb-2">פעילות רשת נסיבתית (Network Activity)</h4>
+                                <p class="text-gray-600 text-base">חוקים המבוססים על קונטקסט. למשל, לאפשר גישה לשירות הנהלת החשבונות רק בימי חול בין 08:00 ל-17:00, או להגביל את קצב הבקשות (Rate Limiting) כדי לבלום מתקפות סריקה או מניעת שירות (DoS).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-indigo-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-indigo-500"></i> התנסות מעשית: הגדרת חוקים לחומת אש (Packet Filter)</h4>
+                            <p class="text-slate-700 text-sm">סימולציה זו ממחישה כיצד נראית עבודת חומת האש כ"סלקטור" ברמת הפקטים (דור 1).<br>
+                            <strong>איך משתמשים?</strong> בצד ימין תראו את טבלת החוקים של חומת האש (ACL) - אלו ההוראות שהסלקטור קיבל. בצד שמאל, יש לכם אפשרות "להזריק" (לשלוח) סוגים שונים של תעבורת רשת. נסו לשלוח בקשות לגיטימיות (כמו גלישה או מייל) מול ניסיונות פריצה. עקבו אחר הפקטים בדרכם לחומת האש וצפו ביומן האירועים (Logs) למטה כדי להבין בדיוק מדוע חומת האש בחרה לאשר (ALLOW) או לדחות (DENY) כל פקט.</p>
+                        </div>
+
+                        <!-- SIMULATION 9.2 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-12 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-400"></div>
+                            <!-- placeholder for sim_9_2.js -->
+                            <div id="sim-container-9-2" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+
+                        <div class="bg-rose-50 border-r-4 border-rose-500 p-8 rounded-l-2xl shadow-sm mt-12">
+                            <h3 class="text-2xl font-bold text-rose-900 mb-4">אזהרה: איפה חומת אש (פשוטה) נכשלת?</h3>
+                            <p class="mb-4">אסור לתת לחומת האש לנטוע בכם אשליית ביטחון מוחלטת. יש לה שתי חולשות ענקיות מובנות:</p>
+                            <ul class="list-disc list-inside space-y-3 font-medium text-rose-800">
+                                <li><strong>עקיפה פיזית (הדיסק און קי או הלפטופ הנגוע):</strong> חומת אש יושבת בגבול. מה קורה כשעובד חוזר מהבית עם מחשב נייד שהורד בו וירוס, ומחבר אותו ישירות לשקע בקיר בתוך המשרד? הווירוס <em>בתוך</em> הרשת, וחומת האש ההיקפית בכלל לא ידעה מזה! (זו פרצת המכשירים הניידים).</li>
+                                <li><strong>מתקפות בתוך התעבורה המורשית:</strong> אם מנהל הרשת פתח את פורט 80 לכל העולם כדי לאפשר גישה לאתר החברה, חומת אש מסוג סינון פקטים פשוט לא בודקת מה יש <em>בתוך</em> הפקט. תוקף יכול להחדיר פקודת SQL Injection זדונית דרך הפורט הפתוח, והחומה תעביר אותה כי היא מסומנת כ"פורט 80 - חוקי". (לשם כך נצטרך IPS או Application Proxy שנלמד עליהם בהמשך).</li>
+                            </ul>
+                        </div>
+
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-9-1')" class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <button onclick="showTab('tab-9-3')" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-blue-500">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 9.3 ==================== -->
+            <section id="tab-9-3" class="tab-content">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-emerald-100 text-emerald-700 rounded-full font-bold text-sm mb-4 border border-emerald-200 shadow-sm">סעיף 9.3</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">סוגי חומות אש <span class="text-emerald-600">(Packet Filter vs Stateful)</span></h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            זהו החלק הטכני והמרתק ביותר בפרק. התעשייה עברה אבולוציה משמעותית בסוגי חומות האש לאורך השנים, כאשר כל סוג נולד כדי לפתור חולשה אבטחתית קריטית של קודמו. נלמד כעת על ארבעת הסוגים העיקריים.
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <!-- Packet Filter -->
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border-2 border-slate-200 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-slate-200 text-slate-600 font-bold px-4 py-1 rounded-bl-lg text-sm border-l border-b border-slate-300">דור 1</div>
+                            <h3 class="text-2xl font-bold text-slate-800 mb-3 flex items-center gap-3">
+                                <i class="fas fa-filter text-slate-400 text-3xl"></i> סינון פקטים סטטי (Static Packet Filtering)
+                            </h3>
+                            <p class="mb-4">
+                                נחשב לשומר העיוור, או ליתר דיוק - לשומר הסנילי. החומה הזו בוחנת כל פקט <strong>בנפרד לחלוטין</strong>. היא אינה זוכרת שום פקט שעבר לפניה, ואינה יודעת מהי "שיחה". היא מנתחת רק את כותרת ה-IP (מקור ויעד) ואת הפורטים.
+                            </p>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm md:text-base">
+                                <strong>היתרון:</strong> מהיר בצורה פנומנלית, כמעט ללא פגיעה בביצועי הרשת. שקוף לחלוטין למשתמש.<br><br>
+                                <strong class="text-red-600">החולשה הקטלנית:</strong> תחשבו על הבעיה הבאה: כדי שעובד בארגון יוכל לגלוש באינטרנט, חומת האש צריכה לאפשר לו להוציא בקשה לפורט 80. השרת באינטרנט יענה לו <em>בפורט אקראי גבוה (מעל 1024)</em>. מכיוון שהחומה לא זוכרת שיחות, מנהל הרשת חייב לפתוח באופן קבוע את <strong>כל</strong> הפורטים מעל 1024 לתעבורה נכנסת! האקרים קלטו את זה, והתחילו לשלוח מתקפות ישר לפורטים הגבוהים, כשהם מסמנים את הפקט עם דגל `ACK` (כלומר - "אני לא מתחיל שיחה, אני רק עונה לשיחה קיימת"). החומה הטיפשה אומרת - "אה, זה מיועד לפורט 1500 וזה ACK? בבקשה תיכנס". והופ - הרשת נפרצה.
+                            </div>
+                        </div>
+
+                        <!-- Stateful Inspection -->
+                        <div class="bg-emerald-50 p-8 rounded-2xl shadow-md border-2 border-emerald-400 relative overflow-hidden mt-8 transform transition-transform hover:-translate-y-1">
+                            <div class="absolute top-0 right-0 bg-emerald-500 text-white font-bold px-4 py-1 rounded-bl-lg text-sm shadow-sm">דור 2 (הסטנדרט המודרני)</div>
+                            <h3 class="text-2xl font-bold text-emerald-900 mb-3 flex items-center gap-3">
+                                <i class="fas fa-brain text-emerald-500 text-3xl"></i> סינון מצבי (Stateful Inspection)
+                            </h3>
+                            <p class="text-emerald-800 mb-4">
+                                זהו הפתרון הגאוני לחולשת הסינון הסטטי. חומה זו לא מסתכלת רק על הפקט הבודד, אלא שומרת <strong>הקשר (State)</strong>. היא מנהלת פנקס חכם - "טבלת חיבורים דינמית" (State Table).
+                            </p>
+                            <div class="bg-white/80 p-4 rounded-xl border border-emerald-200 text-sm md:text-base text-slate-700">
+                                <p><strong>איך זה עובד?</strong> כאשר עובד מוציא בקשת גלישה (SYN), החומה רושמת בפנקס את כתובת ה-IP, הפורט, ומספר ה-Sequence. היא פותחת באופן <em>זמני בלבד</em> נתיב לחזרה מהשרת הספציפי לאותו עובד. כל שאר הפורטים סגורים הרמטית.</p>
+                                <p class="mt-2 text-emerald-700 font-bold">החסימה: אם התוקף מקודם ינסה לשלוח פקט ACK מזויף, חומת ה-Stateful תבדוק בפנקס שלה: "האם יש שיחה פתוחה שמצפה לתשובה מהכתובת הזו?". התשובה תהיה לא, והפקט ייזרק לפח באופן מיידי!</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-emerald-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-emerald-500"></i> התנסות מעשית: השוואת דורות - Stateless לעומת Stateful</h4>
+                            <p class="text-slate-700 text-sm">כעת תראו במו עיניכם מדוע חומת אש מהדור הראשון קורסת מול מתקפות מתוחכמות, וכיצד "טבלת המצבים" (State Table) פותרת את הבעיה.<br>
+                            <strong>איך משתמשים?</strong> בעזרת הכפתור העליון, בחרו בין עבודה במצב "סטטי/דור 1" למצב "סטייטפול/דור 2". השתמשו בכפתורי שליחת התעבורה כדי ליצור "שיחה חוקית" או לשלוח "מתקפת זיוף ACK" (התחזות לשיחה קיימת). שימו לב כיצד חומת האש הסטייטפול זוכרת את המצב בטבלה הדינמית שלה (למטה) ומיד חוסמת תעבורה שקרית שאינה חלק משיחה פעילה.</p>
+                        </div>
+
+                        <!-- SIMULATION 9.3 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-12 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                            <!-- placeholder for sim_9_3.js -->
+                            <div id="sim-container-9-3" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                            <!-- Application Proxy -->
+                            <div class="bg-purple-50 p-6 rounded-xl border border-purple-200 shadow-sm">
+                                <h4 class="text-xl font-bold text-purple-900 mb-2">שער רמת אפליקציה<br><span class="text-base text-purple-600 font-normal">(Application Proxy / Application-Level Gateway)</span></h4>
+                                <p class="text-sm text-gray-700 mb-4">
+                                    המתווך האולטימטיבי (Layer 7). הלקוח בתוך הארגון <strong>אינו מתחבר ישירות</strong> לשרת באינטרנט. הלקוח מתחבר ל-Proxy, מזדהה, וה-Proxy הוא זה שפותח קשר <em>נפרד לגמרי</em> מול השרת החיצוני.
+                                </p>
+                                <p class="text-sm text-gray-700">
+                                    <strong class="text-purple-700">יתרון:</strong> בחינה עמוקה של התוכן. אפשר לחסום משתמש מהורדת קבצי EXE, או להגביל שליחת קבצים בדוא"ל. מאובטח מאוד.<br>
+                                    <strong class="text-red-600">חיסרון:</strong> כבד מאוד על מעבד חומת האש (תקורה - Overhead עצומה). דורש Proxy נפרד לכל פרוטוקול (HTTP, SMTP).
+                                </p>
+                            </div>
+                            <!-- Circuit Proxy -->
+                            <div class="bg-orange-50 p-6 rounded-xl border border-orange-200 shadow-sm">
+                                <h4 class="text-xl font-bold text-orange-900 mb-2">שער רמת המעגל<br><span class="text-base text-orange-600 font-normal">(Circuit-Level Gateway)</span></h4>
+                                <p class="text-sm text-gray-700 mb-4">
+                                    גם הוא מתווך כמו אפליקציה (פותח שני חיבורי TCP נפרדים: מהלקוח אליו, וממנו לשרת). אך בניגוד לאפליקציה, ברגע שהוא מאמת את זהות הלקוח ומקים את החיבורים - הוא <strong>אינו בוחן את התוכן</strong>, אלא פשוט מעביר את הביטים בעיוורון.
+                                </p>
+                                <p class="text-sm text-gray-700">
+                                    <strong class="text-orange-700">דוגמה מוכרת:</strong> פרוטוקול SOCKS.<br>
+                                    <strong class="text-purple-700">יתרון/חיסרון:</strong> מהיר וקל יותר מה-Application Proxy, אך מספק פחות אבטחת תוכן שכן הוא לא קורא את גוף ההודעה.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-9-2')" class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <button onclick="showTab('tab-9-4')" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-blue-500">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 9.4 ==================== -->
+            <section id="tab-9-4" class="tab-content">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-amber-100 text-amber-700 rounded-full font-bold text-sm mb-4 border border-amber-200 shadow-sm">סעיף 9.4</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">מיקום חומת האש <span class="text-amber-600">(Firewall Basing)</span></h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            עד כה עסקנו באיך החומה עובדת. כעת נעסוק בשאלה הגיאוגרפית: איפה ממקמים אותה? להחלטה זו השלכות קריטיות על אסטרטגיית "ההגנה לעומק" (Defense in Depth) של הארגון.
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Bastion Host -->
+                            <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-slate-700 hover:shadow-md transition-shadow">
+                                <h3 class="text-xl font-bold text-slate-800 mb-3 flex items-center gap-2"><i class="fas fa-fort-awesome text-slate-500"></i> מארח מבוצר (Bastion Host)</h3>
+                                <p class="text-gray-700 text-sm leading-relaxed">
+                                    זהו "המבצר" של הרשת. מערכת חזקה, קשוחה וחשופה מאוד לאינטרנט. כל השירותים שאינם הכרחיים בה מבוטלים. היא לרוב תריץ תוכנות Application Proxy. אם תוקף רוצה לחדור לרשת, זה המחשב הראשון שהוא חייב לתקוף, ולכן הוא בנוי לספוג מתקפות ברמות הגבוהות ביותר.
+                                </p>
+                            </div>
+                            
+                            <!-- Host-Based Firewall -->
+                            <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-amber-500 hover:shadow-md transition-shadow">
+                                <h3 class="text-xl font-bold text-amber-800 mb-3 flex items-center gap-2"><i class="fas fa-server text-amber-500"></i> חומת אש לשרת (Host-Based)</h3>
+                                <p class="text-gray-700 text-sm leading-relaxed">
+                                    חומת אש תוכנתית המותקנת ישירות על שרת ספציפי (כמו שרת ה-Web או שרת מסד נתונים של הארגון). היא מוסיפה שכבת הגנה פנימית עצמאית לחלוטין. גם אם התוקף עבר את חומת האש הארגונית ההיקפית, הוא נתקל כאן בהגנה ממוקדת על נתוני השרת הרגישים.
+                                </p>
+                            </div>
+
+                            <!-- Personal Firewall -->
+                            <div class="bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-400 hover:shadow-md transition-shadow">
+                                <h3 class="text-xl font-bold text-blue-800 mb-3 flex items-center gap-2"><i class="fas fa-laptop text-blue-500"></i> חומת אש אישית (Personal)</h3>
+                                <p class="text-gray-700 text-sm leading-relaxed">
+                                    הגרסה הביתית או הארגונית לתחנות קצה (כמו Windows Firewall). המטרה שלה: להגן על המחשב מניסיונות חדירה מהרשת הלוקאלית (למשל וירוס שהתפשט למחשב שכן), ולמנוע מתוכנה זדונית שכבר נמצאת על המחשב (סוס טרויאני למשל) מלהוציא שיחות ותקשורת החוצה לתוקף.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-100 mt-8">
+                            <h3 class="text-xl font-bold text-emerald-900 mb-2">💡 טיפ מורה: למה צריך חומת אש אישית בארגון שיש לו חומת אש חיצונית במיליון דולר?</h3>
+                            <p class="text-emerald-800">
+                                זוכרים את "פרצת המכשירים הניידים"? הדיסק און קי הנגוע? חומת האש הארגונית (Network Firewall) לא רואה וירוסים שמתפשטים <em>בתוך</em> הרשת (ממחשב א' למחשב ב' באותו משרד). חומת האש האישית (Personal) על מחשב ב' היא זו שתחסום את הווירוס המגיע ממחשב א'!
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50/50 border border-amber-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-amber-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-amber-500"></i> התנסות מעשית: אסטרטגיית הגנה לעומק (Defense in Depth)</h4>
+                            <p class="text-slate-700 text-sm">כדי להבין מדוע אנחנו צריכים גם חומת אש מרכזית וגם חומות אש אישיות על השרתים, יצרנו עבורכם את מפת הרשת הבאה.<br>
+                            <strong>איך משתמשים?</strong> בצד ימין יש לכם אפשרות להפעיל 3 תרחישי תקיפה שונים: מתקפה מבחוץ, וירוס שמגיע בתוך הארגון באמצעות דיסק און קי (עוקף את חומת האש הראשית!), והתפשטות רוחבית. נסו להריץ את המתקפות כשהגנת השרתים (Endpoint FW) כבויה, ולאחר מכן הדליקו אותה באמצעות הכפתור הייעודי והריצו שוב כדי לראות את ההבדל בהגנה.</p>
+                        </div>
+
+                        <!-- SIMULATION 9.4 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-12 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-orange-400"></div>
+                            <!-- placeholder for sim_9_4.js -->
+                            <div id="sim-container-9-4" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-9-3')" class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <button onclick="showTab('tab-9-5')" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-blue-500">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==================== TAB 9.5 ==================== -->
+            <section id="tab-9-5" class="tab-content">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-rose-100 text-rose-700 rounded-full font-bold text-sm mb-4 border border-rose-200 shadow-sm">סעיף 9.5</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">ארכיטקטורות רשת ו-<span class="text-rose-600">DMZ</span></h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            זהו החלק החשוב ביותר בתכנון רשת מאובטחת - טופולוגיית ההגנה. אנחנו נלמד כיצד לבודד שירותים ציבוריים (כמו אתר האינטרנט) מהמידע הסודי של הארגון, על ידי יצירת "אזור מפורז" (De-Militarized Zone).
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            כשאנחנו רוצים שהלקוחות שלנו ייגשו לאתר האינטרנט של החברה (Web Server), אנחנו חייבים לפתוח עבורם נתיב. אבל, אם נמקם את שרת ה-Web ממש בתוך הרשת הפנימית שלנו (ליד מחשבי המנכ"ל והנהלת החשבונות), תוקף שיצליח לפרוץ את שרת ה-Web - יקבל גישה מלאה וישירה לכל הרשת הפנימית (מתקפה הנקראת Pivot - ציר מעבר). <strong>זהו אסון אבטחתי.</strong>
+                        </p>
+
+                        <div class="bg-rose-50 p-8 rounded-2xl border border-rose-200 my-8 shadow-sm">
+                            <h3 class="text-2xl font-bold text-rose-900 mb-6">4 קונפיגורציות (טופולוגיות) נפוצות:</h3>
+                            <ul class="space-y-6">
+                                <li class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                                    <strong class="text-xl text-slate-800 block mb-2"><span class="text-rose-500">1.</span> Screening Router (נתב מסנן בסיסי)</strong>
+                                    <p class="text-gray-600">זהו פשוט ראוטר שמחובר לאינטרנט ומבצע סינון פקטים סטטי בסיסי (Packet Filter). רמת אבטחה נמוכה מאוד, מתאים לרשתות קטנות במיוחד שאין להן מה להסתיר.</p>
+                                </li>
+                                <li class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                                    <strong class="text-xl text-slate-800 block mb-2"><span class="text-rose-500">2.</span> Single Bastion Inline (מארח מבוצר בודד בטור)</strong>
+                                    <p class="text-gray-600">חומת אש חכמה שיושבת *אחרי* הנתב המסנן. כל התעבורה עוברת דרכה. בעיית האבטחה: אם היא נפרצת, התוקף בפנים.</p>
+                                </li>
+                                <li class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                                    <strong class="text-xl text-slate-800 block mb-2"><span class="text-rose-500">3.</span> Single Bastion T (מבנה T עם DMZ פשוט)</strong>
+                                    <p class="text-gray-600">שיפור משמעותי! לחומת האש יש 3 חיבורים (רגליים): רגל לאינטרנט, רגל לרשת הפנימית (LAN), ורגל נפרדת לשרתים הציבוריים (אזור ה-DMZ). זה מפריד פיזית את השרת הציבורי מהרשת הפנימית.</p>
+                                </li>
+                                <li class="bg-rose-100 p-5 rounded-xl shadow-md border border-rose-300 transform scale-[1.02] mt-4">
+                                    <strong class="text-xl text-rose-900 block mb-2 border-b border-rose-200 pb-2 flex items-center gap-2">
+                                        <i class="fas fa-star text-yellow-500"></i> ארכיטקטורת הזהב: Double Bastion Inline (שתי חומות אש ו-DMZ)
+                                    </strong>
+                                    <p class="text-gray-800 font-medium">הפתרון המקצועי ביותר (ואל תתפלאו אם יופיע בבחינה). כאן אנו משתמשים ב<strong>שתי חומות אש</strong> נפרדות, לרוב של יצרנים שונים (כדי שפרצה באחת לא תעבוד בשנייה). <br><br>
+                                    חומת אש <strong>חיצונית</strong> חושפת רק את ה-DMZ לאינטרנט (שם יושב שרת ה-Web).<br>
+                                    חומת אש <strong>פנימית</strong> יושבת בין ה-DMZ לבין הרשת הפנימית הקריטית, ומאפשרת מעבר מידע מדויק מאוד (למשל רק שאילתות DB). תוקף שפורץ לשרת ה-Web, תקוע במלכודת - הוא צריך עכשיו לנסות ולפרוץ חומת אש חדשה לגמרי כדי להגיע לנתונים הקריטיים.</p>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-rose-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-rose-500"></i> התנסות מעשית: תכנון ארכיטקטורת רשת (DMZ)</h4>
+                            <p class="text-slate-700 text-sm">איך בנויה הרשת שלכם? בסימולציה זו תוכלו להשוות בין רשת פשוטה וחשופה, לרשת מקצועית עם DMZ (אזור מפורז).<br>
+                            <strong>איך משתמשים?</strong> בחרו למעלה את סוג הארכיטקטורה: "רשת שטוחה" (סכנה!), "מבנה T", או "ארכיטקטורת הזהב - חומות אש כפולות". לאחר מכן, נסו להריץ את שרשרת התקיפה: קודם פריצה לשרת האינטרנט הציבורי, ואז ניסיון "קפיצה" (Pivot) למסד הנתונים הסודי. תראו איך ארכיטקטורה נכונה הופכת פריצה פשוטה למשימה כמעט בלתי אפשרית עבור התוקף.</p>
+                        </div>
+
+                        <!-- SIMULATION 9.5 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-12 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500 to-pink-400"></div>
+                            <!-- placeholder for sim_9_5.js -->
+                            <div id="sim-container-9-5" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-9-4')" class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <button onclick="showTab('tab-9-6')" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-blue-500">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 9.6 ==================== -->
+            <section id="tab-9-6" class="tab-content">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    
+                    <header class="mb-12 border-b border-slate-200 pb-6">
+                        <div class="inline-flex items-center justify-center px-4 py-1.5 bg-cyan-100 text-cyan-700 rounded-full font-bold text-sm mb-4 border border-cyan-200 shadow-sm">סעיף 9.6</div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4 leading-tight">מערכות למניעת חדירות <span class="text-cyan-600">(IPS)</span></h2>
+                        <p class="text-xl text-slate-600 leading-relaxed font-light">
+                            אם חומת אש (Firewall) היא השומר בפתח שבודק בדרכון "מי אתה" ו"לאן אתה הולך", מערכת <strong>IPS (Intrusion Prevention System)</strong> היא הבלש הסמוי שפותח לך את המזוודה ובודק מה אתה מכניס הביתה, כדי לעצור מתקפות בזמן אמת - גם אם עברו את חומת האש באופן חוקי.
+                        </p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            שימו לב להבדל החשוב מהעבר: בעבר השתמשנו במערכות **IDS** (Intrusion *Detection* System). ה-IDS הייתה מערכת פסיבית - היא ישבה בצד, האזינה לרשת, וכשזיהתה מתקפה היא צלצלה בפעמון עזעקה. אבל היא לא חסמה כלום. <br>
+                            ה-**IPS**, לעומת זאת, היא מערכת <strong>אקטיבית (Inline)</strong>. כל התעבורה זורמת פיזית דרכה. ברגע שהיא מזהה חתימה של וירוס או התנהגות עוינת - היא פשוט מפילה את החיבור (Drops the packet) ומגינה על הארגון מיד!
+                        </p>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-10">
+                            <!-- HIPS -->
+                            <div class="bg-cyan-50 p-8 rounded-2xl border border-cyan-200 shadow-sm relative hover:-translate-y-1 transition-transform">
+                                <div class="w-14 h-14 bg-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-6 absolute -top-7 right-8 border-4 border-white shadow-sm">
+                                    <i class="fas fa-desktop"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-cyan-900 mb-4 mt-2">HIPS <br><span class="text-lg font-normal text-cyan-700">(Host-Based IPS)</span></h3>
+                                <p class="text-gray-700 mb-4">
+                                    תוכנה המותקנת ישירות על מארח (שרת או עמדה קריטית). היא מנטרת פעילות עמוקה <strong>בתוך מערכת ההפעלה</strong>.
+                                </p>
+                                <ul class="list-disc list-inside space-y-2 text-gray-700 text-base">
+                                    <li><strong>מה היא בודקת?</strong> קריאות מערכת (System Calls), ניסיונות עריכה של קבצי ליבה (Registry), קבצי סיסמאות, וגישה לזיכרון.</li>
+                                    <li><strong>הכוח האמיתי:</strong> זיהוי אנומליות. אם תוכנת ה-Word פתאום מנסה לערוך קבצי מערכת בהסתר, ה-HIPS יעצור אותה ויבודד אותה ב-Sandbox (ארגז חול), <em>גם אם לא מדובר בווירוס מוכר!</em> כך היא מגנה ממתקפות יום-אפס (Zero-Day).</li>
+                                </ul>
+                            </div>
+
+                            <!-- NIPS -->
+                            <div class="bg-blue-50 p-8 rounded-2xl border border-blue-200 shadow-sm relative hover:-translate-y-1 transition-transform">
+                                <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-6 absolute -top-7 right-8 border-4 border-white shadow-sm">
+                                    <i class="fas fa-network-wired"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-blue-900 mb-4 mt-2">NIPS <br><span class="text-lg font-normal text-blue-700">(Network-Based IPS)</span></h3>
+                                <p class="text-gray-700 mb-4">
+                                    קופסת חומרה היושבת בטור (Inline) באזור ה-DMZ או בכניסה ל-LAN, ומנתחת את כל תעבורת הרשת בזמן אמת בקצב עצום.
+                                </p>
+                                <ul class="list-disc list-inside space-y-2 text-gray-700 text-base">
+                                    <li><strong>Deep Packet Inspection (DPI):</strong> מבצעת "קריעת" הפקט וניתוח מעמיק של התוכן, בניגוד לחומת אש רגילה.</li>
+                                    <li><strong>הגנה רוחבית:</strong> יכולה לאתר וירוסים (תולעים) שמנסים לדלג בין מחשבים בתוך הארגון (Lateral Movement) ולחסום את הפורטים הנגועים אוטומטית.</li>
+                                    <li><strong>ניתוח C&C:</strong> מזהה תעבורת רשת יוצאת חריגה (כמו ניסיון של בוטנט ליצור קשר עם שרת השליטה של האקר).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-cyan-50/50 border border-cyan-100 rounded-xl p-5 mt-8 mb-4 shadow-sm">
+                            <h4 class="font-bold text-cyan-800 mb-2 flex items-center gap-2"><i class="fas fa-play-circle text-cyan-500"></i> התנסות מעשית: מערכות למניעת חדירות (IPS)</h4>
+                            <p class="text-slate-700 text-sm">לסיום, בואו נראה איך עובד "הבלש הסמוי" שמסתכל אל תוך התוכן עצמו ולא רק על הכתובות.<br>
+                            <strong>איך משתמשים?</strong> לחצו על כפתורי הזרקת התעבורה בצד ימין. שלחו תעבורה חוקית, ולאחר מכן נסו לשלוח קוד זדוני מוסווה (למשל מתקפת SQL). למרות שחומת האש תאשר את התעבורה (כי היא מיועדת לפורט 80 החוקי), מערכת ה-IPS תקרא את תוכן ההודעה, תזהה את חתימת הווירוס או קוד התקיפה, ותפיל את החיבור במקום!</p>
+                        </div>
+
+                        <!-- SIMULATION 9.6 CONTAINER -->
+                        <div class="bg-slate-900 rounded-2xl p-2 md:p-6 shadow-xl border border-slate-700 mt-12 overflow-hidden relative">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-blue-400"></div>
+                            <!-- placeholder for sim_9_6.js -->
+                            <div id="sim-container-9-6" class="w-full min-h-[500px]" dir="ltr" style="direction: ltr;"></div>
+                        </div>
+
+                        <!-- Final Summary Box -->
+                        <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-8 rounded-2xl mt-16 shadow-lg text-center relative overflow-hidden">
+                            <i class="fas fa-shield-alt absolute -right-4 -bottom-4 text-8xl opacity-10"></i>
+                            <h3 class="text-3xl font-bold text-blue-400 mb-4">סיכום פרק חומות אש ו-IPS</h3>
+                            <p class="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+                                לסיכום, ראינו שהגנה על רשת מודרנית אינה יכולה להישען על פתרון קסם אחד. אנו מיישמים גישה של <strong>הגנה לעומק (Defense in Depth)</strong>:
+                                ראוטר בכניסה, חומת אש חכמה שבודקת הקשר (Stateful), אזור מפורז (DMZ) שמבודד את שרת ה-Web, מערכת NIPS שסורקת תכנים ברשת, ולבסוף מערכות HIPS (חומות אש ואנטי וירוסים) על כל מחשב ושרת פנימי.<br>
+                                מערך הגנה כזה מבטיח שגם אם תוקף הצליח להערים על שכבה אחת, הוא ייחסם בשכבה הבאה!
+                            </p>
+                        </div>
+                    </section>
+                    
+                    <div class="mt-12 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                        <button onclick="showTab('tab-9-5')" class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-all shadow-sm flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> הקודם
+                        </button>
+                        <a href="chapter_10.html" class="px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 border border-slate-900">
+                            הבא <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- JS LOGIC AND SCRIPTS -->
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+            
+            const target = document.getElementById(tabId);
+            if(target) target.classList.add('active');
+            
+            const btn = document.getElementById('btn-' + tabId);
+            if(btn) btn.classList.add('active-nav');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        if (window.innerWidth < 768) {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    </script>
+    
+    <!-- Simulations Scripts -->
+    <script src="assets/js/sim_9_1.js"></script>
+    <script src="assets/js/sim_9_2.js"></script>
+    <script src="assets/js/sim_9_3.js"></script>
+    <script src="assets/js/sim_9_4.js"></script>
+    <script src="assets/js/sim_9_5.js"></script>
+    <script src="assets/js/sim_9_6.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 19: היבטים משפטיים ואתיים - פרק 19</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2); border-right: 4px solid #818cf8; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-indigo-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 19: היבטים משפטיים ואתיים</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-indigo-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-indigo-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-19-0')" id="btn-tab-19-0" class="nav-btn active-nav"><span>🏠 מבוא לפרק</span></button>
+                <button onclick="showTab('tab-19-1')" id="btn-tab-19-1" class="nav-btn"><span>⚖️ 19.1 פשעי מחשב וסייבר</span></button>
+                <button onclick="showTab('tab-19-2')" id="btn-tab-19-2" class="nav-btn"><span>©️ 19.2 קניין רוחני (IP)</span></button>
+                <button onclick="showTab('tab-19-3')" id="btn-tab-19-3" class="nav-btn"><span>🕵️ 19.3 פרטיות במערכות</span></button>
+                <button onclick="showTab('tab-19-4')" id="btn-tab-19-4" class="nav-btn"><span>🤝 19.4 סוגיות אתיות</span></button>
+                <button onclick="showTab('tab-19-5')" id="btn-tab-19-5" class="nav-btn"><span>📝 19.5 מונחי מפתח ושאלות</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_18.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-indigo-900 border border-indigo-800 rounded-xl transition-all hover:bg-indigo-800 hover:border-indigo-700 text-indigo-100 font-bold text-[11px] shadow-sm" href="chapter_20.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-indigo-300 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+        
+        <div id="tab-19-0" class="tab-content active">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">היבטים משפטיים ואתיים</h2>
+                    <p class="text-xl text-slate-500 font-medium uppercase tracking-wider">(Legal and Ethical Aspects)</p>
+                </header>
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>שלום! אני שמח מאוד שהצטרפתם אליי לפרק הזה. עד עכשיו, התעסקנו הרבה מאוד ב"ברזלים" - בטכנולוגיה, בהצפנות, במערכות הפעלה וברשתות. אבל בעולם האמיתי, אבטחת מידע לא פועלת בתוך ואקום טכנולוגי. היא פועלת בתוך <strong>חברה אנושית</strong>, שמוסדרת על ידי חוקים, תקנות, ודילמות מוסריות מורכבות. כשאנחנו בונים מערכת מאובטחת, אנחנו לא צריכים רק לשאול את עצמנו "האם אפשר לפרוץ את זה טכנית?", אלא גם "מה ההשלכות החוקיות אם מישהו יפרוץ את זה?" ו-"האם הדרך שבה אנחנו מגנים על המידע (למשל, האזנה לעובדים) היא בעצמה מוסרית וחוקית?".</p>
+                    
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: טכנולוגיה מול חוק ואתיקה</h3>
+                        <p class="text-amber-800">תחשבו על בניית כביש מהיר. המהנדסים (אנשי הטכנולוגיה) יודעים איך לסלול כביש שיאפשר מכוניות לנסוע ב-200 קמ"ש בצורה חלקה (יעילות ואבטחה טכנית). אבל המחוקק (החוק) קובע את המהירות המותרת ל-110 קמ"ש כדי לשמור על בטיחות הציבור, והאתיקה גורמת לנו לשאול: האם בכלל מוסרי לסלול את הכביש הזה אם הוא עובר דרך שכונת מגורים ופוגע באיכות החיים? באבטחת מידע, הטכנולוגיה היא רק הכלי. <strong>החוק והאתיקה הם המצפן</strong> שקובע מה מותר וראוי לעשות עם הכלי הזה.</p>
+                    </div>
+
+                    <p>בפרק הזה אנחנו הולכים לצאת מאזור הנוחות של שורות הקוד, ולהיכנס לנעליים של משפטנים, קובעי מדיניות, ואנשי אתיקה. נלמד איך מגדירים <strong>פשעי מחשב</strong> באופן חוקי (כדי שנדע איך להכניס פורצים לכלא באופן גלובלי), מהו <strong>קניין רוחני (IP)</strong> ואיך טכנולוגיות DRM מגנות עליו, ואיך מתמרנים בשדה המוקשים העדין של <strong>הגנת הפרטיות</strong>. לבסוף, נדבר על הדילמות האתיות הכי קשות שכל איש אבטחת מידע צפוי להיתקל בהן במהלך הקריירה שלו.</p>
+                </section>
+            </div>
+            
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <div></div>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-1')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-19-1" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <h2 id="section-19-1" class="text-3xl font-bold text-indigo-800 border-b-2 border-indigo-100 pb-3 mb-6">
+                    סעיף 19.1: פשעי סייבר ופשעי מחשב (Cybercrime and Computer Crime)
+                </h2>
+                
+                <p class="text-lg leading-relaxed text-slate-700 mb-8">
+                    ברוכים הבאים לזירת הפשע! בעידן שבו כמעט כל פעולה אנושית משאירה חותם דיגיטלי, המושג "פשע" עבר טרנספורמציה. פשעי מחשב (Computer Crime) או פשעי סייבר (Cybercrime) הם כבר מזמן לא נחלתם של בני נוער משועממים במרתף, אלא תעשייה עולמית המגלגלת מיליארדי דולרים. 
+                    עד כה למדנו כיצד להקים חומות אש (Firewalls), להגדיר בקרות גישה ולהצפין נתונים. אבל צריך לזכור אמת כואבת: <strong>בקרות אבטחה, חזקות ככל שיהיו, לעולם אינן מספקות 100% הגנה</strong>. תמיד תהיה חולשה חדשה (Zero-Day) או עובד שילחץ על קישור זדוני (פישינג).
+                    כאן בדיוק נכנס לתמונה החוק. כוח ההרתעה של החוק ואכיפתו (למשל, עונש מאסר על פריצה לשרתים) מהווים את קו ההגנה האחרון וההכרחי בכל חברה מתוקנת.
+                </p>
+
+                <!-- Subsection 1 -->
+                <article class="mb-8">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">1</span>
+                        סיווג פשעי המחשב: מה התפקיד של המחשב בזירה?
+                    </h3>
+                    <p class="mb-4 text-lg text-slate-700">
+                        כאשר חוקר סייבר (או בלש משטרה) מגיע לזירת פשע דיגיטלית, השאלה הראשונה שהוא שואל היא: מה בעצם עשה פה המחשב? חוקרים מסווגים את הפשעים לשלוש קטגוריות עיקריות, בהתאם לתפקידו של המחשב בעבירה:
+                    </p>
+                    
+                    <ul class="space-y-6 ps-6 md:ps-12 list-none">
+                        <li class="relative">
+                            <span class="absolute -right-8 top-1 text-2xl">🎯</span>
+                            <strong class="text-indigo-900 text-xl block mb-1">המחשב כמטרה (Computers as targets)</strong>
+                            <p class="text-slate-700 leading-relaxed">
+                                במצב זה, התוקף מעוניין לפגוע ישירות במערכת המחשב או ברשת. המטרה היא להרוס, לשבש או לגנוב את משאבי המחשב עצמו (פגיעה בסודיות, שלמות או זמינות).
+                                <br><span class="text-slate-500 italic mt-1 block">דוגמה מהשטח: האקר המבצע מתקפת מניעת שירות (DDoS) על שרתי הבנק כדי להפיל את האתר, או מחדיר תולעת כופר (Ransomware) כדי להצפין את קבצי המערכת.</span>
+                            </p>
+                        </li>
+                        <li class="relative">
+                            <span class="absolute -right-8 top-1 text-2xl">💾</span>
+                            <strong class="text-indigo-900 text-xl block mb-1">המחשב כאמצעי אחסון (Computers as storage devices)</strong>
+                            <p class="text-slate-700 leading-relaxed">
+                                כאן, המחשב אינו המטרה שהרסו, אלא הכספת שבה הפושע מחביא את השלל או כלי העבודה שלו. המחשב הוא פסיבי ומשמש כראיה פלילית.
+                                <br><span class="text-slate-500 italic mt-1 block">דוגמה מהשטח: בלשים פושטים על דירת פושע ומוצאים בדיסק הקשיח שלו קובץ אקסל ובו מיליון מספרי כרטיסי אשראי גנובים, או תוכנות פיראטיות המשמשות למכירה.</span>
+                            </p>
+                        </li>
+                        <li class="relative">
+                            <span class="absolute -right-8 top-1 text-2xl">📡</span>
+                            <strong class="text-indigo-900 text-xl block mb-1">המחשב ככלי תקשורת (Computers as communications tools)</strong>
+                            <p class="text-slate-700 leading-relaxed">
+                                במקרה זה, מדובר בפשע עתיק ו"רגיל" (כמו גניבה, הונאה, סחיטה או הימורים), אשר עבר שדרוג טכנולוגי ומתבצע כעת באמצעות האינטרנט, מה שמאפשר לפושע לפעול בעילום שם ולהגיע לקורבנות בכל העולם בלחיצת כפתור.
+                                <br><span class="text-slate-500 italic mt-1 block">דוגמה מהשטח: נוכל שולח מיליוני אימיילים של "העוקץ הניגרי" (הונאה), סחיטה מינית ברשת, או ניהול קזינו וירטואלי בלתי חוקי בדארק-נט (Darknet).</span>
+                            </p>
+                        </li>
+                    </ul>
+                </article>
+
+                <div class="my-10">
+                    <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת סיווג פשעי סייבר</h3>
+                    <p class="text-slate-600 mb-4">בסימולציה הבאה תצטרכו לנתח אירועי סייבר בזמן אמת ולסווג אותם על פי אמנת בודפשט. הפעילו אותה במצב "הרצה אוטומטית" כדי ללמוד כיצד סעיפי האמנה (2, 3, 4) נראים בפועל ברשת, ולאחר מכן נסו בעצמכם במצב חופשי.</p>
+                    <!-- Simulation Container -->
+                    <div id="sim-container-cybercrime" class="w-full bg-slate-900 rounded-xl overflow-hidden shadow-2xl relative" style="min-height: 600px;"></div>
+                </div>
+
+                <!-- Subsection 2 -->
+                <article class="mb-8 mt-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">2</span>
+                        אמנת פשעי הסייבר הבינלאומית (Convention on Cybercrime)
+                    </h3>
+                    <p class="mb-4 text-lg text-slate-700">
+                        האינטרנט אינו מכיר בגבולות גיאוגרפיים. תוקף הנמצא ברוסיה יכול להפיל שרת שנמצא בישראל, דרך מחשבים פרוצים בארה"ב. כדי לפתור את הפלונטר המשפטי הזה, נוסחה אמנת פשעי הסייבר (ידועה גם כ"אמנת בודפשט"). מטרתה היא לייצר שפה משפטית אחידה בין מדינות. בואו נפרק את הסעיפים המרכזיים שלה לשפה שלנו:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-blue-50 border border-blue-200 p-5 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-blue-900 mb-3 text-lg">עבירות נגד סודיות, שלמות וזמינות (CIA)</h4>
+                            <ul class="space-y-3 list-none">
+                                <li>
+                                    <strong class="text-slate-800">גישה בלתי מורשית (Article 2):</strong> 
+                                    <span class="text-slate-600">זה המקבילה הדיגיטלית ל"הסגת גבול" (להיכנס לבית שלא שלך). עצם החדירה למערכת ללא רשות, גם אם התוקף לא גנב כלום.</span>
+                                </li>
+                                <li>
+                                    <strong class="text-slate-800">יירוט בלתי מורשה (Article 3):</strong> 
+                                    <span class="text-slate-600">ציתות. האזנה לתעבורת רשת שאינה פומבית (למשל, שימוש ב-Sniffer כדי לקרוא הודעות וואטסאפ של מישהו אחר, או קריאת קרינה אלקטרומגנטית הנפלטת ממסך).</span>
+                                </li>
+                                <li>
+                                    <strong class="text-slate-800">הפרעה לנתונים (Article 4):</strong> 
+                                    <span class="text-slate-600">וונדליזם דיגיטלי. מחיקה, השחתה, שינוי או הצפנה זדונית (כופרה) של נתונים, ללא אישור הבעלים.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex flex-col gap-6">
+                            <div class="bg-red-50 border border-red-200 p-5 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-red-900 mb-2 text-lg">עבירות תוכן (Content-related)</h4>
+                                <p class="text-slate-600">הסעיף המוכר ביותר (Article 9) אוסר על הפקה, הפצה, או אפילו <strong>החזקה</strong> במחשב של חומרי תועבה (כגון פורנוגרפיית ילדים). במקרה זה, הנתונים עצמם הם פשע.</p>
+                            </div>
+                            <div class="bg-green-50 border border-green-200 p-5 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-green-900 mb-2 text-lg">קניין רוחני (IP) וסיוע לפשע</h4>
+                                <p class="text-slate-600 mb-2"><strong>Article 10:</strong> הפצה מסיבית של סרטים, תוכנות ושירים ללא זכויות יוצרים.</p>
+                                <p class="text-slate-600"><strong>Article 11 (ניסיון וסיוע):</strong> בחוק, לא רק הפורץ אשם, אלא גם מי שמכר לו את תוכנת הפריצה (כלי הפריצה) או סיפק לו הדרכה בידיעה שהוא מתכוון לפרוץ.</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 3 -->
+                <article class="mt-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">3</span>
+                        משחקי חתול ועכבר מול רשויות החוק
+                    </h3>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-6">
+                        אכיפת חוקי הסייבר היא אולי אחת המשימות הקשות ביותר של משטרות כיום. מדוע? 
+                    </p>
+                    <ul class="space-y-3 ps-6 md:ps-12 list-disc marker:text-indigo-500 mb-6 text-slate-700">
+                        <li class="ps-2"><strong>היעדר גבולות:</strong> פשע שמתבצע בשבריר שנייה דרך שרת בסין שמנותב לברזיל ומשם פוגע בישראל, דורש תיאום משפטי (צווי חיפוש ודיפלומטיה) בין שלוש מדינות שונות, תהליך שיכול לקחת חודשים או שנים (ולפעמים בלתי אפשרי בגלל היעדר הסכמי הסגרה).</li>
+                        <li class="ps-2"><strong>נדיפות הראיות (Volatility):</strong> ראיות דיגיטליות (כמו זיכרון RAM או לוגים) עלולות להימחק לנצח עם לחיצת כפתור או כיבוי המחשב. חוקרים דורשים מיומנות עצומה של פורנזיקה דיגיטלית כדי לתפוס את המידע לפני שייעלם.</li>
+                        <li class="ps-2"><strong>האקרים מתוחכמים:</strong> התוקפים משתמשים בכלים כמו Tor (רשת האפלה), VPNs ומטבעות קריפטוגרפיים (Bitcoin) המקשים מאוד על מעקב אחר הכסף ואיתור זהותם.</li>
+                    </ul>
+                    <div class="bg-indigo-50 p-5 border-l-4 border-indigo-400 rounded-r-lg shadow-sm">
+                        <p class="text-indigo-900 font-medium">
+                            <strong>תפקידנו כאנשי אבטחה:</strong> כאשר מתרחש אירוע פריצה בארגון שלנו, עלינו לראות ברשויות החוק (כגון מערך הסייבר הלאומי או מחלקת הסייבר במשטרה) כשותפים. התפקיד שלנו הוא לאסוף ולתעד בצורה מדוקדקת את הראיות (לוגים, זמנים, נזק) בדרך שתהיה <strong>קבילה בבית משפט</strong>, כדי שיוכלו לפתוח בחקירה פלילית.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Practice Questions -->
+                <div class="mt-16 bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-question-circle text-orange-500 text-2xl"></i> בחנו את עצמכם (שאלות נבחרות)
+                    </h3>
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.1</span> איזה מהתרחישים הבאים מדגים את פשע "המחשב כאמצעי אחסון" (Computers as storage)?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> פושע שמחזיק בדיסק הקשיח שלו עותקים גנובים של פטנטים טכנולוגיים מחברות מתחרות.</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> כאשר המחשב פשוט מאחסן את "פירות העבירה" או כלי העבירה (כמו רשימות, תוכנות או סודות מסחריים) באופן פסיבי, הוא מוגדר כ"אמצעי אחסון". לעומת זאת, מתקפת DDoS פוגעת בזמינות המערכת ולכן היא "המחשב כמטרה", והפעלת פלטפורמת הימורים בלתי חוקית ברשת היא שימוש מודרני בעבירה קלאסית, ולכן מוגדרת כ"המחשב ככלי תקשורת".</p>
+                            </div>
+                        </details>
+                        
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.2</span> לפי אמנת פשעי הסייבר (Article 4 - Data interference), איזה מעשה יחשב כהפרעה לנתונים?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> עובד ממורמר המוחק במכוון קבצי חשבונאות מהשרת המרכזי לפני עזיבתו, מבלי שקיבל אישור לכך.</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> סעיף 4 מתייחס לוונדליזם דיגיטלי – השחתה, מחיקה או פגיעה בשלמות הנתונים ללא זכות ("without right"). עצם הכניסה למחשב אחר (ללא גרימת נזק) נופלת תחת "גישה בלתי מורשית" (Article 2), והאזנה לנתונים ברשת (כמו האזנה ל-WiFi ציבורי בבית קפה) נופלת תחת "יירוט בלתי מורשה" (Article 3).</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-0')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-2')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-19-2" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <h2 id="section-19-2" class="text-3xl font-bold text-indigo-800 border-b-2 border-indigo-100 pb-3 mb-6">
+                    סעיף 19.2: קניין רוחני (Intellectual Property)
+                </h2>
+                
+                <p class="text-lg leading-relaxed text-slate-700 mb-6">
+                    האם אפשר "לגנוב" רעיון? בעולם הפיזי, אם לקחתי לכם את המכונית – לכם כבר אין מכונית. אבל בעולם הדיגיטלי, אם העתקתי את קוד התוכנה שלכם – לי יש תוכנה, ולכם עדיין יש את התוכנה! האם משהו באמת נגנב? כאן נכנס לתמונה המושג המרתק של <strong>קניין רוחני</strong>. 
+                    כדי להבין זאת, נראה כיצד מערכות המשפט בעולם מסווגות את סוגי הרכוש שלנו לשלוש משפחות עיקריות:
+                </p>
+
+                <ul class="space-y-6 ps-6 md:ps-12 mb-8 list-none">
+                    <li class="relative bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="absolute -right-5 top-4 text-2xl">🏡</span>
+                        <strong class="text-indigo-900 text-xl block mb-1">מקרקעין (Real property)</strong>
+                        <p class="text-slate-700 leading-relaxed">
+                            נדל"ן. קרקע וכל דבר שמחובר אליה בחיבור של קבע (כמו בית, מפעל או עץ). לא ניתן להזיז אותם.
+                        </p>
+                    </li>
+                    <li class="relative bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="absolute -right-5 top-4 text-2xl">🚗</span>
+                        <strong class="text-indigo-900 text-xl block mb-1">מטלטלין (Personal property)</strong>
+                        <p class="text-slate-700 leading-relaxed">
+                            רכוש פיזי נייד שניתן להעביר ממקום למקום. המכונית שלכם, הרהיטים, המחשב הנייד ואפילו חיית המחמד שלכם.
+                        </p>
+                    </li>
+                    <li class="relative bg-indigo-50 p-4 rounded-xl border-2 border-indigo-300 shadow-sm">
+                        <span class="absolute -right-5 top-4 text-2xl">💡</span>
+                        <strong class="text-indigo-900 text-xl block mb-1">קניין רוחני (Intellectual property)</strong>
+                        <p class="text-slate-700 leading-relaxed">
+                            נכסים <strong>לא-מוחשיים</strong> שנוצרו על ידי המוח האנושי – ידע, רעיונות, המצאות, יצירות אמנות ואלגוריתמים. הערך שלהם לא טמון בחומר הפיזי (הפלסטיק של התקליטור) אלא במידע שעליו. אלו הנכסים החשובים והיקרים ביותר של חברות טכנולוגיה כיום.
+                        </p>
+                    </li>
+                </ul>
+
+                <p class="text-lg leading-relaxed text-slate-700 mb-8">
+                    חוקי הקניין הרוחני נועדו לאזן בין שני צרכים: מצד אחד, לתמרץ יוצרים (על ידי הענקת בלעדיות שתאפשר להם להרוויח מהיצירה), ומצד שני, לאפשר לחברה להתפתח (הגבלת הבלעדיות בזמן, שלאחריו היצירה עוברת ל"נחלת הכלל" - Public Domain). פגיעה בזכויות אלו נקראת <strong>הפרה (Infringement)</strong>.
+                </p>
+
+                <!-- UI Component for Diagram 19.1 -->
+                <div class="mb-12 bg-slate-900 rounded-xl p-8 shadow-lg text-white">
+                    <h4 class="text-center font-bold text-white mb-6 text-2xl border-b border-slate-700 pb-4 inline-block mx-auto">
+                        סוגי ההגנות וההפרות (איור 19.1)
+                    </h4>
+                    <div class="flex flex-col gap-5 max-w-2xl mx-auto">
+                        <div class="flex items-center justify-between bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                            <span class="font-bold text-indigo-300 w-1/3 text-lg">זכויות יוצרים (Copyright)</span>
+                            <span class="text-slate-400 font-bold w-1/6 text-center text-xl">← מגן מפני ←</span>
+                            <span class="text-rose-400 w-1/2 text-end text-lg">שימוש, העתקה או ביצוע בלתי מורשה</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                            <span class="font-bold text-emerald-300 w-1/3 text-lg">פטנטים (Patents)</span>
+                            <span class="text-slate-400 font-bold w-1/6 text-center text-xl">← מגן מפני ←</span>
+                            <span class="text-rose-400 w-1/2 text-end text-lg">ייצור, שימוש או מכירה של ההמצאה</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-sm">
+                            <span class="font-bold text-amber-300 w-1/3 text-lg">סימני מסחר (Trademarks)</span>
+                            <span class="text-slate-400 font-bold w-1/6 text-center text-xl">← מגן מפני ←</span>
+                            <span class="text-rose-400 w-1/2 text-end text-lg">שימוש בחיקוי מטעה (בלבול צרכנים)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subsection 1 -->
+                <article class="mb-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">1</span>
+                        צלילת עומק: שלושת סוגי הקניין הרוחני
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Card 1 -->
+                        <div class="bg-white border-2 border-indigo-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-2 bg-indigo-500"></div>
+                            <h4 class="font-bold text-indigo-900 text-xl mb-3 mt-2">© זכויות יוצרים (Copyrights)</h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                נועדו להגן על ה<strong>ביטוי המוחשי</strong> של רעיון, ולא על הרעיון עצמו. אם יש לכם רעיון לסרט על קוסם צעיר עם צלקת - הרעיון אינו מוגן. אבל אם כתבתם את הספר "הארי פוטר", הטקסט המדויק מוגן לחלוטין.
+                            </p>
+                            <p class="text-slate-700 text-sm leading-relaxed font-semibold">שני תנאי סף לקבלת ההגנה:</p>
+                            <ul class="list-disc ps-5 text-sm text-slate-600 mt-2 space-y-1">
+                                <li><strong>מקוריות:</strong> היצירה פרי עמלו של היוצר (לא העתקה).</li>
+                                <li><strong>קיבוע:</strong> הרעיון חייב להירשם פיזית (על נייר, קובץ וורד, קוד מקור, או הקלטה). רעיון שנאמר בעל פה בלבד - אינו מוגן!</li>
+                            </ul>
+                            <p class="text-slate-500 text-xs mt-4 bg-slate-50 p-2 rounded">הגנה אוטומטית מרגע הקיבוע (ללא צורך ברישום), בדרך כלל לכל חיי היוצר + 70 שנה.</p>
+                        </div>
+                        
+                        <!-- Card 2 -->
+                        <div class="bg-white border-2 border-emerald-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-2 bg-emerald-500"></div>
+                            <h4 class="font-bold text-emerald-900 text-xl mb-3 mt-2">💡 פטנטים (Patents)</h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                כאן אנחנו מגינים על ה<strong>רעיון</strong>, התהליך או ההמצאה עצמה. פטנט מעניק לממציא מונופול מוחלט – הזכות לאסור על כל אדם אחר לייצר או למכור את ההמצאה, גם אם האדם השני המציא אותה באופן עצמאי לגמרי לאחר מכן!
+                            </p>
+                            <p class="text-slate-700 text-sm leading-relaxed">שלושה סוגים עיקריים:</p>
+                            <ul class="list-disc ps-5 text-sm text-slate-600 mt-2 space-y-1">
+                                <li><strong>Utility (שימושי):</strong> למוצר או תהליך חדש (הרוב המוחלט של הפטנטים).</li>
+                                <li><strong>Design (עיצובי):</strong> למראה הייחודי של המוצר.</li>
+                                <li><strong>Plant (צמחים):</strong> לזנים ביולוגיים חדשים.</li>
+                            </ul>
+                            <p class="text-slate-500 text-xs mt-4 bg-slate-50 p-2 rounded">דורש הליך רישום יקר ומסובך. תוקף מוגבל מאוד (לרוב 20 שנה).</p>
+                        </div>
+                        
+                        <!-- Card 3 -->
+                        <div class="bg-white border-2 border-amber-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-2 bg-amber-500"></div>
+                            <h4 class="font-bold text-amber-900 text-xl mb-3 mt-2">™ סימני מסחר (Trademarks)</h4>
+                            <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                                נועדו להגן על <strong>זהות המותג</strong> – שם, לוגו, סמל או צליל המבדיל את העסק מהמתחרים שלו (למשל, ה-V של נייקי או ה-M של מקדונלד'ס).
+                            </p>
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                המטרה כאן אינה לתמרץ חדשנות, אלא <strong>למנוע בלבול אצל הצרכן</strong>. אם חברה מתחרה תפתח מסעדה ותקרא לה "מק-דונלד", הצרכן עלול להתבלבל. 
+                                פגיעה בסימן מסחר נקראת "חיקוי מטעה" (Colorable imitation).
+                            </p>
+                            <p class="text-slate-500 text-xs mt-4 bg-slate-50 p-2 rounded">נשמר לנצח, כל עוד החברה ממשיכה להשתמש בסימן ולהגן עליו אקטיבית.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 2 -->
+                <article class="mb-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">2</span>
+                        DMCA: כשהחוק מנסה להדביק את הטכנולוגיה
+                    </h3>
+                    <p class="mb-4 text-lg text-slate-700">
+                        בשנת 1998, תעשיית המוזיקה והקולנוע נכנסה לפניקה. עם פרוץ עידן האינטרנט, כל ילד יכול היה להעתיק שיר דיגיטלי באפס עלות (ללא ירידה באיכות, בניגוד לקלטות הישנות). הפתרון? החברות החלו להצפין את התוכן הדיגיטלי. אלא שהאקרים מצאו דרכים לעקוף את ההצפנה.
+                        כמענה, ארה"ב העבירה את חוק ה-<strong>DMCA (Digital Millennium Copyright Act)</strong>.
+                    </p>
+                    <p class="mb-6 text-lg text-slate-700 font-semibold text-rose-600">
+                        החידוש המהפכני (והשנוי במחלוקת) של ה-DMCA: החוק לא רק אוסר להעתיק את הסרט (שזו כבר עבירת זכויות יוצרים), הוא אוסר <strong>לעקוף את ההגנה (Anti-circumvention)</strong>. כלומר, גם אם קניתם די.וי.די כדין, אם השתמשתם בתוכנה ששוברת את ההצפנה שלו כדי לגבות אותו למחשב שלכם – ביצעתם עבירה פדרלית! החוק אף אוסר על <strong>פיתוח או הפצה</strong> של כלים העוקפים הגנות.
+                    </p>
+                    
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-6 mb-4">
+                        <p class="font-bold text-emerald-900 mb-3 text-lg">חריגים לחוק (Exemptions) - מתי מותר לעקוף?</p>
+                        <p class="text-slate-700 mb-4">קהילת אבטחת המידע מחתה נחרצות: "איך נוכל לחקור ולשפר אלגוריתמי הצפנה אם אסור לנו לנסות לפרוץ אותם?". בעקבות כך, החוק קבע מספר חריגים מוגדרים היטב (Good-faith research):</p>
+                        <ul class="space-y-3 ps-6 list-disc marker:text-emerald-500 text-emerald-900">
+                            <li><strong>מחקר קריפטוגרפי:</strong> חוקרים באקדמיה שבודקים חולשות בהצפנות, בתנאי שהם מדווחים למפתחים.</li>
+                            <li><strong>תאימות (Interoperability):</strong> הנדסה לאחור (Reverse engineering) שמטרתה לאפשר לשתי תוכנות שונות לדבר אחת עם השנייה (למשל פיתוח דרייבר ללינוקס לחומרה סגורה).</li>
+                            <li><strong>בדיקות אבטחה מורשות:</strong> חברות רשאיות לעקוף הגנות במערכות של עצמן כדי לבדוק את פגיעותן.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Subsection 3 -->
+                <article>
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">3</span>
+                        טכנולוגיית DRM (Digital Rights Management)
+                    </h3>
+                    <p class="text-lg text-slate-700 mb-6 leading-relaxed">
+                        אם ה-DMCA הוא החוק הכתוב, ה-DRM הוא "השוטר הווירטואלי" שאוכף אותו. 
+                        <strong>DRM</strong> הוא שילוב של טכנולוגיות הצפנה ובקרת גישה שמוטמעות בתוך התוכן (למשל נטפליקס, קינדל או ספוטיפיי) במטרה לאכוף באופן טכני את תנאי הרישיון. ה-DRM מונע מהמשתמש לבצע פעולות מסוימות – כגון צילום מסך, צריבה, הדפסה, או נגינה של הקובץ במכשיר שאינו מורשה.
+                    </p>
+
+                    <p class="font-bold text-slate-800 mb-4 text-xl">האקו-סיסטם של ה-DRM (מי נגד מי):</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+                        <div class="bg-white border-2 border-slate-200 p-5 rounded-xl text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-1 bg-blue-500"></div>
+                            <span class="block text-4xl mb-3 mt-2">🧑‍🎨</span>
+                            <strong class="block text-blue-900 text-lg mb-2">בעלי הזכויות (Rights holders)</strong>
+                            <span class="text-slate-600">היוצרים עצמם, או החברות שמחזיקות בזכויות (אולפני סרטים, הוצאות ספרים). הם "מזמינים" את ההגנה.</span>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 p-5 rounded-xl text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-1 bg-purple-500"></div>
+                            <span class="block text-4xl mb-3 mt-2">🏢</span>
+                            <strong class="block text-purple-900 text-lg mb-2">ספקי השירות (Service providers)</strong>
+                            <span class="text-slate-600">חברות כמו Apple או Amazon. מספקות את פלטפורמת ההפצה (Clearinghouses), מנפיקות את מפתחות ההצפנה וגובות את הכסף.</span>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 p-5 rounded-xl text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-full h-1 bg-green-500"></div>
+                            <span class="block text-4xl mb-3 mt-2">📱</span>
+                            <strong class="block text-green-900 text-lg mb-2">הצרכנים (Consumers)</strong>
+                            <span class="text-slate-600">אנחנו. אנחנו לא "קונים" את השיר, אלא קונים <strong>רישיון דיגיטלי</strong> להאזין לו, כפוף להגבלות ה-DRM שנמצאות בתוכנת הנגן שלנו.</span>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="my-12">
+                    <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת שרשרת DRM</h3>
+                    <p class="text-slate-600 mb-4">בסימולציה שלפניכם תוכלו להיכנס לנעליים של כל אחד משלושת השחקנים במערכת ה-DRM. תוכלו לקבוע את הכללים כבעלי זכויות, לנהל את מפתחות ההצפנה כספק שירות, או לנסות לנגן את התוכן (ואפילו לנסות לפרוץ אותו) כצרכן. שימו לב כיצד מפתחות פומביים וא-סימטריים עובדים מאחורי הקלעים.</p>
+                    <div id="sim-container-drm" class="w-full bg-slate-900 rounded-xl overflow-hidden shadow-2xl relative" style="min-height: 600px;"></div>
+                </div>
+
+                <!-- Practice Questions -->
+                <div class="mt-16 bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-question-circle text-orange-500 text-2xl"></i> בחנו את עצמכם (שאלות נבחרות)
+                    </h3>
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.3</span> חברת אבטחה ישראלית כותבת קוד מחשב חדשני המאתר וירוסים. החברה רוצה להגן על הקוד מפני העתקה של מתחרים. איזו הגנה משפטית תקפה כאן כברירת מחדל גם ללא תהליך רישום?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> זכויות יוצרים (Copyright).</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> קוד מקור (Source code) של תוכנה נחשב ליצירה ספרותית מובהקת הנהנית מזכויות יוצרים אוטומטיות מיד ברגע כתיבתו (הקיבוע שלו למדיה הדיגיטלית). פטנט יגן על <em>האלגוריתם עצמו</em> אך מחייב הליך רישום ארוך ויקר ואינו ברירת מחדל. סימן מסחר מגן רק על השם או הלוגו של החברה, ולא על התוכן.</p>
+                            </div>
+                        </details>
+                        
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.4</span> דנה, חוקרת אבטחת מידע, מנתחת תוכנת DRM של שירות הזרמת וידאו כדי למצוא בה חולשות, ומדווחת עליהן לחברה כדי שישפרו את ההגנה. האם דנה עוברת על חוק ה-DMCA?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> לא. פעולתה ככל הנראה חוסה תחת חריג ה"מחקר הקריפטוגרפי" (Good-faith research) או בדיקות פגיעות.</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> אף על פי שה-DMCA אוסר במפורש על עקיפת אמצעי הגנה טכנולוגיים, הוא מעניק חסינות (Exemptions) במקרים של הנדסה לאחור למטרות תאימות, ובמקרים של חוקרים המבצעים ניתוחי אבטחה והצפנה בתום לב במטרה לדווח ולתקן (Security testing / Cryptographic research). אילו דנה הייתה מפרסמת כלי פריצה להורדת הסרטים לחינם – זו הייתה עבירה פדרלית ברורה.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-1')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-3')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-19-3" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <h2 id="section-19-3" class="text-3xl font-bold text-indigo-800 border-b-2 border-indigo-100 pb-3 mb-6">
+                    סעיף 19.3: פרטיות (Privacy)
+                </h2>
+
+                <!-- Subsection 1 -->
+                <article class="mb-10">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">1</span>
+                        פרטיות בעידן הדיגיטלי: למה זה כל כך קשה?
+                    </h3>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-4">
+                        בעידן המידע המודרני, אבטחת מידע והגנת הפרטיות הולכות יד ביד, אך הן אינן אותו הדבר. <strong>אבטחת מידע</strong> עוסקת בהגנה על המידע עצמו (שלא יימחק או ייגנב). <strong>פרטיות</strong> עוסקת בזכותו של האדם לקבוע <em>איזה</em> מידע ייאסף עליו, <em>מי</em> ייחשף אליו ול<em>איזו מטרה</em>. 
+                    </p>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-4">
+                        הבעיה היא שבכלכלת המידע הגלובלית, הנכס האלקטרוני היקר ביותר הוא <strong>אנחנו</strong>. חברות טכנולוגיה, גופי פרסום וממשלות (מטעמי ביטחון לאומי) אוספים עלינו כמויות אדירות של מידע אישי. ההתנגשות בין הרצון הכלכלי/הביטחוני לאסוף עלינו מידע, לבין הזכות הבסיסית שלנו לאנונימיות – הולידה תעשייה שלמה של חוקים וטכנולוגיות הגנה.
+                    </p>
+                </article>
+
+                <!-- Subsection 2 -->
+                <article class="mb-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">2</span>
+                        איך העולם מנסה להגן עלינו? (חקיקה ותקינה)
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-blue-50 border-t-4 border-blue-500 p-6 rounded-b-xl shadow-sm hover:-translate-y-1 transition-transform">
+                            <strong class="text-blue-900 block mb-2 text-xl">🇪🇺 הגישה האירופית (EU)</strong>
+                            <p class="text-slate-700 text-sm">הנחיית הגנת הנתונים (שהוחלפה לימים ב-GDPR) קובעת שפרטיות היא <strong>זכות יסוד של האדם</strong>. אסור לאסוף או לעבד מידע אישי ללא הסכמה מפורשת ומוצדקת. הגישה האירופית מחמירה מאוד ורואה במידע את רכושו של האזרח, גם אם הוא נשמר אצל חברה עסקית.</p>
+                        </div>
+                        
+                        <div class="bg-rose-50 border-t-4 border-rose-500 p-6 rounded-b-xl shadow-sm hover:-translate-y-1 transition-transform">
+                            <strong class="text-rose-900 block mb-2 text-xl">🇺🇸 הגישה האמריקאית (US)</strong>
+                            <p class="text-slate-700 text-sm mb-2">חוק הפרטיות של 1974 היה פורץ דרך, אך הוא מתמקד בעיקר בהגבלת כוחה של <strong>הממשלה הפדרלית</strong> מלרגל אחר אזרחים. השוק הפרטי מפוקח בצורה רופפת הרבה יותר. החוק קובע שני כללי ברזל:</p>
+                            <ul class="list-disc marker:text-rose-400 ps-5 text-sm text-slate-700">
+                                <li>זכות הפרט לדעת איזה מידע הממשלה אוספת עליו.</li>
+                                <li>איסור על העברת מידע פדרלי מסוכנות אחת לאחרת (ללא הסכמה).</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-emerald-50 border-t-4 border-emerald-500 p-6 rounded-b-xl shadow-sm hover:-translate-y-1 transition-transform">
+                            <strong class="text-emerald-900 block mb-2 text-xl">🌐 עקרונות ה-OECD</strong>
+                            <p class="text-slate-700 text-sm mb-3">מסגרת בינלאומית מנחה (Table 19.3) המציבה סטנדרט זהב:</p>
+                            <ul class="list-disc marker:text-emerald-500 ps-5 text-sm text-slate-700 space-y-1">
+                                <li><strong>מגבלת איסוף:</strong> תאספו רק מה שחייבים ובצורה הוגנת.</li>
+                                <li><strong>אחריותיות (Accountability):</strong> מי שאוסף את המידע – אחראי עליו!</li>
+                                <li><strong>זכות העוררין:</strong> מותר לי לבקש שתתקנו או תמחקו את המידע ששמרתם עליי.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 3 -->
+                <article class="mb-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">3</span>
+                        פרטיות ברמת המערכת (ה-Common Criteria)
+                    </h3>
+                    <p class="text-lg text-slate-700 mb-6">
+                        אז החוק מחייב לשמור על פרטיות, אבל איך בונים מערכת כזו בפועל? מפרט האבטחה <strong>Common Criteria</strong> מגדיר מחלקה שלמה (Privacy Class) המורכבת מארבע דרישות טכניות (איור 19.4):
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div class="text-4xl">🕵️</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg mb-1">אנונימיות (Anonymity)</h4>
+                                <p class="text-slate-600 text-sm">משתמש יכול לצרוך שירות <strong>מבלי שזהותו האמיתית תיחשף</strong> לאיש (אפילו לא לשרת). למשל: דפדפן Tor שמסתיר לחלוטין את ה-IP של הגולש.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div class="text-4xl">🎭</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg mb-1">פסאודונימיות (Pseudonymity)</h4>
+                                <p class="text-slate-600 text-sm">המשתמש פועל תחת זהות בדויה (Alias או "יוזרניים"). <strong>פסאודונימיות הפיכה:</strong> מנהל המערכת, תחת צו בית משפט, יכול לחשוף מי עומד מאחורי הכינוי.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div class="text-4xl">🔗</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg mb-1">אי-קישוריות (Unlinkability)</h4>
+                                <p class="text-slate-600 text-sm">גם אם יודעים מי אני, לא ניתן לקשר בין הפעולות <strong>השונות</strong> שביצעתי. למשל: תשלום במטבע קריפטוגרפי – אי אפשר לחבר בין הקניות השונות לאותו הארנק.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div class="text-4xl">👁️‍🗨️</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg mb-1">אי-צפייה (Unobservability)</h4>
+                                <p class="text-slate-600 text-sm">לא רק שהפעולה חסויה, אפילו <strong>עצם קיום הפעולה חסוי</strong>. אף אחד מבחוץ לא יכול לדעת אם משתמש כלשהו בכלל השתמש במערכת או העביר נתונים.</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 4 -->
+                <article>
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">4</span>
+                        ביג-דאטה ואשליית האנונימיזציה (Big Data)
+                    </h3>
+                    <p class="text-lg text-slate-700 leading-relaxed mb-4">
+                        בעידן הביג-דאטה, ארגונים רוצים לנתח מידע כדי למצוא מגמות (למשל, מציאת תרופה לקורונה). לשם כך, הם מבצעים <strong>אנונימיזציה (Anonymization)</strong> – מחיקת השם ותעודת הזהות של החולה ממאגר המידע. הבעיה? זה כבר לא מספיק.
+                    </p>
+                    <div class="bg-red-50 border-r-4 border-red-500 p-5 mb-4 rounded shadow-sm">
+                        <p class="text-red-900 font-bold mb-2 text-lg">סכנת הזיהוי מחדש (Re-identification)</p>
+                        <p class="text-red-800 leading-relaxed">
+                            חוקרים הוכיחו שאם ניקח מאגר "אנונימי" של תיקים רפואיים (המכיל רק תאריך לידה, מיקוד ומין), ונצליב אותו מול מאגר ציבורי כמו פנקס הבוחרים (המכיל שם, תאריך לידה, מיקוד ומין) – נוכל לגלות בדיוק מי החולה! תהליך זה נקרא Re-identification, והוא מוכיח שהסתרת שמות אינה מבטיחה פרטיות במציאות של היום.
+                        </p>
+                    </div>
+                    <p class="text-slate-700">כמענה לאיומים אלו, ארגונים נדרשים כיום לא רק לאמצעים טכניים אלא גם למענה ניהולי: מינוי קצין פרטיות (CPO), הטמעת פרטיות כברירת מחדל (Privacy by Design), ואימוץ בקרות מתקנים כדוגמת NIST SP 800-53.</p>
+                </article>
+
+                <div class="my-12">
+                    <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: מעבדת אנונימיזציה וזיהוי מחדש</h3>
+                    <p class="text-slate-600 mb-4">בסימולציה שלפניכם תקבלו מאגר נתונים רפואי גולמי. המשימה שלכם כ"מגני הפרטיות" תהיה להסיר עמודות מסוימות כדי להפוך אותו לאנונימי. לאחר מכן, תחליפו כובע ותנסו כ"תוקפים" להצליב את המאגר האנונימי שלכם עם רשומות ציבוריות חיצוניות כדי לחשוף את זהות המטופלים. נראה אם תצליחו למצוא את האיזון העדין בין שימושיות המידע למחקר, לבין שמירה על פרטיות.</p>
+                    <div id="sim-container-privacy" class="w-full bg-slate-900 rounded-xl overflow-hidden shadow-2xl relative" style="min-height: 600px;"></div>
+                </div>
+
+                <!-- Practice Questions -->
+                <div class="mt-16 bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-question-circle text-orange-500 text-2xl"></i> בחנו את עצמכם (שאלות נבחרות)
+                    </h3>
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.5</span> אפליקציית תקשורת מבטיחה למשתמשים כי הם יכולים לבחור לעצמם "כינוי רשת" המסתיר את שמם האמיתי משאר המשתמשים, אך החברה שומרת את השם האמיתי בשרתיה המאובטחים ויכולה למסור אותו למשטרה במידת הצורך. לאיזו דרישה ב-Common Criteria עונה מנגנון זה?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> פסאודונימיות הפיכה (Reversible Pseudonymity).</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> באנונימיות מוחלטת לאיש אין את היכולת לזהות את המשתמש – המידע פשוט לא קיים בשרת. כאן ישנו כינוי (Pseudonymity) ובמידת הצורך גורם מורשה יכול לחשוף ולשייך את הזהות, כלומר זהו מצב "הפיך". אי-קישוריות ואי-צפייה מתייחסות לחוסר היכולת לקשר בין פעולות או לעצם ידיעת ביצוע הפעולות, ולא לעצם השימוש בכינוי גלוי.</p>
+                            </div>
+                        </details>
+                        
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.6</span> ארגון בריאות מוחק את מספרי תעודות הזהות והשמות הפרטיים ממאגר חולי הקורונה לפני פרסומו למחקר, אך משאיר מיקוד ותאריך לידה. מהו החשש העיקרי למרות הסרת הפרטים המזהים הישירים?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> זיהוי מחדש (Re-identification) על ידי הצלבת הנתונים עם מאגרים חיצוניים.</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> הבעיה במאגרי ענק (Big Data) אינה רק גניבת המידע כפי שהוא, אלא העובדה ששילוב של משתנים תמימים לכאורה (כגון מיקוד, תאריך לידה ומין) יוצר "טביעת אצבע" ייחודית כמעט לכל אדם. הצלבת משתנים אלו מול מאגרי רישום אזרחי ציבוריים יכולה לחשוף מחדש את שמות החולים, תהליך הנקרא Re-identification.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-2')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-4')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-19-4" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <h2 id="section-19-4" class="text-3xl font-bold text-indigo-800 border-b-2 border-indigo-100 pb-3 mb-6">
+                    סעיף 19.4: סוגיות אתיות (Ethical Issues)
+                </h2>
+                <p class="text-lg leading-relaxed text-slate-700 mb-8">
+                    אבטחת מידע אינה רק שאלה של חוקים קשיחים, אלא היא מעוררת שאלות מוסריות ואתיות כבדות משקל. <strong>אתיקה (Ethics)</strong> מוגדרת כמערכת של עקרונות מוסריים העוסקים בהטבות ונזקים של פעולות מסוימות, ובצדקתם או פסילתם של מניעים ומטרות. כשאנחנו מדברים על מחשבים, הדברים מסתבכים.
+                </p>
+
+                <!-- Subsection 1 -->
+                <article class="mb-10">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">1</span>
+                        למה המחשבים כל כך מסבכים את המוסר?
+                    </h3>
+                    <p class="mb-4 text-slate-700 text-lg">לפי החוקר דון פארק, המחשבים מייצרים בעיות אתיות חדשות לגמרי. למה? כי הם משחקים תפקידים שונים שמשנים את כללי המשחק הקלאסיים:</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors">
+                            <strong class="text-indigo-900 block mb-2 text-lg">💾 המחשב כ"מחסן"</strong>
+                            <p class="text-slate-600 text-sm">כשמישהו משתמש בשטח אחסון או בכוח עיבוד של שרת שלא שייך לו. האם זו "גניבה" של משהו מוחשי? זהו שטח אפור ומעורר דילמה.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors">
+                            <strong class="text-indigo-900 block mb-2 text-lg">💡 יוצר נכסים חדשים</strong>
+                            <p class="text-slate-600 text-sm">תוכנות ומאגרי מידע הם נכסים חדשים. איך מחילים עליהם את המושג "בעלות"? זה לא כמו לגנוב תפוח.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors">
+                            <strong class="text-indigo-900 block mb-2 text-lg">🛠️ כלי לביצוע מעשים</strong>
+                            <p class="text-slate-600 text-sm">המחשב מבצע דברים בשבילנו. עד כמה אנחנו (כמתכנתים או משתמשים) אחראים לטעות בקוד שיצרה נזק?</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 hover:border-indigo-300 transition-colors">
+                            <strong class="text-indigo-900 block mb-2 text-lg">🤖 המחשב כסמכות מוחלטת</strong>
+                            <p class="text-slate-600 text-sm">"המחשב קבע ככה" – שימוש במחשב כגורם מאיים או כתירוץ מוחלט שמסיר מאיתנו בני האדם את האשמה.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 2 -->
+                <article class="mb-12">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">2</span>
+                        איך בנויה האחריות המוסרית שלנו? (ההיררכיה האתית)
+                    </h3>
+                    <p class="mb-6 text-slate-700 text-lg">
+                        אז מי אחראי למה? נהוג להסתכל על המוסר בעבודה שלנו כפירמידה בעלת שלוש שכבות (איור 19.5):
+                    </p>
+                    
+                    <div class="max-w-2xl mx-auto flex flex-col gap-3 items-center">
+                        <!-- Top Layer -->
+                        <div class="w-2/3 bg-indigo-900 text-white p-4 rounded-t-xl text-center shadow-md relative z-30 hover:scale-105 transition-transform">
+                            <h4 class="font-bold text-xl mb-1">הקוד של המקצוע (Profession-unique)</h4>
+                            <p class="text-indigo-100 text-sm">מה שספציפי אליכם כחוקרי אבטחה! למשל: חובה לדווח על חולשה שמצאתם במערכת בריאות, מבלי לנצל אותה.</p>
+                        </div>
+                        <!-- Middle Layer -->
+                        <div class="w-5/6 bg-indigo-700 text-white p-4 rounded-md text-center shadow-md relative z-20 -mt-4 pt-6 hover:scale-105 transition-transform">
+                            <h4 class="font-bold text-xl mb-1">מקצועיות כללית (Professionalism)</h4>
+                            <p class="text-indigo-100 text-sm">האתיקה החלה על כל בעל מקצוע (עורך דין, רופא, מהנדס): תנו שירות איכותי ואל תנצלו את פערי הידע מול הלקוח.</p>
+                        </div>
+                        <!-- Bottom Layer (Base) -->
+                        <div class="w-full bg-indigo-500 text-white p-5 rounded-b-xl text-center shadow-md relative z-10 -mt-4 pt-6 hover:scale-105 transition-transform">
+                            <h4 class="font-bold text-xl mb-1">ערכי האנושות (Humanity)</h4>
+                            <p class="text-indigo-50 text-sm text-lg">הבסיס לכל: תהיו בני אדם. הגינות, יושרה (Integrity), צדק וכבוד לחיי אדם.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 3 -->
+                <article class="mb-10">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">3</span>
+                        מה קורה כשהבוס דורש לעשות משהו רע? (Whistle-Blowing)
+                    </h3>
+                    <p class="text-slate-700 text-lg leading-relaxed mb-4">
+                        הדילמה הכי קשה בה נתקלים אנשי תוכנה ואבטחה. המעסיק דוחף לשחרר מוצר לא מוכן או מסוכן (למשל תוכנה למכונת הנשמה ללא בדיקות מלאות) כדי לעמוד בתקציב. החובה שלכם לבטיחות הציבור <strong>מתנגשת</strong> חזיתית עם הנאמנות לבוס ולפרנסה שלכם.
+                    </p>
+                    <div class="bg-red-50 border-r-4 border-red-500 p-5 rounded shadow-sm">
+                        <p class="text-red-900 font-bold mb-2 text-lg">חשיפת שחיתויות / התרעה (Whistle-Blowing)</p>
+                        <p class="text-red-800">
+                            מצב בו אתם נאלצים להתריע לגורמי חוץ על המחדל. ארגונים מודרניים ובריאים מנסים למנוע זאת מראש על ידי הקמת ערוצי דיווח <strong>פנימיים ואנונימיים</strong> (כמו נציב קבילות), שמבטיחים שלא יתנקמו בעובד שמתריע על סכנות.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Subsection 4 -->
+                <article class="mb-10">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">4</span>
+                        קודי התנהגות – החוקים הכתובים של המקצוע
+                    </h3>
+                    <p class="text-slate-700 text-lg mb-6">
+                        כדי לעזור לנו בהתלבטויות המוסריות האלו, ארגונים מקצועיים גדולים יצרו "קוד אתי" – סט כללים המחייב את החברים בהם. זה עוזר לנו להרגיש בטוחים ולדעת מה נכון לעשות. הנה השלושה הבולטים ביותר שחשוב שתכירו:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col hover:-translate-y-1 transition-transform">
+                            <div class="bg-slate-800 text-white p-4 text-center font-bold text-lg">הקוד של ה-ACM</div>
+                            <div class="p-5 flex-1">
+                                <p class="text-sm text-indigo-600 font-semibold mb-3 uppercase tracking-wide">מיועד למדעני מחשב</p>
+                                <p class="text-slate-600 leading-relaxed">
+                                    אומר בפשטות: תתרמו לחברה, אל תעשו נזק, היו כנים, הוגנים וכבדו את הפרטיות והקניין הרוחני של אחרים.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col hover:-translate-y-1 transition-transform">
+                            <div class="bg-blue-800 text-white p-4 text-center font-bold text-lg">הקוד של ה-IEEE</div>
+                            <div class="p-5 flex-1">
+                                <p class="text-sm text-indigo-600 font-semibold mb-3 uppercase tracking-wide">מיועד למהנדסים</p>
+                                <p class="text-slate-600 leading-relaxed">
+                                    הדגש כאן הוא על <strong>בטיחות הציבור</strong>. חובה לחשוף מיד כל סכנה, לקבל אחריות על החלטות, ולא לקבל שוחד.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col hover:-translate-y-1 transition-transform">
+                            <div class="bg-cyan-800 text-white p-4 text-center font-bold text-lg">הקוד של ה-AITP</div>
+                            <div class="p-5 flex-1">
+                                <p class="text-sm text-indigo-600 font-semibold mb-3 uppercase tracking-wide">למנהלי מערכות IT</p>
+                                <p class="text-slate-600 leading-relaxed">
+                                    מתמקד בנאמנות לצוות, למעסיק ולחברה. דורש להציג עובדות בלבד לגבי המערכות ולא לנצל לרעה את הכוח הניהולי שיש בידיכם.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Subsection 5 -->
+                <article>
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">5</span>
+                        אבל רגע, מה עם כללי אצבע פשוטים? ("The Rules")
+                    </h3>
+                    <p class="text-slate-700 text-lg leading-relaxed mb-4">
+                        אם הקודים של הארגונים נראים לכם ארוכים מדי, קבוצת חוקרים יצרה את <strong>The Rules</strong> – חמישה כללים פשוטים (הפונים לכולם, לא רק למהנדסים) לגבי פיתוח תוכנה. הנה השלושה החשובים מתוכם:
+                    </p>
+                    <div class="bg-indigo-50 border-s-4 border-indigo-500 p-6 rounded-lg space-y-4">
+                        <div class="flex gap-4">
+                            <div class="font-bold text-indigo-800 bg-white px-3 py-1 rounded shadow-sm h-fit">כלל 3</div>
+                            <p class="text-slate-700">אם בחרתם להשתמש במערכת או בתוכנה בידיעה מלאה – אתם נושאים באחריות המוסרית המלאה לאיך שהשתמשתם בה.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="font-bold text-indigo-800 bg-white px-3 py-1 rounded shadow-sm h-fit">כלל 4</div>
+                            <p class="text-slate-700">אתם יכולים לפתח מערכות באחריות רק אם עשיתם <strong>מאמץ סביר</strong> להבין את ההשפעה החברתית והאנושית של המערכת הזו.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="font-bold text-indigo-800 bg-white px-3 py-1 rounded shadow-sm h-fit">כלל 5</div>
+                            <p class="text-slate-700">אסור להטעות משתמשים לגבי המערכת – אל תשקרו ואל תסתירו מה היא באמת עושה בתוך המחשב שלהם.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="my-12">
+                    <h3 class="font-bold text-slate-800 mb-4 text-xl border-b pb-2">🎮 סימולציה אינטראקטיבית: התמודדות עם דילמה אתית (Whistle-Blowing)</h3>
+                    <p class="text-slate-600 mb-4">בסימולציה שלפניכם, אתם מגלמים מהנדס תוכנה המזהה פרצת אבטחה חמורה במערכת קריטית רגע לפני השקתה. נסו לנווט בשיחה מול המנהל שלכם ולבחור בדרך הפעולה הנכונה מוסרית. האם תצליחו להתריע מבלי לאבד את מקום העבודה? כל בחירה משפיעה על "מדד האתיקה" ו"מדד שביעות הרצון של ההנהלה".</p>
+                    <div id="sim-container-ethics" class="w-full bg-slate-900 rounded-xl overflow-hidden shadow-2xl relative" style="min-height: 600px;"></div>
+                </div>
+
+                <!-- Practice Questions -->
+                <div class="mt-16 bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-question-circle text-orange-500 text-2xl"></i> בחנו את עצמכם (שאלות נבחרות)
+                    </h3>
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.13</span> כיצד "החוקים" (The Rules) נבדלים מקוד אתי מקצועי שגרתי?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong>התשובה הנכונה:</strong> בניגוד לקודים מקצועיים המיועדים לחברי ארגון מסוים ומלאים בסעיפים ספציפיים, "The Rules" מהווים סט קטן ופשוט של עקרונות המיועדים לחול על <strong>כל אדם</strong> המעורב בפיתוח, עיצוב או שימוש במערכת מחשוב.</p>
+                                <p class="text-sm text-slate-600 bg-white p-4 rounded-lg border border-slate-200 shadow-sm"><strong>הסבר למסיחים:</strong> קודי אתיקה כמו של IEEE או ACM מנוסחים על ידי ועדות והם ארוכים, מפורטים ומחייבים את חברי האיגוד הספציפי. מטרתם של "The Rules" הייתה לייצר כללי אצבע אוניברסליים שאפשר ליישם בכל מקום ובכל שלב, ללא קשר לאיגוד המקצועי שאתה שייך אליו.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <div style="clear: both; width: 100%; height: 1px;"></div>
+            <hr class="border-slate-300 my-8 w-full opacity-75">
+            <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-3')">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                    <span>הקודם</span>
+                </button>
+                <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-5')">
+                    <span>הבא</span>
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-19-5" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                <h2 id="section-19-5" class="text-3xl font-bold text-indigo-800 border-b-2 border-indigo-100 pb-3 mb-6">
+                    סעיף 19.5: מונחי מפתח ושאלות חזרה
+                </h2>
+
+                <article class="mb-10">
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">1</span>
+                        מונחי מפתח של פרק 19 (Key Terms)
+                    </h3>
+                    <p class="text-slate-700 text-lg mb-6">רגע לפני שמסיימים, הנה המילון המהיר למושגים המרכזיים שלמדנו בפרק. מומלץ לוודא שאתם מכירים כל אחד ואחד מהם לפני המבחן!</p>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Code of conduct</strong> <span class="text-slate-600 block text-sm">קוד התנהגות</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Computer crime</strong> <span class="text-slate-600 block text-sm">פשעי מחשב</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Consumer</strong> <span class="text-slate-600 block text-sm">צרכן</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Copyright</strong> <span class="text-slate-600 block text-sm">זכויות יוצרים</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Cybercrime</strong> <span class="text-slate-600 block text-sm">פשעי סייבר</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">DMCA</strong> <span class="text-slate-600 block text-sm">חוק זכויות היוצרים הדיגיטלי</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">DRM</strong> <span class="text-slate-600 block text-sm">ניהול זכויות דיגיטליות</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Ethics</strong> <span class="text-slate-600 block text-sm">אתיקה</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Infringement</strong> <span class="text-slate-600 block text-sm">הפרה</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Intellectual property</strong> <span class="text-slate-600 block text-sm">קניין רוחני</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Patent</strong> <span class="text-slate-600 block text-sm">פטנט</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Privacy</strong> <span class="text-slate-600 block text-sm">פרטיות</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Rights holder</strong> <span class="text-slate-600 block text-sm">בעל זכויות</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Service provider</strong> <span class="text-slate-600 block text-sm">ספק שירות</span></li>
+                        <li class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center shadow-sm hover:scale-105 transition-transform"><strong class="text-indigo-900 font-bold block mb-1 text-lg">Trademark</strong> <span class="text-slate-600 block text-sm">סימן מסחר</span></li>
+                    </ul>
+                </article>
+
+                <article>
+                    <h3 class="text-2xl font-semibold text-slate-800 mb-6 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-8 h-8 flex items-center justify-center me-3 text-sm">2</span>
+                        שאלות פתוחות אחרונות (Review Questions)
+                    </h3>
+                    <p class="text-slate-700 text-lg mb-6">עברנו הרבה! בואו נוודא שהמושגים המרכזיים יושבים טוב.</p>
+                    
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.1</span> תאר את סיווגי פשעי המחשב לפי אמנת פשעי הסייבר הבינלאומית.</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong class="text-indigo-800">תשובה:</strong> האמנה מחלקת את הפשעים ל-4 קטגוריות ברורות:</p>
+                                <ol class="list-decimal ms-6 space-y-2">
+                                    <li>עבירות נגד סודיות, שלמות וזמינות (CIA) של נתונים (למשל פריצה לשרת).</li>
+                                    <li>עבירות תוכן (למשל הפצת פורנוגרפיית ילדים).</li>
+                                    <li>עבירות קניין רוחני (כמו גניבת תוכנה או פטנטים).</li>
+                                    <li>ניסיון או סיוע בביצוע כל אחת מהעבירות הללו.</li>
+                                </ol>
+                            </div>
+                        </details>
+
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.4</span> מהם התנאים הבסיסיים לקבלת הגנת זכויות יוצרים (Copyright)?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong class="text-indigo-800">תשובה:</strong> בשביל שמישהו לא יוכל לגנוב מכם יצירה טקסטואלית או אומנותית, היא צריכה לעמוד בשני תנאים פשוטים:</p>
+                                <ol class="list-decimal ms-6 space-y-2">
+                                    <li>היא חייבת להיות <strong>מקורית</strong> (לא העתקתם אותה בעצמכם).</li>
+                                    <li>היא חייבת להיות <strong>מקובעת</strong> במדיום פיזי או דיגיטלי (כלומר, רעיון בראש שלכם לא מוגן! הוא חייב להיות כתוב על נייר, מוקלט או שמור בקובץ מחשב).</li>
+                                </ol>
+                            </div>
+                        </details>
+
+                        <details class="group bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer shadow-sm">
+                            <summary class="font-bold text-slate-800 p-4 hover:bg-slate-50 transition-colors list-none flex justify-between items-center">
+                                <span class="flex gap-3 items-center"><span class="text-blue-600 bg-blue-100 px-2 py-1 rounded text-sm">שאלה 19.7</span> מה ההבדל בין אנונימיות לפסאודונימיות?</span>
+                                <span class="text-slate-400 group-open:rotate-180 transition-transform"><i class="fas fa-chevron-down"></i></span>
+                            </summary>
+                            <div class="p-5 border-t border-slate-200 text-slate-700 bg-blue-50/30">
+                                <p class="mb-3"><strong class="text-indigo-800">תשובה:</strong></p>
+                                <ul class="list-disc ms-6 space-y-2">
+                                    <li><strong>אנונימיות (Anonymity):</strong> זהות המשתמש נמחקת לחלוטין. לא השרת ולא המשתמשים יכולים לדעת מי ביצע את הפעולה (למשל, גלישה ב-Tor).</li>
+                                    <li><strong>פסאודונימיות (Pseudonymity):</strong> המשתמש מקבל כינוי בדוי ("יוזרניים") מול משתמשים אחרים. אבל במקרים מורשים, מנהל המערכת או המשטרה יכולים לקשור בין הכינוי הזה לזהות האמיתית שלו (ולכן קוראים לזה לפעמים פסאודונימיות הפיכה).</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+                </article>
+
+            </div>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-19-4')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold shadow-sm flex items-center gap-2 opacity-50 cursor-not-allowed">
+                        <span>סיום הפרק</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+        </div>
+
+        </div>
+    </main>
+
+    <script src="assets/js/sim_19_1_cybercrime.js"></script>
+    <script src="assets/js/sim_19_2_drm.js"></script>
+    <script src="assets/js/sim_19_3_privacy.js"></script>
+    <script src="assets/js/sim_19_4_ethics.js"></script>
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+        function openAmericanQuestionsModal() {
+            alert("מודל השאלות האמריקאיות ייפתח כאן.");
+        }
+    </script>
+</body>
+</html>

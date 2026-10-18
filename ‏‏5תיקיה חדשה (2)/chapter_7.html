@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא למתקפות מניעת שירות (DoS) - פרק 7 מורחב</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar w-80 bg-darker text-slate-300 shrink-0 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 7: מתקפות מניעת שירות</p>
+            
+            <a class="mt-6 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-intro')" id="btn-tab-intro" class="nav-btn active-nav"><span>🏠 מבוא ועקרונות יסוד</span></button>
+                <button onclick="showTab('tab-flood')" id="btn-tab-flood" class="nav-btn"><span>🌊 מתקפות הצפה</span></button>
+                <button onclick="showTab('tab-ddos')" id="btn-tab-ddos" class="nav-btn"><span>🕸️ מתקפות DDoS מבוזרות</span></button>
+                <button onclick="showTab('tab-app')" id="btn-tab-app" class="nav-btn"><span>🖥️ מתקפות אפליקטיביות</span></button>
+                <button onclick="showTab('tab-reflection')" id="btn-tab-reflection" class="nav-btn"><span>📡 השתקפות והגברה</span></button>
+                <button onclick="showTab('tab-defense')" id="btn-tab-defense" class="nav-btn"><span>🛡️ אמצעי הגנה</span></button>
+            </div>
+        </div>
+        
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_6.html">
+                <svg class="h-3 w-3 text-slate-400 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_8.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto scroll-smooth bg-white/90 relative">
+        <div class="max-w-5xl mx-auto p-10 lg:p-16 pb-32">
+            
+            <div id="tab-intro" class="tab-content active">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">מבוא: עקרון הזמינות (Availability)</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed">
+                        שלום לכולם! בואו נצלול פנימה לעולם המרתק (והמאיים) של מתקפות מניעת שירות. נחשוב על זה ביחד: מה שווה מערכת מאובטחת להפליא, עם ההצפנה החזקה ביותר בעולם, אם המשתמשים הלגיטימיים שלה לא יכולים לגשת אליה? 
+                    </p>
+                </header>
+                
+                <section class="space-y-6">
+                    
+                <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-xl shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
+                    <h3 class="text-xl font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        המודל המנטלי: עקרון הזמינות
+                    </h3>
+                    <p class="text-indigo-800 text-lg leading-relaxed">
+                        דמיינו את עקרון <strong>הזמינות (Availability)</strong> כמו דלת הכניסה לחנות שלכם. אתם רוצים שהדלת תהיה פתוחה תמיד עבור הלקוחות שלכם. מתקפת מניעת שירות <strong>(DoS - Denial of Service)</strong> היא לא פריצה לחנות כדי לגנוב סחורה. זה כמו שמישהו ישלח 1,000 אנשים לעמוד בדיוק בפתח הדלת, לא לקנות כלום, ופשוט לחסום בגופם את הכניסה ללקוחות האמיתיים. 
+                    </p>
+                </div>
+
+                <p class="text-lg mb-4 text-gray-700">
+                    מבחינה טכנית, מתקפות אלו מתמקדות ב<strong>מיצוי (Exhaustion)</strong> של משאב קריטי המקושר לשירות - בין אם זה רוחב הפס של הרשת, כוח העיבוד של השרת (CPU), או הזיכרון (RAM). המטרה היא להביא את השרת למצב שהוא אינו מסוגל יותר להגיב לבקשות לגיטימיות בזמן סביר.
+                </p>
+
+            <!-- History & Evolution -->
+            <section>
+                <div class="flex items-center gap-3 mb-6 border-b-2 border-gray-200 pb-2">
+                    <h2 class="text-2xl font-bold text-blue-800">האבולוציה ההיסטורית: איך הגענו למימדים האלו?</h2>
+                </div>
+                <p class="mb-6 text-gray-700 leading-relaxed">
+                    אם נחזור אחורה לשנת 2010, קבוצות כמו Anonymous השביתו אתרי ענק כמו MasterCard ו-Visa בתגובה לפרשת WikiLeaks. המתקפות הללו היו קריאת השכמה. כיום, אנחנו רואים עשרות אלפי מתקפות כאלו בכל יום. למה? כי זה פשוט מדי. התוקפים אפילו לא צריכים ידע טכני מורכב - הם פשוט שוכרים שירותי תקיפה (Botnets-for-hire) בתשלום זעום, במה שמכונה CaaS (Cybercrime as a Service).
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 text-center shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gray-300 group-hover:bg-blue-400 transition-colors"></div>
+                        <span class="block text-gray-500 font-bold mb-1">שנת 2002</span>
+                        <span class="text-2xl font-black text-slate-700 block my-2">400 Mbps</span>
+                        <span class="text-sm text-gray-600">מתקפות מבוזרות ממוצעות, קלות יחסית לעצירה.</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 text-center shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gray-300 group-hover:bg-blue-500 transition-colors"></div>
+                        <span class="block text-gray-500 font-bold mb-1">שנת 2010</span>
+                        <span class="text-2xl font-black text-blue-600 block my-2">100 Gbps</span>
+                        <span class="text-sm text-gray-600">זינוק דרמטי בנפח עקב שיפור תשתיות האינטרנט בעולם.</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 text-center shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gray-300 group-hover:bg-red-400 transition-colors"></div>
+                        <span class="block text-gray-500 font-bold mb-1">שנת 2013</span>
+                        <span class="text-2xl font-black text-red-500 block my-2">300 Gbps</span>
+                        <span class="text-sm text-gray-600">נקודת שבירה במתקפת הענק נגד ארגון Spamhaus.</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 text-center shadow-sm relative overflow-hidden group hover:shadow-md transition">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gray-300 group-hover:bg-red-600 transition-colors"></div>
+                        <span class="block text-gray-500 font-bold mb-1">שנת 2015+</span>
+                        <span class="text-2xl font-black text-red-700 block my-2">600+ Gbps</span>
+                        <span class="text-sm text-gray-600">שבירת שיאים סדרתית (כמו המתקפה על רשת ה-BBC).</span>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50/50 p-6 rounded-xl text-sm md:text-base border border-blue-100 mb-8">
+                    <h4 class="font-bold text-blue-900 mb-3 text-lg">למה בעצם הם תוקפים? (המוטיבציה)</h4>
+                    <ul class="list-disc list-inside mt-2 text-blue-800 space-y-2">
+                        <li><strong>סחיטה פיננסית:</strong> "שלם לנו ביטקוין, או שהאתר שלך ייפול ביום המכירות הגדול (Black Friday)".</li>
+                        <li><strong>האקטיביזם (Hacktivism):</strong> מחאה פוליטית או אידיאולוגית המופנית כלפי ממשלות או ארגונים.</li>
+                        <li><strong>הסחת דעת קטלנית (Diversion):</strong> זוהי טקטיקה ערמומית במיוחד. התוקפים מפילים את השרתים הראשיים של בנק. בזמן שכל צוותי ה-IT והאבטחה רצים בבהלה לכבות שריפות ולטפל ב-DoS, ההאקרים מבצעים חדירה כירורגית ושקטה למערכת הליבה (SWIFT) כדי לגנוב כספים אמיתיים מתוך העיוורון הזמני.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Dyn Attack (Highlight) -->
+            <section class="bg-gradient-to-l from-red-50 to-white border border-red-200 rounded-2xl p-8 shadow-sm">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-red-100 p-3 rounded-full">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-red-900">נקודת המפנה: מתקפת ה-IoT על חברת Dyn (2016)</h2>
+                        <span class="text-red-700 text-sm font-semibold">איך טוסטר ומצלמת אבטחה הפילו את האינטרנט?</span>
+                    </div>
+                </div>
+                <p class="mb-4 text-red-900 leading-relaxed text-lg">
+                    באוקטובר 2016 ראינו אירוע ששינה את פני המשחק. חברת Dyn, אחת מספקיות שירותי ה-DNS המרכזיות בעולם, חטפה מתקפה אדירה שגרמה ל"חצי מהאינטרנט" בארצות הברית (כולל טוויטר, אמזון ונטפליקס) לקרוס. 
+                </p>
+                <p class="text-red-900 leading-relaxed text-lg font-medium bg-red-100/50 p-4 rounded-lg">
+                    הדבר המפחיד באמת לא היה גודל המתקפה (שהגיעה לקצב דמיוני של <strong>1.2 Terabits per second</strong>), אלא <em>הנשק</em> שבו השתמשו: <strong>מכשירי IoT (האינטרנט של הדברים)</strong>. התוקפים גייסו למעלה מ-100,000 מצלמות רשת, ראוטרים ביתיים ואפילו מוניטורים של תינוקות שהיו מחוברים לאינטרנט עם סיסמאות ברירת מחדל חלשות. הם פשוט יצרו "צבא של זומבים" ממוצרי חשמל תמימים!
+                </p>
+            </section>
+
+            <!-- Target Resources Categories -->
+            <section>
+                <div class="flex items-center gap-3 mb-6 border-b-2 border-gray-200 pb-2">
+                    <h2 class="text-2xl font-bold text-blue-800">מה בעצם קורס? קטגוריות משאבי היעד</h2>
+                </div>
+                <p class="mb-6 text-gray-700 leading-relaxed text-lg">
+                    כשאנחנו אומרים ששרת "קורס", למה אנחנו מתכוונים? הרי שרת הוא אוסף של רכיבים. מתקפות מניעת שירות מתחלקות לשתי משפחות עיקריות, לפי סוג ה"שריר" שהן מנסות לעייף: <strong>משאבי מערכת</strong> מול <strong>משאבי אפליקציה</strong>.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- System Resources -->
+                    <div class="bg-gradient-to-br from-white to-blue-50 border border-blue-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center gap-3 mb-4 text-blue-700">
+                            <div class="bg-blue-100 p-2 rounded-lg">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold">1. משאבי מערכת (System Resources)</h3>
+                        </div>
+                        <p class="text-gray-700 text-sm md:text-base leading-relaxed mb-4">
+                            כאן המטרה היא להטביע את מערכת ההפעלה (Windows/Linux) ברמת הרשת הנמוכה. התוקף לא מנסה לסתום את רוחב הפס, אלא שולח חבילות מידע מתוחכמות שגורמות למערכת ההפעלה <strong>לבזבז זיכרון</strong> (RAM).
+                        </p>
+                        <div class="bg-white/80 p-3 rounded text-sm text-gray-600 mb-2 border border-blue-100">
+                            <strong>לדוגמה:</strong> המערכת נאלצת להקצות מאגרים זמניים (Buffers) או לרשום חיבורים פיקטיביים בטבלאות ניהול החיבורים שלה. ברגע שהטבלאות האלו מתמלאות ב"רוחות רפאים", אין מקום ללקוחות אמיתיים.
+                        </div>
+                    </div>
+
+                    <!-- Application Resources -->
+                    <div class="bg-gradient-to-br from-white to-green-50 border border-green-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center gap-3 mb-4 text-green-700">
+                            <div class="bg-green-100 p-2 rounded-lg">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold">2. משאבי אפליקציה (Cyberslam)</h3>
+                        </div>
+                        <p class="text-gray-700 text-sm md:text-base leading-relaxed mb-4">
+                            כאן התוקף עובד חכם ולא בכוח. הוא מתחבר לאפליקציה (למשל לאתר אינטרנט) כמו משתמש רגיל לחלוטין. הבעיה? הוא מבקש מהשרת לבצע משימות כבדות במיוחד ברמת המעבד (CPU) או מסד הנתונים (DB).
+                        </p>
+                        <div class="bg-white/80 p-3 rounded text-sm text-gray-600 border border-green-100">
+                            <strong>לדוגמה:</strong> התוקף מפעיל חיפוש מורכב המצריך סריקה של מיליוני רשומות, ופותח 100 בקשות כאלו בשנייה. התוצאה? ה-CPU מזנק ל-100% והאתר קופא ("סייברסלאם").
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-xl font-bold text-gray-800 mb-4 mt-12">המחשה אינטראקטיבית: קריסת השרת</h3>
+                <div id="sim-container-tab-intro" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-intro" class="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית עומס משאבים
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-flood')">
+                        <span>לפרק הבא: מתקפות הצפה</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-flood" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 7.2: מתקפות הצפה קלאסיות (Flooding) וזיוף כתובות</h2>
+                </header>
+                
+                <section class="space-y-8">
+                <p class="mb-6 text-gray-700 text-lg leading-relaxed">
+                    ברוכים הבאים לזירה! המתקפה הבסיסית והנפוצה ביותר נקראת <strong>הצפה (Flooding)</strong>. דמיינו צינור מים שמיועד להשקות עציץ, ופתאום מישהו מחבר אליו את זרם המים של תחנת כיבוי אש שלמה. הצינור פשוט מתפוצץ. כך בדיוק פועלת מתקפת הצפה: התוקף משתמש בשרת או מחשב בעל רוחב פס אדיר כדי להציף את חיבור הרשת הצר והמוגבל של הקורבן.
+                </p>
+
+                <!-- Classic Flooding -->
+                <div class="bg-gray-100 border border-gray-300 rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">פקודת ה-Ping הקטלנית</h3>
+                    <p class="mb-3 text-gray-700">
+                        באופן קלאסי, זה יכול להיות פשוט כמו להפעיל פקודת <code class="bg-gray-200 px-2 py-1 rounded text-red-600 font-mono text-sm">ping -f</code> (Flooding ping) המייצרת פקטי ICMP בקצב מסחרר אל עבר המטרה. נתבי הרשת המהירים מעבירים את המידע בקלות, עד שהם מגיעים לנתב האחרון של הקורבן. הנתב המסכן קורס תחת העומס, ומשמיט (Discard) הכל - גם את בקשות התוקף, וגם את הבקשות הלגיטימיות.
+                    </p>
+                </div>
+
+                <!-- Source Address Spoofing -->
+                <div class="flex items-center gap-3 mt-10 mb-6 border-b-2 border-gray-200 pb-2">
+                    <h2 class="text-2xl font-bold text-blue-800">הטריק המלוכלך: זיוף כתובות מקור (IP Spoofing)</h2>
+                </div>
+                <p class="mb-4 text-gray-700 text-lg leading-relaxed">
+                    אם תוקף מפציץ אתכם במידע, למה שלא פשוט תחסמו את כתובת ה-IP שלו? פה נכנס לתמונה אחד הכשלים ההיסטוריים של האינטרנט.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-yellow-50 p-6 rounded-2xl border border-yellow-200 hover:shadow-md transition">
+                        <h4 class="font-bold text-yellow-900 mb-2 text-xl">כשל האמון ב-TCP/IP</h4>
+                        <p class="text-yellow-800">
+                            פרוטוקול האינטרנט נכתב בשנות ה-70 בסביבה אקדמית. כולם סמכו על כולם. לכן, אין מנגנון שמחייב את השולח לשים את כתובת ה-IP <em>האמיתית</em> שלו בפקט. התוקף משתמש בגישת "Raw Sockets" במערכת ההפעלה כדי לרשום כל כתובת פיקטיבית שבא לו, ואי אפשר לחסום אותו!
+                        </p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-200 hover:shadow-md transition">
+                        <h4 class="font-bold text-blue-900 mb-2 text-xl">הפתרון שלא יושם (RFC 2827)</h4>
+                        <p class="text-blue-800">
+                            הפתרון האידיאלי הוא <strong>Egress Filtering</strong> - ספקיות האינטרנט צריכות לבדוק שכל פקט שיוצא מלקוח אכן נושא כתובת IP ששייכת לאותו לקוח. למרבה הצער, הרבה ספקיות לא מפעילות את הסינון הזה כדי לחסוך בכוח עיבוד, מה שמאפשר ל"מחשבים זומבים" ביתיים לתקוף באין מפריע.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SYN Spoofing Deep Dive -->
+                <div class="flex items-center gap-3 mt-10 mb-6 border-b-2 border-gray-200 pb-2">
+                    <h2 class="text-2xl font-bold text-blue-800">הקלאסיקה המתוחכמת: מתקפת זיוף ה-SYN</h2>
+                </div>
+                
+                <p class="mb-6 text-gray-700 text-lg">
+                    זו אחת המתקפות המפורסמות ביותר (המתמקדת במשאבי מערכת). כדי להבין אותה, חייבים להיזכר איך TCP עובד: מנגנון <strong>לחיצת היד המשולשת (3-Way Handshake)</strong>.
+                </p>
+
+                <!-- Grid Handshake -->
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <div class="flex-1 bg-white border border-gray-200 p-5 rounded-xl shadow-sm relative text-center">
+                        <div class="absolute -top-3 -right-3 bg-blue-600 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold">1</div>
+                        <h4 class="font-bold text-blue-700 mb-2">שלב ה-SYN</h4>
+                        <p class="text-sm text-gray-600">הלקוח (התוקף) שולח בקשת התחברות (SYN) עם כתובת שולח פיקטיבית לגמרי.</p>
+                    </div>
+                    <div class="flex-1 bg-white border border-gray-200 p-5 rounded-xl shadow-sm relative text-center">
+                        <div class="absolute -top-3 -right-3 bg-blue-600 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold">2</div>
+                        <h4 class="font-bold text-blue-700 mb-2">שלב ה-SYN-ACK</h4>
+                        <p class="text-sm text-gray-600">השרת האמין שומר את החיבור בטבלה ושולח אישור (SYN-ACK) לכתובת המזויפת.</p>
+                    </div>
+                    <div class="flex-1 border border-red-200 p-5 rounded-xl shadow-sm relative text-center bg-red-50">
+                        <div class="absolute -top-3 -right-3 bg-red-600 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold">3</div>
+                        <h4 class="font-bold text-red-700 mb-2">המלכודת (Half-Open)</h4>
+                        <p class="text-sm text-red-600">הכתובת המזויפת כמובן לא עונה. השרת נתקע במצב "חצי-פתוח" (Half-open) בממתינה ארוכה, עד שטבלת החיבורים שלו מתמלאת לחלוטין וקורסת.</p>
+                    </div>
+                </div>
+
+                <!-- Add the original ICMP/UDP types -->
+                <div class="flex items-center gap-3 mt-10 mb-6 border-b-2 border-gray-200 pb-2">
+                    <h2 class="text-2xl font-bold text-blue-800">סוגי הצפות בולטים אחרים</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-b from-green-50 to-white p-5 rounded-2xl border border-green-200 shadow-sm hover:shadow-md transition">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <span class="font-bold font-mono">ICMP</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">הצפת ICMP Flood</h3>
+                        <p class="text-sm text-gray-600">
+                            מבוססת על שימוש בהודעות "Echo Request". השרת מבזבז משאבים יקרים בניסיון להחזיר "Echo Reply" למיליוני בקשות סרק.
+                        </p>
+                    </div>
+                    <div class="bg-gradient-to-b from-purple-50 to-white p-5 rounded-2xl border border-purple-200 shadow-sm hover:shadow-md transition">
+                        <div class="bg-purple-100 text-purple-700 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <span class="font-bold font-mono">UDP</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">הצפת UDP Flood</h3>
+                        <p class="text-sm text-gray-600">
+                            מופנית לפורטים אקראיים. השרת מחפש אפליקציה שמאזינה לפורט. אם אין, הוא מתאמץ להחזיר הודעת שגיאה מסוג "יעד אינו נגיש", וקורס מעומס תעבורה.
+                        </p>
+                    </div>
+                    <div class="bg-gradient-to-b from-orange-50 to-white p-5 rounded-2xl border border-orange-200 shadow-sm hover:shadow-md transition">
+                        <div class="bg-orange-100 text-orange-700 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <span class="font-bold font-mono text-sm">TCP</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">הצפת TCP (קלאסית)</h3>
+                        <p class="text-sm text-gray-600">
+                            הצפה ברוטאלית של קו התקשורת עצמו בנפח אדיר של חבילות TCP, בניגוד לניצול הממוקד בזיכרון של מתקפת ה-SYN Spoofing.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-xl font-bold text-gray-800 mb-4 mt-12">המחשה אינטראקטיבית: SYN Flood מול קורבן</h3>
+                <div id="sim-container-tab-flood" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-flood" class="px-8 py-4 bg-red-600 hover:bg-red-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית SYN Spoofing
+                        </button>
+                    </div>
+                </div>
+            </section>
+            </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-intro')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-ddos')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-ddos" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 7.3: מתקפות מניעת שירות מבוזרות (DDoS)</h2>
+                </header>
+                <section class="space-y-8">
+                <p class="mb-6 text-gray-700 text-lg leading-relaxed">
+                    עד עכשיו דיברנו על תוקף מול שרת (אחד על אחד). הבעיה היא שאם תוקף עושה את זה ממחשב בודד, המערכות המודרניות מזהות וחוסמות אותו תוך שניות. מה עושה ההאקר? הוא מקים צבא. מתקפת <strong>DDoS (Distributed Denial of Service)</strong> פירושה מתקפה מבוזרת – עשרות או מאות אלפי מחשבים תוקפים יחד.
+                </p>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">1. מבנה הצבא: ארכיטקטורת ה-DDoS</h3>
+                <p class="mb-4 text-gray-700">
+                    תוקף מתוחכם אף פעם לא נותן פקודות ישירות למחשבים שתוקפים, כי זה ישאיר עקבות. הוא בונה היררכיה מרשימה:
+                </p>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm">
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4">
+                            <div class="bg-red-100 text-red-600 p-3 rounded-full shadow-sm"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg></div>
+                            <div>
+                                <strong class="text-gray-900 block text-lg mb-1">מפקד המבצע (The Botmaster)</strong>
+                                <span class="text-gray-600">האקר שיושב במקום מסתור. הוא רוכש או בונה את הרשת ומחליט מי תהיה המטרה.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="bg-gray-200 text-gray-700 p-3 rounded-full shadow-sm"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg></div>
+                            <div>
+                                <strong class="text-gray-900 block text-lg mb-1">שדרת הפיקוד (C&C Servers)</strong>
+                                <span class="text-gray-600">שרתי שליטה ובקרה (Command & Control). המפקד מעביר אליהם את פקודת התקיפה (דרך ערוצי צ'אט נסתרים, שרתי web פרוצים או רשתות P2P מבוזרות). מטרתם להסתיר את המפקד מהחיילים בשטח.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full shadow-sm"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg></div>
+                            <div>
+                                <strong class="text-gray-900 block text-lg mb-1">החיילים הזומבים (The Botnet)</strong>
+                                <span class="text-gray-600">עשרות אלפי מחשבים, נתבים או מצלמות רשת שהותקן עליהם וירוס "סוכן" (Agent) בשקט מוחלט. בעלי המכשירים אינם מודעים כלל לעובדה שהמחשב שלהם הולך להפיל עכשיו אתר של בנק. השרתים (C&C) מעבירים אליהם את פקודת האש - וכולם יורים בו זמנית.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2 mt-12">2. למה זה כל כך הרסני וקשה לעצירה?</h3>
+                <p class="mb-4 text-gray-700">השימוש במערך מבוזר מעניק לתוקף יתרונות אסטרטגיים ההופכים את ההגנה לסיוט עבור צוותי הסייבר:</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 p-5 rounded-xl shadow hover:-translate-y-1 transition-transform">
+                        <strong class="block text-green-900 mb-2 text-lg">נפח בלתי נתפס</strong>
+                        <p class="text-sm text-green-800">
+                            מחשב ביתי שולח אולי 10 מגה ביט בשנייה. אבל כש-100,000 מחשבים עושים את זה יחד? אנחנו מקבלים גל צונאמי של מעל 1,000 ג'יגה ביט בשנייה (1 Tbps+).
+                        </p>
+                    </div>
+                    <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 border border-yellow-200 p-5 rounded-xl shadow hover:-translate-y-1 transition-transform">
+                        <strong class="block text-yellow-900 mb-2 text-lg">הסוואת מחטים בערמת שחת</strong>
+                        <p class="text-sm text-yellow-800">
+                            התעבורה מגיעה מכתובות IP לגיטימיות ואמיתיות מכל רחבי העולם! חומות אש (Firewalls) לא יודעות להבחין בין משתמש אמיתי שמנסה לקנות מוצר לבין מחשב "זומבי" של התוקף.
+                        </p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 p-5 rounded-xl shadow hover:-translate-y-1 transition-transform">
+                        <strong class="block text-blue-900 mb-2 text-lg">חסינות משפטית (כמעט)</strong>
+                        <p class="text-sm text-blue-800">
+                            מכיוון שהתקיפה מבוצעת על ידי החיילים (הזומבים), ניסיון להתחקות אחרי ה-IP המקורי יוביל רק לביתה של סבתא תמימה באוהיו שהמחשב שלה נדבק בוירוס. ה-Botmaster נשאר אנונימי.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-xl font-bold text-gray-800 mb-4 mt-12">המחשה אינטראקטיבית: בניית Botnet ותקיפה (DDoS)</h3>
+                <div id="sim-container-tab-ddos" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-ddos" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית DDoS מבוזרת
+                        </button>
+                    </div>
+                </div>
+            </section>
+            </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-flood')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-app')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-app" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 7.4: מתקפות ברמת האפליקציה (Application-Based)</h2>
+                </header>
+                <section class="space-y-8">
+                <p class="mb-6 text-gray-700 text-lg leading-relaxed">
+                    עד כה, דיברנו על שימוש בכוח גס: הפצצת השרת במיליוני פקטים כדי לחסום את צינור התקשורת. אבל למה להתאמץ כל כך אם אפשר להפיל שרת בעזרת כמה פקטים בודדים? 
+                    <br><br>
+                    הכירו את <strong>מתקפות האפליקציה (Layer 7)</strong>. במקום לתקוף את הרשת (Layer 3/4), התוקף מנצל נקודות תורפה קריטיות בצורה שבה התוכנה עצמה (כמו שרת האינטרנט או שרת הטלפוניה) כתובה. התוקף מבקש בקשה חוקית לכאורה, אבל כזו שגורמת לשרת לעבוד קשה מאוד או להיתקע. <strong>פערי המאמץ (Asymmetry)</strong> הם עצומים: התוקף משקיע מעט מאוד, והקורבן משקיע המון.
+                </p>
+
+                <div class="space-y-8 mt-10">
+                    <!-- SIP Flood -->
+                    <div class="bg-gradient-to-l from-indigo-50 to-white border border-indigo-200 rounded-2xl p-8 shadow-sm">
+                        <div class="flex items-center gap-4 mb-6 border-b border-indigo-100 pb-4">
+                            <div class="bg-indigo-600 text-white p-3 rounded-xl shadow">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-indigo-900">1. הצפת SIP (טלפוניית IP)</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-6 leading-relaxed">
+                            זוכרים שטלפונים פעם עבדו דרך מרכזיות אנלוגיות? היום הכל זה <strong>VoIP (Voice over IP)</strong>. הפרוטוקול שמנהל את כל הקמת השיחות הללו נקרא <strong class="text-indigo-600">SIP</strong>. זהו פרוטוקול טקסטואלי, שמזכיר מאוד את HTTP. יש בו בקשות כמו "הזמנה לשיחה" (<code>INVITE</code>) ותשובות (כמו "צלצול" או "נענה").
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition">
+                                <h4 class="font-bold text-indigo-800 mb-3 text-lg">איך זה עובד באופן תקין?</h4>
+                                <p class="text-indigo-900">
+                                    כשאתם מתקשרים למישהו, המחשב שלכם שולח בקשת <code>INVITE</code> אל <strong>שרת ה-Proxy</strong> של ספק התקשורת שלכם. שרת הפרוקסי צריך כעת לפענח את הטקסט, לבצע שאילתות מסד נתונים (DNS או ENUM) כדי להבין איפה היעד נמצא בעולם, להקצות זיכרון לניהול "מצב השיחה" ולנתב את ההודעה הלאה.
+                                </p>
+                            </div>
+                            <div class="bg-red-50 p-6 rounded-xl border border-red-200 shadow-sm relative overflow-hidden hover:shadow-md transition">
+                                <div class="absolute -right-4 -top-4 text-red-100 opacity-50 transform rotate-12">
+                                    <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"></path></svg>
+                                </div>
+                                <h4 class="font-bold text-red-900 mb-3 text-lg relative z-10">המתקפה (SIP Flood)</h4>
+                                <p class="text-red-900 relative z-10">
+                                    התוקף מציף את ה-Proxy בהמוני בקשות <code>INVITE</code> אקראיות ליעדים בדויים. שרת הפרוקסי, בטיפשותו, מתחיל לעבד כל אחת מהן. הוא פונה למסד הנתונים, מקצה זיכרון, ומבצע פעולות מורכבות. תוך שניות בודדות, ה-CPU של השרת מגיע ל-100%, והוא לא מסוגל להעביר אפילו שיחה אחת אמיתית.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slowloris -->
+                    <div class="bg-gradient-to-l from-orange-50 to-white border border-orange-200 rounded-2xl p-8 shadow-sm">
+                        <div class="flex items-center gap-4 mb-6 border-b border-orange-100 pb-4">
+                            <div class="bg-orange-500 text-white p-3 rounded-xl shadow">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-orange-900">2. מתקפת ה"עצלן": Slowloris (HTTP)</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-6 leading-relaxed">
+                            המתקפה הזו היא יצירת מופת. היא מוכיחה שאתה לא צריך להיות מהיר כדי להרוג שרת, אתה רק צריך להיות... <strong>איטי להחריד</strong>. "סלולוריס" (שנקראת על שם קוף איטי במיוחד) מפילה שרתי אינטרנט ענקיים בעזרת מחשב קטן ואיטי.
+                        </p>
+                        
+                        <div class="space-y-5 mb-8">
+                            <div class="flex gap-4 items-start bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                                <span class="bg-gray-800 text-white font-bold px-4 py-2 rounded-lg h-fit shrink-0 shadow-sm">הנקודה הרגישה</span>
+                                <p class="text-gray-700 text-lg">בפרוטוקול HTTP (תקן RFC 2616), איך השרת יודע שסיימתם לבקש את הדף? לפי <strong>שורה ריקה (Blank Line)</strong> בסוף בקשת הטקסט (<code>\r\n\r\n</code>). השרת לא יעבד את הבקשה עד שיקבל את השורה הריקה הזו.</p>
+                            </div>
+                            <div class="flex gap-4 items-start bg-white p-4 rounded-xl border border-red-100 shadow-sm">
+                                <span class="bg-red-600 text-white font-bold px-4 py-2 rounded-lg h-fit shrink-0 shadow-sm">התרמית</span>
+                                <p class="text-gray-700 text-lg">התוקף פותח אלפי חיבורי TCP אל השרת. הוא מתחיל לשלוח בקשת HTTP, אבל לאט... לאט... הוא שולח כותרת אחת. מחכה 10 שניות. שולח עוד חצי כותרת. מחכה. <strong>אבל לעולם לא שולח את השורה הריקה המסיימת!</strong> השרת שומר את החיבורים פתוחים, מחכה באדיבות לסיום הבקשה.</p>
+                            </div>
+                            <div class="flex gap-4 items-start bg-white p-4 rounded-xl border border-orange-100 shadow-sm">
+                                <span class="bg-orange-600 text-white font-bold px-4 py-2 rounded-lg h-fit shrink-0 shadow-sm">הקריסה</span>
+                                <p class="text-gray-700 text-lg">לכל שרת יש מספר מקסימלי של לקוחות שהוא יכול לשרת בו-זמנית (ה-<strong>Connection Pool</strong>). ברגע ש-Slowloris תופס את כל החיבורים הפנויים ומחזיק אותם במצב "ממתין", משתמש לגיטימי שינסה להיכנס לאתר פשוט יקבל שגיאה. השרת מלא לחלוטין!</p>
+                            </div>
+                        </div>
+
+                        <!-- Mitigation -->
+                        <div class="bg-green-50 border-r-4 border-green-500 p-6 rounded-l-xl flex gap-4 shadow-sm items-center">
+                            <div class="bg-green-500 rounded-full p-2 text-white shrink-0">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <div>
+                                <strong class="text-green-900 block mb-2 text-xl">הפתרון: קישור מושהה (Delayed Binding) ו-Reverse Proxy</strong>
+                                <p class="text-green-800 text-lg">
+                                    איך מתגוננים מול איטיות? שמים "שומר סף" (כמו Nginx או שירותי ענן כמו Cloudflare). שומר הסף מקבל את החיבורים האיטיים, ו<strong>לא מטריד את השרת האמיתי</strong> (לא מבצע Binding) עד שהוא לא מקבל את הבקשה בשלמותה (עם השורה הריקה). מכיוון שלשומר הסף יש משאבים אדירים, הוא יכול להחזיק מיליוני חיבורים איטיים בלי לקרוס.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-xl font-bold text-gray-800 mb-4 mt-12">המחשה אינטראקטיבית: Slowloris בזמן אמת</h3>
+                <div id="sim-container-tab-app" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-app" class="px-8 py-4 bg-orange-600 hover:bg-orange-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית Slowloris
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+            </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-ddos')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-reflection')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-reflection" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 7.5: שיקופים והגברות (Reflection & Amplification)</h2>
+                </header>
+                <section class="space-y-8">
+                <p class="mb-6 text-gray-700 text-lg leading-relaxed">
+                    עד עכשיו, התוקף היה צריך לפרוץ למחשבים כדי להשתמש בהם (Botnets). אבל האקרים שונאים לעבוד קשה מדי. למה לפרוץ מחשבים אם אפשר פשוט <strong>לנצל שרתים תקינים לחלוטין</strong> שיעשו את העבודה השחורה עבורך? זו בדיוק המהות של מתקפות השתקפות (Reflection) והגברה (Amplification).
+                </p>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">1. מתקפות השתקפות (Reflection Attacks)</h3>
+                
+                <div class="flex flex-col lg:flex-row gap-8 mb-8 items-stretch">
+                    <div class="lg:w-3/5 bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm">
+                        <p class="text-gray-700 mb-4 text-lg">
+                            <strong>הטריק:</strong> דמיינו שאתם מזמינים 100 פיצות ענקיות, אבל נותנים לשליח את הכתובת של מישהו שאתם שונאים. 
+                            התוקף שולח לשרתי רשת לגיטימיים (כמו שרתי DNS או שעוני זמן - NTP) בקשת מידע, אבל <strong>מזייף את כתובת המקור (IP Spoofing)</strong> כך שהיא תהיה הכתובת של הקורבן.
+                        </p>
+                        <p class="text-gray-700 mb-4 text-lg">
+                            <strong>הפגיעה:</strong> שרת ה-DNS הלגיטימי (שנקרא ה"משקף" או ה-Reflector) מקבל את הבקשה, מעבד אותה כרגיל, ומוציא את התשובה אל הכתובת המזויפת - הקורבן המסכן שלנו. הקורבן מוצף פתאום במיליוני תשובות לבקשות שהוא מעולם לא שלח.
+                        </p>
+                        <div class="bg-white p-5 rounded-xl border border-gray-200 mt-6">
+                            <strong class="text-gray-900 block mb-3 text-lg">למה זה גאוני מצד התוקף?</strong>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-5 h-5 text-green-500 mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span class="text-gray-700"><strong>עוצמה חינמית:</strong> שימוש ברוחב הפס האדיר של שרתי אינטרנט לגיטימיים (במקום בחיבור הביתי של התוקף).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <svg class="w-5 h-5 text-green-500 mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span class="text-gray-700"><strong>אנונימיות מוחלטת (Traceback Prevention):</strong> כשהקורבן מותקף, הוא רואה שהתעבורה מגיעה משרתי DNS תמימים של גוגל או אמאזון. אין לו מושג מי שלח במקור את הבקשות אליהם.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Diagram -->
+                    <div class="lg:w-2/5 bg-gradient-to-b from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 flex flex-col items-center justify-between text-center relative shadow-sm">
+                        <div class="bg-red-600 text-white font-bold py-3 px-8 rounded-full shadow-lg z-10 w-4/5 text-lg">התוקף המתוחכם</div>
+                        
+                        <div class="flex flex-col items-center w-full my-3 relative">
+                            <div class="w-1.5 h-14 bg-blue-400"></div>
+                            <div class="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[10px] border-l-transparent border-r-transparent border-t-blue-400"></div>
+                            <div class="absolute right-1/2 translate-x-[110%] top-2 bg-white/90 px-2 py-1 rounded text-xs font-bold text-blue-900 border border-blue-200 w-32 shadow-sm">שולח בקשה. מקור: <span class="text-red-600">IP קורבן</span></div>
+                        </div>
+
+                        <div class="bg-white border-2 border-blue-400 text-blue-900 font-bold py-4 px-4 rounded-xl shadow-lg z-10 w-full text-lg">שרת DNS או NTP תמים<br><span class="text-sm font-normal">(Reflector)</span></div>
+
+                        <div class="flex flex-col items-center w-full my-3 relative">
+                            <div class="w-1.5 h-14 bg-red-400"></div>
+                            <div class="w-0 h-0 border-l-[8px] border-r-[8px] border-t-[10px] border-l-transparent border-r-transparent border-t-red-400"></div>
+                            <div class="absolute right-1/2 translate-x-[110%] top-2 bg-white/90 px-2 py-1 rounded text-xs font-bold text-red-900 border border-red-200 w-32 shadow-sm">מחזיר את התשובה הענקית ישירות לקורבן</div>
+                        </div>
+
+                        <div class="bg-red-100 border-2 border-red-500 text-red-900 font-bold py-3 px-8 rounded-full shadow-lg z-10 w-4/5 text-lg">קורבן התקיפה</div>
+                    </div>
+                </div>
+
+                <!-- Reflection Variations -->
+                <h4 class="text-xl font-bold text-gray-800 mb-4 mt-8">סוגים מיוחדים של מתקפות השתקפות</h4>
+                <div class="grid md:grid-cols-2 gap-6 mb-12">
+                    <div class="border-t-4 border-t-blue-500 p-6 rounded-b-xl bg-white shadow hover:-translate-y-1 transition-transform">
+                        <strong class="text-blue-800 block mb-2 text-lg">השתקפות מבוססת TCP SYN</strong>
+                        <p class="text-gray-700">התוקף זורק בקשות התחברות (SYN) מזויפות לשרתים אקראיים. כל השרתים האלה מגיבים בנימוס ושולחים <code>SYN-ACK</code> לקורבן. למרות שהקורבן יבטל את החיבורים מיד (ישגר <code>RST</code> כי הוא לא ביקש להתחבר), עצם העומס של קבלת כל פקטי ה-SYN-ACK האלו חונק את רוחב הפס שלו.</p>
+                    </div>
+                    <div class="border-t-4 border-t-red-500 p-6 rounded-b-xl bg-white shadow hover:-translate-y-1 transition-transform">
+                        <strong class="text-red-800 block mb-2 text-lg">לולאת מוות (Self-contained Loop)</strong>
+                        <p class="text-gray-700 mb-2">טריק ישן אבל מדהים: התוקף שולח לשרת א' הודעה שהמקור שלה הוא שרת ב', והפורט הוא 7 (שירות Echo, שמחזיר בדיוק את מה שהוא קיבל). שרת א' שולח Echo לשרת ב'. שרת ב' רואה Echo עונה ב-Echo משלו. נוצר כדור פינג-פונג אינסופי של תעבורה המעמיס על שני השרתים יחד.</p>
+                        <p class="text-sm font-bold text-gray-900">הגנה:</p>
+                        <p class="text-sm text-gray-600">חסימת תעבורה חשודה שבה הפורט במקור וביעד שניהם מצביעים לשירותי פנימיים מיותרים ב-Firewall.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">2. מתקפות הגברה (Amplification Attacks)</h3>
+                <p class="text-gray-700 mb-6 text-lg">
+                    הגברה לוקחת את רעיון ההשתקפות ושמה אותו על סטרואידים. מה אם על כל פקט קטן אחד שהתוקף שולח (נניח בגודל 64 בייט), השרתים יענו לקורבן עם פקט עצום, או עשרות פקטים במקביל (הגברה של פי 50 או אפילו פי 50,000)? <strong>זו מכפילת כוח (Force Multiplier).</strong>
+                </p>
+                
+                <div class="bg-gradient-to-r from-purple-50 to-white border border-purple-200 rounded-2xl p-6 mb-8 shadow-sm">
+                    <p class="text-purple-900 mb-4 text-lg">
+                        <strong>הטכניקה הקלאסית (Broadcast):</strong> התוקף שולח את הבקשה המזויפת שלו לא לשרת בודד, אלא ל<strong>כתובת השידור (Broadcast Address)</strong> של רשת תמימה. הנתב של אותה רשת מפיץ את הפקט ל<em>כל</em> המחשבים המחוברים אליה (נניח 250 מחשבים). כולם עונים יחד לקורבן שלנו על פקט בודד שנשלח!
+                    </p>
+                    <div class="bg-white p-5 rounded-xl border border-purple-100 shadow-sm mt-4">
+                        <strong class="text-purple-900 block mb-3 text-lg">ה"סלבריטיז" של עולם ההגברה:</strong>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="bg-purple-100 text-purple-800 font-bold px-2 py-1 rounded">Smurf</span>
+                                <span class="text-gray-700">התוקף שלח פקט <strong>ICMP Echo Request (Ping)</strong> אל כתובת שידור. כל המחשבים ברשת ענו ב-Ping אדיר אל הקורבן. (היום נתבים חוסמים Broadcast של ICMP מחוץ לרשת).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="bg-purple-100 text-purple-800 font-bold px-2 py-1 rounded">Fraggle</span>
+                                <span class="text-gray-700">אותו רעיון בדיוק כמו Smurf, אבל שימוש בפרוטוקול <strong>UDP</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-yellow-50 border-r-4 border-yellow-500 p-6 rounded-l-xl shadow-sm flex gap-4">
+                    <div class="bg-yellow-500 rounded-full p-2 text-white shrink-0 h-fit">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <strong class="text-yellow-900 block mb-2 text-lg">חוק ברזל: למה אי אפשר לעשות הגברה ב-TCP?</strong>
+                        <p class="text-yellow-800 text-lg">
+                            מתקפות הגברה מתאפשרות רק בפרוטוקולים שהם "שגר ושכח" (Connectionless) כמו UDP ו-ICMP. פרוטוקול TCP לעולם לא ישמש למתקפות מבוססות <strong>Broadcast</strong>, מכיוון ש-TCP מחייב לחיצת יד (Handshake) מול יעד ספציפי וברור. אין דבר כזה "ללחוץ ידיים" עם כל המחשבים ברשת יחד בפקט אחד.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-xl font-bold text-gray-800 mb-4 mt-12">המחשה אינטראקטיבית: Reflection & Amplification</h3>
+                <div id="sim-container-tab-reflection" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-reflection" class="px-8 py-4 bg-purple-600 hover:bg-purple-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית הגברה והשתקפות
+                        </button>
+                    </div>
+                </div>
+            </section>
+            </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-app')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-defense')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-defense" class="tab-content">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">פרק 7.6: בניית החומה – הגנה ותגובה (Defense & Response)</h2>
+                </header>
+                <section class="space-y-8">
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 p-6 rounded-2xl mb-8 shadow-sm">
+                    <p class="text-gray-800 text-lg leading-relaxed">
+                        בואו נשים את הקלפים על השולחן: <strong>אי אפשר למנוע מתקפת מניעת שירות באופן מוחלט</strong>. אם לתוקף יש מספיק משאבים (נניח Botnet של מיליון מכשירים), הוא ייצר יותר תעבורה ממה שקו האינטרנט שלכם מסוגל להכיל. הצינור ייסתם.
+                        המטרה שלנו כאנשי אבטחה היא לא "למנוע הכל", אלא <strong>לצמצם נזקים</strong>, לשרוד את הגלים הראשונים, ובעיקר - לוודא שהארגון שלנו לא משמש כ"נשק" (זומבי) במתקפות נגד אחרים.
+                    </p>
+                </div>
+
+                <p class="mb-6 text-gray-700 font-bold text-xl border-b-2 border-gray-100 pb-2">אז מה כן אפשר לעשות? הנה קווי ההגנה המרכזיים שלנו:</p>
+
+                <!-- 1. Anti-Spoofing -->
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+                        <span class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg shadow">1</span>
+                        חיסול זיוף כתובות (Anti-Spoofing / Egress Filtering)
+                    </h3>
+                    <div class="mr-0 md:mr-12">
+                        <p class="text-gray-700 mb-6 text-lg">
+                            ראינו שזיוף כתובות (IP Spoofing) הוא הלב של מתקפות ההשתקפות. הדרך הכי טובה לעצור את זה היא לא לתת לאף אחד לצאת מהרשת עם תעודת זהות מזויפת. תקן מפורסם בשם <strong class="text-blue-700 bg-blue-50 px-2 py-1 rounded font-mono">RFC 2827</strong> דורש מספקיות האינטרנט (ISP) לסנן תעבורה יוצאת (Egress Filtering).
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white border-t-4 border-t-green-500 p-6 rounded-b-xl shadow hover:-translate-y-1 transition-transform">
+                                <h4 class="font-bold text-gray-900 mb-3 text-lg flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    איך זה עובד אידיאלית?
+                                </h4>
+                                <p class="text-gray-700 text-lg">
+                                    ספק האינטרנט מתקין חוק על הנתב: "אם מנותב אליי פקט מלקוח א', אבל כתובת המקור בפקט איננה שייכת ללקוח א' - זרוק את הפקט מיד (Drop)". אפשר ליישם את זה דרך רשימות בקרת גישה (ACL) או מנגנון שנקרא Reverse Path.
+                                </p>
+                            </div>
+                            <div class="bg-white border-t-4 border-t-red-500 p-6 rounded-b-xl shadow hover:-translate-y-1 transition-transform">
+                                <h4 class="font-bold text-red-900 mb-3 text-lg flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    המציאות הכואבת
+                                </h4>
+                                <p class="text-gray-700 text-lg">
+                                    לצערנו, הרבה ספקיות (במיוחד של אינטרנט ביתי) לא מפעילות את הסינון הזה כי הן טוענות שזה מעמיס על הנתבים שלהן. התוצאה? מיליוני מחשבים ביתיים נפרצים והופכים בקלות למכונות תקיפה מושלמות שמזייפות כתובות בלי שאף אחד חוסם אותן.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SYN Cookies -->
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+                        <span class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg shadow">2</span>
+                        התרופה ל-SYN Flood: עוגיות קריפטוגרפיות (SYN Cookies)
+                    </h3>
+                    <div class="mr-0 md:mr-12">
+                        <p class="text-gray-700 mb-4 text-lg">
+                            זוכרים איך מתקפת SYN Flood מפילה שרת? השרת מקבל בקשת התחברות (SYN), מקצה מיד זיכרון יקר בטבלת החיבורים שלו, וממתין לחינם ל-ACK שלא מגיע לעולם. מנגנון ה-<strong>SYN Cookies</strong> (שהמציא חוקר בשם דניאל ברנשטיין) משנה את כל חוקי המשחק.
+                        </p>
+
+                        <div class="bg-gradient-to-l from-indigo-50 to-white border border-indigo-200 rounded-2xl overflow-hidden shadow-sm">
+                            <div class="p-6">
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">הקסם הקריפטוגרפי</h4>
+                                <p class="text-gray-700 text-lg">
+                                    במקום להקצות זיכרון כשהוא מקבל SYN, השרת מחשב <strong>"עוגייה" (Cookie) מוצפנת</strong> המכילה את פרטי החיבור, ומכניס אותה לתוך שדה מספר הסיקוונס בפקט ה-SYN-ACK שהוא מחזיר. השרת פשוט שוכח מהחיבור באותו רגע! לא הוקצה גרם אחד של זיכרון. <br><br>
+                                    רק אם הלקוח הוא לגיטימי ושלח בחזרה ACK עם העוגייה הנכונה - השרת מפענח אותה, רואה שהכל תקין, ורק אז מקצה זיכרון פותח את החיבור. גאוני.
+                                </p>
+                            </div>
+                            <div class="bg-white border-t border-indigo-100 p-6 grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-lg mb-2 flex items-center gap-2">
+                                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        איפה הקאצ'? (חסרונות)
+                                    </h4>
+                                    <ul class="space-y-2 text-gray-700 text-lg list-disc list-inside">
+                                        <li>דורש כוח עיבוד (CPU) מהשרת כדי להצפין ולפענח את העוגיות.</li>
+                                        <li>מוותרים על הרחבות TCP מתקדמות (כמו חלונות גדולים) כי אין מקום לקודד אותן בתוך ה-Sequence Number המצומצם.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-lg mb-2 flex items-center gap-2">
+                                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        מי משתמש בזה?
+                                    </h4>
+                                    <p class="text-gray-700 text-lg">
+                                        מערכות לינוקס ו-Windows מודרניות תומכות בזה. ב-Windows המערכת מזהה אוטומטית שמתחילה הצפה (כשטבלת החיבורים מתחילה להתמלא), ורק אז מפעילה את מנגנון העוגיות כדי לחסוך ב-CPU בזמני רגיעה.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Best Practices -->
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+                        <span class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg shadow">3</span>
+                        הגיינת רשת וחלוקת עומסים
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6 mr-0 md:mr-12">
+                        <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <strong class="block text-gray-900 mb-2 text-lg">אל תהיו זומבים</strong>
+                            <p class="text-gray-700 text-lg">הקפידו לעדכן מערכות, לסגור פורטים מיותרים ולהתקין אנטי-וירוס, כדי למנוע מהשרתים שלכם להפוך לחלק מ-Botnet שיתקוף אחרים.</p>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </div>
+                            <strong class="block text-gray-900 mb-2 text-lg">השגחה על שרתים חזקים</strong>
+                            <p class="text-gray-700 text-lg">אם יש לכם שרת DNS או NTP בארגון, נטרו אותו. ודאו שהוא לא משמש מתווך תמים למתקפת השתקפות שגורמת נזק עצום בחוץ.</p>
+                        </div>
+                        <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="bg-emerald-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                            </div>
+                            <strong class="block text-gray-900 mb-2 text-lg">ביזור ושכפול (Mirroring)</strong>
+                            <p class="text-gray-700 text-lg">אל תשימו את כל הביצים בסל אחד. פזרו את השרתים שלכם על פני דאטה-סנטרים שונים וספקי אינטרנט שונים. גם אם קו אחד נופל, האחרים ימשיכו לתת שירות.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 7.7 -->
+            <section class="mt-16">
+                <h2 class="text-3xl font-black text-blue-900 mb-8 border-b-2 border-blue-100 pb-4">פרק 7.7: תגובה בזמן אמת – אנחנו תחת מתקפה!</h2>
+                <p class="mb-8 text-gray-700 text-lg">המסכים אדומים, הלקוחות מתלוננים שהאתר נפל, ויש עומס תעבורה חסר תקדים. מה עושים עכשיו? יש לפעול לפי תוכנית סדורה (Incident Response Plan):</p>
+
+                <div class="space-y-8 relative before:absolute before:inset-0 before:mr-6 md:before:mx-auto before:-translate-x-px md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-blue-200 before:via-blue-400 before:to-transparent">
+                    
+                    <!-- Step 1 -->
+                    <div class="relative flex items-center md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-white bg-blue-600 text-white font-bold shrink-0 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg z-10 text-xl ml-6 md:ml-0">1</div>
+                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-2xl bg-white border border-gray-200 shadow hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-xl text-blue-900 mb-3">להפעיל את תוכנית המגירה</h3>
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                    <strong class="text-red-700 block text-lg mb-1">טלפון אדום, לא מייל:</strong> הקישור שלכם לאינטרנט כרגע חנוק לחלוטין. אם תנסו לשלוח מייל ל-ISP, הוא פשוט לא יעבור. התוכנית חייבת להכיל מספרי טלפון ישירים של ספק האינטרנט (Out-of-band communication).
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                    <strong class="text-blue-700 block text-lg mb-1">עזרה מבחוץ (Upstream):</strong> לזרוק פקטים של מתקפה כשהם כבר הגיעו לנתב שלכם זה מאוחר מדי - קו התקשורת שלכם כבר נסתם. חייבים שספק האינטרנט (ISP) יסנן את התעבורה אצלו, במעלה הזרם, לפני שהיא מגיעה אליכם.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative flex items-center md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-white bg-blue-600 text-white font-bold shrink-0 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg z-10 text-xl ml-6 md:ml-0">2</div>
+                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-2xl bg-white border border-gray-200 shadow hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-xl text-blue-900 mb-3">האם רודפים אחרי התוקף? (Traceback)</h3>
+                            <p class="text-gray-700 mb-4 text-lg">
+                                כולם רוצים לדעת מי תקף אותם. אפשר לבקש מספק האינטרנט לנסות לעקוב אחורה (Traceback) אחר הפקטים. <strong>אבל:</strong> מכיוון שרוב המתקפות משתמשות בכתובות IP מזויפות, זהו תהליך ארוך, יקר ולרוב חסר תוחלת.
+                            </p>
+                            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                                <strong class="text-yellow-900 block text-lg mb-1">היבט משפטי:</strong> אם החלטתם שאתם רוצים להגיש תלונה רשמית, אסור לכם פשוט "לאתחל את השרת". חובה לתעד לאסוף ראיות דיגיטליות (פורנזיקה) בצורה מסודרת וקבילה משפטית.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative flex items-center md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-white bg-green-600 text-white font-bold shrink-0 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg z-10 text-xl ml-6 md:ml-0">3</div>
+                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 shadow hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-xl text-green-900 mb-3">לקום מההריסות (Post-Incident)</h3>
+                            <p class="text-green-800 text-lg mb-4">
+                                המתקפה נבלמה. האתר חזר לאוויר. עכשיו זה לא הזמן לחגוג, זה הזמן לתחקיר: מה היה וקטור התקיפה? איזה צד שלנו קרס ראשון? האם ה-ISP הגיב מספיק מהר? מטרת התחקיר היא לסתום את החורים כדי שבפעם הבאה שנתקף, ההשפעה תהיה מינימלית.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- Mandatory 500-line Simulation Hook -->
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 mt-16">המחשה אינטראקטיבית: התמודדות והגנה (Defense Simulation)</h3>
+                <div id="sim-container-tab-defense" class="w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 my-6 bg-slate-900 relative" style="height: 600px;">
+                    <!-- Simulation injected via script -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <button id="btn-start-sim-defense" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full font-bold text-xl shadow-lg transition-transform transform hover:scale-105 flex items-center gap-3">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                            הפעל סימולציית הגנה (SYN Cookies & Egress)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Outro / Conclusion -->
+            <footer class="mt-16 bg-gradient-to-br from-slate-800 to-slate-900 text-white p-10 rounded-2xl text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+                <svg class="w-16 h-16 mx-auto text-blue-400 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <h3 class="text-3xl font-black mb-4">סיכום הפרק – שרדנו?</h3>
+                <p class="text-slate-300 text-xl leading-relaxed max-w-4xl mx-auto">
+                    ראינו בפרק הזה איך מתקפות מניעת שירות (DoS ו-DDoS) התפתחו. מהצפת מחשב בודד בצורה פרימיטיבית, דרך ניצול פרוטוקולים חכמים (SYN Flood, Slowloris), ועד למתקפות הרסניות באמצעות בוטנטים אדירים והגברות נפח (Reflection & Amplification). 
+                    הבנו גם שהגנה היא לא דבר מוחלט - היא דורשת תשתית חזקה, שיתוף פעולה עם ספקיות האינטרנט, ועמידה בנהלים קפדניים.
+                    <br><br>
+                    המסע שלנו בעולם אבטחת הרשת רק מתחיל. נתראה בפרק הבא!
+                </p>
+            </footer>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-reflection')">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    <script src="assets/js/simulations_chap7.js"></script>
+</body>
+</html>

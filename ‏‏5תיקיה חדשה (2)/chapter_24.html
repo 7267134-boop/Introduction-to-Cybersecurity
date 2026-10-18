@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא לאבטחת המרחב המקוון - פרק 24</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        
+        /* Custom elements */
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05); }
+        .highlight-blue { background: rgba(59, 130, 246, 0.1); padding: 0 4px; border-radius: 4px; font-weight: 600; color: #1d4ed8; }
+        .highlight-red { background: rgba(239, 68, 68, 0.1); padding: 0 4px; border-radius: 4px; font-weight: 600; color: #b91c1c; }
+    </style>
+</head>
+
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 24: אבטחה אלחוטית וניידת</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-wireless')" id="btn-tab-wireless" class="nav-btn active-nav"><span>📡 24.1 אבטחה אלחוטית</span></button>
+                <button onclick="showTab('tab-mobile')" id="btn-tab-mobile" class="nav-btn"><span>📱 24.2 אבטחת ניידים</span></button>
+                <button onclick="showTab('tab-architecture')" id="btn-tab-architecture" class="nav-btn"><span>🏢 24.3 ארכיטקטורת 802.11</span></button>
+                <button onclick="showTab('tab-wpa2')" id="btn-tab-wpa2" class="nav-btn"><span>🔒 24.4 לחיצת יד מרובעת</span></button>
+            </div>
+        </div>
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_23.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:translate-x-0.5 transition-transform rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_25.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-0.5 transition-transform" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+
+            <!-- TAB: Wireless (24.1) -->
+            <section id="tab-wireless" class="tab-content active">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Wireless Threats</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">24.1 אבטחה אלחוטית: האויב נמצא באוויר</h2>
+                        <p class="text-xl text-slate-600 font-light">כשהמידע שלנו לא סגור בתוך כבל נחושת תת-קרקעי אלא משודר באוויר לכל עבר, חוקי המשחק משתנים לחלוטין.</p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>
+                            תחשבו על רשת קווית (Ethernet) כמו על צינור סגור. כדי להאזין לכם, תוקף חייב להיכנס פיזית לבניין שלכם, למצוא את כבל התקשורת בקיר, ולחתוך אותו כדי להתחבר. זו עבודה קשה ומסוכנת. 
+                            לעומת זאת, רשת אלחוטית (Wi-Fi, Bluetooth) היא כמו צעקה ברחוב באמצעות מגפון. <strong>כל מי שנמצא בסביבה הקרובה שומע הכל!</strong> התוקף לא צריך להיכנס לבניין; הוא יכול לשבת ברכב בחניה עם אנטנה חזקה ופשוט להאזין. 
+                            זו הסיבה שאבטחה אלחוטית דורשת התייחסות מחמירה הרבה יותר.
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-6 flex items-center gap-3">
+                            <span class="bg-blue-600 text-white w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow-lg">1</span>
+                            מהם נקודות התורפה שלנו? (Points of Attack)
+                        </h3>
+                        <p>בסביבה אלחוטית, התוקף יכול לבחור לתקוף שלושה יעדים שונים. נסביר את זה בפשטות:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 mx-auto text-2xl">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-center mb-2">1. הלקוח (Wireless Client)</h4>
+                                <p class="text-sm text-slate-600">
+                                    המכשיר שלכם. הסמארטפון, הלפטופ או חיישן האינטרנט של הדברים (IoT). חיישנים אלחוטיים לרוב ממוקמים בחוץ ללא השגחה, מה שמאפשר נגישות פיזית קלה לגנב. כמו כן, תוקף יכול לגרום לטלפון שלכם להתחבר לרשת מזויפת שנקראת באותו שם.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 mx-auto text-2xl">
+                                    <i class="fas fa-router"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-center mb-2">2. נקודת הגישה (Access Point - AP)</h4>
+                                <p class="text-sm text-slate-600">
+                                    הראוטר או האנטנה שמשדרת את האינטרנט. זהו הגשר בין העולם החופשי (האוויר) לבין הרשת הפנימית הסגורה של החברה. אם תוקף מצליח להפיל את ה-AP, הוא מפיל את כל המשתמשים המחוברים אליו, או חמור מכך, יכול להיכנס דרכו לרשת הפנימית.
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 mx-auto text-2xl">
+                                    <i class="fas fa-broadcast-tower"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-center mb-2">3. תווך השידור (Transmission Medium)</h4>
+                                <p class="text-sm text-slate-600">
+                                    האוויר עצמו! גלי הרדיו שעליהם רוכב המידע. תוקף יכול להציב משבש תדרים (Jammer) שחוסם את גלי הרדיו וגורם למניעת שירות הרסנית, או להאזין פאסיבית לחלוטין מבלי שידעו שהוא שם.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6 flex items-center gap-3">
+                            <span class="bg-red-600 text-white w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow-lg"><i class="fas fa-biohazard"></i></span>
+                            המתקפות הנפוצות ביותר ברשת אלחוטית
+                        </h3>
+                        
+                        <p>בואו נכיר את המתקפות שמפחידות מנהלי אבטחה ברשתות Wi-Fi:</p>
+                        
+                        <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-xl my-6">
+                            <h4 class="font-bold text-red-900 text-xl mb-3">1. מניעת שירות מוחלטת (DoS) בסביבה אלחוטית</h4>
+                            <p class="mb-3 text-red-800">
+                                ברשת קווית, קשה לעשות מניעת שירות פיזית. ברשת אלחוטית, זה משחק ילדים. תוקף לא חייב אפילו לשבש תדרים. פרוטוקול ה-Wi-Fi הישן מאפשר <span class="highlight-red">זיוף של כתובת MAC</span>. 
+                                תוקף רושם את עצמו עם כתובת ה-MAC של הראוטר (AP), ושולח לכלל המכשירים ברשת הודעה רשמית שאומרת "אני הראוטר, ואתם מנותקים הרגע!" (פקודת Deauthentication). 
+                                מכיוון שהפקודה הזו לא הייתה מוצפנת בעבר (כיום יש PMF שמונע זאת, אך הוא לא תמיד מופעל), כל המכשירים ברשת מתנתקים מיד, שוב ושוב, מבלי יכולת להתחבר.
+                            </p>
+                        </div>
+
+                        <div class="bg-orange-50 border-r-4 border-orange-500 p-6 rounded-xl my-6">
+                            <h4 class="font-bold text-orange-900 text-xl mb-3">2. הזרקת רשת (Network Injection)</h4>
+                            <p class="mb-3 text-orange-800">
+                                כאן התוקף לא מסתפק בהפלת הרשת. הוא מזריק פקודות מדומות (Bogus Reconfiguration Commands). הוא משדר באוויר פקודות שמיועדות לנתבים (Routers) ולמתגים (Switches) האלחוטיים. 
+                                מטרתו היא לגרום למערכות לנתב את התעבורה אליו, לשנות את הגדרות הביצועים, או לגרום לראוטר לחשוב שעומד להיות קריסה ולכבות את עצמו.
+                            </p>
+                        </div>
+
+                        <!-- Simulation Container (Wireless Threats) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-gamepad ml-2"></i> סימולציה: איומים על הרשת האלחוטית</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                הפכו לתוקפים לרגע! למטה תוכלו לראות רשת אלחוטית פתוחה. אתם יושבים מחוץ לבית קפה עם הלפטופ שלכם. נסו ליירט את התעבורה באמצעות כפתור ה-Sniff, או לבצע מתקפת ניתוק מסיבית (Deauth) ולהעיף את כולם מהאינטרנט!
+                            </p>
+                            
+                            <div id="sim_container_24_1" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[500px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 flex items-center gap-2 transition-all shadow-md" onclick="showTab('tab-mobile')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: Mobile (24.2) -->
+            <section id="tab-mobile" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Mobile Device Security</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">24.2 אבטחת מכשירים ניידים ומציאות ה-BYOD</h2>
+                        <p class="text-xl text-slate-600 font-light">פעם האבטחה הייתה קלה: חומת אש גדולה סביב משרדי החברה. היום העובדים מסתובבים עם מידע סודי בתוך הכיס שלהם, ברחבי העולם.</p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            תארו לעצמכם את מנהל ה-IT של חברת ענק בשנת 2005. עבודתו הייתה פשוטה יחסית (טוב, קל לומר בדיעבד): כל העובדים הגיעו למשרד, ישבו מול מחשב נייח השייך לחברה, וכל התעבורה עברה דרך השרת המרכזי של הבניין שישבה עליו חומת אש אימתנית. מי שבחוץ נשאר בחוץ, מי שבפנים בטוח. הגישה הזו נקראת <strong>Perimeter Security</strong> (אבטחה היקפית).
+                        </p>
+                        <p>
+                            ואז הגיע האייפון, ואחריו טרנד ה-<strong>BYOD (Bring Your Own Device)</strong>. העובדים התעקשו לעבוד מהסמארטפונים והטאבלטים הפרטיים שלהם. פתאום, המידע הארגוני הרגיש ביותר לא נמצא במרתף נעול, אלא במכשיר שנמצא בכיס של העובד כשהוא נוסע באוטובוס, או גולש ב-Wi-Fi הפתוח והלא-מאובטח של סטארבקס. 
+                        </p>
+
+                        <div class="bg-slate-800 text-white p-6 rounded-2xl shadow-lg my-8">
+                            <h4 class="text-blue-400 font-bold text-2xl mb-4">מהם האתגרים במציאות החדשה?</h4>
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-blue-500 w-8 h-8 rounded flex items-center justify-center shrink-0"><i class="fas fa-border-none"></i></div>
+                                    <div>
+                                        <strong class="text-lg text-blue-300">אובדן היקף הרשת (De-perimeterization):</strong>
+                                        <p class="text-slate-300 text-sm mt-1">אין יותר "בפנים" ו"בחוץ". היקף האבטחה (Perimeter) הפך לדינמי. הוא עוטף כל מכשיר, אפליקציה ונתון באופן בודד. אנחנו חייבים לבדוק כל בקשה לגופה לפי המיקום, הזמן וסוג המכשיר.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-4">
+                                    <div class="bg-blue-500 w-8 h-8 rounded flex items-center justify-center shrink-0"><i class="fas fa-network-wired"></i></div>
+                                    <div>
+                                        <strong class="text-lg text-blue-300">רשתות לא מהימנות (Untrusted Networks):</strong>
+                                        <p class="text-slate-300 text-sm mt-1">אנחנו מניחים שכל רשת חיצונית (Wi-Fi במלון או רשת סלולרית) מואזנת. יתרה מזאת, ייתכן והמכשיר עצמו נפרץ (Jail-broken) על ידי העובד שרצה להתקין אפליקציה חינמית, וכעת המכשיר עצמו חושף סודות.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6 border-b pb-2">אסטרטגיית ההגנה הניידת (Mobile Security Strategy)</h3>
+                        <p>כדי להתמודד עם הסיוט הלוגיסטי הזה, מחלקות האבטחה משתמשות במערכות MDM (Mobile Device Management) המיישמות שלושה נדבכים מרכזיים. מנהל אבטחה בארגון מתקין פרופיל אבטחה על מכשיר העובד, שמאפשר לו לשלוט בתכונות הבאות מרחוק:</p>
+
+                        <div class="grid md:grid-cols-3 gap-6 mt-6">
+                            <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-emerald-900 mb-3 text-center text-lg">1. אבטחת המכשיר הפיזי</h4>
+                                <ul class="text-sm text-emerald-800 space-y-2 list-disc list-inside">
+                                    <li><strong>Auto-lock & PIN:</strong> דרישת קוד גישה חזק ונעילה אוטומטית. הצפנת נתונים באמצעות הקוד.</li>
+                                    <li><strong>מחיקה מרחוק (Remote Wipe):</strong> אבדת את הטלפון ברכבת? מנהל הרשת שולח פקודה והטלפון מוחק את עצמו כליל.</li>
+                                    <li><strong>מניעת מילוי אוטומטי:</strong> חסימת שמירת סיסמאות בדפדפן.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-violet-50 border border-violet-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-violet-900 mb-3 text-center text-lg">2. אבטחת תעבורה (Traffic)</h4>
+                                <ul class="text-sm text-violet-800 space-y-2 list-disc list-inside">
+                                    <li><strong>הצפנת קצה-לקצה:</strong> העובד חייב להשתמש בחיבור <span class="highlight-blue">VPN</span> (IPsec) כשהוא מחוץ למשרד.</li>
+                                    <li><strong>SSL/TLS חובה:</strong> כל האפליקציות הארגוניות יתקשרו אך ורק בערוצים מוצפנים חזקים.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 p-5 rounded-xl">
+                                <h4 class="font-bold text-amber-900 mb-3 text-center text-lg">3. אבטחת חסמים (Barriers)</h4>
+                                <ul class="text-sm text-amber-800 space-y-2 list-disc list-inside">
+                                    <li><strong>חומת אש פנימית:</strong> גם אם העובד התחבר בהצלחה עם VPN, יש לו הרשאות מוגבלות בלבד.</li>
+                                    <li><strong>בדיקת חדירות (IPS):</strong> מערכות בארגון שמנטרות באופן קפדני וחשדני במיוחד כל פעולה שמגיעה ממכשיר נייד, מחשש שמא המכשיר נגוע ברוגלה.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Container (MDM) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-mobile-alt ml-2"></i> סימולציה: מנהל אבטחת הניידים (MDM)</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                אתם מנהלי האבטחה בחברה. קיבלתם התראה שהמכשיר של דן (הסמנכ"ל) אבד במונית! עליכם לתפעל את מסוף ה-MDM כדי לנעול את המכשיר ולהשמיד את הנתונים מרחוק לפני שהפורץ יגיע למידע הרגיש. 
+                            </p>
+                            
+                            <div id="sim_container_24_2" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[500px] border border-slate-800 flex flex-col items-center justify-center" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-wireless')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-architecture')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: Architecture (24.3) -->
+            <section id="tab-architecture" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">IEEE 802.11 Framework</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">24.3 מאחורי הקלעים של ה-Wi-Fi (תקן IEEE 802.11)</h2>
+                        <p class="text-xl text-slate-600 font-light">כולנו מתחברים ל-Wi-Fi כל יום. אבל מה קורה ברקע כשאתם הולכים עם הלפטופ מהסלון לחדר השינה והראוטר משתנה? בואו נלמד את השפה והמונחים.</p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <p>
+                            תקני משפחת IEEE 802.11 (המוכרים למשתמשים הפשוטים כ-Wi-Fi) מגדירים את הכללים המדויקים לרשת מקומית אלחוטית (WLAN). התקן מתעסק רק בשתי השכבות הנמוכות ביותר של הרשת: <strong>השכבה הפיזית</strong> (תדרי הרדיו, אפנון האותות באוויר) <strong>ושכבת ה-MAC</strong> (בקרת הגישה למדיה).
+                        </p>
+                        
+                        <p>
+                            היות והאוויר הוא תווך משותף, אי אפשר שכולם ישדרו בו זמנית (זה ייצור התנגשויות ושיבושים בדומה לשני אנשים שצועקים יחד בחדר אחד). שכבת ה-MAC תפקידה לנהל את הגישה: התחנה בודקת אם האוויר "פנוי", ואם כן, היא אורזת את המידע למסגרת שנקראת <strong>MPDU (MAC Protocol Data Unit)</strong> ומשדרת אותה עם כתובות יעד ומקור ברורות לבקרת שגיאות.
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-10 mb-6 border-b pb-2">מילון המונחים האדריכלי</h3>
+                        <p>כדי להבין אבטחה, חובה להבין את מבנה המערכת. להלן אבני הבניין של רשת אלחוטית ארגונית:</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                            <div class="bg-blue-50 p-5 border border-blue-200 rounded-xl hover:bg-blue-100 transition">
+                                <h4 class="font-bold text-blue-900 text-lg mb-1"><i class="fas fa-users mr-2"></i> 1. ה-BSS (Basic Service Set)</h4>
+                                <p class="text-slate-700 text-sm">
+                                    זוהי יחידת הבסיס, "התא" הקטן ביותר. תחשבו על הראוטר בבית שלכם ועל הניידים שמחוברים אליו כרגע. קבוצת מכשירים (STAs) שמריצה את אותו פרוטוקול אלחוטי ויכולה לתקשר בינה לבין עצמה, מהווה BSS. אם ל-BSS יש נקודת גישה (AP) המשמשת כמנהלת שמרכזת אליה את כל התקשורת, זהו "BSS תשתיות". 
+                                </p>
+                            </div>
+                            <div class="bg-blue-50 p-5 border border-blue-200 rounded-xl hover:bg-blue-100 transition">
+                                <h4 class="font-bold text-blue-900 text-lg mb-1"><i class="fas fa-network-wired mr-2"></i> 2. ה-DS (Distribution System)</h4>
+                                <p class="text-slate-700 text-sm">
+                                    מערכת ההפצה. כשיש לנו כמה ראוטרים בבניין משרדים, אנחנו צריכים לחבר ביניהם. ה-DS הוא השדרה התשתיתית (לרוב רשת אינטרנט קווית רגילה המבוססת על Switch) שמחברת בין מספר BSSים קטנים.
+                                </p>
+                            </div>
+                            <div class="bg-blue-50 p-5 border border-blue-200 rounded-xl hover:bg-blue-100 transition md:col-span-2">
+                                <h4 class="font-bold text-blue-900 text-lg mb-1"><i class="fas fa-building mr-2"></i> 3. ה-ESS (Extended Service Set)</h4>
+                                <p class="text-slate-700 text-sm">
+                                    רשת שירות מורחבת. כשאנחנו מחברים מספר BSSים יחד באמצעות ה-DS, נוצרת רשת אחת גדולה ורציפה המשדרת את אותו שם רשת (SSID). דמיינו קמפוס אוניברסיטה שלם שבו יש עשרות אנטנות, אך הלפטופ שלכם רואה רק רשת "Campus-WiFi" אחת מנקודת מבטו. ה-ESS מאפשר למשתמש לעבור בבניין (Roaming) מהראוטר בקומה 1 לראוטר בקומה 2 בצורה שקופה לחלוטין.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6">איך קורה הקסם של הניידות? (Association)</h3>
+                        <p>
+                            כאשר אתם מגיעים לעבודה, הלפטופ שלכם לא יכול סתם ככה לזרוק מידע לאוויר. הוא חייב ליצור קשר מחייב עם נקודת גישה (AP) אחת בלבד מכלל האנטנות שבבניין (בדרך כלל זו בעלת האות החזק ביותר). התהליך הזה נקרא <strong>Association (קישוריות)</strong>.
+                        </p>
+                        <p>
+                            אבל מה קורה כשהלכתם עם הלפטופ לפגישה בקצה השני של הבניין? הלפטופ שלכם זיהה שהאות מהאנטנה המקורית נחלש, ומצא אנטנה קרובה וטובה יותר. כעת מתבצע שירות שנקרא <strong>Reassociation (קישוריות מחדש)</strong>. הלקוח מעביר את "נאמנותו" לאנטנה החדשה. האנטנה החדשה מודיעה דרך מערכת ה-DS לכל המערכות הקוויות בבניין: "שימו לב, הלקוח הזה נמצא כעת אצלי, נתבו את כל ההודעות אליו לפה בבקשה!". 
+                        </p>
+
+                        <!-- Simulation Container (Roaming) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-blue-400 mb-4 relative z-10"><i class="fas fa-walking ml-2"></i> סימולציה: ניידות בתוך ESS (Roaming)</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                לפניכם מערך של 3 אנטנות (APs) בבניין משרדים, המחוברות למתג קווי משותף (DS). צעדו עם דמות הלקוח לאורך המסדרון, וראו כיצד מתבצע תהליך ה-<strong>Reassociation</strong> בזמן אמת כשהוא עובר מאזור כיסוי (BSS) אחד לאחר, כך שהתעבורה ממשיכה להגיע אליו ברצף!
+                            </p>
+                            
+                            <div id="sim_container_24_3" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[500px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-mobile')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-wpa2')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: WPA2 (24.4) -->
+            <section id="tab-wpa2" class="tab-content">
+                <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <header class="mb-12 border-b pb-6">
+                        <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-bold mb-4">Advanced Cryptography</div>
+                        <h2 class="text-4xl font-black text-slate-800 tracking-tight mb-4">24.4 החלק הקריפטוגרפי: תקן WPA2 ו-802.11i</h2>
+                        <p class="text-xl text-slate-600 font-light">קשרו חגורות. איך מצפינים מידע באוויר מבלי שהתוקף יכול לשחזר את מפתחות ההצפנה? הגיע הזמן לצלול לתוך לחיצת היד המרובעת המפורסמת.</p>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        
+                        <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-xl my-6">
+                            <h4 class="font-bold text-red-900 text-xl mb-3">למה זרקנו את WEP לפח?</h4>
+                            <p class="mb-3 text-red-800">
+                                תקן האבטחה הראשון של הרשתות האלחוטיות (WEP) היה כישלון מחפיר. הוא השתמש בצופן הזרם RC4 בצורה שגויה. אחת החולשות הקשות הייתה ההסתמכות על XOR: הנתב שלח למשתמש טקסט גלוי (<span dir="ltr">\( P \)</span>) והמשתמש החזיר אותו מוצפן (<span dir="ltr">\( C \)</span>). תוקף שמאזין באוויר קלט את שניהם. כל מה שהוא היה צריך לעשות זה פעולת XOR פשוטה ביניהם: <span dir="ltr">\( C \oplus P \)</span>, ובום! הוא קיבל במדויק את זרם המפתח (Keystream). מרגע זה התוקף יכל להצפין הודעות משלו ולתקוף חופשי. זו הסיבה שתקן IEEE 802.11i (שידוע מסחרית כ-WPA2) פותח.
+                            </p>
+                        </div>
+
+                        <p>
+                            המודל המודרני של WPA2 מבוסס על אדריכלות הגיונית, מפוצלת, שחוסמת במפורש התקשרויות עד שהן מוכיחות את זהותן בצורה מושלמת. זה מבוסס על מנגנון ה-<strong>802.1X</strong>: פילוסופיה של "פורטים לוגיים". 
+                            דמיינו שבכניסה לראוטר יש דלת עם שני פתחים: פורט בלתי-מבוקר (Uncontrolled) ופורט מבוקר (Controlled). פורט הנתונים המבוקר סגור הרמטית. הדבר היחיד שיכול לעבור דרך הפורט הבלתי-מבוקר הן הודעות <strong>אימות וקריפטוגרפיה</strong> (פרוטוקול EAP). רק אם תעברו את מסלול המכשולים המלא בהצלחה, מנהל האבטחה (ה-Authenticator) "יפתח את הברז" של הנתונים הרגילים.
+                        </p>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6 border-b pb-2">תעלומת המפתחות (PMK לעומת PTK)</h3>
+                        <p>
+                            במקום להשתמש במפתח סטטי אחד כמו בימי ה-WEP, מערכת WPA2 גוזרת מפתחות חדשים <strong>לכל סשן מחדש</strong>. מדובר בהיררכיה חכמה:
+                        </p>
+                        <ul class="space-y-4 my-6">
+                            <li class="bg-slate-50 p-4 border border-slate-200 rounded-lg shadow-sm">
+                                <strong class="text-lg text-blue-700">1. מפתח המאסטר (PMK - Pairwise Master Key):</strong><br>
+                                זהו סוד הבסיס. אם אתם בבית, ה-PMK מופק מסיסמת ה-Wi-Fi שלכם (ה-PSK). אם אתם בעסק גדול, ה-PMK נשלח משרת האימות (RADIUS) לראוטר לאחר שהזנתם שם וסיסמה אישיים. <strong>ה-PMK לעולם, אבל לעולם לא משודר באוויר באף שלב!</strong>
+                            </li>
+                            <li class="bg-slate-50 p-4 border border-slate-200 rounded-lg shadow-sm">
+                                <strong class="text-lg text-teal-700">2. המפתח הדינמי (PTK - Pairwise Transient Key):</strong><br>
+                                זהו סוס העבודה הזמני שמצפין בפועל את הגלישה שלכם. אבל איך הראוטר והמחשב יסכימו עליו מבלי לשדר אותו? הם גוזרים (מחשבים) אותו באופן מתמטי באמצעות פונקציית PRF שלוקחת 5 מרכיבים: 
+                                <br><span class="inline-block mt-2 font-mono bg-white p-2 border border-slate-200 rounded text-sm text-slate-700 shadow-inner">PTK = PRF ( PMK , Client_MAC , AP_MAC , Anonce , Snonce )</span><br>
+                                כלומר, שילוב של סוד המאסטר, כתובות ה-MAC של שניהם, ושני מספרים אקראיים לחלוטין (Nonce) שכל צד יצר באותו הרגע!
+                            </li>
+                        </ul>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mt-12 mb-6">לחיצת היד המרובעת (The 4-Way Handshake)</h3>
+                        <p>
+                            כאן מתרחש הקסם האמיתי. הלקוח (STA) והראוטר (AP) משוחחים 4 פעמים כדי לייצר את ה-PTK יחד, מבלי לחשוף את הסוד השורשי:
+                        </p>
+                        
+                        <div class="relative mt-8 mb-12">
+                            <!-- Vertical Line -->
+                            <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-1 bg-slate-200 -translate-x-1/2 rounded"></div>
+                            
+                            <!-- Step 1 -->
+                            <div class="relative flex items-center mb-8 flex-col md:flex-row">
+                                <div class="hidden md:block md:w-1/2 pr-12 text-right">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 1: AP שולח Anonce</h4>
+                                    <p class="text-sm text-slate-600 mt-1">הראוטר בוחר מספר אקראי לחלוטין (Anonce) ושולח אותו פתוח באוויר אל הלקוח. ללקוח יש כעת את כל 5 המרכיבים (הוא יודע את ה-PMK, ייצר Snonce בעצמו, ויודע את המאקים). הלקוח מחשב מיד את ה-PTK.</p>
+                                </div>
+                                <div class="absolute left-6 md:left-1/2 w-8 h-8 rounded-full bg-blue-500 border-4 border-white shadow -translate-x-1/2 flex items-center justify-center text-white font-bold text-sm">1</div>
+                                <div class="md:hidden ml-16 mt-2">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 1: AP שולח Anonce</h4>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 2 -->
+                            <div class="relative flex items-center mb-8 flex-col md:flex-row-reverse">
+                                <div class="hidden md:block md:w-1/2 pl-12 text-left">
+                                    <h4 class="font-bold text-lg text-slate-800" dir="rtl">הודעה 2: STA מחזיר Snonce + הוכחה (MIC)</h4>
+                                    <p class="text-sm text-slate-600 mt-1" dir="rtl">הלקוח שולח את המספר האקראי שלו (Snonce) אל הראוטר. כדי להוכיח שהוא באמת הבעלים החוקיים ויודע את ה-PMK, הוא מוסיף להודעה חתימה מתמטית מיוחדת בשם MIC שהופקה באמצעות המפתח שזה עתה יצר. הראוטר מחשב את ה-PTK בעצמו, בודק את החתימה, ואם היא זהה - בינגו!</p>
+                                </div>
+                                <div class="absolute left-6 md:left-1/2 w-8 h-8 rounded-full bg-emerald-500 border-4 border-white shadow -translate-x-1/2 flex items-center justify-center text-white font-bold text-sm">2</div>
+                                <div class="md:hidden ml-16 mt-2">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 2: STA מחזיר Snonce + MIC</h4>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 3 -->
+                            <div class="relative flex items-center mb-8 flex-col md:flex-row">
+                                <div class="hidden md:block md:w-1/2 pr-12 text-right">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 3: אישור AP (והעברת GTK)</h4>
+                                    <p class="text-sm text-slate-600 mt-1">הראוטר אומר: "החתימה שלך עברה בהצלחה! תתכונן להפעיל הצפנה." בתוך הודעה זו (המוגנת גם היא ב-MIC), הראוטר לעיתים מצרף את המפתח הקבוצתי (GTK) הדרוש לשידורי Multicast כשהוא מוצפן כדי שלא יחשף.</p>
+                                </div>
+                                <div class="absolute left-6 md:left-1/2 w-8 h-8 rounded-full bg-blue-500 border-4 border-white shadow -translate-x-1/2 flex items-center justify-center text-white font-bold text-sm">3</div>
+                                <div class="md:hidden ml-16 mt-2">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 3: אישור AP והתקנת מפתח</h4>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 4 -->
+                            <div class="relative flex items-center mb-8 flex-col md:flex-row-reverse">
+                                <div class="hidden md:block md:w-1/2 pl-12 text-left">
+                                    <h4 class="font-bold text-lg text-slate-800" dir="rtl">הודעה 4: אישור אחרון ופתיחת שערים</h4>
+                                    <p class="text-sm text-slate-600 mt-1" dir="rtl">הלקוח שולח אישור אחרון (ACK). ברגע שהאישור מתקבל בראוטר, "הפורט המבוקר" הלוגי נפתח לרווחה, ומתחילה תעבורת אינטרנט אמיתית (המוצפנת ב-AES באמצעות פרוטוקול CCMP העוצמתי).</p>
+                                </div>
+                                <div class="absolute left-6 md:left-1/2 w-8 h-8 rounded-full bg-emerald-500 border-4 border-white shadow -translate-x-1/2 flex items-center justify-center text-white font-bold text-sm">4</div>
+                                <div class="md:hidden ml-16 mt-2">
+                                    <h4 class="font-bold text-lg text-slate-800">הודעה 4: אישור אחרון ופתיחת השער</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Container (4-Way Handshake) -->
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl mt-12 mb-8 relative overflow-hidden border border-slate-700">
+                            <h4 class="text-3xl font-bold text-emerald-400 mb-4 relative z-10"><i class="fas fa-handshake ml-2"></i> סימולציית עומק: ה-4-Way Handshake הקריפטוגרפי</h4>
+                            <p class="text-slate-300 mb-6 text-lg relative z-10">
+                                היכנסו אל מאחורי הקלעים הקריפטוגרפיים! לחצו "הבא" בכל שלב ועקבו מקרוב כיצד מועברים ה-Nonces, כיצד נוצר מפתח ה-PTK הסודי במקביל, וכיצד מנגנון פורט 802.1X הלוגי נשאר נעול עד לסיום המושלם של לחיצת היד. אל תפספסו את מנגנון יצירת מפתח החתימה הדיגיטלי (MIC)!
+                            </p>
+                            
+                            <div id="sim_container_24_4" class="w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner relative min-h-[700px] border border-slate-800 flex flex-col" dir="ltr" style="direction: ltr;">
+                            </div>
+                        </div>
+
+                    </section>
+                </div>
+                
+                <div style="clear: both; width: 100%; height: 1px;"></div>
+                <hr class="border-slate-300 my-8 w-full opacity-75">
+                <div class="w-full flex justify-between items-center pb-8 relative z-50">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-architecture')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Page Logic -->
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show target tab
+            document.getElementById(tabId).classList.add('active');
+
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            
+            // Scroll to top
+            document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Re-trigger simulations layout recalcs if needed
+            if(tabId === 'tab-wireless' && window.initWirelessSim) window.initWirelessSim();
+            if(tabId === 'tab-mobile' && window.initMdmSim) window.initMdmSim();
+            if(tabId === 'tab-architecture' && window.initRoamingSim) window.initRoamingSim();
+            if(tabId === 'tab-wpa2' && window.initWPA2Sim) window.initWPA2Sim();
+        }
+    </script>
+
+    <!-- Load Simulations -->
+    <script src="assets/js/sim_24_1_wireless_threats.js"></script>
+    <script src="assets/js/sim_24_2_mdm.js"></script>
+    <script src="assets/js/sim_24_3_roaming.js"></script>
+    <script src="assets/js/sim_24_4_wpa2_handshake.js"></script>
+</body>
+</html>

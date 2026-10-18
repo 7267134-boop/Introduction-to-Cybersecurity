@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אבטחה פיזית במערכות מידע (Physical Security in IS) - פרק 16</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/simulations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        
+        .nav-item-wrapper { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.25rem; }
+        .nav-btn { flex: 1; text-align: right; padding: 0.85rem 1rem 0.85rem 1rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; font-size: 0.95rem; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; }
+        .nav-btn.active-nav { background-color: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2); border-right: 4px solid #818cf8; }
+        
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-indigo-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 16: אבטחה פיזית במערכות מידע</p>
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-indigo-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-indigo-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-1')" id="btn-tab-16-1" class="nav-btn active-nav group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🗺️</span>
+                            <span>16.1 סקירה כללית</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-2')" id="btn-tab-16-2" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🌪️</span>
+                            <span>16.2 איומי אבטחה פיזיים</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-3')" id="btn-tab-16-3" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🛡️</span>
+                            <span>16.3 מניעה וצמצום</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-4')" id="btn-tab-16-4" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🔄</span>
+                            <span>16.4 התאוששות מפריצות</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-5')" id="btn-tab-16-5" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">📋</span>
+                            <span>16.5 מדיניות פיזית</span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="nav-item-wrapper">
+                    <button onclick="showTab('tab-16-6')" id="btn-tab-16-6" class="nav-btn group flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 shadow-inner text-sm group-hover:scale-110 transition-transform">🧩</span>
+                            <span>16.6 שילוב אבטחה מקיפה</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_15.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>לפרק הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-indigo-900 border border-indigo-800 rounded-xl transition-all hover:bg-indigo-800 hover:border-indigo-700 text-indigo-100 font-bold text-[11px] shadow-sm" href="chapter_17.html">
+                <span>לפרק הבא</span>
+                <svg class="h-3 w-3 text-indigo-300 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto scroll-smooth bg-transparent relative">
+        <div class="max-w-6xl mx-auto p-8 lg:p-12 pb-32">
+        
+        <!-- Section 16.1: Overview -->
+        <div id="tab-16-1" class="tab-content active">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-indigo-600">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.1 סקירה כללית: המימד פיזי</h2>
+                </header>
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>שלום לכולם! אני שמח שהצטרפתם אליי לעוד פרק. עד עכשיו, רוב העיסוק שלנו בקורס היה ב"אבטחה לוגית" – תוכנות, פרוטוקולי רשת, הצפנות, סיסמאות ובקרות גישה דיגיטליות. אבל, כל הטכנולוגיה המדהימה הזו תלויה בסופו של דבר בעולם הפיזי. <strong>אם מישהו יכול פשוט להיכנס לחדר השרתים שלנו, לקחת דיסק קשיח וללכת הביתה – כל חומות האש (Firewalls) שלנו לא שוות שום דבר.</strong></p>
+                    
+                    <p>תפקידה של האבטחה הפיזית במערכות מידע (IS - Information Systems) הוא להגן על הנכסים הפיזיים עצמם שתומכים באחסון ובעיבוד המידע. אנחנו מדברים על מניעת נזק או גישה לא מורשית לתשתית הפיזית. התשתית הזו אינה מורכבת רק ממחשבים; במונחים רחבים, היא כוללת את הרכיבים הבאים:</p>
+                    
+                    <ul class="list-none space-y-4 pr-4 my-6">
+                        <li class="flex items-start gap-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="text-indigo-500 text-2xl">🖥️</span>
+                            <div>
+                                <strong class="text-indigo-900 block mb-1">חומרת מערכת המידע (Information system hardware):</strong>
+                                ציוד עיבוד ואחסון נתונים (השרתים והכוננים שלנו), מתקני שידור ורשת (הנתבים והכבלים שמעבירים את המידע שלנו ממקום למקום), ומדיות אחסון לא מקוונות (Offline storage media - כמו סרטי גיבוי מגנטיים או דיסקים חיצוניים שנמצאים בכספת).
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="text-indigo-500 text-2xl">📚</span>
+                            <div>
+                                <strong class="text-indigo-900 block mb-1">תיעוד תומך של המערכות:</strong>
+                                קלסרים, ספרי הפעלה, ותדפיסים שכוללים ארכיטקטורת רשת או סיסמאות מנהל מערכת לשעת חירום.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                        <h3 class="font-bold text-amber-900 mb-2 text-xl">🧠 מודל מנטלי: שלושת עמודי התווך של Platt</h3>
+                        <p class="text-amber-800 mb-2">כדי לארגן לעצמנו את החשיבה, החוקר פלאט (Platt) מציע מודל שמחלק את אבטחת מערכות המידע לשלושה אלמנטים מרכזיים. חשבו על זה כמו בצל, עם שלוש שכבות הגנה עיקריות שמשלימות אחת את השנייה:</p>
+                        <ol class="list-decimal list-inside mt-4 space-y-2 font-medium text-amber-900">
+                            <li><strong>אבטחה לוגית (Logical security):</strong> השכבה הפנימית ביותר. תוכנה שמגינה על תוכנה. (למשל: אנטי-וירוס, סיסמה למערכת ההפעלה).</li>
+                            <li><strong>אבטחה פיזית (Physical security):</strong> השכבה האמצעית. הגנה על החומרה שמריצה את התוכנה מפני גניבה או הרס. (למשל: דלת נעולה לחדר השרתים, ארונות תקשורת נעולים).</li>
+                            <li><strong>אבטחת מבנים ושטח (Premises security):</strong> השכבה החיצונית ביותר. הגנה על המבנה עצמו ועל הקמפוס בו יושב הארגון. (למשל: שומר בשער הכניסה לקמפוס, מצלמות אבטחה היקפיות, גדר סביב הבניין).</li>
+                        </ol>
+                    </div>
+
+                    <p>כדי ליישם תוכנית אבטחה פיזית אפקטיבית בארגון, אנחנו חייבים לבצע בראש ובראשונה <strong>הערכת סיכונים (Risk assessment)</strong> מקיפה. מדוע? כי משאבי הארגון (תקציב, כוח אדם, זמן) הם מוגבלים. אנחנו צריכים לדעת היכן הכי נכון להשקיע אותם. עלינו לקבוע את כמות המשאבים שיש להקצות להגנה הפיזית ואת אופן חלוקתם מול האיומים השונים שמולם אנו ניצבים. תהליך זה זהה במהותו להליך המבוצע באבטחה לוגית (כפי שלמדנו בפרקים 14 ו-15), רק שכאן האיומים אינם וירוסים, אלא בני אדם, תקלות תשתית ופגעי טבע.</p>
+
+                    <!-- Simulation 16.1 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: מודל שכבות האבטחה (Platt)
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">הסימולציה הבאה ממחישה בצורה אינטראקטיבית את 3 שכבות האבטחה (לוגית, פיזית, מתחם). הסימולציה מציגה כיצד כל שכבה פועלת באופן עצמאי אך משתלבת יחד כדי ליצור מערכת הגנה היקפית לארגון.</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-indigo-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>לחצו על כפתור <strong>"הרצה אוטומטית"</strong> כדי לראות את שלבי הפריסה של האבטחה בארגון בצורה אוטומטית.</li>
+                                    <li>השתמשו בכפתורי השכבות למטה כדי <strong>להפעיל או לכבות</strong> כל שכבת אבטחה בנפרד (אבטחת מתחם, אבטחה פיזית, ואבטחה לוגית) וראו כיצד החלקיקים (איומים) מגיבים.</li>
+                                    <li>לחצו על <strong>"איפוס"</strong> כדי להתחיל מחדש כשהמערכת חשופה לחלוטין.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-1" dir="ltr" class="relative w-full min-h-[500px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <div></div>
+                    <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-2')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 16.2: Physical Threats -->
+        <div id="tab-16-2" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-red-500">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.2 איומי אבטחה פיזיים</h2>
+                    <p class="text-slate-500 text-xl mt-2">Physical Security Threats</p>
+                </header>
+                
+                <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                    <p>בואו נדבר על האיומים עצמם. כאשר אנחנו מסתכלים על המציאות, ניתן לסווג את מכלול המצבים והאירועים הפיזיים שמהווים איום על מערכות המידע שלנו לשלוש קטגוריות מרכזיות: איומים סביבתיים (פגעי טבע ומזג אוויר), איומים טכניים (תקלות תשתית), ואיומים הנגרמים בידי אדם (פעדון, גניבה, או ונדליזם).</p>
+                    
+                    <!-- 1. Environmental -->
+                    <div class="mt-10">
+                        <h3 class="text-3xl font-bold text-red-700 mb-6 flex items-center">
+                            <span class="bg-red-100 text-red-800 w-12 h-12 flex items-center justify-center rounded-full ml-4 text-2xl">1</span>
+                            איומים סביבתיים (Environmental Threats)
+                        </h3>
+                        <p class="mb-6">כשאנחנו מתכננים את האבטחה הפיזית של מרכז נתונים, אנחנו צריכים לחשוב על הגרוע מכל. הטבע הוא כוח עצום שיכול לשתק ארגון שלם ברגע. בואו נסקור את ששת אסונות הטבע המרכזיים שארגונים נערכים אליהם בקנה מידה גלובלי:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">🌪️</span> טורנדו (Tornado)</h5>
+                                <p class="text-sm leading-relaxed">בסופת טורנדו לרוב מתקבלת התרעה מוקדמת לגבי פוטנציאל פגיעה באזור הכללי, אך היא אינה ספציפית לאתר המדויק. בשל כך, במקרים רבים על כוח האדם להישאר באתר ולהסתתר במרחב מוגן במקום לנסות להתפנות ברגע האחרון. האירוע עצמו הוא קצר מאוד (דקות ספורות) אך אינטנסיבי באופן קיצוני. רוחות חזקות עלולות לגרום לנזק מבני קשה ביותר, לפגוע בגגות ובציוד חיצוני, ולגרור נתק זמני באספקת החשמל והתקשורת מחוץ לאתר. עוצמת הטורנדו נמדדת לפי <strong>מדד Fujita</strong> (החל מ-F0 המייצג נזק קל ועד F5 המייצג נזק מדהים שבו בתים עפים מיסודותיהם).</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">🌀</span> הוריקן / טייפון (Hurricane)</h5>
+                                <p class="text-sm leading-relaxed">סופות אלו הן מההרסניות ביותר בטבע בשל הגודל שלהן וכמות המשקעים. היתרון היחיד הוא שניתנת עליהן התרעה משמעותית מראש (ימים). הן כמעט תמיד מצריכות פינוי מסודר של כוח האדם מאזור החוף או אזורי ההצפה, ונמשכות מספר שעות עד ימים בודדים. הן גורמות לנזק מבני אדיר, ובמרחב הציבורי הן משביתות לחלוטין תשתיות, רשתות חשמל ותקשורת אזוריות. המשך עבודה של שרתים באתר דורש גנרטור גיבוי מסיבי, מאגר דלק, ולעיתים אף גיוס שירותי שמירה חמושים לאחר הסופה כדי למנוע ביזה. עוצמת הנזק עולה בערך פי ארבעה עם כל עלייה בקטגוריה של <strong>מדד Saffir/Simpson</strong>.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">🌍</span> רעידת אדמה (Earthquake)</h5>
+                                <p class="text-sm leading-relaxed">האיום הכי חמור מבחינת גורם ההפתעה - מתרחשת לחלוטין ללא כל התרעה מראש, ועלולה למנוע פינוי של כוח האדם בזמן. האירוע עצמו קצר מאוד, אך קיים איום מתמשך ומתסכל של רעשי משנה (Aftershocks). רעידת אדמה קרובה למוקד עלולה להביא להרס מוחלט וקריסה של מרכזי נתונים. נזקים פנימיים אופייניים כוללים התהפכות של ארונות שרתים שלא עוגנו כראוי לרצפה, קריסת רצפות צפות בחוות השרתים, ופגיעה באנשים מזכוכיות שבורות. מחוץ לאתר, הנזק האזורי לתשתיות (כבישים וגשרים הרוסים) מונע העברת דלק טרי לגנרטורים ואספקה צוותים הנדסיים.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">❄️</span> סופת שלגים / קרח (Ice Storm)</h5>
+                                <p class="text-sm leading-relaxed">אירוע שבו מתקבלת התרעה של מספר ימים מראש. ייתכן קושי בפינוי כוח אדם בשל סכנת ההחלקה וחסימת הכבישים, והסופה עשויה להימשך מספר ימים. הבעיה העיקרית היא קריסת קווי מתח עיליים תחת כובד הקרח, מה שמשבית את רשת החשמל, לצד קיפאון של צנרות קירור מים (Chillers) המשרתות חוות שרתים.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">⚡</span> פגיעת ברק (Lightning)</h5>
+                                <p class="text-sm leading-relaxed">אירוע חשמלי קיצוני. כיום, חיישנים מיוחדים יכולים לספק אזהרה של דקות ספורות לפני היווצרות ברקים באזור. האירוע עשוי להצריך פינוי של צוות מהגגות או ממתקני חוץ. האירוע נקודתי ומשכו קצרצר (אלפיות השנייה), אך הוא עלול לחזור על עצמו. הברק יכול לגרום לקפיצת מתח (Surge) עצומה שתשרוף לוחות אם ורכיבים אלקטרוניים מיידית אם אין הגנת הארקה (Grounding) נאותה.</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <h5 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2 flex items-center gap-2"><span class="text-2xl">🌊</span> שיטפון והצפה (Flood)</h5>
+                                <p class="text-sm leading-relaxed">סכנה קריטית באזורים נמוכים או לצד נהרות. בדרך כלל יש התרעה של מספר ימים מראש במקרה של גאות ונהרות, אך ישנה סכנה ל"שיטפונות בזק" ללא התרעה. ייתכן קושי משמעותי בפינוי כוח אדם, והאתר עלול להישאר מבודד ומנותק לחלוטין (אי של יבשה) לתקופה ממושכת, מה שמקשה על תחזוקת האתר ותחלופת המשמרות של צוותי ה-IT.</p>
+                            </div>
+                        </div>
+
+                        <!-- Environmental Deep Dive -->
+                        <div class="space-y-10 border-t border-slate-200 pt-8">
+                            
+                            <!-- Temp & Humidity -->
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">🌡️ טמפרטורה ולחות לא מתאימות</h4>
+                                <p class="mb-4">מרכזי נתונים (Data Centers) מייצרים חום עצום. ללא קירור, הטמפרטורה בחדר תקפוץ לנקודת התכה תוך דקות. אבל הסכנה קיימת בשני הקצוות של הסקאלה:</p>
+                                <ul class="list-disc list-inside mb-6 space-y-2 text-slate-700 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <li><strong class="text-red-600">טמפרטורה גבוהה מדי (חום):</strong> מונעת ממאווררי המחשב להכניס אוויר קר פנימה ולקרר את עצמו. החום המצטבר מזיק לרכיבים הפנימיים, מעוות מגעים, ויכול לגרום להשבתה פתאומית כדי למנוע שריפה (Thermal Shutdown).</li>
+                                    <li><strong class="text-blue-600">טמפרטורה נמוכה מדי (קור קיצוני):</strong> חושפת את המערכות ל"הלם תרמי" (Thermal shock) בעת הפעלתן. כאשר מכשיר קר מאוד מופעל ומתחמם בפתאומיות, חלקי המתכת והפלסטיק מתרחבים במהירות שונה, מצב הגורם להיווצרות סדקים עדינים במעגלים מודפסים (PCBs) ובשבבים משולבים. בנוסף, קור מלווה לרוב ב<strong class="text-slate-800">לחות נמוכה (יובש)</strong>, מה שמעלה דרסטית את הסכנה לפריקת חשמל סטטי (ESD - Electrostatic Discharge) שעלולה לשרוף רכיבים במגע האצבע של הטכנאי.</li>
+                                    <li><strong class="text-teal-600">לחות גבוהה מדי:</strong> מובילה להתעבות של טיפות מים זעירות על גבי לוחות האם, מה שגורם לקורוזיה ולקצרים חשמליים מיידיים.</li>
+                                </ul>
+                                
+                                <p class="font-bold mb-3 text-slate-800">סף הטמפרטורה שבו מתחיל נזק קבוע לחומרים בארגון (חשוב להבין שמערכות יקרסו הרבה לפני הטמפרטורות הללו, כאן מדובר על נזק פיזי קבוע לחומר עצמו):</p>
+                                <div class="overflow-x-auto rounded-xl shadow-sm border border-slate-200">
+                                    <table class="min-w-full bg-white text-right">
+                                        <thead class="bg-slate-100 border-b border-slate-200">
+                                            <tr>
+                                                <th class="py-3 px-6 text-slate-700 font-bold">סוג החומר בארגון</th>
+                                                <th class="py-3 px-6 text-slate-700 font-bold border-r border-slate-200">סף טמפרטורה לנזק קבוע</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100">
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">דיסקים גמישים וסרטי גיבוי מגנטיים</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">38°C (100°F)</span></td></tr>
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">מדיה אופטית (CD/DVD/Blu-ray)</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">49°C (120°F)</span></td></tr>
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">דיסקים קשיחים (Hard Drives - HDD/SSD)</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">66°C (150°F)</span></td></tr>
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">שלדת מחשב וציוד תקשורת מתכתי/פלסטי</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">79°C (175°F)</span></td></tr>
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">בידוד תרמופלסטי על כבלי חשמל נושאי מתח (סכנת קצר)</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">125°C (257°F)</span></td></tr>
+                                            <tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-6">מוצרי נייר (תיעוד המערכת, קלסרים)</td><td class="py-3 px-6 border-r border-slate-100" dir="ltr"><span class="font-mono bg-slate-100 px-2 py-1 rounded text-red-600">177°C (350°F)</span></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Fire and Smoke -->
+                            <div>
+                                <h4 class="text-2xl font-bold text-red-700 mb-4 flex items-center gap-2">🔥 אש ועשן</h4>
+                                <p class="mb-4 text-slate-700">שריפה היא אחד האיומים הפיזיים הקריטיים וההרסניים ביותר בארגון. הטמפרטורה בשריפה בתוך מבנה אינה עולה בקצב ליניארי אלא בצורה מעריכית בהתאם לעקומת ההתלקחות הסטנדרטית, ולכן זמן התגובה הוא קריטי. ברגע שהאש תופסת, נזק בלתי הפיך לתשתיות נגרם תוך דקות ספורות. עשן הוא בעיה נוספת – חלקיקי הפיח המרחפים בעשן חודרים לתוך מאווררי השרתים, שוקעים על לוחות האם, ועלולים לגרום לקצרים ולשיבוש מגעים (פיח הוא מוליך חשמלי לעיתים!).</p>
+                                <p class="font-bold mb-3 text-red-800">השפעות הטמפרטורה על חומרים שונים בזמן שריפה (מצביע על מהירות התקדמות הנזק הקריטי במבנה):</p>
+                                <div class="overflow-x-auto rounded-xl shadow-sm border border-red-200">
+                                    <table class="min-w-full bg-white text-right">
+                                        <thead class="bg-red-50 border-b border-red-200">
+                                            <tr>
+                                                <th class="py-3 px-6 text-red-900 font-bold border-l border-red-200 w-1/3">טמפרטורת השריפה</th>
+                                                <th class="py-3 px-6 text-red-900 font-bold">השפעה ישירה על החומרים במבנה</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-red-100">
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">260°C</td><td class="py-3 px-6 text-slate-700">עץ ניצת (התלקחות עצמית של ריהוט משרדי וקורות תמך)</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">326°C</td><td class="py-3 px-6 text-slate-700">עופרת ניתכת (הלחמות ברכיבים אלקטרוניים מתחילות לקרוס)</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">415°C</td><td class="py-3 px-6 text-slate-700">אבץ ניתך</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">480°C</td><td class="py-3 px-6 text-slate-700">ארונית או קלסר אחסון מפלדה לא מבודדת מתעוותים בשל החום וחושפים את תוכנם לאש הישירה</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">625°C</td><td class="py-3 px-6 text-slate-700">אלומיניום ניתך (מסגרות של ארונות שרתים רבים)</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">1220°C</td><td class="py-3 px-6 text-slate-700">ברזל יצוק (Cast iron) ניתך</td></tr>
+                                            <tr class="hover:bg-red-50/50 transition-colors"><td class="py-3 px-6 border-l border-red-100 font-mono text-red-600 font-bold" dir="ltr">1410°C</td><td class="py-3 px-6 text-slate-700">פלדה קשה (Hard steel) ניתכת - קריסה מבנית מוחלטת של תומכות הבניין.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Other Environmental -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-blue-50/50 border border-blue-100 p-5 rounded-2xl shadow-sm">
+                                    <h5 class="font-bold mb-3 text-blue-900 flex items-center gap-2 text-xl">💧 מים (Water)</h5>
+                                    <p class="text-slate-700 text-sm leading-relaxed">זה לא חייב להיות שיטפון חיצוני; מספיק צינור מים של שירותים שמתפוצץ בקומה מעל חדר השרתים, או מערכת מתזים (ספרינקלרים) שהופעלה בטעות. מים או נוזלים אחרים בקרבת הציוד מהווים איום ישיר ומיידי, כאשר הסכנה העיקרית היא יצירת קצר חשמלי ששורף את הרכיבים והורס לחלוטין את הדיסקים המגנטיים.</p>
+                                </div>
+                                <div class="bg-amber-50/50 border border-amber-100 p-5 rounded-2xl shadow-sm">
+                                    <h5 class="font-bold mb-3 text-amber-900 flex items-center gap-2 text-xl">🌫️ אבק (Dust)</h5>
+                                    <p class="text-slate-700 text-sm leading-relaxed">נשמע תמים, אך אבק הוא אויב שקט ואכזרי. האבק מצטבר בהדרגה וחודר למערכות המחשוב. הוא פוגע במיוחד בציוד המכיל חלקים נעים, כגון מדיה מגנטית מסתובבת (כוננים אופטיים או קלטות) ומאווררי קירור שמתחילים להרעיש ולהיתקע. גרוע מכך, האבק עוטף את גופי הקירור והשבבים בשכבת בידוד שחוסמת את זרימת האוויר ופוגעת ביכולת <strong>הקירור ההקרנתי (Radiational cooling)</strong> של הציוד – התוצאה: המחשב נאפה מבפנים.</p>
+                                </div>
+                                <div class="bg-emerald-50/50 border border-emerald-100 p-5 rounded-2xl shadow-sm">
+                                    <h5 class="font-bold mb-3 text-emerald-900 flex items-center gap-2 text-xl">🐀 מזיקים (Infestations)</h5>
+                                    <p class="text-slate-700 text-sm leading-relaxed">מכרסמים (עכברים, חולדות) או חרקים במתחם אינם רק מטרד אסתטי. מכרסמים נוטים לכרסם כבלי תקשורת וכבלי חשמל העוברים מתחת לרצפה צפה או בתוך קירות, מה שעלול לגרום לקצרים, לשריפות, ולניתוק בלתי מוסבר של רשתות תקשורת שלמות בחוות השרתים. הדברה מקצועית וסביבת עבודה נקייה ממזון הם אמצעי אבטחה לכל דבר.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Technical -->
+                    <div class="mt-12 border-t border-slate-200 pt-10">
+                        <h3 class="text-3xl font-bold text-slate-800 mb-6 flex items-center">
+                            <span class="bg-slate-200 text-slate-800 w-12 h-12 flex items-center justify-center rounded-full ml-4 text-2xl">2</span>
+                            איומים טכנולוגיים (Technical Threats)
+                        </h3>
+                        <p class="mb-6 text-slate-700">בקטגוריה זו אנו דנים באיומים שנובעים מפעילות לקויה של תשתית החשמל והתקשורת המשרתת את הארגון. האיום הבולט ביותר הוא הפרעות במערכת החשמל, שעלולות לגרום להשבתה מיידית.</p>
+                        
+                        <div class="bg-slate-50 border-r-4 border-slate-400 p-6 rounded-l-xl shadow-sm">
+                            <h4 class="font-bold text-xl text-slate-800 mb-3">הפרעות אלקטרומגנטיות (Electromagnetic interference - EMI)</h4>
+                            <p class="text-slate-700 leading-relaxed mb-4">כולנו מכירים את ההפרעה במסך או ברמקולים כאשר טלפון סלולרי מצלצל קרוב אליהם. במרכזי נתונים רגישים, EMI הוא בעיה מהותית. רעש חשמלי לאורך קווי אספקת החשמל הוא רק מקור אחד. רעש חשמלי כבד שמייצר בעיות קשות לסירוגין במחשבים (ריסטים פתאומיים, תקיעות, נתונים מושחתים בדיסק) מיוצר גם על ידי מנועים ענקיים הנמצאים בבניין (כמו מנוע של מעלית או מיזוג אוויר מסחרי), מאווררים תעשייתיים, ציוד כבד, ואף מחשבים שכנים שפולטים קרינה. הרעש מועבר ממש בחלל האוויר כגלים אלקטרומגנטיים, או מחלחל דרך קווי חשמל סמוכים שחולקים את אותה הארקה.</p>
+                            <p class="text-slate-700 leading-relaxed">מקור נוסף ומסוכן של EMI הוא פליטות בעצימות גבוהה מתחנות שידור רדיו מסחריות (AM/FM) ואנטנות ממסר מיקרוגל, שאם חדר השרתים נמצא קרוב אליהן, הקרינה עלולה לשבש אותות דיגיטליים בתוך כבלי התקשורת של הארגון.</p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Human-Caused -->
+                    <div class="mt-12 border-t border-slate-200 pt-10">
+                        <h3 class="text-3xl font-bold text-orange-600 mb-6 flex items-center">
+                            <span class="bg-orange-100 text-orange-800 w-12 h-12 flex items-center justify-center rounded-full ml-4 text-2xl">3</span>
+                            איומים פיזיים הנגרמים בידי אדם (Human-Caused Physical Threats)
+                        </h3>
+                        <p class="mb-6 text-slate-700">בסופו של יום, הגורם האנושי הוא המסוכן ביותר. גישה פיזית בלתי מורשית למתקני הארגון או לציוד המחשוב הקצה של העובדים עלולה להוביל לשלושה סוגי איומים מרכזיים, שאנחנו כמעצבי מערכת חייבים לחסום מראש:</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="bg-white border-2 border-orange-200 p-6 rounded-2xl shadow-sm hover:border-orange-400 transition-colors">
+                                <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                    <span class="text-orange-600 text-2xl">🥷</span>
+                                </div>
+                                <h5 class="font-bold text-xl text-orange-900 mb-3">גניבה (Theft)</h5>
+                                <p class="text-sm text-slate-700 leading-relaxed">גניבה פשוטה של הציוד הפיזי עצמו (לקיחת שרת, מחשב נייד, או דיסק קשיח שמכיל את מסד הנתונים של הלקוחות). קטגוריה זו כוללת גם גניבה <strong>פסיבית</strong>: העתקה של המידע המאוחסן על השרת למקור חיצוני באמצעות כונן USB מהיר. זה כולל גם ציתות (Eavesdropping) לסודות מסחריים והאזנה לקווי תקשורת (Wiretapping) על ידי חיבור פיזי של מפצל לכבל הרשת הארגוני בארון התקשורת הקומתי. זכרו: הגניבה יכולה להתבצע על ידי תוקף חיצוני שפרץ למבנה, אך באותה מידה, ואף ביתר קלות, על ידי גורם פנימי (Insider) – עובד ממורמר בעל גישה פיזית מורשית לחדר השרתים.</p>
+                            </div>
+                            <div class="bg-white border-2 border-orange-200 p-6 rounded-2xl shadow-sm hover:border-orange-400 transition-colors">
+                                <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                    <span class="text-orange-600 text-2xl">🔨</span>
+                                </div>
+                                <h5 class="font-bold text-xl text-orange-900 mb-3">ונדליזם (Vandalism)</h5>
+                                <p class="text-sm text-slate-700 leading-relaxed">השמדה והרס פיזי מכוון של הציוד מתוך כוונת זדון, נקמה או כחלק ממתקפת סייבר שמטרתה לשתק את הארגון (Denial of Service על ידי שבירת ציוד). שבירת המסכים, חיתוך סיבי אופטיקה ראשיים עם מספריים, או שפיכת קפה בכוונה על ארון התקשורת הראשי. ההרס מכוון לפגוע בזמינות המערכת וקשה מאוד להתאושש ממנו ללא ייתירות מלאה של החומרה בחברה.</p>
+                            </div>
+                            <div class="bg-white border-2 border-orange-200 p-6 rounded-2xl shadow-sm hover:border-orange-400 transition-colors">
+                                <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                                    <span class="text-orange-600 text-2xl">⚠️</span>
+                                </div>
+                                <h5 class="font-bold text-xl text-orange-900 mb-3">שימוש לרעה (Misuse)</h5>
+                                <p class="text-sm text-slate-700 leading-relaxed">מצב מתסכל ביותר: שימוש לא תקין או מסוכן במשאבים על ידי משתמשים <strong>שמורשים</strong> לגשת אליהם (למשל, עובד שמחבר את הטלפון האישי שלו לשרת כדי להטעין אותו ומדביק את הרשת בווירוס). לחלופין, שימוש בציוד הקצה של הארגון לטובת כריית מטבעות קריפטוגרפיים או הרצת שרת משחקים אישי. שימוש לרעה מוביל להאטת רשת, יצירת פערי אבטחה, וחשיפה משפטית לארגון.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulation 16.2 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-red-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: השפעת איומים על חדר השרתים
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">סימולציה הממחישה את השפעתם של איומים סביבתיים וטכנולוגיים על ציוד מחשוב. הסימולציה מציגה בזמן אמת מדדי טמפרטורה, עומס EMI ומצב שרידות החומרה.</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-red-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>לחצו <strong>"הרצה אוטומטית"</strong> לצפייה בתרחיש אסון מתגלגל.</li>
+                                    <li>השתמשו בפקדים להעלות ידנית <strong>טמפרטורה (אש)</strong>, להפעיל סופת ברקים (EMI) או לייצר הצפה.</li>
+                                    <li>עקבו אחר גרף הטמפרטורה וראו באיזה שלב השרתים נכבים (Thermal Shutdown) או נהרסים כליל.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-2" dir="ltr" class="relative w-full min-h-[500px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-1')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-3')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 16.3: Prevention and Mitigation -->
+        <div id="tab-16-3" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-emerald-500">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.3 מניעה וצמצום של איומים פיזיים</h2>
+                    <p class="text-slate-500 text-xl mt-2">Prevention and Mitigation Measures</p>
+                </header>
+                
+                <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                    <p>לאחר שהבנו בדיוק מול אילו איומים אנחנו עומדים, אנחנו נכנסים לשלב של בניית ההגנות – אמצעי הנגד (Countermeasures). בסעיף זה נציג מגוון רחב של טכנולוגיות, בקרות ונהלים שמטרתם המשותפת היא למנוע מראש, להרתיע חדירות, או לפחות לצמצם ולעכב את הפגיעה בזמן אמת. הבקרות הללו נשענות באופן ישיר על תקנים מובילים בעולם אבטחת המידע, כדוגמת <strong>ISO 27002</strong> ו-<strong>NIST SP 800-53</strong>, שהם ה"תנ"ך" של מנהלי אבטחת מידע בארגונים ובממשל.</p>
+
+                    <!-- Cloud Highlight Box -->
+                    <div class="bg-gradient-to-l from-emerald-50 to-teal-50 p-8 rounded-2xl border-2 border-emerald-200 mb-10 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10">
+                            <i class="fas fa-cloud text-8xl text-emerald-600"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-bold text-emerald-900 mb-3 flex items-center gap-2"><span class="text-3xl">☁️</span> מחשוב ענן: אמצעי המניעה האולטימטיבי?</h3>
+                            <p class="text-emerald-800 font-medium leading-relaxed">
+                                לפני שניכנס לכל הבקרות המסובכות, בואו נחשוב מחוץ לקופסה. אחת מאסטרטגיות המניעה הפיזיות הכלליות והאפקטיביות ביותר כיום עבור כל ארגון היא <strong>להעביר את הבעיה למישהו אחר</strong> – כלומר, מעבר למחשוב ענן (Cloud Computing - כמו AWS, Azure, או GCP).
+                            </p>
+                            <p class="text-emerald-800 leading-relaxed mt-2">
+                                מנקודת מבט של אבטחה פיזית, היתרון המרכזי של מודל הענן הוא שהוא מצמצם לאפס (או כמעט לאפס) את כמות החומרה ונכסי המידע הפיזיים הנדרשים לניהול בתוך מתקני הארגון (On-premise). אם אין לנו חדר שרתים פיזי בבניין - גנב לא יכול לפרוץ ולגנוב לנו שרת, והפסקת חשמל מקומית לא תפיל את מסד הנתונים שלנו. <strong>אנחנו למעשה מוציאים את נכסי המידע מהטווח הפיזי של האיומים המקומיים שלנו</strong> ומפקידים אותם בידי ספקי ענן ענקיים המחזיקים חוות שרתים מאובטחות ברמה צבאית תת-קרקעית עם ייתירות בין-יבשתית (משהו שרוב החברות לעולם לא יוכלו להרשות לעצמן לבנות).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Prevention Details -->
+                    <div class="space-y-12">
+                        
+                        <!-- 1. Environmental -->
+                        <div>
+                            <h4 class="text-3xl font-bold text-emerald-700 mb-6 flex items-center gap-3">
+                                <span class="bg-emerald-100 text-emerald-800 rounded-full w-10 h-10 flex items-center justify-center text-xl">1</span>
+                                התמודדות עם איומים סביבתיים
+                            </h4>
+                            <p class="mb-4 font-medium text-slate-800">איך נגן על חדר השרתים שלנו מפני חום, אש ופגעי מזג אוויר?</p>
+                            <ul class="space-y-6">
+                                <li class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute right-6 top-6 text-3xl opacity-80">❄️</div>
+                                    <div class="pr-12">
+                                        <strong class="text-emerald-900 block text-lg mb-2">בקרת טמפרטורה ולחות (HVAC):</strong>
+                                        <p class="text-slate-700">התקנת ציוד בקרת אקלים תעשייתי בעל קיבולת קירור (BTU) עצומה, המחושבת במדויק מול עומס החום שמייצר חדר השרתים. המערכת חייבת לשלוט באופן מושלם גם על הלחות באוויר. במקביל, אנחנו לא סומכים רק על המזגן - אנחנו פורסים רשת צפופה של <strong>חיישנים וגלאים ייעודיים</strong> בארון השרתים, שמתריעים בזמן אמת לטלפון של מנהל ה-IT על כל חריגה מהסף התקין. שימו לב: המזגנים האלו הם צרכני חשמל אדירים, ולכן יש תלות מוחלטת באספקת חשמל רציפה עבורם במקרה חירום.</p>
+                                    </div>
+                                </li>
+                                <li class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute right-6 top-6 text-3xl opacity-80">🧯</div>
+                                    <div class="pr-12">
+                                        <strong class="text-emerald-900 block text-lg mb-2">כיבוי והתמודדות עם אש (Fire Suppression):</strong>
+                                        <p class="text-slate-700 mb-3">ההתגוננות מבוססת על השילוב הקלאסי: מערכות גילוי מוקדם (עשן, חום, להבה), אמצעי מניעה, ומערכות אקטיביות לכיבוי אש הפועלות לעיתים בגז מיוחד שאינו הורס ציוד אלקטרוני (למשל גז FM-200), בשונה ממים שעלולים להרוס את כל החדר. מומחה האבטחה ג'יימס מרטין קובע שני חוקים קריטיים:</p>
+                                        <ul class="list-disc list-inside space-y-2 mt-2 text-slate-700 font-medium">
+                                            <li><span class="text-indigo-600 font-bold">בחירת האתר:</span> חדר השרתים (ה-IS) לא יכול להיות ממוקם ליד המטבח של המשרד או ליד מחסן חומרי ניקוי. קירות משותפים עם אזורים אחרים חייבים להיות בנויים בטכנולוגיית מיגון בעלת דירוג עמידות אש (Fire rating) של מינימום שעה אחת (קיר שיעמוד בפני אש 60 דקות מבלי לקרוס או להעביר חום קטלני).</li>
+                                            <li><span class="text-indigo-600 font-bold">הגנה מקיפה כוללת:</span> מערכות הכיבוי לא צריכות לכסות רק את השרתים. הן חייבות להגן גם על תעלות מיזוג האוויר, קווי התקשורת הראשיים שעוברים בתקרה, ומדפי קלסרי הגיבוי והתיעוד.</li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative pl-16">
+                                    <div class="absolute right-6 top-6 text-3xl opacity-80">🧹</div>
+                                    <div class="pr-12">
+                                        <strong class="text-emerald-900 block text-lg mb-2">אבק ומזיקים:</strong>
+                                        <p class="text-slate-700">תחזוקה מונעת היא שם המשחק. החלפת מסנני האוויר (פילטרים) במערכות המיזוג בצורה דקדקנית, וביצוע נהלי נקיון קפדניים ברצפה הצפה. יצירת סביבת עבודה סטרילית ואכיפת איסור מוחלט על הכנסת מזון או שתייה (אפילו מים) לחדר השרתים, מה שימנע ממכרסמים להיכנס לחפש אוכל, וימנע תקלות של נוזל נשפך.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 2. Technical -->
+                        <div>
+                            <h4 class="text-3xl font-bold text-slate-700 mb-6 flex items-center gap-3">
+                                <span class="bg-slate-200 text-slate-800 rounded-full w-10 h-10 flex items-center justify-center text-xl">2</span>
+                                התמודדות עם איומים טכנולוגיים (אספקת החשמל)
+                            </h4>
+                            <div class="bg-gradient-to-br from-white to-slate-50 border-2 border-slate-200 p-8 rounded-2xl shadow-sm">
+                                <div class="flex items-start gap-6">
+                                    <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <span class="text-yellow-600 text-3xl">🔋</span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-bold text-2xl text-slate-900 mb-3">מערכות אל-פסק (UPS)</h5>
+                                        <p class="text-slate-700 leading-relaxed mb-4">כאשר החשמל של חברת החשמל קורס לפתע, לוקח לגנרטור הדיזל בארגון בין 10 ל-30 שניות להידלק ולספק מתח יציב בחזרה. הבעיה היא ששרת שמאבד מתח אפילו לחצי שנייה - <strong>קורס מיד</strong> והנתונים שלו עלולים להימחק. כאן נכנסת לתמונה מערכת ה-<strong>UPS (Uninterruptible Power Supply)</strong>.</p>
+                                        <p class="text-slate-700 leading-relaxed mb-4">ה-UPS הוא למעשה "מתווך סוללה" ענק שיושב בין שקע החשמל בקיר לבין השרת. בשגרה, הוא מטעין את עצמו. ברגע שיש נפילת מתח, השרתים ממשיכים לשאוב חשמל מסוללת ה-UPS ללא שום הפסקה או "מצמוץ". ה-UPS מספק זרם למשך הדקות הקריטיות שבהן הגנרטור נדלק ומתייצב.</p>
+                                        <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                            <p class="font-bold text-slate-800 mb-2">אך ה-UPS עושה הרבה מעבר לאספקת זרם, הוא גם מסנן ומייצב (Power Conditioning):</p>
+                                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                                <li><strong>מגני נחשולי מתח (Surge protectors):</strong> ה-UPS בולם וסופג "קפיצות מתח" רגעיות (למשל מברק) שעלולות לשרוף את הלוחות.</li>
+                                                <li><strong>מסנני רעש חשמלי (Noise filters):</strong> ה-UPS מנקה את ה-EMI (רעש אלקטרומגנטי) שזורם בקווי החשמל, ומעביר לשרת זרם "נקי וחלק" (Pure Sine Wave).</li>
+                                                <li><strong>כיבוי אוטומטי ומבוקר (Automatic graceful shutdown):</strong> אם אספקת החשמל הראשית לא חוזרת (והגנרטור כשל), ה-UPS מקושר לשרת באמצעות כבל נתונים ומסוגל להורות למערכת ההפעלה לבצע תהליך סגירה מסודר (שמירת קבצים, כיבוי בסיסי נתונים) לפני שהסוללה נגמרת לחלוטין.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Human-Caused -->
+                        <div>
+                            <h4 class="text-3xl font-bold text-orange-700 mb-6 flex items-center gap-3">
+                                <span class="bg-orange-100 text-orange-800 rounded-full w-10 h-10 flex items-center justify-center text-xl">3</span>
+                                התמודדות עם איומים פיזיים בידי אדם
+                            </h4>
+                            <p class="mb-6 text-slate-700">כדי לעצור בני אדם עם כוונות זדון או עובדים שעושים טעויות חמורות, אי אפשר להסתמך רק על דלתות נעולות ושומר בלובי. האבטחה הפיזית מחייבת <strong>ניטור והרתעה אקטיביים</strong>.</p>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                                <div class="bg-orange-50/50 border border-orange-100 p-6 rounded-2xl shadow-sm">
+                                    <h5 class="font-bold text-xl text-orange-900 mb-3 flex items-center gap-2"><span>🚨</span> חיישנים וגלאי חדירה</h5>
+                                    <p class="text-slate-700 leading-relaxed">פריסת מעטפת הגנה וירטואלית בתוך החללים. גלאי נפח, חיישני תנועה מבוססי אינפרא-אדום (PIR) ואולטראסאונד, וחיישני מגע (מגנטיים) על חלונות ודלתות ארונות השרתים. אלו נועדו לזהות חדירה של פולשים מעבר לשעות העבודה או תנועה בלתי מורשית של ציוד יקר ערך (למשל אזעקה שמופעלת אם מזיזים מתג תקשורת מהמקום).</p>
+                                </div>
+                                <div class="bg-orange-50/50 border border-orange-100 p-6 rounded-2xl shadow-sm">
+                                    <h5 class="font-bold text-xl text-orange-900 mb-3 flex items-center gap-2"><span>📹</span> מצלמות במעגל סגור (CCTV / Surveillance)</h5>
+                                    <p class="text-slate-700 leading-relaxed">מצלמות אינן רק כלי לאיסוף ראיות <em>אחרי</em> אירוע; הנוכחות שלהן היא גורם ההרתעה החזק ביותר נגד ונדליזם או שימוש לרעה מצד עובדים. באזורי מערכות מידע (IS), נדרשות מערכות המאפשרות צפייה מרחוק בזמן אמת (Real-time remote viewing) על ידי מרכז הבקרה האבטחתי, כמובן לצד יכולת הקלטה וגיבוי הקלטות באזור נפרד (שלא יישרפו אם חדר השרתים נשרף).</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-red-50 border-r-4 border-red-500 p-8 rounded-l-2xl shadow-sm relative overflow-hidden">
+                                <div class="absolute right-0 top-1/2 -translate-y-1/2 opacity-10">
+                                    <i class="fas fa-wifi text-9xl text-red-600"></i>
+                                </div>
+                                <div class="relative z-10">
+                                    <h3 class="font-black text-2xl text-red-900 mb-3">⚠️ הסכנה המרחבית (והנסתרת) של רשתות Wi-Fi</h3>
+                                    <p class="text-red-800 text-lg leading-relaxed mb-4">שימו לב היטב לנקודה הזו, כי היא מערערת את כל תפיסת האבטחה הפיזית הקלאסית. כניסתן של רשתות תקשורת אלחוטיות (Wi-Fi) שינתה לחלוטין את כללי המשחק. מדוע?</p>
+                                    <p class="text-red-800 font-bold leading-relaxed mb-4">
+                                        הרשת האלחוטית מרחיבה ומפיצה את הגישה הלוגית של הארגון הרבה מעבר לגבולות הפיזיים הקשיחים של המבנה.
+                                    </p>
+                                    <p class="text-red-800 leading-relaxed">
+                                        גלי הרדיו מצפצפים על קירות בטון או דלתות פלדה נעולות; הם "זולגים" החוצה אל הרחוב ואל החניון. <strong>תוקף או מרגל תעשייתי יכול להחנות את הרכב שלו בחניון הציבורי מחוץ למבנה, עם מחשב נייד על הברכיים, ולהשיג גישה מלאה לרשת הפנימית הסודית דרך ה-Wi-Fi.</strong> בכך הוא עוקף לחלוטין את כל מנגנוני ההגנה הפיזיים – שומרים, שערים, גדרות וזיהוי פנים. לכן, מיסוך מבנים, הגדרת עוצמות שידור (TX Power) נמוכות שלא יצאו מהבניין, וניטור מתמיד של אותות חיצוניים הם חלק אינטגרלי ממניעה פיזית היום.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Simulation 16.3 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: חדר הבקרה למניעת אסונות
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">סימולציה המאפשרת לך לנהל מערכות מניעה וצמצום נזקים בחוות שרתים (UPS, HVAC, ומערכות גילוי כיבוי אש).</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-emerald-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>לחצו <strong>"הרצה אוטומטית"</strong> כדי לראות תרחיש הפסקת חשמל שבו מערכת ה-UPS והגנרטור נכנסים לפעולה אוטומטית.</li>
+                                    <li>במצב ידני (הפעלה ידנית), הפעילו תקלות (ניתוק חשמל רשת ראשי, שריפה בעמדה 1) ובחנו כיצד עליכם לפעול עם הפקדים כדי לשמור על האתר עובד ללא הפרעה.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-3" dir="ltr" class="relative w-full min-h-[550px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-2')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-4')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 16.4: Recovery -->
+        <div id="tab-16-4" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-purple-500">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.4 התאוששות מפריצות אבטחה פיזיות ואסונות</h2>
+                    <p class="text-slate-500 text-xl mt-2">Recovery from Physical Security Breaches</p>
+                </header>
+                
+                <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                    <p>בואו נהיה מציאותיים: כפי שלמדנו בפרקים הקודמים, שום מערכת אינה חסינה ב-100%. תמיד יכול לקרות מצב שבו האמצעים שלנו נכשלו - טורנדו החריב את המבנה או שגנב הצליח לפרוץ. כאשר מתרחשת פריצה פיזית או אסון סביבתי שהורס לנו את החומרה או את האתר כולו, הארגון מוכרח להיכנס למצב של התאוששות (Recovery). המטרה המיידית היא להבטיח את <strong>המשכיות הפעילות העסקית (Business Continuity)</strong> ולהחזיר את השירותים לאוויר מהר ככל הניתן.</p>
+
+                    <div class="space-y-12 mt-10">
+                        
+                        <div class="flex flex-col md:flex-row gap-8 items-start relative">
+                            <div class="bg-purple-100 text-purple-800 w-20 h-20 rounded-2xl flex items-center justify-center font-black text-4xl flex-shrink-0 shadow-sm border border-purple-200">
+                                1
+                            </div>
+                            <div class="flex-1 bg-slate-50 border border-slate-200 p-8 rounded-3xl shadow-sm">
+                                <h3 class="text-3xl font-bold text-slate-900 mb-4 border-b border-slate-200 pb-3">יתירות (Redundancy) – אבן היסוד של ההתאוששות</h3>
+                                <p class="text-slate-700 leading-relaxed mb-6">אין סודות מורכבים כאן. הסוד להתאוששות מאסון פיזי שבו חומרה הושמדה, הוא <strong>ייתירות</strong>. המשמעות היא פשוט להחזיק כפילויות – שרת נוסף, מסד נתונים משוכפל, קווי תקשורת כפולים שיוצאים מכיוונים שונים של הבניין, ודיסקים בגיבוי (כמו מודל RAID).</p>
+                                <div class="bg-purple-50 p-6 rounded-xl border border-purple-200 text-purple-900 font-medium">
+                                    <h4 class="font-bold text-xl mb-2 flex items-center gap-2"><span>⚠️</span> עיקרון מנחה קריטי: מגבלת היתירות</h4>
+                                    <p class="leading-relaxed">
+                                        חשוב מאוד להבין: יתירות חומרה וגיבוי מידע מגנים נהדר על יעד ה<strong>זמינות (Availability)</strong> ועל יעד ה<strong>שלמות (Integrity)</strong> במקרה של הרס פיזי. אבל, הם <strong>לחלוטין אינם פותרים פגיעה בסודיות המידע (Confidentiality)</strong>! 
+                                        אם תוקף פיזי פרץ לחדר, שלף דיסק קשיח עם מאגר כרטיסי האש של הלקוחות וברח איתו - זה נחמד מאוד שיש לנו גיבוי של הדיסק הזה ואנחנו יכולים להמשיך לעבוד, אבל המידע הרגיש נחשף ואנחנו בבעיה אדירה. התאוששות מטפלת בשיקום, לא במחיקת העבר.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="bg-purple-100 text-purple-800 w-20 h-20 rounded-2xl flex items-center justify-center font-black text-4xl flex-shrink-0 shadow-sm border border-purple-200">
+                                2
+                            </div>
+                            <div class="w-full">
+                                <h3 class="text-3xl font-bold text-slate-900 mb-6 border-b border-slate-200 pb-3">אסטרטגיות גיבוי ושחזור ואתרים חמים</h3>
+                                <p class="mb-6 text-slate-700">היישום של ייתירות ברמת הארגון הגלובלי נעשה דרך פתרונות מבוססי מיקום.</p>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <div class="bg-white border-2 border-slate-200 p-8 rounded-2xl shadow-sm relative overflow-hidden group hover:border-slate-400 transition-colors">
+                                        <div class="absolute -right-4 -top-4 opacity-5">
+                                            <i class="fas fa-database text-9xl"></i>
+                                        </div>
+                                        <h4 class="font-bold text-2xl text-slate-800 mb-4 relative z-10">גיבויים קלאסיים (Off-Site Backups)</h4>
+                                        <p class="text-slate-700 leading-relaxed relative z-10 mb-4">במצב המיטבי, כל המידע המבצעי הקריטי של הארגון לא יכול להישמר באותו הבניין. גיבוי קלטות בארון ממול לשרת הראשי הוא לא גיבוי - בשריפה, שניהם נשרפים יחד. חובה להחזיק גיבוי <strong>מחוץ לאתר הראשי (Off-site)</strong>, מרוחק גיאוגרפית.</p>
+                                        <p class="text-slate-700 leading-relaxed relative z-10">כיום, זמינותם של קווי אינטרנט ברוחב פס עצום מאפשרת לבצע גיבויים מוצפנים במנות קטנות (Batch encrypted backups) על גבי רשתות פרטיות בתדירות גבוהה מאוד, כך שהגיבוי מסונכרן קרוב ככל הניתן לזמן אמת (Near-real-time).</p>
+                                    </div>
+                                    <div class="bg-gradient-to-bl from-purple-50 to-fuchsia-50 border-2 border-purple-300 p-8 rounded-2xl shadow-sm relative overflow-hidden group hover:border-purple-500 transition-colors">
+                                        <div class="absolute -right-4 -top-4 opacity-5">
+                                            <i class="fas fa-server text-9xl text-purple-900"></i>
+                                        </div>
+                                        <h4 class="font-bold text-2xl text-purple-900 mb-4 relative z-10 flex items-center gap-2"><span>🔥</span> אתר חם (Hot Site)</h4>
+                                        <p class="text-purple-900 leading-relaxed relative z-10 mb-4">עבור מערכות קריטיות עליונות (למשל, מערכת המסחר של הבורסה או מערכת סליקת כרטיסי אש בינלאומית, שכל דקת השבתה עולה מיליונים), גיבוי בלבד לא מספיק - לוקח ימים לשחזר שרתים מגיבוי. הפתרון הוא <strong>הקמת אתר גיבוי חם</strong>.</p>
+                                        <p class="text-purple-900 leading-relaxed relative z-10">זהו מתקן מחשוב מלא, מרוחק לחלוטין גיאוגרפית (למשל במדינה אחרת), שמכיל שרתים פועלים שמסונכרנים 1:1 עם השרתים הראשיים. אם האתר הראשי קורס עקב רעידת אדמה, האתר החם לוקח פיקוד <strong>באופן אוטומטי ומיידי (Failover)</strong> והלקוחות כמעט אינם מרגישים בהפרעה.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="bg-purple-100 text-purple-800 w-20 h-20 rounded-2xl flex items-center justify-center font-black text-4xl flex-shrink-0 shadow-sm border border-purple-200">
+                                3
+                            </div>
+                            <div class="flex-1 bg-white border border-slate-200 p-8 rounded-3xl shadow-sm">
+                                <h3 class="text-3xl font-bold text-slate-900 mb-4 border-b border-slate-200 pb-3">טיהור נזקים פיזיים ושאריות (Residue)</h3>
+                                <p class="text-slate-700 leading-relaxed mb-4">חזרנו לאתר שנפגע מאסון (למשל אחרי שריפה שכובתה). האם אפשר פשוט להכניס שרתים חדשים ולהדליק אותם? ממש לא. היכולת לשקם את הציוד שניצל או להשמיש מחדש את האתר ההרוס תלויה מאוד באופי השאריות שנותרו מאחור <strong>(Residue)</strong>.</p>
+                                <div class="bg-slate-100 border-r-4 border-slate-500 p-6 rounded-l-xl my-6">
+                                    <p class="text-slate-800 font-medium leading-relaxed">
+                                        נזקי מים (שנותרו עומדים והעלו עובש), עשן, ואש (פלסטיק חרוך), נוטים להותיר אחריהם חומרים מזהמים, פיח כימי ומסוכנים לנשימה (Hazardous materials). חומרים אלו קורוזיביים ויהרסו כל חומרה חדשה שתופעל באזור. הם דורשים ניקוי, ייבוש והסרה מדוקדקת לפני שניתן יהיה לחזור לשגרה.
+                                    </p>
+                                </div>
+                                <p class="text-slate-700 font-bold">
+                                    פעולת טיהור וניקוי מורכבת ורעילה זו מחייבת בדרך כלל שכירת מומחי התאוששות מאסונות חיצוניים (Disaster recovery specialists), בעלי ציוד וחליפות הגנה, לביצוע שיקום האתר (Site Remediation).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulation 16.4 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-purple-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: תרחיש Failover לאתר חם
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">סימולציה מרתקת הממחישה את זרימת הנתונים מאתרי לקוחות לאתר הראשי, ואת תהליך הנפילה (Failover) וההתאוששות לאתר הגיבוי החם בעת קריסה טוטאלית.</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-purple-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>צפו במסלול הפקטות (מידע) הזורם ממשתמשי קצה לאתר הראשי.</li>
+                                    <li>לחצו על "הדמיית קריסת אתר ראשי" וראו כיצד מנגנוני הניתוב (DNS/Load Balancers) מזהים את הקריסה ומעבירים בצורה אוטומטית (Failover) את כל תנועת הרשת אל האתר החם כדי לשמור על רצף עסקי.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-4" dir="ltr" class="relative w-full min-h-[550px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-3')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-5')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 16.5: Corporate Policy -->
+        <div id="tab-16-5" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-cyan-500">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.5 דוגמה: מדיניות אבטחה פיזית תאגידית</h2>
+                    <p class="text-slate-500 text-xl mt-2">Example: A Corporate Physical Security Policy</p>
+                </header>
+                
+                <section class="space-y-6 text-lg text-slate-700 leading-relaxed">
+                    <p>אחרי שדיברנו על סוגי האיומים והאמצעים (ה"ברזלים" והחיישנים), חייבים להבין שאבטחה אפקטיבית בארגון גדול לא עובדת על בסיס החלטות מקומיות של איש IT שמחליט בבוקר לקנות מנעול. היא נשענת על נהלים קשיחים ומתועדים היטב - <strong>מדיניות תאגידית</strong>.</p>
+                    
+                    <div class="bg-cyan-50 border-r-4 border-cyan-500 p-8 rounded-l-2xl shadow-sm my-8 flex flex-col md:flex-row gap-8 items-center">
+                        <div class="text-cyan-600 bg-white p-4 rounded-full shadow-sm flex-shrink-0">
+                            <i class="fas fa-file-contract text-5xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-2xl text-cyan-900 mb-3">הישענות על תקנים בינלאומיים (ISO 27002)</h3>
+                            <p class="text-cyan-800 leading-relaxed mb-4">כדי לא להמציא את הגלגל מחדש, ארגונים גדולים (בנקים, חברות הייטק, בתי חולים) מסתמכים באופן כבד על הנחיות ובקרות שנבדקו בקנה מידה גלובלי. התקן המוביל שמכתיב את הכללים למדיניות אבטחה פיזית הוא ה-<strong>ISO 27002</strong>.</p>
+                            <p class="text-cyan-800 font-medium">כאשר ארגון מצהיר שמדיניותו מבוססת על התקן, הוא מקבל תוקף משפטי ומקצועי מוצק (מועיל מאוד למבדקי רגולציה ואמון מול לקוחות).</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 border border-slate-200 p-8 rounded-3xl shadow-sm">
+                        <h3 class="font-bold text-3xl text-slate-900 mb-6 border-b border-slate-200 pb-4">מבנה מסמך המדיניות בארגון</h3>
+                        <p class="mb-6 text-slate-700">מסמך המדיניות הפנימי של הארגון לוקח את הדרישות הכלליות מהתקן, ומגדיר את גבולות הגזרה המדויקים בארגון הספציפי שלנו. מסמך איכותי יעסוק לפחות בשלושת הרבדים הבאים:</p>
+                        
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="bg-white p-6 rounded-2xl border-l-4 border-l-blue-500 shadow-sm">
+                                <h4 class="font-bold text-xl text-blue-900 mb-2 flex items-center gap-2"><i class="fas fa-users-cog"></i> 1. תחומי אחריות וסמכויות</h4>
+                                <p class="text-slate-600">מי אחראי על מה? הגדרה ברורה של תפקידי מנהלי האבטחה (CISO), קציני הביטחון הפיזי (השומרים), העובדים מן המניין ואנשי הניקיון.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border-l-4 border-l-purple-500 shadow-sm">
+                                <h4 class="font-bold text-xl text-purple-900 mb-2 flex items-center gap-2"><i class="fas fa-layer-group"></i> 2. סיווג אזורי גישה במבנים</h4>
+                                <p class="text-slate-600">חלוקה פורמלית של משרדי הארגון לאזורים ציבוריים, אזורים מוגבלים לעובדים בלבד, ואזורי ליבה רגישים (כמו חדר השרתים) שמחייבים הרשאה מיוחדת.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border-l-4 border-l-emerald-500 shadow-sm">
+                                <h4 class="font-bold text-xl text-emerald-900 mb-2 flex items-center gap-2"><i class="fas fa-shield-alt"></i> 3. דרישות מיגון וניטור תשתיתי</h4>
+                                <p class="text-slate-600">הגדרת הסטנדרט הטכני של החברה בהתאם לתקן. למשל: כל ארון שרתים חייב להיות מצויד בחיישן טמפרטורה, כל מעבר כבלים רגיש מצריך מיגון מתכתי, וכל חדר מערכות מחויב במערכת כיבוי אש עצמאית בגז.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulation 16.5 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-cyan-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: ניהול מדיניות הרשאות פיזיות בארגון
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">סימולציה להמחשת אופן הקצאת הרשאות פיזיות בהתאם למדיניות התאגידית וסיווג האזורים במבנה.</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-cyan-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>צפו במבנה הארגוני המחולק ל-3 אזורים: ציבורי (לובי), עובדים (משרדים), קריטי (שרתים).</li>
+                                    <li>שחקו את קצין הביטחון: גררו את העובדים השונים (מבקר, מתכנת, טכנאי שרתים) לאזורים השונים וצפו כיצד המערכת אוכפת את מדיניות ההרשאות. דלתות אדומות חוסמות, דלתות ירוקות נפתחות.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-5" dir="ltr" class="relative w-full min-h-[500px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-4')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <button class="px-6 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-6')">
+                        <span>הבא</span>
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 16.6: Integration -->
+        <div id="tab-16-6" class="tab-content">
+            <div class="content-wrapper bg-white p-8 rounded-3xl shadow-sm mb-8 border-t-4 border-blue-600">
+                <header class="mb-12 border-b pb-6">
+                    <h2 class="text-5xl font-black text-slate-800 tracking-tight mb-4">16.6 שילוב חכם של אבטחה פיזית ולוגית (PIV/NIST)</h2>
+                    <p class="text-slate-500 text-xl mt-2">Integration of Physical and Logical Security</p>
+                </header>
+                
+                <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                    <p>הגענו לנושא המרתק מכולם בפרק הזה, שגם מהווה קפיצת מדרגה עצומה בהבנת אבטחת מידע בארגונים מודרניים. באופן היסטורי ומסורתי, אבטחה פיזית (המנעולים בדלתות, השומרים בכניסה, כרטיס המעבר מפלסטיק) ואבטחה לוגית (הסיסמה למחשב, מערכת ההרשאות לרשת) <strong>נוהלו בנפרד לחלוטין</strong>. מחלקת הביטחון התעסקה בבניין, ומחלקת ה-IT התעסקה בשרתים.</p>
+                    
+                    <div class="bg-blue-50 border-r-4 border-blue-600 p-6 rounded-l-2xl shadow-sm my-8 text-blue-900 font-medium">
+                        <p class="leading-relaxed mb-3">
+                            <span class="font-bold text-xl block mb-1">הבעיה בהפרדה:</span> אם אני עובד שפוטר היום בבוקר, מחלקת ה-HR וה-IT ינעלו לי מיד את משתמש המחשב. אבל, אם מערכת הדלתות הפיזית לא מקושרת למערכת ה-IT באותו רגע בזמן אמת, אני עדיין יכול להשתמש בכרטיס הפלסטיק הפיזי שלי כדי להיכנס לבניין ולגרום נזק.
+                        </p>
+                        <p class="leading-relaxed font-bold text-indigo-800">
+                            הפתרון הוא Convergence (התכנסות אבטחתי): קיומו של מרכז בקרה אחד, דיגיטלי, שמנהל באופן מאוחד גם את זהויות המשתמשים ברשת וגם את בקרת הכניסה הפיזית לדלתות. זה מונע פערי זמנים ומעקפים מסוכנים.
+                        </p>
+                    </div>
+
+                    <!-- PIV Model -->
+                    <div class="mt-12 border-t border-slate-200 pt-10">
+                        <h3 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center gap-3">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-12 h-12 flex items-center justify-center text-2xl">1</span>
+                            מודל PIV ותקן FIPS 201-2 (Personal Identity Verification)
+                        </h3>
+                        <p class="mb-6">כדי להבין איך עושים שילוב כזה באופן מושלם, אנחנו פונים לממשלת ארה"ב. תקן פדרלי <strong>FIPS 201-2</strong> מגדיר את הארכיטקטורה הלאומית לאימות זהות לעובדי ממשל וקבלנים פדרליים. המודל נקרא PIV והוא הבסיס לכל מערכת כרטיסים חכמה מודרנית.</p>
+                        
+                        <div class="bg-slate-50 border border-slate-200 rounded-3xl p-8 mb-8 shadow-sm">
+                            <h4 class="font-black text-2xl text-slate-800 mb-6 text-center">האנטומיה של כרטיס ה-PIV החכם</h4>
+                            <p class="text-center mb-8 text-slate-600">מדובר בכרטיס חכם (Smartcard) בעל ממשק כפול – הוא עובד גם על ידי הכנסה לקורא (Contact) וגם בהצמדה מרחוק כמו כרטיס אשראי (Contactless). הכרטיס אינו רק פלסטיק מודפס; יש בתוכו שבב מחשב קטן וזיכרון, והוא מאחסן בתוכו מידע קריטי מרובה פנים:</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:-translate-y-1 transition-transform">
+                                    <div class="bg-indigo-50 w-16 h-16 rounded-full flex items-center justify-center mb-3 group-hover:bg-indigo-100 transition-colors"><span class="text-3xl">👤</span></div>
+                                    <strong class="text-slate-800">תמונת פנים</strong>
+                                    <span class="text-sm text-slate-500 mt-1">מודפסת ושמורה דיגיטלית של המחזיק, לאימות חזותי.</span>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:-translate-y-1 transition-transform">
+                                    <div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-3 group-hover:bg-blue-100 transition-colors"><span class="text-3xl">📜</span></div>
+                                    <strong class="text-slate-800">תעודות X.509</strong>
+                                    <span class="text-sm text-slate-500 mt-1">תעודות קריפטוגרפיות דיגיטליות המאשרות את זהותו לחיבורי רשת.</span>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:-translate-y-1 transition-transform">
+                                    <div class="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mb-3 group-hover:bg-emerald-100 transition-colors"><span class="text-3xl">🔑</span></div>
+                                    <strong class="text-slate-800">מפתחות הצפנה פנימיים</strong>
+                                    <span class="text-sm text-slate-500 mt-1">מפתחות פרטיים לחתימה על מסמכים ולאימות התחברות (PKI).</span>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:-translate-y-1 transition-transform">
+                                    <div class="bg-rose-50 w-16 h-16 rounded-full flex items-center justify-center mb-3 group-hover:bg-rose-100 transition-colors"><span class="text-3xl">👁️</span></div>
+                                    <strong class="text-slate-800">נתונים ביומטריים</strong>
+                                    <span class="text-sm text-slate-500 mt-1">סריקה דיגיטלית מאובטחת של טביעת אצבע או קשתית עין המשמשת לאימות חזק וחי.</span>
+                                </div>
+                                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center md:col-span-2 lg:col-span-2 group hover:-translate-y-1 transition-transform">
+                                    <div class="bg-purple-50 w-16 h-16 rounded-full flex items-center justify-center mb-3 group-hover:bg-purple-100 transition-colors"><span class="text-3xl">🆔</span></div>
+                                    <strong class="text-slate-800">מזהה ייחודי CHUID</strong>
+                                    <span class="text-sm text-slate-500 mt-1">(Cardholder Unique Identifier) - מחרוזת מזהה דיגיטלית ייחודית גלובלית המשמשת לזיהוי מהיר מול דלתות פשוטות.</span>
+                                </div>
+                            </div>
+                            <div class="bg-amber-100 border-l-4 border-amber-500 p-5 rounded-r text-amber-900 font-medium">
+                                <strong>הגנת PIN (חשוב!):</strong> המידע שעל הכרטיס חולק לרמות. בעוד ה-CHUID נקרא בקלות (אפילו אלחוטית) לצורך פתיחת דלת ראשית, הגישה למפתחות ההצפנה הקריפטוגרפיים או לתבנית טביעת האצבע נעולה. קורא הכרטיסים (הדלת הרגישה או המחשב) ידרוש מהמשתמש להקליד קוד זיהוי אישי (PIN) על קודן. רק לאחר הקלדת ה-PIN, הכרטיס "משחרר" החוצה את הנתונים הביומטריים וההצפנתיים לקורא להמשך האימות. זהו יישום קלאסי של <strong>אימות רב-גורמי (MFA)</strong> מבוסס משהו שיש לך (כרטיס) ומשהו שאתה יודע (PIN).
+                            </div>
+                        </div>
+
+                        <div class="mb-10">
+                            <h4 class="font-bold text-2xl text-slate-800 mb-6">רמות אמון מדרגיות באימות (Assurance Levels)</h4>
+                            <p class="mb-6 text-slate-700">במקום אבטחה של "הכל או כלום", מודל ה-PIV מציע סקאלה של רמות ביטחון (אמון) שניתן להתאים לחשיבות האזור הפיזי או המידע הלוגי שבו אנו עוסקים. ככל שהמידע סודי יותר, המערכת תדרוש שלבי אימות רבים יותר בזמן אמת, וכך יעלה "רף האמון" שלנו שהאדם העומד מולנו הוא מי שהוא טוען שהוא.</p>
+                            
+                            <div class="flex flex-col gap-4">
+                                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 flex items-center gap-6 relative overflow-hidden">
+                                    <div class="w-3 h-full bg-slate-400 absolute right-0 top-0"></div>
+                                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-500 text-xl shadow-sm flex-shrink-0">1</div>
+                                    <div>
+                                        <h5 class="font-bold text-xl text-slate-800">רמת אמון בסיסית (Some confidence)</h5>
+                                        <p class="text-slate-600 mt-2">רמה המושגת באופן אוטומטי באמצעות קריאת הכרטיס (העברה בקורא מגנטי/אלחוטי פשוט) ולעיתים הקלדת קוד ה-PIN בלבד. מספיק לכניסה לחניון החברה.</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white border-2 border-blue-200 rounded-2xl p-6 flex items-center gap-6 relative overflow-hidden">
+                                    <div class="w-3 h-full bg-blue-500 absolute right-0 top-0"></div>
+                                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center font-bold text-blue-600 text-xl shadow-sm flex-shrink-0">2</div>
+                                    <div>
+                                        <h5 class="font-bold text-xl text-blue-900">רמת אמון גבוהה (High confidence)</h5>
+                                        <p class="text-slate-700 mt-2">המערכת מוסיפה שלב מכריע: <strong>השוואה ביומטרית אוטומטית</strong>. המשתמש מניח את האצבע על קורא הדלת. הקורא בודק בזמן אמת האם טביעת האצבע הפיזית שלו כרגע תואמת לטביעת האצבע המקודדת והחתומה דיגיטלית ששמורה <em>על גבי כרטיס ה-PIV שבידו</em> (הכרטיס נפתח לקריאה רק אחרי ה-PIN). רמה זו כמעט בלתי ניתנת לזיוף ממוחשב.</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white border-2 border-indigo-200 rounded-2xl p-6 flex items-center gap-6 relative overflow-hidden">
+                                    <div class="w-3 h-full bg-indigo-700 absolute right-0 top-0"></div>
+                                    <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center font-bold text-indigo-700 text-xl shadow-sm flex-shrink-0">3</div>
+                                    <div>
+                                        <h5 class="font-bold text-xl text-indigo-950">רמת אמון גבוהה מאוד (Very high confidence)</h5>
+                                        <p class="text-slate-800 mt-2">הרמה המקסימלית. דורשת ביצוע מלא של שלבי האימות הביומטרי + קריאה קריפטוגרפית <strong>בנוכחות פיזית ומאמתת של משקיף רשמי ואנושי (Official observer / שומר חמוש)</strong> בנקודת הבקרה עצמה. משמש לכניסה לחדרי הכספות השמורים ביותר או מתקנים גרעיניים.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PACS and NIST Zones -->
+                    <div class="mt-12 border-t border-slate-200 pt-10">
+                        <h3 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center gap-3">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-12 h-12 flex items-center justify-center text-2xl">2</span>
+                            יישום ה-PIV באזורי הגנה פיזיים (NIST SP 800-116)
+                        </h3>
+                        <p class="mb-8 text-slate-700">תקן NIST קובע את הקשר הישיר בין המנגנונים הדיגיטליים של כרטיס ה-PIV למבנה הפיזי של הבניין. התקן ממליץ לחלק את מתקני הארגון לאזורים קונצנטריים (Nested - מקוננים, כמו בובות בבושקה זו בתוך זו) בעלי רמות אבטחה והדרה גדלות והולכות. ככל שתחדרו עמוק יותר לבניין, סף הכניסה (הדלת) ידרוש רכיבים רבים יותר מהכרטיס החכם שלכם.</p>
+                        
+                        <!-- Visualization Description Before Sim -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-xl text-slate-700 mb-2">1. אזור לא מוגבל (Unrestricted Area)</h4>
+                                <p class="text-sm text-slate-600">שטח ציבורי פתוח לחלוטין. (למשל: עמדת הרישום בלובי).</p>
+                                <div class="mt-4 p-3 bg-slate-100 rounded text-sm text-center font-bold border border-slate-300">
+                                    סף כניסה (למעבר פנימה): CHUID (זיהוי אלחוטי פשוט מהכרטיס) או VIS (שומר אנושי שמסתכל על התמונה).
+                                </div>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 p-6 rounded-2xl shadow-sm">
+                                <h4 class="font-bold text-xl text-blue-900 mb-2">2. אזור מבוקר (Controlled Area)</h4>
+                                <p class="text-sm text-blue-800">שטח היקפי המשמש כאזור חיץ. כניסה לבעלי צורך בלבד.</p>
+                                <div class="mt-4 p-3 bg-blue-100 rounded text-sm text-center font-bold border border-blue-300 text-blue-900">
+                                    סף כניסה (למעבר פנימה): BIO-A או PKI (אימות מול מפתח ציבורי בתוספת הקלדת PIN מגן).
+                                </div>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-2xl shadow-sm md:col-span-2 lg:col-span-1">
+                                <h4 class="font-bold text-xl text-indigo-900 mb-2">3. אזור מוגבל (Limited Area)</h4>
+                                <p class="text-sm text-indigo-800">שטח פנימי קרוב לנכסי האבטחה (למשל קומת המעבדות). תנועה חופשית אסורה ומחייבת רמת ביטחון גבוהה בזהות הנכנס. לא מספיק להראות כרטיס.</p>
+                                <div class="mt-4 p-3 bg-indigo-100 rounded text-sm text-center font-bold border border-indigo-300 text-indigo-900">
+                                    סף כניסה פנימה: BIO + PKI (גם טביעת אצבע אמיתית וגם אימות מפתחות מול השרת).
+                                </div>
+                            </div>
+                            <div class="bg-purple-50 border border-purple-300 p-6 rounded-2xl shadow-sm md:col-span-2 lg:col-span-1 relative overflow-hidden">
+                                <div class="absolute right-0 top-0 h-full w-2 bg-purple-600"></div>
+                                <h4 class="font-bold text-xl text-purple-900 mb-2">4. אזור הדרה (Exclusion Area)</h4>
+                                <p class="text-sm text-purple-800">קודש הקודשים. השטח הרגיש ביותר (חדר שרתים הראשי, כספת סודות מסחריים). הגישה מותרת רק למעטים ומחייבת את הרמה הגבוהה ביותר האפשרית.</p>
+                                <div class="mt-4 p-3 bg-purple-100 rounded text-sm text-center font-bold border border-purple-400 text-purple-950">
+                                    דרישת כניסה: כל ארסנל הבדיקות - CHUID + VIS + BIO + PKI בפיקוח שומר צמוד!
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Simulation 16.6 -->
+                    <div class="mt-12 mb-8 bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <div class="bg-slate-800 border-b border-slate-700 p-4">
+                            <h3 class="text-xl font-bold text-blue-400 flex items-center gap-2">
+                                <span>🛠️</span> התנסות מעשית: ארכיטקטורת ההגנה המקוננת (NIST Zones) וכרטיס ה-PIV
+                            </h3>
+                            <p class="text-slate-300 text-sm mt-2">סימולציה תלת-ממדית (2.5D) אינטראקטיבית הממחישה את אזורי ההגנה הפיזיים הקונצנטריים (Nested) ואת המעבר מול קוראי הדלתות באמצעות אמצעי אימות שונים מכרטיס ה-PIV.</p>
+                            <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+                                <strong class="text-blue-300 block mb-1 text-sm">איך משתמשים?</strong>
+                                <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                                    <li>צפו במעגלי ההגנה (Unrestricted, Controlled, Limited, Exclusion).</li>
+                                    <li>גררו את דמות ה-Agent אל הדלתות השונות בניסיון לחדור פנימה.</li>
+                                    <li>שחקו עם "ארגז הכלים" של כרטיס ה-PIV: הפעילו PIN, הזינו טביעת אצבע (BIO), או תציגו CHUID פשוט, וראו אילו דלתות נפתחות בפניכם ואילו נחסמות.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="sim-container-16-6" dir="ltr" class="relative w-full min-h-[600px] bg-slate-950 overflow-hidden">
+                            <!-- JS will inject the simulation here -->
+                        </div>
+                    </div>
+
+                </section>
+                
+                <div class="mt-16 w-full flex justify-between items-center pt-8 border-t border-slate-200">
+                    <button class="px-6 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-16-5')">
+                        <svg class="h-5 w-5 rotate-180" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                        <span>הקודם</span>
+                    </button>
+                    <div></div> <!-- No next tab -->
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </main>
+    
+    <!-- Main Navigation Logic -->
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnId = 'btn-' + tabId;
+            const btn = document.getElementById(btnId);
+            if(btn) btn.classList.add('active-nav');
+            
+            const mainEl = document.querySelector('main');
+            if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+    
+    <!-- Simulation External Scripts -->
+    <script src="assets/js/sim_16_1_physical_overview.js"></script>
+    <script src="assets/js/sim_16_2_physical_threats.js"></script>
+    <script src="assets/js/sim_16_3_mitigation.js"></script>
+    <script src="assets/js/sim_16_4_recovery.js"></script>
+    <script src="assets/js/sim_16_5_policy.js"></script>
+    <script src="assets/js/sim_16_6_integration.js"></script>
+</body>
+</html>

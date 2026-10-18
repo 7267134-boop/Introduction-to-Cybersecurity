@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרק 10: גלישת באפר (Buffer Overflow)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        codebg: '#1e293b',
+                        highlight: '#38bdf8'
+                    },
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 32px 32px; font-family: 'Heebo', sans-serif; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .tab-content.active { display: block; opacity: 1; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-group-title { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        .nav-btn { display: block; width: 100%; text-align: right; padding: 0.85rem 1rem 0.85rem 3rem; border-radius: 0.5rem; color: #cbd5e1; transition: all 0.2s; margin-bottom: 0.25rem; font-size: 0.95rem; }
+        .nav-btn:hover { background-color: #1e293b; color: #fff; padding-right: 1.5rem; }
+        .nav-btn.active-nav { background-color: #2563eb; color: #fff; font-weight: 600; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); border-right: 4px solid #60a5fa; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark-scroll::-webkit-scrollbar-track { background: #020617; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        aside { transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        .sidebar-collapsed aside { width: 0 !important; min-width: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+        #sidebar-toggle-btn { position: fixed; top: 50%; transform: translateY(-50%); z-index: 50; width: 1.5rem; height: 4rem; background-color: #475569; color: #cbd5e1; border-radius: 0.5rem 0 0 0.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s; border: 1px solid #64748b; border-right: none; }
+        #sidebar-toggle-btn:hover { background-color: #334155; color: #fff; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-btn { right: 20rem; }
+        body.sidebar-collapsed #sidebar-toggle-btn { right: 0; border-right: 1px solid #64748b; border-radius: 0.5rem 0 0 0.5rem; }
+        body:not(.sidebar-collapsed) #sidebar-toggle-icon { transform: rotate(180deg); }
+        #sidebar-toggle-icon { transition: transform 0.3s ease; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+    <!-- Sidebar Toggle Button -->
+    <button id="sidebar-toggle-btn" onclick="toggleSidebar()">
+        <svg class="h-4 w-4" fill="none" id="sidebar-toggle-icon" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+    <!-- Sidebar -->
+    <aside class="w-80 bg-darker text-slate-300 flex flex-col h-full shadow-2xl z-20 flex-shrink-0 border-l border-slate-800">
+        <div class="p-6 border-b border-slate-800 bg-darker">
+            <h1 class="text-3xl font-black text-white tracking-tight leading-tight">אבטחת<br><span class="text-blue-500">המרחב המקוון</span></h1>
+            <p class="text-xs text-slate-400 mt-2">פרק 10: גלישת באפר (Buffer Overflow)</p>
+            <!-- Back to Main Menu Strip -->
+            <a class="mt-4 group relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="index.html">
+                <svg class="h-3.5 w-3.5 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+                </svg>
+                <span>חזרה לתפריט ראשי</span>
+                <div class="bg-slate-900 p-1 rounded-lg shadow-sm text-blue-500">
+                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto dark-scroll p-4 pb-20">
+            <div class="nav-group">
+                <div class="nav-group-title">תוכן העניינים</div>
+                <button onclick="showTab('tab-10-1')" id="btn-tab-10-1" class="nav-btn active-nav"><span>🔥 10.1 גלישות מחסנית</span></button>
+                <button onclick="showTab('tab-10-2')" id="btn-tab-10-2" class="nav-btn"><span>🛡️ 10.2 הגנה מפני גלישות</span></button>
+                <button onclick="showTab('tab-10-3')" id="btn-tab-10-3" class="nav-btn"><span>⚠️ 10.3 סוגים נוספים</span></button>
+                <button onclick="showTab('tab-10-4')" id="btn-tab-10-4" class="nav-btn"><span>📝 10.4 מונחי מפתח ושאלות</span></button>
+            </div>
+        </div>
+        <!-- Bottom Strips -->
+        <div class="mt-auto flex gap-2 w-full px-3 pb-3 pt-3 border-t border-slate-800 bg-darker">
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-xl transition-all hover:bg-slate-700 hover:border-slate-600 text-slate-300 font-bold text-[11px] shadow-sm" href="chapter_9.html">
+                <svg class="h-3 w-3 text-slate-400 rotate-180 group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+                <span>הקודם</span>
+            </a>
+            <a class="flex-1 group relative overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 bg-blue-900/40 border border-blue-800 rounded-xl transition-all hover:bg-blue-800/50 hover:border-blue-700 text-blue-100 font-bold text-[11px] shadow-sm" href="chapter_11.html">
+                <span>הבא</span>
+                <svg class="h-3 w-3 text-blue-400 group-hover:-translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 overflow-y-auto relative bg-slate-50" id="main-content-area">
+        <main class="max-w-5xl mx-auto py-10 px-6 sm:px-8 space-y-12">
+            <!-- Tab 1 -->
+            <section id="tab-10-1" class="tab-content active">
+                <div class="content-wrapper bg-white p-6 md:p-8 rounded-3xl shadow-sm mb-8 border border-slate-200">
+                    <!-- כותרת ראשית ומבוא -->
+                    <header class="mb-12 border-b pb-6">
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-800 tracking-tight mb-4">פרק 10: גלישת באפר (Buffer Overflow)</h2>
+                    </header>
+                    
+                    <section class="space-y-8 text-lg text-slate-700 leading-relaxed">
+                        <p>שלום! בפרק הזה אנחנו הולכים לצלול לאחת משיטות התקיפה הקלאסיות, הוותיקות, והמסוכנות ביותר בעולם אבטחת המידע: מתקפות גלישת באפר (Buffer Overflow). למרות שהאיום הזה מוכר עוד מימי תולעת מוריס המפורסמת בשנת 1988, ולמרות שיש לנו היום שיטות מצוינות להתגונן מפניו, הוא פשוט מסרב להיעלם. למה? כי הוא נובע בראש ובראשונה מתכנות רשלני, מקוד מיושן שעדיין נמצא בשימוש נרחב, ומחוסר הקפדה על עדכוני אבטחה. אז בואו נבין בדיוק איך זה עובד ולמה זה כל כך הרסני.</p>
+
+
+        <!-- סעיף 10.1 -->
+        <section id="section-10-1" class="space-y-8">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 10.1: גלישות מחסנית (Stack Overflows)</h2>
+            
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-6 rounded-l-xl shadow-sm my-8">
+                <h4 class="font-bold text-amber-900 mb-2 text-xl">🧠 הראש של השאלה: מודל מנטלי לחוצץ</h4>
+                <p class="text-amber-800">תחשבו על "חוצץ" (Buffer) כמו על כוס מים עם קיבולת קבועה – למשל 200 מ"ל. מה יקרה אם תנסו לשפוך לתוכה בקבוק שלם של חצי ליטר? המים פשוט יגלשו החוצה מהכוס וירטיבו את כל מה שנמצא סביבה על השולחן. 
+                <br><br>
+                בעולם המחשבים, הכוס היא אזור בזיכרון שהתוכנית שלנו מקצה כדי לשמור נתונים זמניים (כמו שם המשתמש שהזנתם). אם מתכנת לא בדק מראש כמה תווים הזנתם, ופשוט "שפך" את כל הקלט אל תוך הכוס, התווים העודפים יגלשו וידרסו נתונים קריטיים אחרים שנמצאים בזיכרון ליד הכוס. זה בדיוק מה שפותח פתח לפריצה!</p>
+            </div>
+            
+            <p>ברמה הטכנית (על פי מילון NIST), גלישת באפר מתרחשת כאשר אנחנו מזינים קלט בנפח שגדול מקיבולת הזיכרון שהוקצתה עבורו. התוקפים מנצלים את החריגה הזו כדי לשנות את התנהגות התוכנית, להקריס אותה (DoS), או גרוע מכך - לשתול קוד זדוני משלהם ולהריץ אותו.</p>
+            
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto overflow-hidden">
+                <h4 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">התנסות מעשית: גלישת מחסנית (Buffer Smashing)</h4>
+                <p class="text-slate-600 mb-4 text-center">בואו נראה איך הזיכרון נראה מבפנים, ואיך קלט ארוך מדי דורס את המחסנית.</p>
+                <div id="sim-container-10-1" class="w-full mt-4 mb-4" dir="ltr" style="direction: ltr;"></div>
+                <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg"><strong>איך משתמשים?</strong> הסימולציה מציגה את מסגרת המחסנית. נסו להזין קלט זדוני ארוך כדי לראות את הגלישה מתרחשת בזמן אמת ודורסת את ה-EIP.</p>
+            </div>
+
+            <h4 class="text-2xl font-bold text-slate-800 mt-10 mb-4">דוגמה מקוד C: איפה מתחילה הבעיה?</h4>
+            <p>בואו נסתכל על תרחיש קלאסי שבו מוגדרים שלושה משתנים מקומיים, שבדרך כלל יישבו צמודים אחד לשני בזיכרון המחשב (מהכתובת הגבוהה לנמוכה במעבדי x86):</p>
+            
+            <ul class="list-disc list-inside space-y-2 text-slate-700 bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
+                <li>המשתנה <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono">valid</code> - משתנה בוליאני שערכו שקר (0), שנועד לאשר האם הסיסמה נכונה.</li>
+                <li>מערך תווים <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono">str1</code> בגודל 8 בתים.</li>
+                <li>מערך תווים <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono">str2</code> בגודל 8 בתים.</li>
+            </ul>
+
+            <p>התוכנית התמימה שלנו מעתיקה את המילה "START" אל תוך <code>str1</code>, ולאחר מכן קוראת קלט מהמשתמש אל תוך <code>str2</code> בעזרת פונקציה מסוכנת מאוד שנקראת <code>gets()</code>. לבסוף, היא משווה ביניהם - ואם הם זהים, היא משנה את המשתנה <code>valid</code> ל-TRUE, והמשתמש מקבל גישה.</p>
+            
+            <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-l-xl shadow-sm mt-6 mb-8">
+                <h5 class="font-bold text-red-900 text-lg mb-3">הכשל האבטחתי: למה הפונקציה gets() נוראית?</h5>
+                <p class="text-slate-700 mb-4">הפונקציה <code>gets()</code> עושה פשע חמור: <strong>היא לא עושה שום בדיקת גבולות!</strong> היא פשוט קוראת תווים שהמשתמש מקליד ברצף אל תוך החוצץ, ומפסיקה רק כשהיא נתקלת בתו "ירידת שורה" (כשלוחצים אנטר), ומיד לאחר מכן מוסיפה תו NULL <code>\0</code> לציון סוף המחרוזת.</p>
+                <p class="text-slate-700 font-medium">מה קורה כשהמשתמש מזין את המילה <code>EVILINPUTVALUE</code> (שמורכבת מ-14 תווים)?</p>
+                <ul class="list-disc list-inside mt-2 text-slate-700 space-y-1">
+                    <li>8 הבתים הראשונים (<code>EVILINPU</code>) ממלאים את <code>str2</code> במלואו.</li>
+                    <li>המערכת לא עוצרת. היא ממשיכה לכתוב, והתווים הבאים <strong>גולשים ודורסים פיזית</strong> את המשתנה הבא בתור בזיכרון - שהוא <code>str1</code>!</li>
+                    <li>כעת <code>str1</code> כבר אינו "START", אלא "TVALUE".</li>
+                </ul>
+                <p class="text-slate-700 mt-4">תוקף חכם יכול לנצל זאת ב"ניצול לוגי". למשל, אם התוקף מקליד <code>BADINPUTBADINPUT</code>, הוא ידרוס גם את <code>str2</code> וגם את <code>str1</code> באותה המילה בדיוק. פונקציית ההשוואה תראה שהן זהות, המשתנה <code>valid</code> יהפוך ל-TRUE, והתוקף ייכנס למערכת בלי לדעת את הסיסמה האמיתית!</p>
+            </div>
+
+            <article class="space-y-4 border-r-4 border-blue-500 pr-4 bg-blue-50 p-4 rounded-l-lg mb-8">
+                <h4 class="text-xl font-bold text-slate-800">דרישות מפתח לביצוע המתקפה:</h4>
+                <p>כדי להוציא אל הפועל מתקפת גלישה מוצלחת, תוקף נדרש לעמוד בשני תנאים:</p>
+                <ul class="list-decimal list-inside space-y-2 text-slate-700">
+                    <li>לזהות פגיעות גלישה פעילה בתוכנית (למשל פונקציה מסוכנת) הניתנת להשפעה באמצעות קלט חיצוני שבשליטתו.</li>
+                    <li>להבין במדויק כיצד החוצץ מאורגן ומאוחסן בזיכרון התהליך, על מנת לתכנן קלט שידרוס כתובות ספציפיות וישנה את נתיב הרצת התוכנית (במקום סתם להקריס אותה).</li>
+                </ul>
+            </article>
+
+            <h4 class="text-2xl font-bold text-slate-800 mt-12 mb-4">איך בכלל עובדת קריאה לפונקציה? (אנטומיית המחסנית)</h4>
+            <p>כדי להבין את המתקפה האמיתית - ריסוק המחסנית (Stack Smashing) - אנחנו חייבים להבין איך המחשב מנהל זיכרון בזמן ריצה. המחסנית (Stack) היא אזור זיכרון מיוחד שבו המחשב שומר מידע רגעי לכל פונקציה שנקראת. תחשבו על זה כמו על ערימה של צלחות - הפונקציה האחרונה שנקראה נמצאת בראש הערימה, וכשהיא מסיימת, מוציאים את ה"צלחת" שלה (מסגרת המחסנית).</p>
+            <p>כשפונקציה א' (נקרא לה P) קוראת לפונקציה ב' (Q), קורה תהליך מאוד מסודר ומדויק מאחורי הקלעים:</p>
+            
+            <ol class="list-decimal list-inside space-y-4 text-slate-700 bg-white p-6 rounded-xl shadow-sm border border-slate-200 mt-4 mb-8">
+                <li><strong>דחיפת פרמטרים:</strong> פונקציה P דוחפת למחסנית את הפרמטרים שהיא רוצה להעביר לפונקציה Q (בדרך כלל בסדר הפוך).</li>
+                <li><strong>שמירת כתובת החזרה (EIP - Instruction Pointer):</strong> זה השלב הקריטי ביותר! פקודת ה-CALL דוחפת אוטומטית למחסנית פתק שאומר: "כש-Q מסיימת, תחזרי לקרוא את הפקודה הבאה בתור מכתובת הזיכרון הזו". הכתובת הזו היא ה-EIP (או Saved Return Address).</li>
+                <li><strong>שמירת מצביע הבסיס (EBP - Base Pointer):</strong> Q מתחילה לרוץ, ודוחפת את מצביע הבסיס הישן של P (ה-Frame Pointer הישן), כדי שתוכל לשחזר אותו אחר כך כשנחזור ל-P.</li>
+                <li><strong>עדכון מצביע הבסיס:</strong> Q מעתיקה את ערך מצביע המחסנית הנוכחי (ESP) אל מצביע הבסיס (EBP), ובכך מקבעת את "תחילת המסגרת" של עצמה.</li>
+                <li><strong>הקצאת משתנים מקומיים:</strong> Q מורידה את מצביע המחסנית (ESP) כדי לפנות מקום למשתנים המקומיים שלה. <em>הערה חשובה:</em> המחסנית גדלה בזיכרון "כלפי מטה" (מכתובות גבוהות לנמוכות), לכן המשתנים המקומיים נמצאים בכתובת נמוכה יותר מה-EBP.</li>
+                <li><strong>ניקוי וחזרה (RET):</strong> בסיום, Q משחזרת את מצביע המחסנית, שולפת את ה-EBP הישן, ולבסוף מריצה את פקודת RET ששולפת את ה-EIP וקופצת אליו חזרה.</li>
+            </ol>
+
+            <p class="text-slate-700 bg-red-50 p-6 rounded-lg border-r-4 border-red-500 mt-6 shadow-sm mb-8">
+                <strong>כאן טמונה הטרגדיה המובנית בארכיטקטורה:</strong> כיוון שהמשתנים המקומיים (כמו החוצץ שלנו) שוכנים בכתובות נמוכות יותר מכתובת החזרה (EIP), וכתיבה למערך תמיד מתבצעת כלפי מעלה (מאינדקס 0 לאינדקס 100, לעבר כתובות גבוהות) - הרי שקלט שגולש מעבר לגבולות החוצץ יטפס פיזית למעלה בזיכרון. 
+                <br><br>
+                הוא ידרוס קודם את המשתנים המקומיים שמעליו, אז את ה-EBP, ומיד לאחר מכן <strong>ידרוס את כתובת החזרה השמורה (EIP)!</strong>
+                <br><br>
+                התוקף המיומן לא סתם דורס את ה-EIP בערכי זבל (מה שיקריס את התוכנית - Segmentation Fault). הוא ממלא אותו בדיוק בכתובת הזיכרון שבה נח הקוד הזדוני שלו. כשהפונקציה תסיים ותנסה "לחזור הביתה", המעבד יקרא את ה-EIP המושחת ויקפוץ להריץ את קוד התקיפה במקום.
+            </p>
+
+            <h4 class="text-2xl font-bold text-slate-800 mt-12 mb-4">מתקפה מעשית להעלאת הרשאות (Privilege Escalation)</h4>
+            <p>בואו נראה איך זה נראה במציאות, כאשר תוקף רוצה לקבל הרשאות מנהל (root). נניח שיש לנו פונקציה <code>hello()</code> עם חוצץ מקומי של 24 בתים, שמשתמשת ב-<code>gets()</code>. התוכנית עצמה רצה עם הרשאות מיוחדות מסוג <code>setuid root</code>.</p>
+            
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4 mb-8">
+                <h5 class="font-bold text-lg mb-3">בניית נשק התקיפה (Payload):</h5>
+                <p class="text-slate-700 mb-3">התוקף משתמש בדיבגר (GDB) כדי למפות את המחסנית. הוא מגלה שה-EBP נמצא בדיוק 24 בתים מעל תחילת החוצץ, וכתובת הפונקציה שהוא רוצה להריץ היא <code>0x08048394</code>.</p>
+                <ul class="space-y-3 text-slate-700">
+                    <li><strong>1. מילוי החוצץ (Padding):</strong> התוקף שולח 24 אותיות A כדי למלא את החוצץ הלגיטימי ולהגיע בדיוק עד ל-EBP.</li>
+                    <li><strong>2. דריסת ה-EBP:</strong> התוקף מזין 4 בתים של כתובת סתמית תקינה (כדי למנוע קריסה מוקדמת).</li>
+                    <li><strong>3. דריסת ה-EIP:</strong> התוקף מזין את הכתובת אליה הוא רוצה לקפוץ (<code>0x08048394</code>). בגלל שאנחנו עובדים במעבדי אינטל (x86) שמשתמשים בשיטת <strong>Little-Endian</strong>, הכתובת תיכתב בסדר בתים הפוך בזיכרון: <code class="code-block ltr font-bold text-blue-700">94 83 04 08</code>.</li>
+                </ul>
+                <p class="text-slate-500 mt-4 text-sm bg-slate-50 p-3 rounded">כדי לשלוח תווים כאלו (שאי אפשר להקליד במקלדת), התוקף משתמש בסקריפט (למשל Perl או Python) שפולט את הבתים ישירות לתוך הצינור (Pipe) שמזין את התוכנית.</p>
+            </div>
+            
+            <div class="bg-slate-900 text-slate-300 p-6 rounded-xl shadow-lg mt-8 mb-8" dir="ltr">
+                <h4 class="text-xl font-bold text-white mb-4 text-right" dir="rtl">התוצאה: השתלטות מלאה על המערכת</h4>
+                <div class="space-y-4 font-mono text-sm">
+                    <div class="text-right">
+                        <div class="text-slate-500 mb-1" dir="rtl">1. ניסיון רגיל לקרוא את קובץ הסיסמאות החסוי נכשל:</div>
+                        <div class="bg-black p-3 rounded border border-slate-700 text-green-400 text-left">
+                            $ cat /etc/shadow <br>
+                            <span class="text-red-500">Permission denied</span>
+                        </div>
+                    </div>
+                    <div class="text-right mt-4">
+                        <div class="text-slate-500 mb-1" dir="rtl">2. התוקף מזריק את קוד ה-Shellcode שלו אל תוך התוכנית הפגיעה:</div>
+                        <div class="bg-black p-3 rounded border border-slate-700 text-green-400 text-left">
+                            $ ./attack_script.py | ./vulnerable_program
+                        </div>
+                    </div>
+                    <div class="text-right mt-4">
+                        <div class="text-slate-500 mb-1" dir="rtl">3. הגלישה דורסת את ה-EIP. התוכנית קופצת אל קוד המעטפת (שפותח חלון פקודות), ומכיוון שהתוכנית רצה כ-root - חלון הפקודות גם הוא root!</div>
+                        <div class="bg-black p-3 rounded border border-slate-700 text-green-400 text-left leading-loose">
+                            # whoami <br>
+                            <span class="text-blue-400">root</span><br>
+                            # cat /etc/shadow <br>
+                            <span class="text-yellow-400">root:$6$xyz... (Success!)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="text-2xl font-bold text-slate-800 mt-12 mb-4">קוד מעטפת (Shellcode) - מה התוקף מנסה להריץ?</h4>
+            <p>הקוד הזדוני עצמו שהתוקף שותל נקרא Shellcode. למה? כי המטרה המסורתית שלו היא לפתוח למשתמש "מעטפת פקודות" (Shell, כמו חלון ה-cmd או <code>/bin/sh</code>). כתיבת Shellcode היא אומנות אדירה, והיא מגיעה עם שתי מגבלות הנדסיות קשוחות שאנחנו צריכים להכיר:</p>
+            
+            <ul class="space-y-4 text-slate-700 mt-4 mb-8">
+                <li class="bg-indigo-50 p-5 rounded-xl border border-indigo-100 shadow-sm">
+                    <strong class="text-indigo-900 block mb-2">1. אסור להשתמש באפסיים (No NULL Bytes):</strong> 
+                    זוכרים שפונקציות כמו <code>strcpy</code> מפסיקות להעתיק כשהן רואות תו שמספרו אפס (0x00, המסמן סוף מחרוזת)? אם ה-Shellcode המקומפל יכיל בית של אפס באמצע, הפונקציה התמימה תפסיק להעתיק אותו באמצע, והמתקפה תיכשל! לכן, התוקף חייב לכתוב את קוד האסמבלי בצורה יצירתית. למשל, במקום הפקודה המובנת מאליה <code>MOV EAX, 0</code> (שמכילה אפסים), התוקף ישתמש ב-<code>XOR EAX, EAX</code> שעושה בדיוק אותו דבר בלי אף אפס בקוד המכונה.
+                </li>
+                <li class="bg-indigo-50 p-5 rounded-xl border border-indigo-100 shadow-sm">
+                    <strong class="text-indigo-900 block mb-2">2. אי-תלות במיקום (Position Independence) ומגלשת NOP:</strong> 
+                    זיכרון המחשב הוא דבר דינמי. התוקף אף פעם לא יודע באיזו כתובת <strong>מדויקת</strong> בזיכרון ה-Shellcode שלו הולך לנחות במחסנית. אז איך הוא יודע לאן לכוון את ה-EIP? 
+                    <br><br>
+                    התוקפים המציאו פתרון אלגנטי שנקרא <strong>"מגלשת ה-NOP" (NOP Sled)</strong>. פקודת ה-NOP (או No-Operation, באסמבלי <code>0x90</code>) מורה למעבד לדלג ולא לעשות כלום. התוקף מרפד את החלק הקדמי של החוצץ שלו באלפי פקודות NOP, ומכוון את ה-EIP "בערך" לאמצע הבלוק. כשהמעבד קופץ לשם, הוא מתחיל "להחליק" במורד ה-NOP-ים בלי לעשות כלום, עד שהוא נופל בדיוק על תחילת ה-Shellcode האמיתי!
+                </li>
+            </ul>
+
+            <h4 class="text-2xl font-bold text-slate-800 mt-12 mb-4">סכנות מיזוג נתונים (Data Merging) ופונקציות מסוכנות</h4>
+            <p>חשוב שנבין - גלישה לא מתרחשת רק בשלב שבו משתמש מקליד נתונים למקלדת. היא יכולה לקרות בכל פעם שאנחנו ממזגים, שומרים, או משרשרים נתונים בתוך התוכנה.</p>
+            
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-l-lg mb-6">
+                <h5 class="font-bold text-lg mb-2">כשל מיזוג המידע (The sprintf Trap):</h5>
+                <p class="text-slate-700 mb-2">נניח שקראתם את הקלט בעזרת פונקציה בטוחה כמו <code>fgets()</code> שמגבילה את הקריאה ל-100 תווים (גודל החוצץ). אתם מרגישים בטוחים. אבל מה יקרה אם תרצו להדפיס למסך הודעה שמכילה את הקלט הזה יחד עם טקסט נוסף?</p>
+                <p class="text-slate-700 mb-2">מתכנתים רבים יעשו משהו כזה לתוך חוצץ זמני חדש שגודלו 100:<br>
+                <code class="code-block ltr block mt-2 p-2 bg-slate-800 text-green-400 rounded text-left" dir="ltr">sprintf(tmp, "read val: %s\n", val);</code></p>
+                <p class="text-slate-700 font-medium">הפונקציה <code>sprintf</code> לא בודקת אם הטקסט הממוזג (הטקסט הקבוע "read val: " + הקלט <code>val</code> בן ה-100 תווים) חורג מהחוצץ <code>tmp</code>. התוצאה? גלישת באפר בזמן מיזוג המחרוזות!</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm overflow-x-auto mt-6">
+                <h5 class="font-bold text-lg mb-4 text-slate-800 border-b pb-2">רשימת הפונקציות האסורות בשפת C:</h5>
+                <p class="mb-4 text-slate-600">כל מתכנת צריך להכיר את הפונקציות הבאות ולהימנע מהן. במערכות מודרניות, שימוש באחת מהפונקציות האלו לרוב יעורר אזהרת קומפילציה (Warning):</p>
+                <table class="w-full text-left border-collapse" dir="ltr">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="border p-4 font-bold">Function Signature</th>
+                            <th class="border p-4 font-bold text-right" dir="rtl">הסיכון האבטחתי</th>
+                        </tr>
+                    </thead>
+                    <tbody class="font-mono text-sm bg-white">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="border p-4 text-red-600 font-semibold">gets(char *str)</td>
+                            <td class="border p-4 text-slate-700 text-right" dir="rtl">קוראת שורה מהקלט ללא שום הגבלת נפח. לעולם אין להשתמש בה.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="border p-4 text-red-600 font-semibold">sprintf(...) / vsprintf(...)</td>
+                            <td class="border p-4 text-slate-700 text-right" dir="rtl">מייצרת וממזגת מחרוזת מורכבת לתוך חוצץ יעד, ללא בדיקה אם היעד גדול מספיק להכיל את התוצאה הסופית. יש להשתמש ב-<code>snprintf</code>.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="border p-4 text-red-600 font-semibold">strcpy(char *dest, char *src)</td>
+                            <td class="border p-4 text-slate-700 text-right" dir="rtl">מעתיקה סורס ליעד עד הופעת תו <code>\0</code>. אם הסורס ארוך מהיעד, היעד יידרס. מומלץ להשתמש ב-<code>strncpy</code> החלופית.</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="border p-4 text-red-600 font-semibold">strcat(char *dest, char *src)</td>
+                            <td class="border p-4 text-slate-700 text-right" dir="rtl">מדביקה (משרשרת) מחרוזת אחת לקצה של מחרוזת שנייה ללא בדיקת הגבול הכולל של היעד החדש.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </div> <!-- End of content-wrapper -->
+
+        <!-- Navigation Buttons -->
+        <div style="clear: both; width: 100%; height: 1px;"></div>
+        <hr class="border-slate-300 my-8 w-full opacity-75">
+        <div class="w-full flex justify-between items-center pb-8 relative z-50">
+            <div></div> <!-- No previous button for first tab -->
+            <button class="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2" onclick="showTab('tab-10-2')">
+                <span>הבא</span>
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
+            </button>
+        </div>
+    </section>
+
+        <!-- Tab 2 -->
+        <!-- Tab 2 -->
+        <div id="tab-10-2" class="tab-content">
+        <!-- סעיף 10.2 -->
+        <section id="section-10-2" class="space-y-8">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 10.2: איך מגינים? שכפ"ץ נגד גלישות (Defenses)</h2>
+            
+            <p class="text-slate-700 text-lg leading-relaxed">ראינו כמה קל (יחסית) לנצל גלישת באפר אם התוכנית כתובה בצורה רשלנית. אז איך זה שהאינטרנט לא קורס כל יום? התשובה היא שמפתחי מערכות ההפעלה והקומפיילרים למדו את הלקח, והם מציעים היום ארסנל שלם של שכבות הגנה (Defense in Depth). אנחנו מחלקים את ההגנות האלו לשני שלבים קריטיים: דברים שעושים בזמן תכנות וקימפול (Compile-Time), ודברים שמערכת ההפעלה עושה מאחורי הקלעים בזמן שהתוכנית רצה (Run-Time).</p>
+
+            <h3 class="text-2xl font-semibold text-slate-800 mt-10 border-b pb-2">1. הגנות בזמן הידור וכתיבת קוד (Compile-Time)</h3>
+            <p class="text-slate-700">ההגנה הטובה ביותר היא לא לכתוב קוד פגיע מלכתחילה. הנה הדרכים העיקריות לעשות זאת:</p>
+
+            <div class="space-y-8 mt-6">
+                <!-- א -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">א. לעבור לשפות מודרניות (Safe Languages)</h4>
+                    <p class="text-slate-700 mb-2">למה לשבור את הראש אם המחשב יכול לשמור עלינו? שפות תכנות מודרניות כמו Java, Python, C# ו-Rust מנהלות זיכרון בעצמן. הן נקראות <strong>שפות בטוחות-זיכרון (Memory-Safe)</strong>.</p>
+                    <p class="text-slate-700">בשפות האלו, אם תנסו לכתוב לאינדקס ה-11 במערך של 10 איברים, התוכנית תזרוק שגיאה קלה (כמו <code>IndexOutOfBoundsException</code> ב-Java) ותעצור בצורה בטוחה. היא <strong>לעולם</strong> לא תאפשר לכם לדרוס זיכרון סמוך. אז למה לא כולם כותבים בפייתון? כי במערכות שדורשות ביצועי-קצה או גישה ישירה לחומרה (כמו קרנל או דרייברים), עדיין חייבים להשתמש בשפות "מסוכנות" כמו C.</p>
+                </div>
+
+                <!-- ב+ג -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">ב. כתיבה הגנתית ושימוש בספריות בטוחות (Safe Libraries)</h4>
+                    <p class="text-slate-700 mb-4">אם אתם כבר כותבים ב-C, אתם חייבים להפוך לפרנואידים. אל תאמינו לאף קלט שמגיע מבחוץ. לעולם אל תשתמשו בפונקציות הישנות והרעות שלא דורשות ציון גודל. במקומן, השתמשו בחלופות המודרניות שחותכות את הקלט אם הוא ארוך מדי:</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center mt-4">
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                            <span class="text-red-700 font-bold block mb-2">❌ פונקציות אסורות</span>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600 mb-1">gets(buf)</code>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600 mb-1">strcpy(dest, src)</code>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600">sprintf(buf, "%s", str)</code>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                            <span class="text-green-700 font-bold block mb-2">✅ החלופות הבטוחות</span>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600 mb-1">fgets(buf, sizeof(buf), stdin)</code>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600 mb-1">strncpy(dest, src, sizeof(dest))</code>
+                            <code class="block font-mono bg-white p-2 rounded text-slate-600">snprintf(buf, sizeof(buf), "%s", str)</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ג -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4">
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">ג. קנרית במחסנית (Stack Canaries / StackGuard)</h4>
+                    <p class="text-slate-700 mb-4">זוכרים את כורי הפחם שהיו לוקחים איתם ציפור קנרית למכרה? אם הייתה דליפת גז רעיל, הקנרית הרגישה מתה ראשונה, והכורים ידעו לברוח מיד. 
+                    קומפיילרים מודרניים (כמו GCC) משתמשים בדיוק באותו הרעיון כדי להגן על כתובת החזרה (EIP).</p>
+                    
+                    <ul class="list-disc list-inside space-y-3 text-slate-700">
+                        <li><strong>ההטמנה:</strong> כשהקומפיילר מייצר את פונקציה Q, הוא מוסיף קוד ששותל מספר אקראי וסודי (הקנרית) במחסנית, <strong>בדיוק בין החוצצים המקומיים לבין ה-EBP וה-EIP</strong>.</li>
+                        <li><strong>הבדיקה:</strong> ממש לפני שפונקציה Q מסתיימת ועושה <code>RET</code>, הקומפיילר מוסיף קוד שבודק: האם הקנרית עדיין שווה למספר הסודי המקורי?</li>
+                        <li><strong>ההקרסה היזומה:</strong> אם תוקף גולש מהחוצץ למעלה כדי לדרוס את ה-EIP, הוא <strong>חייב</strong> בדרך לדרוס גם את הקנרית. כשהפונקציה תבדוק את הקנרית היא תראה שהיא השתנתה. המערכת תבין שמתרחשת פריצה, ותקריס את התוכנית מיד (<code>__stack_chk_fail</code>) <strong>לפני</strong> שתוקף יספיק להשתלט עליה.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 shadow-inner max-w-4xl mx-auto overflow-hidden relative mt-8 mb-12">
+                <h4 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">התנסות מעשית: הקנרית מצילה את המצב (Canary Defense V2)</h4>
+                <p class="text-slate-600 mb-4 text-center">ראו כיצד המערכת מכניסה את הקנרית, וכיצד היא עוצרת מתקפת גלישה.</p>
+                <div id="sim-container-10-2" class="w-full mt-4 mb-4" dir="ltr" style="direction: ltr;"></div>
+            </div>
+
+            <h3 class="text-2xl font-semibold text-slate-800 mt-10 border-b pb-2">2. הגנות מערכת ההפעלה (Run-Time Defenses)</h3>
+            <p class="text-slate-700">מה קורה אם מתכנת קימפל קוד ישן בלי הגנת קנרית? כאן נכנסות לתמונה מערכות ההפעלה המודרניות (Windows, Linux, macOS), שמספקות שתי חומות מגן עצמתיות משלהן:</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                <!-- DEP -->
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm transition-all hover:shadow-md">
+                    <h4 class="text-xl font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        DEP / NX-Bit
+                    </h4>
+                    <p class="text-slate-700 text-sm mb-3"><strong>D</strong>ata <strong>E</strong>xecution <strong>P</strong>revention (או <strong>N</strong>o-e<strong>X</strong>ecute).</p>
+                    <p class="text-slate-700">באופן מסורתי, זיכרון היה פשוט זיכרון. היה אפשר לכתוב אליו מידע, ואז להגיד למעבד "תריץ את המידע הזה כאילו הוא פקודות מחשב". זה בדיוק מה שאפשר לתוקפים להזריק Shellcode למחסנית!</p>
+                    <p class="text-slate-700 mt-2">עם DEP, המעבד מסמן כל דף בזיכרון. אזור הקוד (Text) מסומן להרצה אבל לא לכתיבה. אזור המחסנית והערימה מסומנים לכתיבה אבל <strong>חסומים לחלוטין להרצה</strong>. אם תוקף יזריק Shellcode למחסנית ויכוון את ה-EIP אליו, המעבד יזרוק שגיאת אבטחה ויסרב להריץ אותו!</p>
+                </div>
+
+                <!-- ASLR -->
+                <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm transition-all hover:shadow-md">
+                    <h4 class="text-xl font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        ASLR
+                    </h4>
+                    <p class="text-slate-700 text-sm mb-3"><strong>A</strong>ddress <strong>S</strong>pace <strong>L</strong>ayout <strong>R</strong>andomization.</p>
+                    <p class="text-slate-700">זוכרים שהתוקף תכנת את ה-EIP לקפוץ לכתובת ספציפית (למשל <code>0x08048394</code>)? פעם התוכניות היו נטענות בדיוק לאותן כתובות בזיכרון בכל פעם מחדש.</p>
+                    <p class="text-slate-700 mt-2">כיום, ASLR <strong>מגריל מחדש</strong> את המיקומים של כל מרחבי הזיכרון (מחסנית, ערימה, ספריות מערכת) בכל פעם שהתוכנית מופעלת! התוקף כבר לא יכול לנחש את כתובת היעד. גם אם יצליח לגלוש ולשלוט ב-EIP, קפיצה עיוורת לכתובת אקראית רק תקריס את התוכנית ברוב המוחלט של המקרים.</p>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between relative z-50">
+            <button onclick="showTab('tab-10-1')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>הקודם</span>
+            </button>
+            <button onclick="showTab('tab-10-3')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div>
+
+        <!-- Tab 3 -->
+        <div id="tab-10-3" class="tab-content">
+        <section id="section-10-3" class="space-y-8 mt-16 pt-8 border-t-2 border-slate-200">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 10.3: מעבר למחסנית - מתקפות גלישה מתקדמות</h2>
+            
+            <p class="text-slate-700 text-lg leading-relaxed">
+                חשבתם שהתוקפים התייאשו כשמערכות ההפעלה התחילו להשתמש בקנריות וב-DEP? ממש לא! תוקפים הם אנשים מאוד יצירתיים. כשסגרו להם את הדלת הראשית במחסנית, הם התחילו לחפש חלונות פתוחים במקומות אחרים בזיכרון, או למצוא דרכים עקיפות לדלג מעל שומרי המחסנית. 
+                <br>בואו נכיר את הטריקים המתוחכמים ביותר בארסנל שלהם:
+            </p>
+
+            <div class="bg-white border-2 border-slate-200 rounded-xl p-8 shadow-inner max-w-4xl mx-auto overflow-hidden relative mt-8 mb-12">
+                <h4 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">התנסות מעשית: גלישת ערימה (Heap Smashing)</h4>
+                <p class="text-slate-600 mb-4 text-center">הערימה שונה לגמרי מהמחסנית. אין בה EIP מוגדר לשמירה. בואו נראה איך דורסים מצביע פונקציה תמים.</p>
+                <div id="sim-container-10-3" class="w-full mt-4 mb-4" dir="ltr" style="direction: ltr;"></div>
+                <p class="text-sm text-slate-500 text-center mt-4 bg-slate-100 p-2 rounded-lg"><strong>איך משתמשים?</strong> הזריקו קלט ארוך לתוך ה-Chunk כדי לראות איך הוא גולש אל תוך ה-Chunk השכן ומשחית את מצביע הפונקציה (Function Pointer).</p>
+            </div>
+
+            <!-- 1. החלפת מסגרת מחסנית -->
+            <article class="space-y-4">
+                <h3 class="text-2xl font-semibold text-slate-800 flex items-center border-b pb-2">
+                    <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center mr-3 ml-3 text-sm">1</span>
+                    החלפת מסגרת מחסנית (Replacement Stack Frame)
+                </h3>
+                <p class="text-slate-700"><strong>הרעיון:</strong> למה להתעסק עם ה-EIP (כתובת החזרה) ולהסתכן בהפעלת הקנרית, אם אפשר לחטוף את הפונקציה הקוראת?</p>
+                
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4">
+                    <h4 class="font-bold text-slate-800 mb-3 text-lg">איך הטריק עובד?</h4>
+                    <ul class="list-decimal list-inside space-y-3 text-slate-700">
+                        <li>התוקף לא מנסה להגיע ל-EIP. הוא דורס <strong>רק</strong> את החוצץ ואת ה-<strong>EBP (מצביע הבסיס השמור)</strong>, שנמצא בדיוק מתחתיו.</li>
+                        <li>הוא משנה את ה-EBP המקורי לכתובת שמצביעה... אל תוך החוצץ שלו עצמו!</li>
+                        <li>בתוך החוצץ, הוא כבר הכין מראש "מסגרת מחסנית מזויפת" - מבנה נתונים שנראה בדיוק כמו מה שהפונקציה המקורית מצפה לראות כשהיא תחזור.</li>
+                        <li>הפונקציה הנוכחית מסיימת את ריצתה בצורה תקינה (כי ה-EIP המקורי לא נפגע), וחוזרת לפונקציה שקראה לה (נקרא לה פונקציית האב).</li>
+                        <li><strong>המלכודת מופעלת:</strong> פונקציית האב מנסה לשחזר את סביבת העבודה שלה בעזרת ה-EBP החדש והמושחת, ולמעשה "שואבת" את נתוני החזרה המזויפים. כשהיא עצמה תסיים ותעשה RET, היא תקפוץ לקוד התקיפה שלנו!</li>
+                    </ul>
+                </div>
+
+                <!-- Off-by-One -->
+                <div class="bg-red-50 border-r-4 border-red-500 p-6 rounded-l-lg mt-6 shadow-sm">
+                    <h4 class="font-bold text-xl text-red-900 mb-3">פספסנו בבית אחד: מתקפת Off-by-One</h4>
+                    <p class="text-slate-700 mb-3">דמיינו מתכנת שעשה לולאה שמנסה להעתיק מחרוזת: <code>for (i=0; i <= 64; i++)</code>. שמתם לב לטעות? בגלל השווה (<code><=</code> במקום <code><</code>), הלולאה רצה 65 פעמים במקום 64. <strong>זהו! הבית האחד הזה (Byte) שגלש, הוא כל מה שתוקף צריך.</strong></p>
+                    <p class="text-slate-700">אם החוצץ יושב צמוד ל-EBP, הבית הבודד הזה ישנה רק את הבית הנמוך ביותר (הראשון) של הכתובת של ה-EBP. מכיוון שה-EBP קפץ פתאום למקום קצת שונה (מרחק של עד 255 בתים משם), התוקף יכול לשים שם את המסגרת המזויפת שלו ולהשתלט על התוכנית, והכל בגלל שגיאת "קטן-שווה"!</p>
+                </div>
+            </article>
+
+            <!-- 2. Return-to-Libc -->
+            <article class="space-y-4 pt-10">
+                <h3 class="text-2xl font-semibold text-slate-800 flex items-center border-b pb-2">
+                    <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center mr-3 ml-3 text-sm">2</span>
+                    מתקפת חזרה-לספרייה (Return-to-Libc)
+                </h3>
+                <p class="text-slate-700"><strong>הבעיה של התוקף:</strong> מנגנון ה-DEP חוסם את המחסנית להרצת קוד. גם אם נזריק Shellcode מושלם, המעבד יסרב להריץ אותו ויזרוק פסיקה.</p>
+                <p class="text-slate-700"><strong>הפיתרון היצירתי:</strong> אם אסור לי להביא נשק מבחוץ, אני אשתמש בנשק שכבר נמצא בפנים! התוקף לא צריך להזריק קוד מעטפת, כי בקוד של המערכת עצמה כבר יש פונקציות חזקות שיכולות לעשות את העבודה בשבילו.</p>
+                
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mt-4">
+                    <h4 class="font-bold text-slate-800 mb-3 text-lg">איך מפעילים את הפונקציות המובנות?</h4>
+                    <ul class="list-disc list-inside space-y-3 text-slate-700">
+                        <li>התוקף משתמש בגלישה כדי לשנות את ה-EIP, אבל לא מכוון אותו ל-Shellcode שלו, אלא <strong>מחליף אותו בכתובת האמיתית של פונקציה חוקית</strong> שנמצאת בספריית המערכת הסטנדרטית (LibC), למשל, הפונקציה <code>system()</code> שיודעת להריץ פקודות מערכת.</li>
+                        <li>כדי שהפונקציה <code>system()</code> תדע איזו פקודה להריץ (למשל, <code>/bin/sh</code> כדי לפתוח טרמינל), התוקף מכין לה את המחסנית כך שזה ייראה כאילו מישהו קרא לה באופן חוקי ודחף עבורה את הפרמטרים מראש.</li>
+                        <li>ברגע שהפונקציה המקורית מסתיימת, היא "חוזרת" בעצם ישירות לתוך הפונקציה <code>system()</code>, ופותחת לתוקף טרמינל מלא, בלי שהוא היה צריך להזריק אפילו פקודת אסמבלי אחת!</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- 3. גלישות בערימה -->
+            <article class="space-y-4 pt-10">
+                <h3 class="text-2xl font-semibold text-slate-800 flex items-center border-b pb-2">
+                    <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center mr-3 ml-3 text-sm">3</span>
+                    גלישות בערימה (Heap Overflows)
+                </h3>
+                <p class="text-slate-700">הערימה (Heap) היא המקום שבו משתנים מוקצים בצורה דינמית (עם פונקציות כמו <code>malloc</code> ב-C או <code>new</code> ב-C++). בניגוד למחסנית, בערימה אין EIP או קנריות שמסודרות בטור עורפי. אז מה עושים?</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div class="bg-amber-50 p-6 rounded-xl border border-amber-200 shadow-sm">
+                        <h4 class="font-bold text-amber-900 mb-3 text-lg">דריסת מצביעי פונקציות (Function Pointers):</h4>
+                        <p class="text-slate-700 mb-3">בתכנות מונחה עצמים או מבנים מורכבים ב-C, מתכנתים שומרים בערימה גם נתונים, וגם מצביעים לפונקציות (כתובות בזיכרון שאומרות "תריץ את הקוד שנמצא כאן").</p>
+                        <p class="text-slate-700">אם התוקף גולש החוצה מהחוצץ שנמצא בערימה, הוא יכול <strong>לדרוס פיזית את מצביע הפונקציה השכן</strong>, ולהחליף את כתובתו בכתובת של ה-Shellcode שלו. כשהתוכנית תנסה להפעיל את הפונקציה החוקית כביכול, היא תיקח את הכתובת המושחתת ותקפוץ להרצת הקוד הזדוני!</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center">
+                        <h4 class="font-bold text-slate-800 mb-3 text-lg">איך המערכת מנסה להתגונן?</h4>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-green-500 ml-2 mt-1 text-xl">✓</span>
+                                <span class="text-slate-700"><strong>מניעת הרצה בערימה:</strong> כמו במחסנית, מסמנים את הערימה כ-DEP (Data Execution Prevention).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 ml-2 mt-1 text-xl">✓</span>
+                                <span class="text-slate-700"><strong>הגרלת הערימה:</strong> ASLR פועל גם על הערימה ומגריל את כתובות הבלוקים כדי שיהיה קשה לנחש איפה יושב המצביע.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-500 ml-2 mt-1 text-xl">✓</span>
+                                <span class="text-slate-700"><strong>בקרת שלמות (Heap Integrity):</strong> מנהלי הזיכרון (malloc/free) בודקים את ההאדרים (Headers) של הבלוקים בערימה לפני כל פעולה, ומקריסים את התוכנית אם הם מגלים השחתה.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4+5. הגלובלי + נוספים -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-10">
+                <article class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-slate-800 flex items-center border-b pb-2">
+                        <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center mr-3 ml-3 text-sm">4</span>
+                        גלישות באזור המידע הגלובלי
+                    </h3>
+                    <p class="text-slate-700">האזור הגלובלי בזיכרון (.bss / .data) מחזיק את כל המשתנים שהוגדרו <strong>מחוץ לפונקציות</strong>, והוא נוצר יחד עם התוכנית ונשאר קבוע. זה הופך אותו ליעד מפתה במיוחד לתוקפים!</p>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mt-2">
+                        <h4 class="font-bold text-slate-800 mb-2">למה זה מסוכן?</h4>
+                        <ul class="list-disc list-inside space-y-2 text-slate-700">
+                            <li>בניגוד למחסנית ולערימה שכתובותיהן מוגרלות ומשתנות, הכתובות של משתנים גלובליים הן <strong>קבועות (Static) לחלוטין</strong>! תוקף יכול לבנות מתקפה בטוחה ויציבה שלא תלויה בניחושים.</li>
+                            <li>בדיוק כמו בערימה, התוקף יחפש חוצץ גלובלי שאפשר לגלוש ממנו, ולדרוס מצביע פונקציה גלובלי סמוך (כמו טבלת ה-GOT - Global Offset Table, שמנהלת קריאות לספריות חיצוניות).</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-slate-800 flex items-center border-b pb-2">
+                        <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center mr-3 ml-3 text-sm">5</span>
+                        סוגי גלישות אקזוטיים נוספים
+                    </h3>
+                    <p class="text-slate-700">הפרק מסכם בעוד שתי שיטות תקיפה חכמות שמנצלות חולשות במערכות מידע, גם בלי לגלוש קלאסית בזיכרון הפיזי:</p>
+                    
+                    <div class="space-y-4 mt-4">
+                        <div class="bg-indigo-50 p-5 rounded-lg border-r-4 border-indigo-400 shadow-sm transition-all hover:bg-indigo-100 cursor-pointer">
+                            <h4 class="font-bold text-indigo-900 mb-2 text-lg">חולשת מחרוזת פורמט (Format String)</h4>
+                            <p class="text-slate-700">מתכנתים עצלנים שכותבים <code>printf(user_input)</code> במקום לכתוב במפורש <code>printf("%s", user_input)</code> מזמינים צרות. תוקף יכול להזין קלט המכיל סדרת תווים כמו <code>%x %x %x</code>, מה שיגרום לפונקציה להדפיס למסך ערכים פרטיים מתוך המחסנית, ואפילו לכתוב לכתובות זיכרון שרירותיות בעזרת התו <code>%n</code> המסוכן!</p>
+                        </div>
+                        
+                        <div class="bg-indigo-50 p-5 rounded-lg border-r-4 border-indigo-400 shadow-sm transition-all hover:bg-indigo-100 cursor-pointer">
+                            <h4 class="font-bold text-indigo-900 mb-2 text-lg">גלישת מספרים שלמים (Integer Overflow)</h4>
+                            <p class="text-slate-700">זוכרים שמספר במחשב הוא מוגבל בגודלו (למשל 8 ביט = מקסימום 255)? מה קורה אם נוסיף ל-255 עוד 1? המספר לא הופך ל-256, אלא... <strong>מתאפס בחזרה ל-0!</strong> <br>תוקפים מנצלים את השגיאות האריתמטיות האלו. הם מזינים ערך ענק ומרושע שגורם למספר במחשב להתאפס או להפוך לשלילי, וכך הם עוקפים בדיקות בטיחות (If Size < 100) ופותחים לעצמם דלת לגלישת באפר קלאסית.</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between relative z-50">
+            <button onclick="showTab('tab-10-1')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>הקודם</span>
+            </button>
+            <button onclick="showTab('tab-10-3')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div>
+        
+        <!-- Tab 3 -->
+        <div id="tab-10-3" class="tab-content">
+        <section id="section-10-3" class="space-y-8">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">סעיף 10.3: סוגים נוספים של גלישות באפר</h2>
+            
+            <p class="text-slate-700 text-lg leading-relaxed">עד עכשיו התמקדנו במחסנית (Stack), אך פרצות זליגת זיכרון יכולות לקרות בעוד אזורים. בואו נכיר את המנגנונים הנוספים שבהם תוקפים מנצלים ניהול זיכרון לקוי.</p>
+
+            <div class="space-y-8 mt-8">
+                <!-- ערימה (Heap) -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="bg-blue-100 text-blue-700 p-2 rounded-lg">1</span>
+                        גלישות בערימה (Heap Overflows)
+                    </h3>
+                    <p class="text-slate-700 mb-4">הערימה מיועדת להקצאות זיכרון דינמיות. בניגוד למחסנית שבה יש לנו כתובת חזרה (EIP) זמינה לדריסה קלה, בערימה לרוב מאוחסנים אובייקטים ומצביעים. תוקף שגולש מתוך אובייקט אחד במטרה לדרוס אובייקט סמוך (כמו אובייקט המכיל מצביע לפונקציה) יכול לשנות את נתיב ההרצה של התוכנית.</p>
+                </div>
+
+                <!-- Return to Libc -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="bg-red-100 text-red-700 p-2 rounded-lg">2</span>
+                        עקיפת הגנות: מתקפת Return-to-Libc
+                    </h3>
+                    <p class="text-slate-700 mb-4">כאשר ההגנות כמו DEP אוסרות על הרצת קוד זדוני שהתוקף שתל במחסנית, התוקפים מסגלים שיטה אלגנטית: הם מכוונים את ה-EIP שנדרס להצביע על קוד חוקי שכבר קיים בזיכרון, כגון פונקציית <code>system()</code> בספריית מערכת C, ומעבירים אליה פרמטרים המעניקים שליטה כמו שורת פקודה.</p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-8 mb-8 mt-8 shadow-inner max-w-4xl mx-auto overflow-hidden">
+                <h4 class="font-bold text-slate-700 mb-6 pb-2 border-b text-xl text-center">התנסות מעשית: התקפת ערימה ומצביעים</h4>
+                <p class="text-slate-600 mb-4 text-center">בואו נראה איך תוקפים מתמרנים מצביעי ערימה לטובתם.</p>
+                <div id="sim-container-10-3" class="w-full mt-4 mb-4" dir="ltr" style="direction: ltr;"></div>
+            </div>
+
+        </section>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between relative z-50">
+            <button onclick="showTab('tab-10-2')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>הקודם</span>
+            </button>
+            <button onclick="showTab('tab-10-4')" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                <span>הבא</span>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+        </div>
+        </div>
+
+        <!-- Tab 4 -->
+        <div id="tab-10-4" class="tab-content">
+        <section id="section-10-4" class="space-y-8 mt-16 pt-8 border-t-4 border-blue-600">
+            <h2 class="text-3xl font-bold text-slate-900 pb-2">סעיף 10.4: סיכום, שאלות חזרה ובדיקת ידע</h2>
+            <p class="text-slate-700 text-lg leading-relaxed">
+                הגענו לסוף המסע אל תוך נבכי הזיכרון. גלישות באפר הן אולי מתקפות ותיקות, אבל העקרונות שמאחוריהן מלמדים אותנו המון על איך המחשב עובד באמת מתחת למכסה המנוע.
+                <br>כאן תוכלו לרענן את הזיכרון עם המונחים המרכזיים, ומיד לאחר מכן לבחון את עצמכם!
+            </p>
+
+            <!-- מונחי מפתח -->
+            <article class="space-y-4 pt-4">
+                <h3 class="text-2xl font-semibold text-blue-800 border-b border-slate-200 pb-2">1. מילון מונחי הליבה (Key Terms)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">מרחב כתובות (Address Space)</span>
+                        <span class="text-slate-600">מפת הזיכרון הווירטואלי הפרטית שהוקצתה לתהליך ספציפי על ידי מערכת ההפעלה.</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">גלישת באפר (Buffer Overflow)</span>
+                        <span class="text-slate-600">הזנת קלט הגדול מקיבולת הזיכרון שהוקצתה לו, מה שגורם לדריסת נתונים קריטיים השוכנים בסמוך.</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">דף שמירה (Guard Page)</span>
+                        <span class="text-slate-600">דף זיכרון וירטואלי שמוגדר כחסום לגישה. משמש כמכשול (מוקש) בין אזורי זיכרון כדי לבלום ולזהות גלישות חורגות.</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">ערימה (Heap)</span>
+                        <span class="text-slate-600">אזור בזיכרון שנועד להקצאות דינמיות בזמן ריצה (לדוגמה דרך <code>malloc</code>). בניגוד למחסנית, הוא לא מסודר בצורה של קריאות פונקציה רציפות.</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">קוד מעטפת (Shellcode)</span>
+                        <span class="text-slate-600">הקוד הזדוני שהתוקף שותל. לרוב מדובר ברצף פקודות בשפת מכונה שנועד לפתוח טרמינל שליטה (Shell) על המחשב המותקף.</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                        <span class="font-bold text-slate-800 block mb-2 text-lg">מסגרת מחסנית (Stack Frame)</span>
+                        <span class="text-slate-600">תבנית הזיכרון שמוקצית במחסנית <strong>לכל</strong> קריאה לפונקציה. היא מכילה את המשתנים המקומיים שלה, את מצביע הבסיס הישן, ואת כתובת החזרה (EIP).</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- שאלות חזרה - אינטראקטיבי -->
+            <article class="space-y-4 pt-10">
+                <h3 class="text-2xl font-semibold text-blue-800 border-b border-slate-200 pb-2">2. בוחן פתע! (בדיקת הבנה)</h3>
+                <p class="text-slate-700">הכנו עבורכם בוחן אמריקאי אינטראקטיבי שמסכם את שאלות החזרה של הפרק. נסו לענות בעצמכם לפני שתציצו בתשובות!</p>
+                
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-6 shadow-inner mx-auto overflow-hidden relative">
+                    <div id="sim-container-10-4" class="w-full" dir="ltr" style="direction: ltr;"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex justify-between relative z-50">
+            <button onclick="showTab('tab-10-3')" class="flex items-center gap-2 bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                <span>הקודם</span>
+            </button>
+        </div>
+        </div>
+</main>
+    </div> <!-- Close main content area -->
+
+    </div>
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+            });
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('main-content-area').scrollTop = 0;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentURL = window.location.href;
+            if (currentURL.includes('#')) {
+                const targetId = currentURL.split('#')[1];
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    const parentTab = targetElement.closest('.tab-content');
+                    if (parentTab) {
+                        showTab(parentTab.id);
+                        setTimeout(() => {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script src="assets/js/sim_10_1.js"></script>
+    <script src="assets/js/sim_10_2.js"></script>
+    <script src="assets/js/sim_10_3.js"></script>
+    <script src="assets/js/sim_10_4.js"></script>
+</body>
+</html>
