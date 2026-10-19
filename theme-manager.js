@@ -39,7 +39,7 @@
         updateThemeIcon();
     }
 
-    // 3. Update the floating button icon based on state
+    // 3. Update the floating button icon based on state (if present on index.html)
     function updateThemeIcon() {
         const btn = document.getElementById('theme-toggle-btn');
         if (!btn) return;
@@ -68,9 +68,17 @@
         applyTheme();
     };
 
-    // Apply immediately on load to prevent FOUC
+    // Apply immediately on load to prevent FOUC (Flash of Unstyled Content)
     applyTheme();
     
     // Make sure icon updates once DOM is ready
     window.addEventListener('DOMContentLoaded', updateThemeIcon);
+
+    // Listen to storage changes so toggling from index.html instantly updates all open chapter tabs
+    window.addEventListener('storage', function (e) {
+        if (e.key === 'site-theme') {
+            currentTheme = e.newValue || 'normal';
+            applyTheme();
+        }
+    });
 })();

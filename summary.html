@@ -340,17 +340,12 @@
             scroll-behavior: smooth;
         }
     </style>
+    <script src="theme-manager.js"></script>
 </head>
 
 <body class="bg-amber-50/20 min-h-screen text-slate-800 font-sans relative antialiased flex">
 
-    <!-- כפתור החלפת מצב תצוגה (בהיר/כהה) -->
-    <button id="theme-toggle-btn"
-        class="fixed top-4 left-4 z-40 flex items-center gap-1.5 px-3 py-2 rounded-2xl shadow-lg transition-all duration-300 hover:scale-105 border border-amber-300/80 bg-[#fdfbf7]/90 backdrop-blur-md text-slate-800 text-xs font-bold"
-        title="החלף מצב תצוגה (מחברת / לילה)">
-        <span id="theme-icon" class="text-base">🌙</span>
-        <span id="theme-label">מצב לילה</span>
-    </button>
+    
 
     <!-- כפתור פתיחת תפריט ניווט (מוצג כשהתפריט מוסתר) -->
     <button id="toggle-sidebar-open"
@@ -2052,11 +2047,13 @@ read(file, data, 80);</code></pre>
             let isDark = safeGetStorage('cyber-summary-dark') === 'true';
             applyTheme(isDark);
 
-            themeBtn.addEventListener('click', () => {
-                isDark = !isDark;
-                applyTheme(isDark);
-                safeSetStorage('cyber-summary-dark', isDark ? 'true' : 'false');
-            });
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    isDark = !isDark;
+                    applyTheme(isDark);
+                    safeSetStorage('cyber-summary-dark', isDark ? 'true' : 'false');
+                });
+            }
 
             // Sidebar search filter
             if (searchInput) {
@@ -2147,6 +2144,7 @@ read(file, data, 80);</code></pre>
         });
     </script>
 
+    <script src="ai_widget.js"></script>
 </body>
 
 </html>
