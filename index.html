@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="ai-document-summary"
-        content="דף הבית ואינדקס הקורס מבוא לאבטחת המרחב המקוון. כולל מגן סייבר עתידני מתקדם, חרבות אור בטכנולוגיית פלזמה (מלחמת הכוכבים), ניווט מלא ומדויק בין 8 פרקי הקורס, שאלות אמריקאיות ונספח א', עם עיצוב Glassmorphism הייטקי עשיר.">
+        content="דף הבית ואינדקס הקורס מבוא לאבטחת המרחב המקוון. כולל מגן סייבר עתידני מתקדם, חרבות אור בטכנולוגיית פלזמה (הכנה למבחן וסיכום הקורס), ניווט מלא ומדויק בין 8 פרקי הקורס, סיכום מקיף של הקורס ומערכת הכנה ומאגר מבחנים אינטראקטיבי, עם עיצוב Glassmorphism הייטקי עשיר.">
     <title>מבוא לאבטחת המרחב המקוון - מפת הקורס האינטראקטיבית</title>
 
     <!-- Google Font Heebo & Orbitron for Cyber feel -->
@@ -357,7 +357,7 @@
             transition: stroke 0.2s ease;
         }
 
-        /* Vector Graphic Layers */
+        /* Vector Graphic Layers & Interactive Hitboxes */
 
         .shield-svg, .swords-svg {
             position: absolute;
@@ -365,10 +365,95 @@
             left: 0;
             width: 100%;
             height: 100%;
+            pointer-events: none;
         }
 
-        .swords-svg { z-index: 10; }
-        .shield-svg { z-index: 20; }
+        .swords-svg {
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .sword-svg-link, .cyber-sword-group, #svg-sword-exam, #svg-sword-appendix {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+
+        .shield-svg {
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .perimeter-sector {
+            pointer-events: stroke !important;
+            cursor: pointer;
+        }
+
+        /* Book Portal Node at Apex (Between Chapter 1 and Chapter 8) */
+        .book-portal-node {
+            position: absolute;
+            left: 50%;
+            top: 10.2%;
+            transform: translate(-50%, -50%);
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #091319 0%, #172554 50%, #0f172a 100%);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5), inset 0 0 14px rgba(245, 158, 11, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 55;
+            text-decoration: none;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .book-portal-node::before {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #f59e0b, #10b981, #00f0ff, #fbbf24, #f59e0b);
+            z-index: -1;
+            opacity: 0.8;
+            animation: spin-rainbow 5s linear infinite;
+        }
+
+        .book-portal-node:hover {
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.9), inset 0 0 20px rgba(254, 240, 138, 0.8);
+            border-color: #fef08a;
+        }
+
+        .book-portal-node:hover::before {
+            opacity: 1;
+            inset: -10px;
+        }
+
+        .book-node-tooltip {
+            position: absolute;
+            bottom: -1.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            background: rgba(15, 23, 42, 0.95);
+            color: #fef08a;
+            border: 1px solid rgba(245, 158, 11, 0.6);
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .book-portal-node:hover .book-node-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(2px);
+        }
 
         /* ================= CYBER MONITOR FRAME & CHASSIS (FULLSCREEN WIDESCREEN) ================= */
         .cyber-monitor-wrapper {
@@ -1285,6 +1370,7 @@
 
                 <!-- ================= SWORD 1: GOLDEN CYBER BLADE (הכנה למבחן) ================= -->
                 <!-- Rotated -34° from vertical: Elevated and pushed outward for heroic prominence -->
+                <a href="exams.html" id="link-sword-exam" class="sword-svg-link" style="cursor: pointer; pointer-events: auto;">
                 <g id="svg-sword-exam" transform="translate(465, 385) rotate(-34)" class="cyber-sword-group cursor-pointer">
                     <!-- Soft Aura -->
                     <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380" fill="rgba(245, 158, 11, 0.25)" filter="url(#amber-sword-glow)"/>
@@ -1345,9 +1431,11 @@
                     <circle cx="0" cy="438" r="7.5" fill="#fbbf24" filter="url(#amber-sword-glow)"/>
                     <polygon points="0,460 -7,473 7,473" fill="url(#gold-guard-grad)"/>
                 </g>
+                </a>
 
                 <!-- ================= SWORD 2: CYAN CYBER BLADE (סיכום) ================= -->
                 <!-- Rotated +34° from vertical: Elevated and pushed outward for heroic prominence -->
+                <a href="summary.html" id="link-sword-appendix" class="sword-svg-link" style="cursor: pointer; pointer-events: auto;">
                 <g id="svg-sword-appendix" transform="translate(335, 385) rotate(34)" class="cyber-sword-group cursor-pointer">
                     <!-- Soft Aura -->
                     <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380" fill="rgba(6, 182, 212, 0.25)" filter="url(#cyan-sword-glow)"/>
@@ -1408,6 +1496,7 @@
                     <circle cx="0" cy="438" r="7.5" fill="#00f0ff" filter="url(#cyan-sword-glow)"/>
                     <polygon points="0,460 -7,473 7,473" fill="url(#cyan-guard-grad)"/>
                 </g>
+                </a>
             </svg>
 
             <!-- Layer 2: Futuristic Cyber Shield (Armor, Circuitry, and Perimeter Lights) -->
@@ -1620,7 +1709,7 @@
 
                 <!-- Chapter Description / Key Topics -->
                 <p id="display-text" class="text-slate-600 text-[10.5px] sm:text-[11px] leading-snug max-w-[235px] mx-auto mb-2 font-normal text-center transition-all duration-300">
-                    העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות לתרגול שאלות ונספח א'.
+                    העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות להכנה למבחן ולסיכום הקורס.
                 </p>
 
                 <!-- Action Button to Chapter / Exam / Summary -->
@@ -1637,6 +1726,12 @@
 
             <!-- The 8 Chapter Nodes Positioned ON THE EXACT PERIMETER EDGE -->
             <div id="nodes-container"></div>
+
+            <!-- Interactive Book Portal Node at Top Apex (Between Chapter 1 and Chapter 8) -->
+            <a href="‏‏5תיקיה חדשה (2)/index.html" id="book-portal-node" class="book-portal-node group" title="ספר הקורס המלא (27 פרקים) 📖">
+                <i data-lucide="book-open" class="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform"></i>
+                <span class="book-node-tooltip">ספר הקורס (27 פרקים) 📖</span>
+            </a>
         </div>
 
         <!-- Interactive Academic Concept Modal (Inside Monitor Center) -->
@@ -1863,23 +1958,39 @@
                 badge: "חרב הפלדה והאש: הכנה למבחן",
                 badgeColor: "#f59e0b",
                 title: "מאגר שאלות ותרגול למבחן",
-                desc: "באזור זה נתרגל שאלות אמריקאיות ושאלות פתוחות מתוך מבחנים, עם משוב מיידי, רמזים, פתרונות מלאים והסברים פדגוגיים מפורטים להצלחה מרבית בבחינה.",
-                link: "quiz.html",
-                linkText: "למערכת התרגול ◄"
+                desc: "מערכת הכנה מקיפה ומאגר מבחנים אינטראקטיבי (2023–2025): 7 מבחנים מלאים, 32 שאלות מסווגות, פתרונות פורמליים מלאים, רמזים ומדריכים אסטרטגיים.",
+                link: "exams.html",
+                linkText: "למערכת המבחנים ◄"
             },
             appendix: {
                 badge: "חרב הסייבר והאור: סיכום הקורס",
                 badgeColor: "#0284c7",
-                title: "נספח א': איומי רשת נוספים",
-                desc: "בנספח זה נלמד על וקטורי תקיפה מורכבים ברשתות תקשורת, פרוטוקולים משלימים, ניתוח תרחישי סייבר מתקדמים וטכניקות התגוננות משלימות.",
-                link: "appendix_a.html",
-                linkText: "לקריאת נספח א' ◄"
+                title: "סיכום מקיף של חומר הקורס",
+                desc: "סיכום מקיף, תמציתי ומדויק של כל 8 פרקי הקורס: תיאוריה, אלגוריתמים, פרוטוקולים, מודלי אבטחה ומתכוני פתרון מעשיים לבחינה.",
+                link: "summary.html",
+                linkText: "לסיכום הקורס ◄"
+            },
+            summary: {
+                badge: "חרב הסייבר והאור: סיכום הקורס",
+                badgeColor: "#0284c7",
+                title: "סיכום מקיף של חומר הקורס",
+                desc: "סיכום מקיף, תמציתי ומדויק של כל 8 פרקי הקורס: תיאוריה, אלגוריתמים, פרוטוקולים, מודלי אבטחה ומתכוני פתרון מעשיים לבחינה.",
+                link: "summary.html",
+                linkText: "לסיכום הקורס ◄"
+            },
+            fullBook: {
+                badge: "ספר הקורס המאוחד: 27 פרקים",
+                badgeColor: "#f59e0b",
+                title: "מדריך הקורס המלא (פרקים 1–27)",
+                desc: "ספר הלימוד המקיף והשלם המאגד את כל 27 פרקי תוכנית הלימודים, מודלים פורמליים, אינפוגרפיקות, מעבדות וסימולציות חיות.",
+                link: "‏‏5תיקיה חדשה (2)/index.html",
+                linkText: "לספר הקורס (27 פרקים) 📖 ◄"
             },
             defaultState: {
                 badge: "מפת הניווט האינטראקטיבית",
                 badgeColor: "#64748b",
                 title: "מבוא לאבטחת המרחב המקוון",
-                desc: "העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות לתרגול שאלות ונספח א'.",
+                desc: "העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות להכנה למבחן ולסיכום הקורס.",
                 linkText: "העבירו עכבר לבחירת פרק 🛡️",
                 link: "javascript:void(0)",
                 isDefault: true
@@ -2060,20 +2171,36 @@
                 });
             });
 
-            // Sword Hover & Click Interactions (clicking either blade or engraved handle plaque)
-            const swordExam = document.getElementById('svg-sword-exam');
-            const swordAppendix = document.getElementById('svg-sword-appendix');
+            // Sword Hover & Click Interactions (with multi-target binding & direct navigation)
+            const swordExamElements = [document.getElementById('svg-sword-exam'), document.getElementById('link-sword-exam')].filter(Boolean);
+            swordExamElements.forEach(el => {
+                el.addEventListener('mouseenter', () => showCenter(contentData.exam));
+                el.addEventListener('mouseleave', () => hideCenter());
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.location.href = 'exams.html';
+                });
+            });
 
-            if (swordExam) {
-                swordExam.addEventListener('mouseenter', () => showCenter(contentData.exam));
-                swordExam.addEventListener('mouseleave', () => hideCenter());
-                swordExam.addEventListener('click', () => { window.location.href = 'quiz.html'; });
-            }
+            const swordAppendixElements = [document.getElementById('svg-sword-appendix'), document.getElementById('link-sword-appendix')].filter(Boolean);
+            swordAppendixElements.forEach(el => {
+                el.addEventListener('mouseenter', () => showCenter(contentData.summary || contentData.appendix));
+                el.addEventListener('mouseleave', () => hideCenter());
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.location.href = 'summary.html';
+                });
+            });
 
-            if (swordAppendix) {
-                swordAppendix.addEventListener('mouseenter', () => showCenter(contentData.appendix));
-                swordAppendix.addEventListener('mouseleave', () => hideCenter());
-                swordAppendix.addEventListener('click', () => { window.location.href = 'appendix_a.html'; });
+            // Interactive Book Portal Node (between Chapter 1 and Chapter 8 at Top Apex)
+            const bookNode = document.getElementById('book-portal-node');
+            if (bookNode) {
+                bookNode.addEventListener('mouseenter', () => showCenter(contentData.fullBook));
+                bookNode.addEventListener('mouseleave', () => hideCenter());
+                bookNode.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.location.href = '‏‏5תיקיה חדשה (2)/index.html';
+                });
             }
 
             // ================= ACADEMIC DATASETS: VULNERABILITIES & DEFENSES =================
@@ -2085,8 +2212,8 @@
                     en: "Buffer Overflow",
                     he: "גלישת חוצץ בזיכרון",
                     category: "פגיעויות זיכרון ומערכת",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "כתיבת נתונים מעבר לגבולות המוקצים למערך בזיכרון ה-Stack או ה-Heap בשפת C/C++, הדורסת משתנים מקומיים או את כתובת החזרה השמורה (Saved RIP/EIP).",
                     mitigation: "שימוש בפונקציות בטוחות (fgets, snprintf), הפעלת זקיפי מחסנית (Stack Canaries), אקראיות זיכרון (ASLR) ומניעת הרצה במחסנית (DEP/NX).",
                     icon: "alert-octagon",
@@ -2097,8 +2224,8 @@
                     en: "SQL Injection (SQLi)",
                     he: "הזרקת שאילתות SQL זדוניות",
                     category: "מתקפות יישומי רשת וווב",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "החדרת פקודות SQL זדוניות דרך שדות קלט שאינם מנוטרלים (למשל ' OR '1'='1), המאפשרת עקיפת מנגנוני אימות, קריאת מידע רגיש מהמסד ומחיקת טבלאות.",
                     mitigation: "שימוש חובה בשאילתות מפורמטות (Parameterized Queries / Prepared Statements) ואימות קלט קפדני.",
                     icon: "database",
@@ -2109,8 +2236,8 @@
                     en: "Cross-Site Scripting (XSS)",
                     he: "סקריפט חוצה-אתרים (Stored / Reflected)",
                     category: "מתקפות יישומי רשת וווב",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "הזרקת קוד JavaScript זדוני לתוך דפי אינטרנט המוצגים למשתמשים אחרים, המאפשר גניבת עוגיות הפעלה (Session Hijacking), שינוי תוכן והתחזות למשתמש.",
                     mitigation: "קידוד פלט מוחלט (Contextual Output Encoding), הגדרת מדיניות CSP קשיחה והגדרת עוגיות עם דגל HttpOnly.",
                     icon: "code",
@@ -2121,8 +2248,8 @@
                     en: "CSRF Token Attack",
                     he: "זיוף בקשות צד-לקוח",
                     category: "מתקפות יישומי רשת וווב",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "פיתוי דפדפן הקורבן לבצע פעולה בלתי רצויה באתר שבו הוא מחובר ומאומת כעת, תוך ניצול אמון השרת בעוגיות האותנטיקציה של הדפדפן.",
                     mitigation: "שימוש באסימוני CSRF חד-פעמיים ובלתי צפויים (Anti-CSRF Tokens) ודגל SameSite=Strict לעוגיות.",
                     icon: "repeat",
@@ -2133,8 +2260,8 @@
                     en: "ROP (Return-Oriented Programming)",
                     he: "תכנות מונחה-החזרה ועקיפת DEP",
                     category: "פגיעויות זיכרון ומערכת",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "טכניקת ניצול מתקדמת העוקפת חסימת הרצת קוד (DEP/NX) על ידי שרשור מקטעי פקודות קיימים בקוד התוכנית (Gadgets) המסתיימים בפקודת ret.",
                     mitigation: "שילוב ASLR מלא ברמת המערכת ושימוש בטכנולוגיות Control Flow Integrity (CFI).",
                     icon: "terminal",
@@ -2145,8 +2272,8 @@
                     en: "Format String Exploit",
                     he: "פגיעות מחרוזת פורמט ב-C",
                     category: "פגיעויות זיכרון ומערכת",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "העברת קלט משתמש ישירות כפרמטר ראשון לפונקציה ממשפחת printf ללא מחרוזת תבנית מפורשת, המאפשרת הדלפת זיכרון (%x, %s) וכתיבה שרירותית (%n).",
                     mitigation: "איסור העברת קלט ישיר כפורמט; תמיד להשתמש ב-printf(\"%s\", user_input).",
                     icon: "file-text",
@@ -2157,8 +2284,8 @@
                     en: "DDoS Flood Attack",
                     he: "מתקפת מניעת שירות מבוזרת",
                     category: "מתקפות רשת ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "הצפת שרת או תשתית רשת בנפח תעבורה עצום ממיליוני מחשבים נגועים (Botnet), הגורמת לקריסת המערכת ושלילת הזמינות (Availability) ממשתמשים לגיטימיים.",
                     mitigation: "סינון תעבורה ברמת ספק (Anycast, Scrubbing Centers), הגבלת קצב (Rate Limiting) וחומות אש מבוססות חומרה.",
                     icon: "zap",
@@ -2169,8 +2296,8 @@
                     en: "TCP SYN Flood",
                     he: "הצפת בקשות סנכרון TCP",
                     category: "מתקפות רשת ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "שליחת זרם עצום של חבילות TCP SYN עם כתובות מקור מזויפות מבלי להשלים את לחיצת היד המשולשת (3-Way Handshake), מה שממלא את טבלת החיבורים החצי-פתוחים בשרת.",
                     mitigation: "הפעלת מנגנון SYN Cookies בקרנל של מערכת ההפעלה וקיצור זמן ה-Timeout לחיבורים פתוחים.",
                     icon: "activity",
@@ -2181,8 +2308,8 @@
                     en: "ARP Poisoning / Spoofing",
                     he: "הרעלת טבלת ניתוב ARP ברשת מקומית",
                     category: "מתקפות רשת ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "שליחת תשובות ARP מזויפות ברשת LAN מקומית, כדי לקשר את כתובת ה-MAC של התוקף לכתובת ה-IP של שער ברירת המחדל (Gateway), ומכאן יירוט כל התעבורה.",
                     mitigation: "הפעלת Dynamic ARP Inspection (DAI) במתגי הרשת (Switches) והגדרת טבלאות ARP סטטיות במידת הצורך.",
                     icon: "shuffle",
@@ -2193,8 +2320,8 @@
                     en: "DNS Cache Poisoning",
                     he: "הרעלת מטמון DNS וזיוף רשומות",
                     category: "מתקפות רשת ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "החדרת רשומות שגויות לשרת שמות (DNS Resolver), המפנות גולשים המבקשים להגיע לאתר בנק או שירות לגיטימי אל שרת מתחזה של התוקף.",
                     mitigation: "הטמעת פרוטוקול DNSSEC לאימות קריפטוגרפי של רשומות ואקראיות במספרי ה-Port ומזהי ה-Query.",
                     icon: "globe",
@@ -2205,8 +2332,8 @@
                     en: "Man-in-the-Middle (MitM)",
                     he: "מתקפת אדם בתווך",
                     category: "מתקפות רשת ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "התוקף מציב את עצמו בחשאי בתווך בין שני גורמים מתקשרים, תוך יכולת לנטר, לקרוא, לזייף ולשנות את הנתונים העוברים בזמן אמת ללא ידיעתם.",
                     mitigation: "הצפנה הדדית מקצה-לקצה עם אימות תעודות (TLS 1.3), ואימות הדדי (Mutual Authentication).",
                     icon: "radio",
@@ -2229,8 +2356,8 @@
                     en: "Crypto-Ransomware",
                     he: "נוזקת כופר להצפנת קבצים",
                     category: "נוזקות ואיומי מערכת",
-                    chapterNum: "6",
-                    chapterName: "נוזקות ותוכנות זדוניות",
+                    chapterNum: "7",
+                    chapterName: "תוכנות זדוניות (Malware)",
                     desc: "נוזקה המצפינה באופן בלתי הפיך את קובצי המשתמש והארגון באמצעות מפתח הצפנה א-סימטרי חזק, ודורשת תשלום כופר במטבע מבוזר תמורת שחרור המפתח.",
                     mitigation: "גיבויים מבודדים מחוץ לרשת (Offline / Immutable Backups), ניטור התנהגותי של שינויי קבצים והגבלת הרשאות כתיבה.",
                     icon: "lock",
@@ -2241,8 +2368,8 @@
                     en: "Trojan Backdoor",
                     he: "סוס טרויאני להסוואת גישה זדונית",
                     category: "נוזקות ואיומי מערכת",
-                    chapterNum: "6",
-                    chapterName: "נוזקות ותוכנות זדוניות",
+                    chapterNum: "7",
+                    chapterName: "תוכנות זדוניות (Malware)",
                     desc: "תוכנה המתחזה ליישום מועיל ולגיטימי (כגון משחק, נגן מדיה או כלי מערכת), אך מכילה בחשאי רכיב זדוני המאפשר שליטה מרחוק (RAT) או גניבת מידע.",
                     mitigation: "התקנת תוכנות ממקורות מהימנים בלבד, חתימות קוד דיגיטליות וסריקת אנטי-וירוס EDR רציפה.",
                     icon: "bug",
@@ -2253,8 +2380,8 @@
                     en: "Kernel Rootkit",
                     he: "רוטקיט להסוואת הרשאות גרעין",
                     category: "נוזקות ואיומי מערכת",
-                    chapterNum: "6",
-                    chapterName: "נוזקות ותוכנות זדוניות",
+                    chapterNum: "7",
+                    chapterName: "תוכנות זדוניות (Malware)",
                     desc: "רכיב זדוני הפועל ברמת ה-Kernel (Ring 0), המסוגל לשנות פונקציות מערכת הפעלה, להסתיר קבצים, תהליכים וחיבורי רשת ישירות מכלי הבקרה והאנטי-וירוס.",
                     mitigation: "מנגנון Secure Boot למניעת טעינת מנהלי התקנים בלתי חתומים ובידוד זיכרון בחומרה (VBS / TPM).",
                     icon: "skull",
@@ -2265,8 +2392,8 @@
                     en: "Zero-Day Exploit",
                     he: "פרצת יום-אפס ללא טלאי אבטחה",
                     category: "נוזקות ואיומי מערכת",
-                    chapterNum: "6",
-                    chapterName: "נוזקות ותוכנות זדוניות",
+                    chapterNum: "7",
+                    chapterName: "תוכנות זדוניות (Malware)",
                     desc: "חולשת תוכנה שאינה ידועה ליצרן או למפתחי המערכת, ולכן אין לה עדיין טלאי אבטחה (Patch), מה שמאפשר לתוקפים לנצלה ללא התרעה מוקדמת.",
                     mitigation: "הגנה לעומק (Defense in Depth), זיהוי אנומליות התנהגותי (Heuristics) ובידוד יישומים ב-Sandbox.",
                     icon: "shield-alert",
@@ -2313,8 +2440,8 @@
                     en: "Path Traversal (../)",
                     he: "עקיפת נתיבי קבצים במערכת",
                     category: "מתקפות יישומי רשת וווב",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "ניצול אי-אימות של שמות קבצים כדי לגשת לספריות מחוץ לתיקיית השורש של האתר באמצעות תווים כמו ../../etc/passwd, מה שמאפשר קריאת קובצי קונפיגורציה רגישים.",
                     mitigation: "אימות קפדני (Whitelisting), שימוש בפונקציות נתיב אבסולוטי (realpath) והרצת השרת בתוך Chroot jail.",
                     icon: "folder-tree",
@@ -2400,8 +2527,8 @@
                     en: "Stateful Firewall",
                     he: "חומת אש מבוססת מצב",
                     category: "הגנת רשתות ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "חומת אש העוקבת באופן רציף אחרי מצב החיבורים (Connection State Table), ומאפשרת מעבר חבילות רק אם הן שייכות לחיבור קיים ותקין שנפתח מבפנים או עומד בכללי הסינון.",
                     protectsAgainst: "מונעת כניסת חבילות זדוניות בלתי מורשות, סריקות פורטים ומתקפות הצפה על שירותים פנימיים.",
                     icon: "shield",
@@ -2412,8 +2539,8 @@
                     en: "WAF (Web App Firewall)",
                     he: "חומת אש ליישומי אינטרנט",
                     category: "אבטחת יישומים ורשת",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "מערכת הגנה הפועלת בשכבת היישום (Layer 7) ומנתחת את כל בקשות ה-HTTP/HTTPS המגיעות לאתר כדי לאתר תבניות של מתקפות קוד.",
                     protectsAgainst: "בלימת מתקפות SQL Injection, Cross-Site Scripting (XSS), Directory Traversal ומתקפות OWASP Top 10.",
                     icon: "layers",
@@ -2424,8 +2551,8 @@
                     en: "IDS / IPS System",
                     he: "מערכות זיהוי ומניעת חדירות",
                     category: "הגנת רשתות ותקשורת",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "ניטור תעבורת רשת בזמן אמת לאיתור חתימות מוכרות של מתקפות או אנומליות התנהגותיות חריגות, עם יכולת להפיל חיבורים זדוניים בזמן אמת (IPS).",
                     protectsAgainst: "חסימת מתקפות סריקה, ניצול חולשות ידועות, נוזקות ברשת ותנועה רוחבית של תוקפים בארגון.",
                     icon: "radar",
@@ -2532,8 +2659,8 @@
                     en: "ASLR Randomization",
                     he: "אקראיות במרחב הזיכרון",
                     category: "אבטחת יישומים ומערכות",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "טכנולוגיית מערכת הפעלה המגרילה בכל הרצה של תוכנית את כתובות הבסיס של ה-Stack, ה-Heap והספריות המשותפות (libc) בזיכרון הווירטואלי.",
                     protectsAgainst: "מנטרלת מתקפות Buffer Overflow ו-Return-to-libc בכך שהתוקף אינו יודע את כתובות הקוד שאליהן יש לקפוץ.",
                     icon: "shuffle",
@@ -2544,8 +2671,8 @@
                     en: "DEP / NX Bit",
                     he: "מניעת הרצת קוד במחסנית",
                     category: "אבטחת יישומים ומערכות",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "הגנה ברמת החומרה והמעבד המסמנת דפי זיכרון המיועדים לנתונים ולמחסנית (Stack/Heap) כדפים שאינם ניתנים להרצה (No-Execute), מה שמונע הרצת Shellcode.",
                     protectsAgainst: "בלימת הרצת קוד עוין שהוזרק למחסנית במתקפות גלישת חוצץ קלאסיות.",
                     icon: "shield-ban",
@@ -2556,8 +2683,8 @@
                     en: "Stack Canaries",
                     he: "זקיפי מחסנית לאיתור דריסה",
                     category: "אבטחת יישומים ומערכות",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "ערך אקראי סודי המוצב על ידי המהדר במחסנית מיד לפני כתובת החזרה (Saved EIP). לפני החזרה מהפונקציה, המערכת מוודאת שהערך לא השתנה.",
                     protectsAgainst: "זיהוי מיידי של גלישת חוצץ שדרסה את המחסנית ועצירת התוכנית לפני שהתוקף מקבל שליטה על ביצוע הקוד.",
                     icon: "feather",
@@ -2568,8 +2695,8 @@
                     en: "Parameterized Queries",
                     he: "שאילתות פרמטריות מופרדות",
                     category: "אבטחת יישומים וקוד",
-                    chapterNum: "5",
-                    chapterName: "אבטחת יישומים וקוד",
+                    chapterNum: "6",
+                    chapterName: "פגיעות ומתקפות יישום",
                     desc: "הפרדה מוחלטת בין פקודות ה-SQL לבין הנתונים שמזין המשתמש על ידי קימפול מראש של השאילתה והעברת הקלט כפרמטר טהור ללא יכולת פירוש כפקודה.",
                     protectsAgainst: "חיסול מוחלט ומוכח של מתקפות SQL Injection מכל הסוגים.",
                     icon: "file-code",
@@ -2580,8 +2707,8 @@
                     en: "Zero Trust Architecture",
                     he: "ארכיטקטורת אפס אמון",
                     category: "הגנת רשתות ותפעול",
-                    chapterNum: "7",
-                    chapterName: "אבטחת רשתות",
+                    chapterNum: "8",
+                    chapterName: "הגנה ברשתות ובאינטרנט",
                     desc: "תפיסת אבטחה מודרנית המניחה שהרשת הפנימית כבר נגועה. כל משתמש, מכשיר ובקשת גישה נדרשים לעבור אימות רציף, הרשאה קפדנית והצפנה בכל פעולה.",
                     protectsAgainst: "מניעת תנועה רוחבית (Lateral Movement) של תוקפים ומזעור נזקי פריצה לארגון.",
                     icon: "fingerprint",

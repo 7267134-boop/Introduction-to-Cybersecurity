@@ -1,565 +1,1619 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>תוכן עניינים - ספר תלת מימדי</title>
-    
+    <title>ספר הקורס: מבוא לאבטחת המרחב המקוון - מהדורה אינטראקטיבית תלת-ממדית (27 פרקים)</title>
+
+    <!-- Google Fonts: Frank Ruhl Libre (Hebrew Book Serif), Heebo (Modern Sans), Cinzel (Royal Roman), JetBrains Mono (Cyber Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Assistant:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Frank+Ruhl+Libre:wght@400;600;700;900&family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Font Awesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        book: ['"Frank Ruhl Libre"', 'serif'],
+                        royal: ['"Cinzel"', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
+        /* ================= 3D ENVIRONMENT & SETTING ================= */
         :root {
-            /* צבעי נייר וזהב */
-            --paper-light: #fdfbf7;
-            --paper-mid: #f4ecde;
-            --paper-dark: #e6d7bf;
-            --paper-edge: #d4c2a3;
-            --gold-accent: #b38b4d;
-            --gold-hover: #d4af37;
-            
-            /* צבעי כריכה */
-            --leather-main: #4a2c11;
-            --leather-dark: #2a1707;
-            
-            /* טיפוגרפיה */
-            --text-main: #2b2b2b;
-            --text-desc: #5a5a5a;
+            --book-width: 1260px;
+            --book-height: 840px;
+            --page-bg: #fdfbf7;
+            --page-border: #ede4d3;
+            --text-main: #281d11;
+            --text-muted: #6b553e;
+            --spine-crease: rgba(0, 0, 0, 0.45);
         }
 
         body {
-            background: radial-gradient(circle at 50% 40%, #434750 0%, #17181c 100%);
-            font-family: 'Assistant', sans-serif;
-            margin: 0;
-            padding: 0;
+            background: radial-gradient(circle at 50% 15%, #151d2f 0%, #0d1322 45%, #050811 100%);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden; /* מניעת גלילה כללית במסך */
+            color: #1e293b;
+            overflow-x: hidden;
+            perspective: 2600px;
+            font-feature-settings: "kern" 1, "liga" 1;
         }
 
-        h1, h2, h3, .book-font {
-            font-family: 'Frank Ruhl Libre', serif;
-        }
-
-        .scene {
-            width: 100vw;
-            height: 100vh;
-            perspective: 2500px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* הטיה של הספר כדי להתאים לזווית של התמונה (מבט מלמעלה-קדימה) */
-        .book-wrapper {
-            position: relative;
-            width: 90vw;
-            max-width: 1300px;
-            height: 70vh;
-            max-height: 800px;
-            transform-style: preserve-3d;
-            transform: rotateX(25deg) translateY(-20px);
-            transition: transform 0.5s ease;
-        }
-
-        /* הצללה כללית של הספר על השולחן */
-        .book-shadow {
-            position: absolute;
-            inset: 2% -2%;
-            background: rgba(0, 0, 0, 0.6);
-            filter: blur(40px);
-            transform: translateZ(-50px);
-            border-radius: 20px;
-        }
-
-        /* כריכת העור התחתונה */
-        .book-cover {
-            position: absolute;
-            inset: -25px -35px;
-            background: linear-gradient(135deg, var(--leather-main), var(--leather-dark));
-            border-radius: 12px;
-            box-shadow: 
-                inset 2px 2px 5px rgba(255,255,255,0.1),
-                inset -5px -5px 15px rgba(0,0,0,0.8),
-                0 10px 20px rgba(0,0,0,0.5);
-            /* טקסטורת עור עדינה בעזרת רעש SVG */
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E"),
-            linear-gradient(135deg, var(--leather-main), var(--leather-dark));
-            z-index: 1;
-            transform: translateZ(-10px);
-        }
-
-        .pages-container {
-            position: absolute;
+        /* Ambient Room Lighting & Desk Canvas */
+        #dust-canvas {
+            position: fixed;
             inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.75;
+        }
+
+        .ambient-desk-surface {
+            position: fixed;
+            bottom: -15vh;
+            left: -20vw;
+            right: -20vw;
+            height: 75vh;
+            background: radial-gradient(ellipse 70% 30% at 50% 60%, rgba(180, 140, 90, 0.08) 0%, transparent 80%),
+                        linear-gradient(to top, rgba(5, 8, 17, 0.95), transparent);
+            pointer-events: none;
+            z-index: 0;
+            transform: rotateX(60deg);
+        }
+
+        /* ================= THE 3D BOOK APPARATUS ================= */
+        .book-stage {
             display: flex;
-            transform-style: preserve-3d;
+            justify-content: center;
+            align-items: center;
+            perspective: 2800px;
+            position: relative;
             z-index: 10;
+            padding: 20px 0 60px 0;
         }
 
-        /* עובי הדפים (החלק התחתון והצדדי שנראה בגלל הזווית) */
-        .page-thickness-right, .page-thickness-left {
-            position: absolute;
-            background: var(--paper-edge);
-            z-index: 5;
-        }
-
-        /* שימוש בהצללות כדי ליצור תחושת סטאק של דפים */
-        .page-block {
-            flex: 1;
+        .book-container {
+            width: var(--book-width);
+            min-height: var(--book-height);
             position: relative;
             transform-style: preserve-3d;
-            background: var(--paper-light);
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        .page-right {
-            border-radius: 0 8px 8px 0;
-            box-shadow: 
-                /* סטאק דפים תחתון ימני */
-                1px 2px 0 var(--paper-mid),
-                2px 4px 0 var(--paper-edge),
-                3px 6px 0 var(--paper-mid),
-                4px 8px 0 var(--paper-edge),
-                5px 10px 0 var(--paper-mid),
-                6px 12px 10px rgba(0,0,0,0.4),
-                /* קימור פנימי (שדרה) */
-                inset 30px 0 40px -15px rgba(0,0,0,0.15);
-            transform-origin: left center;
-        }
-
-        .page-left {
-            border-radius: 8px 0 0 8px;
-            box-shadow: 
-                /* סטאק דפים תחתון שמאלי */
-                -1px 2px 0 var(--paper-mid),
-                -2px 4px 0 var(--paper-edge),
-                -3px 6px 0 var(--paper-mid),
-                -4px 8px 0 var(--paper-edge),
-                -5px 10px 0 var(--paper-mid),
-                -6px 12px 10px rgba(0,0,0,0.4),
-                /* קימור פנימי (שדרה) */
-                inset -30px 0 40px -15px rgba(0,0,0,0.15);
-            transform-origin: right center;
-        }
-
-        /* השדרה המרכזית (Crease) */
-        .book-spine-crease {
+        /* 3D Lectern / Drop Shadow on Desk */
+        .book-cushion-shadow {
             position: absolute;
-            left: 50%;
+            inset: 20px 40px -30px 40px;
+            background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
+            filter: blur(28px);
+            z-index: -2;
+            transform: translateZ(-50px);
+            pointer-events: none;
+        }
+
+        /* The Outer Master Cover (Rich Obsidian Leather with Golden Tooling) */
+        .book-leather-binding {
+            position: absolute;
+            inset: -14px -18px -18px -18px;
+            background: 
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), transparent 50%),
+                linear-gradient(135deg, #1b263b 0%, #0e1726 35%, #080d17 70%, #04070e 100%);
+            border-radius: 26px;
+            border: 2px solid rgba(217, 119, 6, 0.45);
+            box-shadow: 
+                0 35px 70px -15px rgba(0, 0, 0, 0.95),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 0 45px rgba(0, 0, 0, 0.95),
+                inset 0 2px 4px rgba(254, 240, 138, 0.2);
+            z-index: -1;
+            transform-style: preserve-3d;
+        }
+
+        /* Ornate Corner Metal Brackets */
+        .corner-filigree {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            pointer-events: none;
+            border-color: #f59e0b;
+            border-style: solid;
+            filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.5));
+            opacity: 0.9;
+        }
+        .cf-tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; border-top-left-radius: 18px; }
+        .cf-tr { top: 8px; right: 8px; border-width: 3px 3px 0 0; border-top-right-radius: 18px; }
+        .cf-bl { bottom: 8px; left: 8px; border-width: 0 0 3px 3px; border-bottom-left-radius: 18px; }
+        .cf-br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; border-bottom-right-radius: 18px; }
+
+        /* Golden Edge Thickness of Stacked Pages */
+        .gilt-edge-right, .gilt-edge-left {
+            position: absolute;
+            top: 14px;
+            bottom: 14px;
+            width: 20px;
+            pointer-events: none;
+            z-index: 2;
+            transition: width 0.6s ease;
+        }
+        .gilt-edge-right {
+            right: -20px;
+            background: repeating-linear-gradient(to right, #d4af37, #d4af37 1px, #a67c1e 1px, #a67c1e 2.5px, #f3e5ab 2.5px, #f3e5ab 3px);
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            box-shadow: 6px 0 16px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(0, 0, 0, 0.4);
+        }
+        .gilt-edge-left {
+            left: -20px;
+            background: repeating-linear-gradient(to left, #d4af37, #d4af37 1px, #a67c1e 1px, #a67c1e 2.5px, #f3e5ab 2.5px, #f3e5ab 3px);
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+            box-shadow: -6px 0 16px rgba(0, 0, 0, 0.6), inset 2px 0 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ================= THE OPEN SPREAD PAGES ================= */
+        .book-leaves-spread {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            min-height: var(--book-height);
+            position: relative;
+            background: var(--page-bg);
+            border-radius: 16px;
+            box-shadow: 
+                inset 0 0 45px rgba(180, 140, 90, 0.28),
+                0 15px 35px rgba(0, 0, 0, 0.6);
+            overflow: visible;
+        }
+
+        /* The Left & Right Page Halves */
+        .page-half {
+            flex: 1;
+            padding: 38px 46px 34px 46px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--page-bg);
+            background-image: 
+                radial-gradient(rgba(180, 140, 90, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(245, 237, 222, 0.4));
+            background-size: 20px 20px, 100% 100%;
+            z-index: 3;
+            overflow: hidden;
+        }
+        .page-right {
+            border-top-right-radius: 14px;
+            border-bottom-right-radius: 14px;
+            box-shadow: inset -15px 0 25px -15px rgba(0, 0, 0, 0.12);
+        }
+        .page-left {
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+            box-shadow: inset 15px 0 25px -15px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Central Gutter / Binding Spine Shadow */
+        .spine-valley {
+            position: absolute;
             top: 0;
             bottom: 0;
-            width: 40px;
-            transform: translateX(-50%);
-            background: linear-gradient(to right, 
-                rgba(0,0,0,0) 0%,
-                rgba(0,0,0,0.1) 20%,
-                rgba(0,0,0,0.3) 50%,
-                rgba(0,0,0,0.1) 80%,
-                rgba(0,0,0,0) 100%);
-            z-index: 15;
-            pointer-events: none;
-        }
-
-        /* סימנייה */
-        .bookmark {
-            position: absolute;
-            bottom: -50px;
             left: 50%;
-            width: 35px;
-            height: 120px;
-            background: #7a1f1f;
-            transform: translateX(-50%) translateZ(-5px);
-            box-shadow: 2px 5px 10px rgba(0,0,0,0.5);
-            /* חיתוך בצורת סרט */
-            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
-            z-index: 2;
+            width: 60px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, 
+                rgba(0, 0, 0, 0.35) 0%, 
+                rgba(0, 0, 0, 0.55) 44%, 
+                rgba(212, 175, 55, 0.75) 49%, 
+                rgba(255, 255, 255, 0.4) 50%, 
+                rgba(212, 175, 55, 0.75) 51%, 
+                rgba(0, 0, 0, 0.55) 56%, 
+                rgba(0, 0, 0, 0.35) 100%);
+            z-index: 12;
+            pointer-events: none;
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
         }
 
-        .page-content {
+        /* Watermark Crest behind the pages */
+        .page-watermark {
             position: absolute;
-            inset: 0;
-            padding: 3% 6%;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden; /* חובה כדי לעמוד בדרישת 'ללא גלילה' */
-            /* טקסטורת נייר עדינה מאוד */
-            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1.1);
+            opacity: 0.045;
+            pointer-events: none;
+            z-index: 0;
+            filter: grayscale(1);
         }
 
-        /* רשימת הפרקים - Flexbox לפיזור מושלם ללא תלות בגובה המסך */
-        .chapters-list {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between; /* מחלק את השטח הפנוי שווה בשווה */
-            margin-top: 2%;
-            padding-bottom: 2%;
-        }
-
-        .chapter-row {
-            display: flex;
-            align-items: baseline;
-            width: 100%;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            /* שימוש ב-container queries או vw/vh לשמירה על פרופורציות */
-            font-size: clamp(0.75rem, 1.2vw, 1rem); 
-        }
-
-        .chapter-row:hover {
-            color: var(--gold-hover);
-            transform: scale(1.02);
-            padding-right: 5px;
-        }
-
-        .chapter-num {
-            font-family: 'Frank Ruhl Libre', serif;
-            font-weight: 900;
-            width: 3ch;
-            color: var(--gold-accent);
-        }
-
-        .chapter-title {
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        /* הנקודות המחברות בין הכותרת לתיאור */
-        .chapter-dots {
-            flex: 1;
-            border-bottom: 1px dotted rgba(0,0,0,0.3);
-            margin: 0 10px;
-            position: relative;
-            top: -5px;
-        }
-
-        .chapter-desc {
-            color: var(--text-desc);
-            font-size: 0.9em;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 45%; /* מגביל את אורך התיאור כדי שלא ישבור שורה */
-        }
-
-        .chapter-row:hover .chapter-dots {
-            border-bottom-color: var(--gold-hover);
-        }
-
-        .flipper {
+        /* ================= 3D TURNING FLIP SHEET ================= */
+        .flip-sheet {
             position: absolute;
             top: 0;
-            height: 100%;
+            bottom: 0;
             width: 50%;
-            z-index: 50;
+            height: 100%;
+            z-index: 25;
             transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.25, 0.95, 0.35, 1);
             pointer-events: none;
-            display: none; /* יופעל רק בעת לחיצה */
+            display: none;
+        }
+        /* Flipping Forward (Left page turning to the right, in RTL flow) */
+        .flip-sheet.turning-left-to-right {
+            display: block;
+            left: 0;
+            transform-origin: right center; /* Hinged at central spine */
+        }
+        .flip-sheet.turning-right-to-left {
+            display: block;
+            right: 0;
+            transform-origin: left center; /* Hinged at central spine */
         }
 
-        .flipper-front, .flipper-back {
+        .flip-sheet-face {
             position: absolute;
             inset: 0;
             backface-visibility: hidden;
-            background: var(--paper-light);
-            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+            background: var(--page-bg);
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            padding: 38px 46px 34px 46px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .flip-sheet-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Dynamic Curving Shadow on Turning Leaf */
+        .flip-leaf-shadow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            transition: opacity 0.85s ease;
+        }
+
+        /* ================= REALISTIC PAGE CORNER DOG-EARS ================= */
+        .dog-ear {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dog-ear-left {
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(45deg, transparent 50%, #e2d2b5 50%, #f7edd8 70%, #d8c39e 100%);
+            border-top-right-radius: 8px;
+            box-shadow: 3px -3px 8px rgba(0, 0, 0, 0.18);
+        }
+        .dog-ear-left:hover {
+            width: 68px;
+            height: 68px;
+            filter: brightness(1.08);
+            box-shadow: 5px -5px 14px rgba(0, 0, 0, 0.25);
+        }
+        .dog-ear-right {
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(-45deg, transparent 50%, #e2d2b5 50%, #f7edd8 70%, #d8c39e 100%);
+            border-top-left-radius: 8px;
+            box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.18);
+        }
+        .dog-ear-right:hover {
+            width: 68px;
+            height: 68px;
+            filter: brightness(1.08);
+            box-shadow: -5px -5px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .dog-ear-tooltip {
+            position: absolute;
+            bottom: 50px;
+            padding: 4px 10px;
+            background: #1e293b;
+            color: #f8fafc;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .dog-ear-left:hover .dog-ear-tooltip {
+            opacity: 1;
+            transform: translateX(10px);
+        }
+        .dog-ear-right:hover .dog-ear-tooltip {
+            opacity: 1;
+            transform: translateX(-10px);
+        }
+
+        /* ================= EMBROIDERED VELVET BOOKMARK RIBBON ================= */
+        .velvet-ribbon {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 38px;
+            height: 135px;
+            background: linear-gradient(180deg, #991b1b 0%, #b91c1c 45%, #7f1d1d 90%, #450a0a 100%);
+            box-shadow: 
+                0 12px 24px -2px rgba(0, 0, 0, 0.7),
+                inset 1px 0 2px rgba(255, 255, 255, 0.35),
+                inset -1px 0 2px rgba(0, 0, 0, 0.5);
+            border-radius: 4px 4px 0 0;
+            z-index: 35;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .velvet-ribbon:hover {
+            height: 155px;
+            filter: brightness(1.2);
+            transform: translateX(-50%) translateY(4px);
+        }
+        .velvet-ribbon::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 19px solid transparent;
+            border-right: 19px solid transparent;
+            border-top: 16px solid #450a0a;
+        }
+        .ribbon-gold-embroidery {
+            border-bottom: 2px solid #facc15;
+            border-top: 2px solid #facc15;
+            margin-top: 18px;
+            padding: 3px 0;
+            width: 24px;
+            text-align: center;
+            font-size: 8px;
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            color: #fef08a;
+            letter-spacing: 0.05em;
+        }
+
+        /* ================= LEATHER SIDE TABS (BOOKMARKERS) ================= */
+        .side-tabs-container {
+            position: absolute;
+            right: -46px;
+            top: 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 18;
+        }
+        .leather-tab {
+            width: 48px;
+            padding: 16px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            border-radius: 0 12px 12px 0;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #ffffff;
+            box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-left: none;
+            letter-spacing: 0.05em;
+        }
+        .leather-tab:hover {
+            transform: translateX(10px) scale(1.05);
+            filter: brightness(1.2);
+        }
+        .leather-tab.active-tab {
+            transform: translateX(14px);
+            font-weight: 900;
+            border-color: #fef08a;
+            box-shadow: 6px 0 20px rgba(245, 158, 11, 0.6);
+        }
+
+        /* ================= HIGH-END CHAPTER CARDS ================= */
+        .chapter-card-book {
+            background: #ffffff;
+            border: 1px solid #ebdcc5;
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            box-shadow: 0 2px 5px rgba(80, 50, 20, 0.04);
+        }
+        .chapter-card-book:hover {
+            transform: translateY(-2px) scale(1.012);
+            background: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 
+                0 10px 22px -5px rgba(14, 165, 233, 0.25),
+                0 0 0 1px #38bdf8;
+        }
+        .chapter-card-book.highlighted-search {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px #f59e0b, 0 8px 24px rgba(245, 158, 11, 0.4);
+            animation: pulseCard 1.5s infinite;
+        }
+        @keyframes pulseCard {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .drop-cap-number {
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+        .chapter-card-book:hover .drop-cap-number {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            border-color: #7dd3fc;
         }
 
-        .flipper-back {
-            transform: rotateY(180deg);
-            background-color: var(--paper-mid);
+        /* ================= THEME MODES: PARCHMENT VS CYBER DARK ================= */
+        body.dark-grimoire {
+            background: radial-gradient(circle at 50% 15%, #080d19 0%, #03060c 60%, #010206 100%);
+            --page-bg: #090e1a;
+            --page-border: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --spine-crease: rgba(0, 0, 0, 0.85);
+        }
+        body.dark-grimoire .book-leaves-spread {
+            background: #090e1a;
+            box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.9), 0 15px 35px rgba(0, 0, 0, 0.8);
+        }
+        body.dark-grimoire .page-half {
+            background: #090e1a;
+            background-image: 
+                radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.7), rgba(9, 14, 26, 0.95));
+            color: #f1f5f9;
+        }
+        body.dark-grimoire .chapter-card-book {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: #1e293b;
+            color: #cbd5e1;
+        }
+        body.dark-grimoire .chapter-card-book:hover {
+            background: #1e293b;
+            border-color: #38bdf8;
+        }
+        body.dark-grimoire .book-header-title {
+            color: #ffffff !important;
+        }
+        body.dark-grimoire .book-subtext {
+            color: #94a3b8 !important;
+        }
+        body.dark-grimoire .dog-ear-left {
+            background: linear-gradient(45deg, transparent 50%, #1e293b 50%, #334155 70%, #0f172a 100%);
+        }
+        body.dark-grimoire .dog-ear-right {
+            background: linear-gradient(-45deg, transparent 50%, #1e293b 50%, #334155 70%, #0f172a 100%);
         }
 
-        /* קלאסים דינמיים לאנימציה (צד ימין לצד שמאל) */
-        .flip-r-to-l {
-            right: 0;
-            transform-origin: left center;
-            display: block;
-            animation: flipRightToLeft 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+        /* Modal Styles */
+        .preview-modal-overlay {
+            backdrop-filter: blur(8px);
+            background: rgba(2, 6, 23, 0.75);
         }
-
-        @keyframes flipRightToLeft {
-            0% { transform: rotateY(0deg); box-shadow: -5px 0 15px rgba(0,0,0,0.2); }
-            50% { box-shadow: -20px 0 30px rgba(0,0,0,0.4); }
-            100% { transform: rotateY(180deg); box-shadow: 5px 0 15px rgba(0,0,0,0.1); }
-        }
-
-        /* צד שמאל לצד ימין */
-        .flip-l-to-r {
-            left: 0;
-            transform-origin: right center;
-            display: block;
-            animation: flipLeftToRight 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
-        }
-
-        @keyframes flipLeftToRight {
-            0% { transform: rotateY(0deg); box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
-            50% { box-shadow: 20px 0 30px rgba(0,0,0,0.4); }
-            100% { transform: rotateY(-180deg); box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
-        }
-
-        /* מסך מעבר לפרק (Overlay) */
-        #chapter-transition {
-            transition: all 0.8s ease;
-        }
-        
-        /* דקורציות זהב בעמוד */
-        .page-corner-tr { position: absolute; top: 15px; right: 15px; width: 30px; height: 30px; border-top: 2px solid var(--gold-accent); border-right: 2px solid var(--gold-accent); opacity: 0.5; }
-        .page-corner-bl { position: absolute; bottom: 15px; left: 15px; width: 30px; height: 30px; border-bottom: 2px solid var(--gold-accent); border-left: 2px solid var(--gold-accent); opacity: 0.5; }
-        .page-corner-tl { position: absolute; top: 15px; left: 15px; width: 30px; height: 30px; border-top: 2px solid var(--gold-accent); border-left: 2px solid var(--gold-accent); opacity: 0.5; }
-        .page-corner-br { position: absolute; bottom: 15px; right: 15px; width: 30px; height: 30px; border-bottom: 2px solid var(--gold-accent); border-right: 2px solid var(--gold-accent); opacity: 0.5; }
-
     </style>
 </head>
-<body class="text-[#2b2b2b]">
 
-    <div class="scene">
-        <div class="book-wrapper" id="book-wrapper">
-            
-            <div class="book-shadow"></div>
-            <div class="book-cover"></div>
-            <div class="bookmark"></div>
+<body class="p-3 sm:p-5 lg:p-8 font-sans selection:bg-amber-400 selection:text-slate-900">
+    <!-- Ambient Dust Particles Canvas -->
+    <canvas id="dust-canvas"></canvas>
+    <div class="ambient-desk-surface"></div>
 
-            <div class="pages-container">
-                
-                <!-- עמוד ימני (13 פרקים ראשונים) -->
-                <div class="page-block page-right">
-                    <div class="page-content" id="page-right-content">
-                        <!-- קישוטים -->
-                        <div class="page-corner-tr"></div>
-                        <div class="page-corner-bl"></div>
-                        
-                        <div class="text-center mb-1">
-                            <h1 class="text-3xl lg:text-4xl font-black text-[#b38b4d] book-font tracking-wide">תוכן עניינים</h1>
-                            <div class="h-[1px] w-1/2 bg-[#b38b4d] mx-auto mt-2 opacity-50"></div>
-                        </div>
-                        
-                        <!-- רשימת הפרקים מוזרקת לכאן כדי להבטיח מרווחים שווים -->
-                        <div class="chapters-list" id="chapters-right"></div>
-                    </div>
-                </div>
+    <!-- TOP CONTROL & NAVIGATION BAR -->
+    <header class="max-w-7xl mx-auto mb-5 relative z-40 flex flex-wrap items-center justify-between gap-3 bg-slate-900/85 backdrop-blur-xl border border-slate-700/60 p-3 sm:px-6 rounded-2xl shadow-2xl">
+        <!-- Return Portal Links -->
+        <div class="flex items-center gap-2.5">
+            <a href="../index.html" class="group flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:scale-105 active:scale-95" title="חזרה לאינדקס הראשי של הקורס">
+                <i data-lucide="shield" class="w-4 h-4"></i>
+                <span>תפריט ראשי (8 פרקים)</span>
+            </a>
 
-                <!-- צל שדרה מרכזי -->
-                <div class="book-spine-crease"></div>
+            <a href="../exams.html" class="flex items-center gap-1.5 px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs sm:text-sm rounded-xl transition-all" title="מעבר למאגר הבחינות">
+                <i data-lucide="swords" class="w-4 h-4 text-amber-400"></i>
+                <span class="hidden md:inline">הכנה למבחן</span>
+            </a>
 
-                <!-- עמוד שמאלי (12 פרקים נותרים) -->
-                <div class="page-block page-left">
-                    <div class="page-content" id="page-left-content">
-                        <!-- קישוטים -->
-                        <div class="page-corner-tl"></div>
-                        <div class="page-corner-br"></div>
-
-                        <div class="text-center mb-1">
-                            <h1 class="text-3xl lg:text-4xl font-black text-transparent book-font select-none">.</h1>
-                            <div class="h-[1px] w-1/2 bg-transparent mx-auto mt-2"></div>
-                        </div>
-
-                        <!-- רשימת הפרקים מוזרקת לכאן -->
-                        <div class="chapters-list" id="chapters-left"></div>
-                    </div>
-                </div>
-
-                <!-- דף מתהפך לאנימציה (Flipper) -->
-                <div class="flipper" id="anim-flipper">
-                    <div class="flipper-front" id="flipper-front-content"></div>
-                    <div class="flipper-back">
-                        <!-- הלוגו/אייקון שיוצג בצד האחורי של הדף המתהפך -->
-                        <svg class="w-24 h-24 text-[#b38b4d] opacity-30" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                        </svg>
-                    </div>
-                </div>
-
-            </div>
+            <a href="../summary.html" class="flex items-center gap-1.5 px-3 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs sm:text-sm rounded-xl transition-all" title="מעבר לסיכום הקורס">
+                <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+                <span class="hidden md:inline">סיכום הקורס</span>
+            </a>
         </div>
-    </div>
 
-    <div id="chapter-transition" class="fixed inset-0 bg-[#17181c]/95 z-[100] flex flex-col items-center justify-center opacity-0 pointer-events-none backdrop-blur-md">
-        <div class="text-center transform scale-95 transition-transform duration-700" id="transition-content">
-            <p class="text-[#b38b4d] font-serif text-2xl mb-2" id="trans-subtitle">מעבר לפרק</p>
-            <h2 class="text-white book-font text-6xl md:text-8xl font-bold mb-8" id="trans-title">שם הפרק</h2>
-            
-            <div class="flex items-center justify-center gap-4 text-[#b38b4d]">
-                <div class="w-16 h-[1px] bg-[#b38b4d]"></div>
-                <svg class="w-6 h-6 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M12 6v6l4 2"></path>
-                </svg>
-                <div class="w-16 h-[1px] bg-[#b38b4d]"></div>
-            </div>
-            
-            <button onclick="closeChapter()" class="mt-12 px-8 py-3 border border-[#b38b4d] text-[#b38b4d] rounded-full hover:bg-[#b38b4d] hover:text-[#17181c] transition-all duration-300">
-                חזרה לתוכן העניינים
+        <!-- Center: Instant Search with Auto-Page-Flip -->
+        <div class="flex-1 max-w-md min-w-[220px] relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="book-search-input" placeholder="חיפוש חכם (הספר מדפדף אוטומטית לפרק המבוקש)..."
+                class="w-full pr-10 pl-10 py-2 bg-slate-950/80 border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all">
+            <button id="clear-search-btn" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
         </div>
+
+        <!-- Controls: Audio, Theme, About & Quick Overview -->
+        <div class="flex items-center gap-2">
+            <!-- About English Edition Modal Trigger -->
+            <button onclick="openWelcomeModal()" class="p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-all text-xs flex items-center gap-1.5" title="אודות המהדורה המורחבת (27 פרקים באנגלית)">
+                <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+                <span class="hidden md:inline text-xs font-bold">אודות המהדורה</span>
+            </button>
+
+            <!-- Audio Toggle (Web Audio Synthetic Paper Rustle) -->
+            <button id="audio-toggle-btn" onclick="toggleAudio()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 transition-all text-xs flex items-center gap-1.5" title="הפעל / השתק צלילי דפדוף אמיתיים">
+                <i data-lucide="volume-2" id="audio-icon" class="w-4 h-4"></i>
+                <span class="hidden xl:inline text-xs font-semibold text-slate-300">צליל דפדוף</span>
+            </button>
+
+            <!-- Theme Toggle: Antique Parchment vs Dark Cyber Grimoire -->
+            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 transition-all text-xs flex items-center gap-1.5" title="החלף בין מצב קלף קלאסי למצב סייבר אפל">
+                <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+                <span class="hidden xl:inline text-xs font-semibold text-slate-300">ערכת נושא</span>
+            </button>
+
+            <!-- Full Book HTML Link -->
+            <a href="full_book.html" class="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 active:scale-95" title="פתיחת הספר המאוחד המלא">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>הספר המלא</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 3D BOOK STAGE -->
+    <main class="book-stage">
+        <div class="book-container" id="master-book">
+            <!-- Soft Shadow on Desk -->
+            <div class="book-cushion-shadow"></div>
+
+            <!-- Leather Tome Binding Outer Shell -->
+            <div class="book-leather-binding">
+                <!-- 4 Golden Filigree Corners -->
+                <div class="corner-filigree cf-tl"></div>
+                <div class="corner-filigree cf-tr"></div>
+                <div class="corner-filigree cf-bl"></div>
+                <div class="corner-filigree cf-br"></div>
+            </div>
+
+            <!-- Embroidered Hanging Velvet Ribbon Bookmark -->
+            <div class="velvet-ribbon" onclick="flipToSpread(4)" title="לחצו לקפיצה ישירה לנספחים ולספר המלא">
+                <div class="ribbon-gold-embroidery">27</div>
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-300 mt-2"></i>
+            </div>
+
+            <!-- Metallic Golden Pages Edges (Thickness reflects page position) -->
+            <div class="gilt-edge-right" id="gilt-right"></div>
+            <div class="gilt-edge-left" id="gilt-left"></div>
+
+            <!-- Leather Bookmark Side Tabs (Right Flank) -->
+            <div class="side-tabs-container hidden 2xl:flex">
+                <div class="leather-tab active-tab" style="background: #0284c7;" onclick="flipToSpread(1)">
+                    שער א': יסודות (1–7)
+                </div>
+                <div class="leather-tab" style="background: #dc2626;" onclick="flipToSpread(2)">
+                    שער ב': רשתות ופגיעות (8–14)
+                </div>
+                <div class="leather-tab" style="background: #d97706;" onclick="flipToSpread(3)">
+                    שער ג': ניהול וביקורת (15–20)
+                </div>
+                <div class="leather-tab" style="background: #7c3aed;" onclick="flipToSpread(4)">
+                    שער ד': קריפטוגרפיה ו-OS (21–27)
+                </div>
+            </div>
+
+            <!-- THE OPEN LEAVES SPREAD -->
+            <div class="book-leaves-spread">
+                <!-- Central Gutter Crease & Shadow -->
+                <div class="spine-valley"></div>
+
+                <!-- RIGHT PAGE (In RTL: The Earlier Page) -->
+                <section class="page-half page-right" id="right-page">
+                    <!-- Right Page Header -->
+                    <div class="border-b border-amber-900/15 pb-3 mb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-mono font-black text-amber-800 uppercase tracking-widest" id="right-folio-code">
+                                SEC-20904 // VOLUME I
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-black font-book text-amber-950 tracking-tight book-header-title" id="right-page-title">
+                                שער א': יסודות האבטחה
+                            </h2>
+                        </div>
+                        <span class="text-xs font-mono font-black text-amber-900/60 bg-amber-900/5 px-2 py-1 rounded" id="right-page-number">
+                            עמוד 1
+                        </span>
+                    </div>
+
+                    <!-- Right Page Chapters Container -->
+                    <div class="flex-1 flex flex-col justify-around gap-2.5 z-10" id="right-chapters-list">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Right Page Footer & Dog-Ear Flip Corner -->
+                    <div class="border-t border-amber-900/15 pt-2.5 mt-3 flex items-center justify-between text-xs font-medium text-amber-900/70 book-subtext">
+                        <button onclick="flipPrev()" id="btn-prev-spread" class="flex items-center gap-1.5 hover:text-sky-600 transition-colors font-bold disabled:opacity-30 disabled:pointer-events-none">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            <span>הדף הקודם</span>
+                        </button>
+                        <span class="text-[11px] font-mono" id="spread-indicator">פריסה 1 מתוך 4</span>
+                    </div>
+
+                    <!-- Dog-Ear Page Turning Corner (Right Bottom) -->
+                    <div class="dog-ear dog-ear-right" onclick="flipPrev()" title="לחצו להפיכת דף אחורה">
+                        <span class="dog-ear-tooltip">דפדף אחורה ◄</span>
+                    </div>
+                </section>
+
+                <!-- LEFT PAGE (In RTL: The Subsequent Page) -->
+                <section class="page-half page-left" id="left-page">
+                    <!-- Left Page Header -->
+                    <div class="border-b border-amber-900/15 pb-3 mb-3 flex items-center justify-between">
+                        <span class="text-xs font-mono font-black text-amber-900/60 bg-amber-900/5 px-2 py-1 rounded" id="left-page-number">
+                            עמוד 2
+                        </span>
+                        <div class="text-left">
+                            <span class="text-[10px] font-mono font-black text-amber-800 uppercase tracking-widest" id="left-folio-code">
+                                CYBER SECURITY MANUAL
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-black font-book text-amber-950 tracking-tight book-header-title text-left" id="left-page-title">
+                                בקרת גישה ותקיפות
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- Left Page Chapters Container -->
+                    <div class="flex-1 flex flex-col justify-around gap-2.5 z-10" id="left-chapters-list">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Left Page Footer & Dog-Ear Flip Corner -->
+                    <div class="border-t border-amber-900/15 pt-2.5 mt-3 flex items-center justify-between text-xs font-medium text-amber-900/70 book-subtext">
+                        <div class="flex items-center gap-3">
+                            <a href="appendix_a.html" class="hover:text-sky-600 transition-colors font-bold flex items-center gap-1 text-[11px]">
+                                <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span>נספח א': מעבדות ופרויקטים</span>
+                            </a>
+                        </div>
+                        <button onclick="flipNext()" id="btn-next-spread" class="flex items-center gap-1.5 hover:text-sky-600 transition-colors font-bold disabled:opacity-30 disabled:pointer-events-none">
+                            <span>הדף הבא</span>
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Dog-Ear Page Turning Corner (Left Bottom) -->
+                    <div class="dog-ear dog-ear-left" onclick="flipNext()" title="לחצו להפיכת דף קדימה">
+                        <span class="dog-ear-tooltip">► דפדף קדימה</span>
+                    </div>
+                </section>
+
+                <!-- THE DYNAMIC 3D TURNING LEAF (Animated on page turn) -->
+                <div class="flip-sheet" id="animated-flip-sheet">
+                    <div class="flip-sheet-face flip-sheet-front" id="flip-face-front"></div>
+                    <div class="flip-sheet-face flip-sheet-back" id="flip-face-back"></div>
+                    <div class="flip-leaf-shadow" id="flip-leaf-shadow"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM FLOATING JUMP CONTROLS -->
+    <div class="max-w-xl mx-auto flex items-center justify-center gap-3 relative z-30">
+        <button onclick="flipToSpread(1)" class="spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            שער 1 (1–7)
+        </button>
+        <button onclick="flipToSpread(2)" class="spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+            שער 2 (8–14)
+        </button>
+        <button onclick="flipToSpread(3)" class="spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+            שער 3 (15–20)
+        </button>
+        <button onclick="flipToSpread(4)" class="spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+            שער 4 (21–27)
+        </button>
     </div>
 
+    <!-- QUICK PREVIEW MODAL -->
+    <div id="preview-modal" class="fixed inset-0 preview-modal-overlay hidden z-50 flex items-center justify-center p-4" onclick="closePreviewModal(event)">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 text-slate-200 shadow-2xl relative text-right" onclick="event.stopPropagation()">
+            <button onclick="closePreviewModal()" class="absolute left-4 top-4 text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 mb-2">
+                <span id="modal-chapter-badge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30"></span>
+                <span id="modal-chapter-en" class="text-xs text-slate-400 font-mono"></span>
+            </div>
+            <h3 id="modal-chapter-title" class="text-xl font-black text-white mb-2"></h3>
+            <p id="modal-chapter-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4"></p>
+
+            <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 mb-5">
+                <div class="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1.5">
+                    <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                    <span>נושאי הלימוד המרכזיים בפרק:</span>
+                </div>
+                <ul id="modal-topics-list" class="space-y-1.5 text-xs text-slate-300"></ul>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-800">
+                <span id="modal-sims-count" class="text-xs text-emerald-400 font-bold flex items-center gap-1"></span>
+                <div class="flex items-center gap-2">
+                    <button onclick="closePreviewModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold">סגור</button>
+                    <a id="modal-chapter-link" href="#" class="px-5 py-2 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-sky-600/30">
+                        <span>כניסה לפרק המלא</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WELCOME MODAL: EXPLANATION OF 27-CHAPTER ENGLISH EXTENSION (OPENS IMMEDIATELY ON ENTRY) -->
+    <div id="welcome-modal" class="fixed inset-0 preview-modal-overlay z-50 flex items-center justify-center p-4 transition-all duration-300" onclick="closeWelcomeModal(event)">
+        <div class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-500/50 rounded-3xl max-w-xl w-full p-6 sm:p-8 text-slate-200 shadow-2xl relative text-right transform transition-all duration-300 scale-100" onclick="event.stopPropagation()">
+            <!-- Golden Glow Ambient Backdrop Inside Modal -->
+            <div class="absolute -top-20 -right-20 w-44 h-44 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Close 'X' Button -->
+            <button onclick="closeWelcomeModal()" class="absolute left-5 top-5 text-slate-400 hover:text-white p-1 rounded-xl hover:bg-slate-800 transition-colors" title="סגור חלון">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Icon & Badges -->
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-700/30 border border-amber-500/40 flex items-center justify-center shadow-lg shadow-amber-500/10 flex-shrink-0">
+                    <i data-lucide="book-marked" class="w-6 h-6 text-amber-400"></i>
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase">
+                        ADVANCED STUDY // 27 CHAPTERS
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">
+                        מהדורת הספר המלאה באנגלית 📖
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Core Academic Notice -->
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 mb-4 text-xs sm:text-sm leading-relaxed text-amber-100">
+                <p class="font-extrabold text-amber-300 mb-1 flex items-center gap-1.5 text-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    <span>שימו לב: מעבר ללימוד והעמקה בספר השלם באנגלית</span>
+                </p>
+                <p>
+                    מרחב זה מוקדש ל<strong>ספר הלימוד המלא והרשמי של הקורס באנגלית</strong> (<span class="font-mono text-amber-200">Computer Security: Principles and Practice</span>).
+                    התוכן כאן מיועד <strong>להרחבה, העמקה אקדמית ומחקר מעמיק למעוניינים</strong> מעבר ל-8 פרקי הליבה הבסיסיים של הסילבוס.
+                </p>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start gap-2.5">
+                    <i data-lucide="globe" class="w-4 h-4 text-sky-400 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <strong class="text-white block font-bold">27 פרקים באנגלית</strong>
+                        <span class="text-slate-400 text-[11px] leading-tight block">טקסט אקדמי מלא, מינוחים מקצועיים והסברים מעמיקים.</span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start gap-2.5">
+                    <i data-lucide="cpu" class="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <strong class="text-white block font-bold">115+ סימולציות חיות</strong>
+                        <span class="text-slate-400 text-[11px] leading-tight block">מעבדות קוד, אלגוריתמים ומודלים אינטראקטיביים.</span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start gap-2.5">
+                    <i data-lucide="layers" class="w-4 h-4 text-purple-400 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <strong class="text-white block font-bold">דפדוף תלת-ממדי אינטראקטיבי</strong>
+                        <span class="text-slate-400 text-[11px] leading-tight block">דפדפו בין 4 השערים עם אפקט הפיכת דפים ורשרוש נייר.</span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start gap-2.5">
+                    <i data-lucide="search" class="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <strong class="text-white block font-bold">חיפוש חכם ואוטומטי</strong>
+                        <span class="text-slate-400 text-[11px] leading-tight block">הקלדת מונח (כמו RSA או SQL) מדפדפת אוטומטית לעמוד המתאים.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Choice Banner -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800">
+                <a href="../index.html" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors border border-slate-700">
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <span>חזרה ל-8 פרקי הליבה (עברית) 🛡️</span>
+                </a>
+
+                <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95">
+                    <span>הבנתי, כניסה לדפדוף בספר השלם 📖</span>
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: DATA, 3D PAGE-FLIP ENGINE & WEB AUDIO -->
     <script>
-        // Data for 25 Chapters (short descriptions to fit 1 line)
-        const chaptersData = [
-            { id: 1, title: "התעוררות", desc: "הצעד הראשון אל עבר הלא נודע." },
-            { id: 2, title: "צללים במדבר", desc: "מפגש עם הנוודים בשממה הצחיחה." },
-            { id: 3, title: "עיר האבן", desc: "הגעה למטרופוליס התת-קרקעית." },
-            { id: 4, title: "לחישות הרוח", desc: "קולות עתיקים המנחים את הדרך." },
-            { id: 5, title: "ברית דמים", desc: "הסכם מסוכן שנחתם בחשכה." },
-            { id: 6, title: "עין הסערה", desc: "שקט מתוח לפני הקרב הגדול." },
-            { id: 7, title: "שברים", desc: "התמודדות עם אובדן וחיפוש תקווה." },
-            { id: 8, title: "אורות הצפון", desc: "מפה סודית החבויה בכוכבים." },
-            { id: 9, title: "השומר העיוור", desc: "מבחן אמונה מול הרואה נסתרות." },
-            { id: 10, title: "מטבעות זהב", desc: "בגידה שנקנית בכסף רב." },
-            { id: 11, title: "נהר השכחה", desc: "חציית הנהר הדורשת מחיר יקר." },
-            { id: 12, title: "מראה סדוקה", desc: "עימות חזיתי מול פחדים פנימיים." },
-            { id: 13, title: "שערי ברזל", desc: "תכנון הפריצה למצודה הבלתי עבירה." }, // End of Right Page
-            
-            { id: 14, title: "בטן החיה", desc: "חדירה עמוקה אל מעוז האויב." }, // Start of Left Page
-            { id: 15, title: "ריקוד הלהבות", desc: "הסחת דעת קטלנית מאש חיה." },
-            { id: 16, title: "ספר החיים", desc: "פענוח הצפנים של המגילה העתיקה." },
-            { id: 17, title: "מילים רעילות", desc: "שקרים זורעים כאוס בחצר המלכות." },
-            { id: 18, title: "חרב שבורה", desc: "חיפוש נואש אחר נשק חלופי." },
-            { id: 19, title: "יער הענקים", desc: "סכנות אורבות בין עצי הפרא." },
-            { id: 20, title: "זעקת העורב", desc: "סימן אזהרה שמשנה את התוכנית." },
-            { id: 21, title: "מעגל סגור", desc: "חזרה למקורות עם תובנה חדשה." },
-            { id: 22, title: "הקורבן האחרון", desc: "החלטה גורלית למען עתיד הכלל." },
-            { id: 23, title: "שחר אדום", desc: "תחילתו של הקרב הסופי והמכריע." },
-            { id: 24, title: "אפר ותקווה", desc: "שקט שאחרי הסערה, בנייה מחדש." },
-            { id: 25, title: "אפילוג", desc: "מבט לאחור שנים לאחר המאורעות." }
+        // ================= 27 CHAPTERS CANONICAL REPOSITORY =================
+        const allChapters = [
+            // SPREAD 1: 1 - 7
+            {
+                num: 1, spread: 1, side: 'right',
+                heTitle: 'פרק 1: מבוא לאבטחת מחשבים',
+                enTitle: 'Computer Security Overview',
+                desc: 'משולש ה-CIA (סודיות, שלמות, זמינות), מודל המחומש, סיווג התקפות פסיביות ואקטיביות, ועקרונות עיצוב יסודיים.',
+                file: 'chapter_1.html',
+                topics: ['משולש ה-CIA', 'מודל המחומש', 'סיווג התקפות פסיביות ואקטיביות', 'עקרונות עיצוב יסודיים', 'אבטחה והערכה'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 2, spread: 1, side: 'right',
+                heTitle: 'פרק 2: כלי קריפטוגרפיה',
+                enTitle: 'Cryptographic Tools',
+                desc: 'הצפנה סימטרית (DES, AES), הצפנה א-סימטרית ומפתחות ציבוריים (RSA, Diffie-Hellman), פונקציות גיבוב Hash וחתימות דיגיטליות.',
+                file: 'chapter_2.html',
+                topics: ['הצפנה סימטרית מודרנית', 'הצפנת מפתח ציבורי', 'פונקציות גיבוב Secure Hash', 'אימות הודעות וחתימה', 'ניהול מפתחות'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 3, spread: 1, side: 'right',
+                heTitle: 'פרק 3: אימות משתמשים',
+                enTitle: 'User Authentication',
+                desc: 'מודלי אימות משתמשים: סיסמאות וקובץ shadow, פגיעויות ושיטות פיצוח (Rainbow Tables), סיסמאות חד-פעמיות OTP ואימות ביומטרי.',
+                file: 'chapter_3.html',
+                topics: ['מנגנוני שמירת סיסמאות (Salt & Hash)', 'אימות מבוסס אסימון וביומטריה', 'כרטיסים חכמים ו-OTP', 'מתקפות נגד אימות', 'אימות רב-שלבי MFA'],
+                sims: '6 סימולציות חיות'
+            },
+            {
+                num: 4, spread: 1, side: 'left',
+                heTitle: 'פרק 4: בקרת גישה',
+                enTitle: 'Access Control',
+                desc: 'עקרונות בקרת גישה: מודל DAC (מטריצת גישה ו-ACL), מודל RBAC מבוסס תפקידים, ומודלים פורמליים (BLP וביבא).',
+                file: 'chapter_4.html',
+                topics: ['מטריצת בקרת גישה (ACM)', 'רשימות בקרת גישה (ACL) ויכולות', 'מודל RBAC מבוסס תפקידים', 'מודל BLP לסודיות', 'מודל Biba לשלמות'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 5, spread: 1, side: 'left',
+                heTitle: 'פרק 5: אבטחת מסדי נתונים',
+                enTitle: 'Database Security',
+                desc: 'פגיעויות במסדי נתונים, הזרקות SQL (SQLi), מנגנוני בקרת גישה יחסיים, בקרת הסקה (Inference), והצפנת מידע רגיש.',
+                file: 'chapter_5.html',
+                topics: ['הזרקות SQL ומניעתן', 'בקרת גישה ברמת עמודה ושורה', 'בעיית ההסקה הסטטיסטית', 'הצפנת מסדי נתונים רגישים', 'אבטחת מסדי נתונים בענן'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 6, spread: 1, side: 'left',
+                heTitle: 'פרק 6: תוכנות זדוניות',
+                enTitle: 'Malicious Software (Malware)',
+                desc: 'סיווג נוזקות: מנגנוני פעולה של וירוסים ותולעים, סוסים טרויאניים, Rootkits, בוטנטים (Botnets), כופרות (Ransomware), וארגזי חול.',
+                file: 'chapter_6.html',
+                topics: ['וירוסים חמקניים ופולימורפיים', 'תולעי רשת והתפשטותן', 'סוסים טרויאניים ו-Backdoors', 'טכנולוגיית Rootkits', 'מערכות אנטי-וירוס מתקדמות'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 7, spread: 1, side: 'left',
+                heTitle: 'פרק 7: מתקפות מניעת שירות',
+                enTitle: 'Denial of Service Attacks',
+                desc: 'אנטומיה של מתקפות DoS/DDoS: הצפת SYN, התקפות Smurf, התקפות הגברה (Amplification DNS/NTP), והגנות ברמת הרשת.',
+                file: 'chapter_7.html',
+                topics: ['מתקפת TCP SYN Spoofing', 'התקפות מבוססות ICMP ו-UDP', 'מתקפות מבוזרות DDoS ובוטנטים', 'מתקפות שכבת האפליקציה (HTTP Flood)', 'אסטרטגיות סינון ובלימה'],
+                sims: '4 סימולציות חיות'
+            },
+
+            // SPREAD 2: 8 - 14
+            {
+                num: 8, spread: 2, side: 'right',
+                heTitle: 'פרק 8: פולשים ומערכות גילוי חדירות',
+                enTitle: 'Intruders & Intrusion Detection',
+                desc: 'התנהגות פולשים והאקרים, ארכיטקטורת מערכות IDS (HIDS לעומת NIDS), זיהוי חתימות מול חריגות, ומלכודות דבש (Honeypots).',
+                file: 'chapter_8.html',
+                topics: ['פרופיל פולשים וטכניקות חדירה', 'מערכות HIDS ו-NIDS', 'גילוי מבוסס חתימה מול אנומליה', 'מלכודות דבש (Honeypots)', 'מערכות מניעת חדירות (IPS)'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 9, spread: 2, side: 'right',
+                heTitle: 'פרק 9: מערכות חומת אש ו-IPS',
+                enTitle: 'Firewalls & Intrusion Prevention',
+                desc: 'סוגי חומות אש: מסנני חבילות סטטיים, שערים מבוססי מצב (Stateful), פרוקסי יישומי, וטופולוגיות DMZ מבוצרות.',
+                file: 'chapter_9.html',
+                topics: ['סינון חבילות (Packet Filtering)', 'בדיקת מצב (Stateful Inspection)', 'שערי יישום (Application Proxy)', 'מבנה DMZ ו-Bastion Host', 'מערכות מניעת חדירות IPS'],
+                sims: '6 סימולציות חיות'
+            },
+            {
+                num: 10, spread: 2, side: 'right',
+                heTitle: 'פרק 10: גלישת באפר (Buffer Overflow)',
+                enTitle: 'Buffer Overflow Attacks',
+                desc: 'מבנה הזיכרון (Stack & Heap), גלישת מחסנית, דריסת כתובת החזרה (Return Address), הרצת Shellcode, והגנות קנרית (Canary).',
+                file: 'chapter_10.html',
+                topics: ['מבנה המחסנית ו-Activation Records', 'דריסת Return Address ו-EBP', 'הזרקת Shellcode והרצתו', 'גלישות Heap ו-BSS', 'Canaries ו-StackGuard'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 11, spread: 2, side: 'right',
+                heTitle: 'פרק 11: אבטחת תוכנה (Software Security)',
+                enTitle: 'Software Security & Defensive Coding',
+                desc: 'עקיפת הגנות באמצעות ROP (Return Oriented Programming), הגנות DEP/NX ו-ASLR, שגיאות מחרוזות פורמט, וקידוד מאובטח.',
+                file: 'chapter_11.html',
+                topics: ['מתקפות ROP ושרשור Gadgets', 'הגנת ASLR (Randomization)', 'הגנת DEP/NX (Execution Prevention)', 'פגיעויות מחרוזות פורמט', 'ולידציית קלט וקידוד הגנתי'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 12, spread: 2, side: 'left',
+                heTitle: 'פרק 12: אבטחת מערכות הפעלה',
+                enTitle: 'Operating System Security',
+                desc: 'עקרונות הקשחת מערכות הפעלה (OS Hardening), ניהול משתמשים והרשאות, הפרדת תהליכים, ואבטחת וירטואליזציה (Hypervisors).',
+                file: 'chapter_12.html',
+                topics: ['הקשחת מערכת הפעלה וצמצום משטח תקיפה', 'ניהול עדכוני אבטחה (Patch Management)', 'ניהול שירותים והרשאות מינימום', 'אבטחת סביבות וירטואליות', 'ארכיטקטורת Hypervisor'],
+                sims: '8 סימולציות חיות'
+            },
+            {
+                num: 13, spread: 2, side: 'left',
+                heTitle: 'פרק 13: אבטחת ענן ו-IoT',
+                enTitle: 'Cloud and IoT Security',
+                desc: 'מודלי שירות בענן (IaaS, PaaS, SaaS), מודל האחריות המשותפת, אבטחת סביבות Multi-tenant, וארכיטקטורת IoT מאובטחת.',
+                file: 'chapter_13.html',
+                topics: ['מודלי שירות ואחריות משותפת', 'סיכוני ענן ובידוד Multi-tenancy', 'ארכיטקטורת IoT ואתגרי הגנה', 'אבטחת תקשורת בהתקנים זעירים', 'פרוטוקולי IoT מאובטחים'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 14, spread: 2, side: 'left',
+                heTitle: 'פרק 14: ניהול אבטחת מידע והערכת סיכונים',
+                enTitle: 'Security Management & Risk Assessment',
+                desc: 'ארבע גישות להערכת סיכונים (Baseline, Informal, Detailed Formal, Combined), חישוב הסתברות ונזק, וניתוח עלות-תועלת.',
+                file: 'chapter_14.html',
+                topics: ['מחזור החיים של ניהול אבטחה', 'גישות להערכת סיכונים (Baseline מול Formal)', 'טבלאות ניתוח סיכונים ונכסים', 'חישוב הסתברות ועוצמת נזק', 'קבלת החלטות עלות-תועלת'],
+                sims: '4 סימולציות חיות'
+            },
+
+            // SPREAD 3: 15 - 20
+            {
+                num: 15, spread: 3, side: 'right',
+                heTitle: 'פרק 15: יישום ניהול אבטחת מידע',
+                enTitle: 'IT Security Management Implementation',
+                desc: 'בחירת בקרות אבטחה (מנהליות, טכניות, פיזיות), תוכנית אבטחה ארגונית (Security Plan), ניהול אירועים, והמשכיות עסקית (BCP/DRP).',
+                file: 'chapter_15.html',
+                topics: ['סיווג בקרות (Preventive, Detective, Corrective)', 'מבנה תוכנית האבטחה הארגונית', 'צוותי תגובה לאירועים (CSIRT)', 'תוכניות התאוששות מאסון (DRP)', 'ביקורת והערכה מתמדת'],
+                sims: '6 סימולציות חיות'
+            },
+            {
+                num: 16, spread: 3, side: 'right',
+                heTitle: 'פרק 16: אבטחה פיזית במערכות מידע',
+                enTitle: 'Physical Security in IS',
+                desc: 'שכבות הגנה פיזיות, בקרת כניסה לאתרים ולחוות שרתים, אסונות טבע, אספקת חשמל (UPS), מיזוג, וזליגת פליטות (TEMPEST).',
+                file: 'chapter_16.html',
+                topics: ['שכבות ביצורים פיזיים', 'בקרת גישה למרכזי נתונים', 'ניהול אסונות טבע וסביבה', 'הזנת חשמל ומערכות אל-פסק', 'פליטות אלקטרומגנטיות (TEMPEST)'],
+                sims: '6 סימולציות חיות'
+            },
+            {
+                num: 17, spread: 3, side: 'right',
+                heTitle: 'פרק 17: אבטחת משאבי אנוש',
+                enTitle: 'Human Resources Security',
+                desc: 'הגורם האנושי באבטחה: מחזור חיי העובד, תוכניות מודעות והדרכה, הנדסה חברתית (Phishing), ומדיניות אכיפת נהלים.',
+                file: 'chapter_17.html',
+                topics: ['מחזור חיי העובד והרשאות', 'תוכניות הדרכה ומודעות ארגונית', 'התמודדות עם הנדסה חברתית', 'אכיפת נהלים ומשמעת', 'מניעת איומים פנימיים (Insiders)'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 18, spread: 3, side: 'right',
+                heTitle: 'פרק 18: ביקורת אבטחה (Auditing & SIEM)',
+                enTitle: 'Security Auditing & Logging',
+                desc: 'יומני רישום (Audit Trails), הגנת שלמות הלוגים מפני מחיקה/זיוף, מערכות SIEM, וניתוח אירועים אוטומטי.',
+                file: 'chapter_18.html',
+                topics: ['מבנה יומן רישום ואירועים מתועדים', 'הגנת קובצי לוג (שרת נפרד, הרשאות כתיבה)', 'מערכות SIEM וקורלציית אירועים', 'ניתוח סטטיסטי והתנהגותי', 'דרישות רגולטוריות מיומנים'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 19, spread: 3, side: 'left',
+                heTitle: 'פרק 19: היבטים משפטיים ואתיים',
+                enTitle: 'Legal and Ethical Aspects',
+                desc: 'עבירות סייבר, קניין רוחני (פטנטים, זכויות יוצרים, סודות מסחריים), חוק הפרטיות 1974, כלים לאנונימיות (Tor), וקודי אתיקה (ACM/IEEE).',
+                file: 'chapter_19.html',
+                topics: ['פשיעת סייבר ואתגרי אכיפה', 'הגנה על קניין רוחני (IP)', 'חוק הפרטיות 1974 וחמשת עקרונותיו', 'טכנולוגיות פרטיות (Tor, Onion Routing)', 'קודי אתיקה מקצועית (ACM / IEEE)'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 20, spread: 3, side: 'left',
+                heTitle: 'פרק 20: אלגוריתמים קריפטוגרפיים',
+                enTitle: 'Cryptographic Algorithms',
+                desc: 'העמקה בצפנים סימטריים: רשת פייסטל, אלגוריתם DES ו-3DES, תקן AES ושלביו, צופן הזרם RC4, מצבי הפעלה, ומרכזי KDC.',
+                file: 'chapter_20.html',
+                topics: ['מבנה רשת Feistel וצופן DES', 'מבנה סבבי ה-AES (SubBytes, ShiftRows וכו\')', 'צופן זרם RC4', 'מצבי הפעלה של צופני גוש', 'הפצת מפתחות סימטריים ו-KDC'],
+                sims: '7 סימולציות חיות'
+            },
+
+            // SPREAD 4: 21 - 27 + APPENDIX
+            {
+                num: 21, spread: 4, side: 'right',
+                heTitle: 'פרק 21: קריפטוגרפיה במפתח ציבורי',
+                enTitle: 'Public Key Cryptography & Key Management',
+                desc: 'אלגוריתם RSA, פרוטוקול דיפי-הלמן (Diffie-Hellman), עקומות אליפטיות (ECC), פונקציות גיבוב SHA-256/SHA-3, ו-HMAC.',
+                file: 'chapter_21.html',
+                topics: ['חישובי מפתחות RSA והצפנה/פענוח', 'פרוטוקול שיתוף מפתחות Diffie-Hellman', 'קריפטוגרפיית עקומות אליפטיות (ECC)', 'פונקציות SHA-2 ו-SHA-3', 'אימות והצפנה מאומתת (HMAC, OCB)'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 22, spread: 4, side: 'right',
+                heTitle: 'פרק 22: אבטחת רשתות ותקשורת',
+                enTitle: 'Network Security Protocols',
+                desc: 'אבטחת אימייל (S/MIME, PGP, DKIM), פרוטוקול SSL/TLS ו-Handshake מלא, HTTPS, ופרוטוקול IPsec (ראשי AH ו-ESP, מצבי Tunnel ו-Transport).',
+                file: 'chapter_22.html',
+                topics: ['אבטחת אימייל (S/MIME ו-DKIM)', 'פרוטוקול SSL/TLS ולחיצת היד', 'אבטחת תעבורת Web (HTTPS)', 'ארכיטקטורת IPsec (AH ו-ESP)', 'מצבי פעולה של IPsec (Transport vs Tunnel)'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 23, spread: 4, side: 'right',
+                heTitle: 'פרק 23: אפליקציות אימות באינטרנט',
+                enTitle: 'Internet Authentication Applications',
+                desc: 'פרוטוקול קרברוס (גרסאות 4 ו-5, AS, TGS, TGT, כרטיסים ואותנטיקטורים), תעודות דיגיטליות X.509, ורשות אישורים (PKI / PKIX).',
+                file: 'chapter_23.html',
+                topics: ['ארכיטקטורת קרברוס (AS, TGS, TGT)', 'זרימת אימות קרברוס שלב-אחר-שלב', 'מבנה תעודת X.509 v3', 'תשתית מפתח ציבורי (PKIX Architecture)', 'ניהול וביטול תעודות (CRL ו-OCSP)'],
+                sims: '3 סימולציות חיות'
+            },
+            {
+                num: 24, spread: 4, side: 'right',
+                heTitle: 'פרק 24: אבטחה אלחוטית וניידת',
+                enTitle: 'Wireless & Mobile Security',
+                desc: 'איומים ברשתות אלחוטיות (802.11), פגיעויות WEP, מנגנוני WPA2 ו-WPA3 (לחיצת היד 4-Way Handshake), וניהול מכשירים ניידים (MDM).',
+                file: 'chapter_24.html',
+                topics: ['איומי Wi-Fi והאזנה אלחוטית', 'פגיעויות WEP ומעבר ל-WPA', 'לחיצת היד המרובעת (4-Way Handshake)', 'מערכות ניהול התקנים ניידים (MDM)', 'אבטחת מכשירי קצה ו-BYOD'],
+                sims: '4 סימולציות חיות'
+            },
+            {
+                num: 25, spread: 4, side: 'left',
+                heTitle: 'פרק 25: אבטחת לינוקס (Linux Security)',
+                enTitle: 'Linux Security & Hardening',
+                desc: 'מודל האבטחה של יוניקס ולינוקס: 9 ביטי הרשאה, ביט דביק, SetUID/SetGID וסכנותיהם, מודולי PAM, ובקרת גישה SELinux.',
+                file: 'chapter_25.html',
+                topics: ['מודל ההרשאות המסורתי בלינוקס (rwx)', 'מנגנוני SetUID ו-SetGID', 'מודולי אימות גמישים (PAM)', 'הקשחת מערכת לינוקס', 'בקרת גישה מתקדמת (SELinux / AppArmor)'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 26, spread: 4, side: 'left',
+                heTitle: 'פרק 26: אבטחת Windows (Windows Security)',
+                enTitle: 'Windows Security Architecture',
+                desc: 'ארכיטקטורת האבטחה של Windows (SRM, LSA, SAM), אסימוני אבטחה (Access Tokens), מתארי אבטחה (DACL ו-SACL), ו-BitLocker.',
+                file: 'chapter_26.html',
+                topics: ['רכיבי הליבה (SRM, LSA, SAM)', 'מבנה Access Token ו-Security Descriptor', 'רשימות DACL מול SACL', 'אלגוריתם אימות ההרשאות', 'מנגנוני UAC והצפנת BitLocker'],
+                sims: '5 סימולציות חיות'
+            },
+            {
+                num: 27, spread: 4, side: 'left',
+                heTitle: 'פרק 27: מחשוב מהימן ואבטחה רב-שכבתית',
+                enTitle: 'Trusted Computing & Multilevel Security',
+                desc: 'עקרונות מחשוב מהימן (Trusted Systems), בסיס המהימנות (TCB), מודול TPM (חומרה מאובטחת), אתחול מאומת (Secure Boot), ו-Common Criteria.',
+                file: 'chapter_27.html',
+                topics: ['בסיס המחשוב המהימן (TCB)', 'שבב ה-TPM (Trusted Platform Module)', 'אתחול מאומת (Secure & Measured Boot)', 'מערכות אבטחה רב-שכבתיות (MLS)', 'תקן הערכת אבטחה Common Criteria'],
+                sims: '5 סימולציות חיות'
+            }
         ];
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const rightContainer = document.getElementById('chapters-right');
-            const leftContainer = document.getElementById('chapters-left');
+        // SPREAD METADATA (Headers, Titles, Foliage Codes)
+        const spreadMetadata = {
+            1: {
+                rightTitle: 'שער א\': יסודות האבטחה וההצפנה',
+                rightFolio: 'SEC-20904 // VOLUME I',
+                rightPageNum: 'עמוד 1',
+                leftTitle: 'בקרת גישה ומתקפות רשת',
+                leftFolio: 'FOUNDATIONS & ACCESS CONTROL',
+                leftPageNum: 'עמוד 2',
+                tabIndex: 0
+            },
+            2: {
+                rightTitle: 'שער ב\': פולשים, חומות אש ופגיעויות',
+                rightFolio: 'SEC-20904 // VOLUME II',
+                rightPageNum: 'עמוד 3',
+                leftTitle: 'אבטחת OS, ענן וסיכונים',
+                leftFolio: 'SYSTEM DEFENSE & THREATS',
+                leftPageNum: 'עמוד 4',
+                tabIndex: 1
+            },
+            3: {
+                rightTitle: 'שער ג\': ניהול אבטחה, פיזי ואנושי',
+                rightFolio: 'SEC-20904 // VOLUME III',
+                rightPageNum: 'עמוד 5',
+                leftTitle: 'משפט, אתיקה ואלגוריתמי צופן',
+                leftFolio: 'AUDITING, ETHICS & CIPHERS',
+                leftPageNum: 'עמוד 6',
+                tabIndex: 2
+            },
+            4: {
+                rightTitle: 'שער ד\': מפתח ציבורי, רשתות ואימות',
+                rightFolio: 'SEC-20904 // VOLUME IV',
+                rightPageNum: 'עמוד 7',
+                leftTitle: 'לינוקס, Windows ומחשוב מהימן',
+                leftFolio: 'PLATFORM HARDENING & TRUST',
+                leftPageNum: 'עמוד 8',
+                tabIndex: 3
+            }
+        };
 
-            // Render Chapters evenly
-            chaptersData.forEach((chapter, index) => {
-                const row = document.createElement('div');
-                row.className = 'chapter-row group';
-                // Passing side 'right' for 1-13, 'left' for 14-25
-                const side = index < 13 ? 'right' : 'left';
-                row.onclick = () => turnPageToChapter(chapter, side);
-                
-                row.innerHTML = `
-                    <span class="chapter-num">${chapter.id}.</span>
-                    <span class="chapter-title">${chapter.title}</span>
-                    <span class="chapter-dots"></span>
-                    <span class="chapter-desc">${chapter.desc}</span>
-                `;
+        let currentSpread = 1;
+        let isAnimating = false;
+        let isAudioEnabled = true;
 
-                if (side === 'right') {
-                    rightContainer.appendChild(row);
+        // ================= WEB AUDIO SYNTHETIC PAPER FLIP RUSTLE =================
+        let audioCtx = null;
+        function playPaperRustleSound() {
+            if (!isAudioEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const bufferSize = audioCtx.sampleRate * 0.45; // 450ms
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                // Pinkish white noise with natural friction profile
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    data[i] = (lastOut + (0.05 * white)) / 1.05;
+                    lastOut = data[i];
+                    data[i] *= 2.5;
+                }
+
+                const noiseSource = audioCtx.createBufferSource();
+                noiseSource.buffer = buffer;
+
+                // Bandpass filter to simulate crisp paper fiber frequency
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, audioCtx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.35);
+                filter.Q.value = 1.2;
+
+                // Gentle gain envelope for soft tactile swish
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + 0.08);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.42);
+
+                noiseSource.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                noiseSource.start();
+            } catch (e) {
+                // Audio context not available or user blocked
+            }
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const icon = document.getElementById('audio-icon');
+            if (isAudioEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                playPaperRustleSound();
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ================= RENDERING SPREAD CONTENT =================
+        function createChapterCardHTML(c) {
+            return `
+                <article class="chapter-card-book group" id="card-ch-${c.num}">
+                    <div class="flex items-start justify-between gap-3 mb-1">
+                        <div class="flex items-center gap-2.5">
+                            <div class="drop-cap-number">
+                                ${c.num < 10 ? '0' + c.num : c.num}
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-sky-600 transition-colors leading-tight">
+                                    ${c.heTitle}
+                                </h4>
+                                <span class="text-[10px] font-mono text-slate-500 font-medium">${c.enTitle}</span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded border border-emerald-300/60 whitespace-nowrap">
+                            <i data-lucide="cpu" class="w-2.5 h-2.5"></i>
+                            ${c.sims}
+                        </span>
+                    </div>
+
+                    <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed mb-2">
+                        ${c.desc}
+                    </p>
+
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-amber-900/10">
+                        <button onclick="openPreview(${c.num})" class="text-[10px] font-bold text-amber-900 hover:text-sky-600 flex items-center gap-1 transition-colors" title="סקירת נושאי הפרק">
+                            <i data-lucide="info" class="w-3 h-3"></i>
+                            <span>סקירה מקדימה</span>
+                        </button>
+                        <a href="${c.file}" class="inline-flex items-center gap-1 px-3 py-1 bg-slate-900 group-hover:bg-sky-600 text-white rounded text-[11px] font-bold transition-all shadow-sm">
+                            <span>לפרק המלא</span>
+                            <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderSpread(spreadNum) {
+            const meta = spreadMetadata[spreadNum];
+            currentSpread = spreadNum;
+
+            // Update Metadata Texts
+            document.getElementById('right-page-title').textContent = meta.rightTitle;
+            document.getElementById('right-folio-code').textContent = meta.rightFolio;
+            document.getElementById('right-page-number').textContent = meta.rightPageNum;
+
+            document.getElementById('left-page-title').textContent = meta.leftTitle;
+            document.getElementById('left-folio-code').textContent = meta.leftFolio;
+            document.getElementById('left-page-number').textContent = meta.leftPageNum;
+
+            document.getElementById('spread-indicator').textContent = `פריסה ${spreadNum} מתוך 4`;
+
+            // Update Chapter Cards in Left & Right lists
+            const rightList = document.getElementById('right-chapters-list');
+            const leftList = document.getElementById('left-chapters-list');
+
+            const rightChapters = allChapters.filter(c => c.spread === spreadNum && c.side === 'right');
+            const leftChapters = allChapters.filter(c => c.spread === spreadNum && c.side === 'left');
+
+            rightList.innerHTML = rightChapters.map(createChapterCardHTML).join('');
+            leftList.innerHTML = leftChapters.map(createChapterCardHTML).join('');
+
+            // Update Navigation Buttons State
+            document.getElementById('btn-prev-spread').disabled = (spreadNum === 1);
+            document.getElementById('btn-next-spread').disabled = (spreadNum === 4);
+
+            // Update Bottom Jump Buttons
+            document.querySelectorAll('.spread-indicator-btn').forEach((btn, idx) => {
+                if (idx + 1 === spreadNum) {
+                    btn.className = 'spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40';
                 } else {
-                    leftContainer.appendChild(row);
+                    btn.className = 'spread-indicator-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-slate-300 hover:bg-slate-700';
                 }
             });
-            
-            // Add subtle mouse tracking for 3D effect on the book (adds realism)
-            const scene = document.querySelector('.scene');
-            const bookWrapper = document.getElementById('book-wrapper');
-            
-            scene.addEventListener('mousemove', (e) => {
-                const x = (window.innerWidth / 2 - e.pageX) / 50;
-                const y = (window.innerHeight / 2 - e.pageY) / 50;
-                // Base rotation is 25deg X. Add slight variations based on mouse
-                bookWrapper.style.transform = `rotateX(${25 + y}deg) rotateY(${x}deg) translateY(-20px)`;
-            });
-            
-            scene.addEventListener('mouseleave', () => {
-                bookWrapper.style.transform = `rotateX(25deg) rotateY(0deg) translateY(-20px)`;
-            });
-        });
 
-        let isAnimating = false;
+            // Update Leather Side Tabs
+            document.querySelectorAll('.leather-tab').forEach((tab, idx) => {
+                if (idx === meta.tabIndex) {
+                    tab.classList.add('active-tab');
+                } else {
+                    tab.classList.remove('active-tab');
+                }
+            });
 
-        function turnPageToChapter(chapter, clickedSide) {
-            if (isAnimating) return;
+            // Update Golden Gilt Edges Thickness
+            // E.g., at Spread 1, Left side has more pages (thicker), Right side is thinner
+            const giltLeft = document.getElementById('gilt-left');
+            const giltRight = document.getElementById('gilt-right');
+            const leftWidth = 24 - (spreadNum * 3);
+            const rightWidth = 12 + (spreadNum * 3);
+            giltLeft.style.width = `${leftWidth}px`;
+            giltLeft.style.left = `-${leftWidth}px`;
+            giltRight.style.width = `${rightWidth}px`;
+            giltRight.style.right = `-${rightWidth}px`;
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // ================= 3D PAGE-TURNING ENGINE =================
+        function flipToSpread(targetSpread) {
+            if (targetSpread === currentSpread || isAnimating || targetSpread < 1 || targetSpread > 4) return;
             isAnimating = true;
 
-            const flipper = document.getElementById('anim-flipper');
-            const flipperFront = document.getElementById('flipper-front-content');
-            
-            // איפוס קלאסים של אנימציה
-            flipper.className = 'flipper';
-            void flipper.offsetWidth; // Reflow
+            const isNext = targetSpread > currentSpread;
+            playPaperRustleSound();
 
-            // אנחנו יוצרים אשליה שהדף עליו לחצנו מתרומם ומתהפך
-            if (clickedSide === 'right') {
-                // המשתמש לחץ על צד ימין - ניקח "תמונת מצב" של צד ימין ונהפוך אותו לשמאל
-                const rightContentHTML = document.getElementById('page-right-content').innerHTML;
-                flipperFront.innerHTML = rightContentHTML;
-                // סגנון כדי שייראה בדיוק כמו הדף האמיתי
-                flipperFront.style.padding = '3% 6%';
-                flipperFront.style.flexDirection = 'column';
-                
-                flipper.classList.add('flip-r-to-l');
+            const flipSheet = document.getElementById('animated-flip-sheet');
+            const frontFace = document.getElementById('flip-face-front');
+            const backFace = document.getElementById('flip-face-back');
+            const leafShadow = document.getElementById('flip-leaf-shadow');
+
+            // Set up snapshot content on the turning leaf
+            if (isNext) {
+                // Turning Left page over to the Right
+                flipSheet.className = 'flip-sheet turning-left-to-right';
+                frontFace.innerHTML = document.getElementById('left-page').innerHTML;
+
+                // Render destination content on the other side
+                renderSpread(targetSpread);
+                backFace.innerHTML = document.getElementById('right-page').innerHTML;
+
+                // Animate rotation from 0deg to -180deg (lifting and turning over to the right)
+                flipSheet.style.transform = 'rotateY(0deg)';
+                leafShadow.style.background = 'linear-gradient(to right, rgba(0,0,0,0.4), transparent)';
+                leafShadow.style.opacity = '1';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        flipSheet.style.transform = 'rotateY(-180deg)';
+                        leafShadow.style.opacity = '0';
+                    });
+                });
             } else {
-                // המשתמש לחץ על צד שמאל - ניקח "תמונת מצב" של צד שמאל ונהפוך אותו לימין
-                const leftContentHTML = document.getElementById('page-left-content').innerHTML;
-                flipperFront.innerHTML = leftContentHTML;
-                flipperFront.style.padding = '3% 6%';
-                flipperFront.style.flexDirection = 'column';
-                
-                flipper.classList.add('flip-l-to-r');
+                // Turning Right page over to the Left
+                flipSheet.className = 'flip-sheet turning-right-to-left';
+                frontFace.innerHTML = document.getElementById('right-page').innerHTML;
+
+                renderSpread(targetSpread);
+                backFace.innerHTML = document.getElementById('left-page').innerHTML;
+
+                flipSheet.style.transform = 'rotateY(0deg)';
+                leafShadow.style.background = 'linear-gradient(to left, rgba(0,0,0,0.4), transparent)';
+                leafShadow.style.opacity = '1';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        flipSheet.style.transform = 'rotateY(180deg)';
+                        leafShadow.style.opacity = '0';
+                    });
+                });
             }
 
-            // זום פנימה בזמן הדפדוף לתחושה דרמטית
-            const bookWrapper = document.getElementById('book-wrapper');
-            bookWrapper.style.transition = 'transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1)';
-            bookWrapper.style.transform = 'rotateX(15deg) scale(1.1) translateY(0)';
-
-            // לאחר שהדף התהפך (1.2 שניות), נציג את מסך התוכן של הפרק
             setTimeout(() => {
-                showChapterOverlay(chapter);
-            }, 1000); // מעט לפני סיום הדפדוף כדי שהמעבר יהיה חלק
-        }
-
-        function showChapterOverlay(chapter) {
-            const overlay = document.getElementById('chapter-transition');
-            const content = document.getElementById('transition-content');
-            
-            document.getElementById('trans-subtitle').innerText = `פרק ${chapter.id}`;
-            document.getElementById('trans-title').innerText = chapter.title;
-            
-            overlay.classList.remove('opacity-0', 'pointer-events-none');
-            overlay.classList.add('opacity-100', 'pointer-events-auto');
-            
-            // אפקט גדילה אלגנטי לטקסט
-            setTimeout(() => {
-                content.classList.remove('scale-95');
-                content.classList.add('scale-100');
-            }, 50);
-        }
-
-        function closeChapter() {
-            const overlay = document.getElementById('chapter-transition');
-            const content = document.getElementById('transition-content');
-            const flipper = document.getElementById('anim-flipper');
-            const bookWrapper = document.getElementById('book-wrapper');
-            
-            content.classList.remove('scale-100');
-            content.classList.add('scale-95');
-            
-            overlay.classList.remove('opacity-100', 'pointer-events-auto');
-            overlay.classList.add('opacity-0', 'pointer-events-none');
-
-            // איפוס הספר למצבו הרגיל
-            setTimeout(() => {
-                flipper.className = 'flipper';
-                flipperFront = document.getElementById('flipper-front-content').innerHTML = '';
-                
-                bookWrapper.style.transition = 'transform 0.5s ease';
-                bookWrapper.style.transform = 'rotateX(25deg) translateY(-20px)';
-                
+                flipSheet.style.display = 'none';
+                flipSheet.style.transform = '';
                 isAnimating = false;
-            }, 500);
+            }, 880);
         }
+
+        function flipNext() {
+            if (currentSpread < 4) {
+                flipToSpread(currentSpread + 1);
+            }
+        }
+
+        function flipPrev() {
+            if (currentSpread > 1) {
+                flipToSpread(currentSpread - 1);
+            }
+        }
+
+        // Keyboard Navigation (Arrow Keys)
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            if (e.key === 'ArrowLeft') {
+                flipNext();
+            } else if (e.key === 'ArrowRight') {
+                flipPrev();
+            }
+        });
+
+        // ================= SMART SEARCH WITH AUTO-PAGE-FLIP =================
+        const searchInput = document.getElementById('book-search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim().toLowerCase();
+            if (query) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+                document.querySelectorAll('.chapter-card-book').forEach(card => card.classList.remove('highlighted-search'));
+                return;
+            }
+
+            // Find first matching chapter
+            const match = allChapters.find(c => 
+                c.num.toString() === query ||
+                c.heTitle.toLowerCase().includes(query) ||
+                c.enTitle.toLowerCase().includes(query) ||
+                c.desc.toLowerCase().includes(query) ||
+                c.topics.some(t => t.toLowerCase().includes(query))
+            );
+
+            if (match) {
+                // If chapter is on another spread, smoothly flip to it!
+                if (match.spread !== currentSpread) {
+                    flipToSpread(match.spread);
+                }
+                setTimeout(() => {
+                    document.querySelectorAll('.chapter-card-book').forEach(card => card.classList.remove('highlighted-search'));
+                    const targetCard = document.getElementById(`card-ch-${match.num}`);
+                    if (targetCard) {
+                        targetCard.classList.add('highlighted-search');
+                        targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }, 400);
+            }
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            document.querySelectorAll('.chapter-card-book').forEach(card => card.classList.remove('highlighted-search'));
+        });
+
+        // ================= MODAL PREVIEW HANDLERS =================
+        function openPreview(chapterNum) {
+            const c = allChapters.find(item => item.num === chapterNum);
+            if (!c) return;
+
+            document.getElementById('modal-chapter-badge').textContent = `פרק ${c.num}`;
+            document.getElementById('modal-chapter-en').textContent = c.enTitle;
+            document.getElementById('modal-chapter-title').textContent = c.heTitle;
+            document.getElementById('modal-chapter-desc').textContent = c.desc;
+            document.getElementById('modal-sims-count').innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5"></i> ${c.sims}`;
+            document.getElementById('modal-chapter-link').href = c.file;
+
+            const list = document.getElementById('modal-topics-list');
+            list.innerHTML = c.topics.map(t => `
+                <li class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>${t}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('preview-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closePreviewModal(e) {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        // ================= WELCOME MODAL LOGIC (IMMEDIATE LAUNCH) =================
+        function openWelcomeModal() {
+            const modal = document.getElementById('welcome-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function closeWelcomeModal(e) {
+            const modal = document.getElementById('welcome-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // ================= THEME TOGGLE: PARCHMENT VS CYBER DARK =================
+        function toggleTheme() {
+            document.body.classList.toggle('dark-grimoire');
+            const isDark = document.body.classList.contains('dark-grimoire');
+            const icon = document.getElementById('theme-icon');
+            if (isDark) {
+                icon.setAttribute('data-lucide', 'sun');
+                localStorage.setItem('cyber_book_theme', 'dark');
+            } else {
+                icon.setAttribute('data-lucide', 'moon');
+                localStorage.setItem('cyber_book_theme', 'parchment');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ================= FLOATING AMBIENT DUST MOTES (CANVAS) =================
+        const canvas = document.getElementById('dust-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class DustParticle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.4;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * -0.5 - 0.1;
+                this.alpha = Math.random() * 0.6 + 0.1;
+                this.fade = Math.random() * 0.006 + 0.002;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.alpha -= this.fade;
+                if (this.alpha <= 0 || this.y < 0) {
+                    this.reset();
+                    this.y = canvas.height + 10;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(245, 180, 80, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) {
+            particles.push(new DustParticle());
+        }
+
+        function animateDust() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateDust);
+        }
+        animateDust();
+
+        // ================= INITIALIZATION =================
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('cyber_book_theme') === 'dark') {
+                document.body.classList.add('dark-grimoire');
+                const icon = document.getElementById('theme-icon');
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+            }
+            renderSpread(1);
+
+            // Open Welcome Explanation Modal Immediately on Enter
+            openWelcomeModal();
+        });
     </script>
 </body>
+
 </html>
