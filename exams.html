@@ -401,9 +401,14 @@
             <h1 class="text-3xl md:text-5xl font-black text-slate-900 mb-3 tracking-tight">
                 מערכת הכנה ומאגר מבחנים אינטראקטיבי
             </h1>
-            <p class="text-base md:text-lg text-slate-600 max-w-3xl mx-auto font-normal leading-relaxed">
-                מאגר מבחנים ממוזג, נקי מכפילויות ומסווג במדויק לקורס <strong>20940 – מבוא לאבטחת המרחב המקוון (17 מבחנים מלאים: 7 מועדי אמת רשמיים 2023א–2025א + 10 מבחני סימולציה מודרכים לדוגמה, 82 שאלות מלאות על כל סעיפיהן)</strong>: תרגול ממוקד במצב <strong>שאלה-אחרי-שאלה</strong> (כאשר כל הפתרונות סגורים כברירת מחדל), מודל מנטלי מפורט, תשובות פורמליות למבחן, הרחבות לימודיות מאפס, ומדריך אסטרטגי מלא לכל קטגוריה.
+            <p class="text-sm md:text-base text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed mb-4">
+                מאגר מקיף של 17 מבחנים מלאים ו-82 שאלות אינטראקטיביות (7 מועדי אמת + 10 מבחני סימולציה) • תרגול ממוקד שאלה-אחרי-שאלה עם מודלים מנטליים, תשובות רשמיות וניתוח מסיחים פדגוגי מעמיק.
             </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-500 mb-2">
+                <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-stamp text-blue-600"></i> 7 מועדי אמת רשמיים (2023–2025)</span>
+                <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-flask text-purple-600"></i> 10 מבחני סימולציה לדוגמה</span>
+                <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-emerald-600"></i> 82 שאלות עם מודל תשובה ורמז</span>
+            </div>
         </header>
 
         <!-- Rectangular 2D Filter Bar -->
@@ -419,8 +424,14 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <a href="Exams/מילון מושגים מקיף - אבטחת המרחב המקוון.pdf" target="_blank"
+                        class="rect-pill !bg-purple-50 !border-purple-300 !text-purple-900 hover:!bg-purple-100 !py-2 !px-3.5 text-xs">
+                        <i class="fa-solid fa-file-pdf text-purple-600"></i>
+                        <span>מילון מושגים רשמי (PDF)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
+                    </a>
                     <button onclick="openStudyGuideOverlay('strategy')" id="btn-guide-mode"
-                        class="rect-pill !bg-blue-50 !border-blue-300 !text-blue-900 hover:!bg-blue-100">
+                        class="rect-pill !bg-blue-50 !border-blue-300 !text-blue-900 hover:!bg-blue-100 !py-2 !px-3.5 text-xs">
                         <i class="fa-solid fa-book-open-reader text-blue-600"></i>
                         <span>מדריך אסטרטגי וסיכום מקיף לנושאים</span>
                     </button>
@@ -431,36 +442,30 @@
                 </div>
             </div>
 
-            <!-- Exam Type & Global Search Selector (3-State Toggle & Real-time Search) -->
-            <div class="mb-5 pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <!-- Exam Type & Global Search Selector (Single Unified Row) -->
+            <div class="mb-5 pb-4 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" id="exam-type-pills-container">
+                    <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider ml-1 flex items-center gap-1.5">
                         <i class="fa-solid fa-folder-tree text-purple-600"></i>
-                        <span>סוג המאגר: בחירה בין מבחני אמת רשמיים למבחנים לדוגמה</span>
-                    </div>
-                    <div class="flex flex-wrap gap-2" id="exam-type-pills-container">
-                        <button onclick="setExamTypeFilter('all')" id="exam-type-all" class="rect-pill active-pill">
-                            <i class="fa-solid fa-list-check"></i>
-                            <span>כל המאגר (17 מבחנים • 82 שאלות)</span>
-                        </button>
-                        <button onclick="setExamTypeFilter('official')" id="exam-type-official" class="rect-pill">
-                            <i class="fa-solid fa-star text-amber-500"></i>
-                            <span>מבחני אמת רשמיים (7 מבחנים • 32 שאלות)</span>
-                        </button>
-                        <button onclick="setExamTypeFilter('sample')" id="exam-type-sample" class="rect-pill">
-                            <i class="fa-solid fa-flask-vial text-purple-600"></i>
-                            <span>מבחנים לדוגמה וסימולציה (10 מבחנים • 50 שאלות)</span>
-                        </button>
-                    </div>
+                        <span>מאגר:</span>
+                    </span>
+                    <button onclick="setExamTypeFilter('all')" id="exam-type-all" class="rect-pill active-pill !py-2 !px-3 text-xs">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>כל המאגר (17 מבחנים • 82 שאלות)</span>
+                    </button>
+                    <button onclick="setExamTypeFilter('official')" id="exam-type-official" class="rect-pill !py-2 !px-3 text-xs">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span>מבחני אמת רשמיים (7 מבחנים • 32 שאלות)</span>
+                    </button>
+                    <button onclick="setExamTypeFilter('sample')" id="exam-type-sample" class="rect-pill !py-2 !px-3 text-xs">
+                        <i class="fa-solid fa-flask-vial text-purple-600"></i>
+                        <span>מבחנים לדוגמה (10 מבחנים • 50 שאלות)</span>
+                    </button>
                 </div>
-                <div class="w-full md:w-80">
-                    <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                        <i class="fa-solid fa-magnifying-glass text-blue-600"></i>
-                        <span>חיפוש חופשי בשאלות ובפתרונות:</span>
-                    </div>
+                <div class="w-full lg:w-72 shrink-0">
                     <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="global-exam-search" oninput="handleGlobalSearch(this.value)" placeholder="הקלידו נושא, מושג, שאלה או קוד..." class="w-full pl-8 pr-10 py-2.5 text-xs font-semibold rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 bg-white shadow-sm transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="global-exam-search" oninput="handleGlobalSearch(this.value)" placeholder="חיפוש חופשי בשאלות..." class="w-full pl-8 pr-9 py-2 text-xs font-semibold rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 bg-white shadow-sm transition-all">
                         <button id="search-clear-btn" onclick="clearGlobalSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
@@ -468,37 +473,45 @@
                 </div>
             </div>
 
-            <!-- Parameter 1: Mode & Difficulty Rectangular Selector -->
+            <!-- Parameter 1: Mode & Difficulty Rectangular Selector (Single Row) -->
             <div class="mb-5">
-                <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <i class="fa-solid fa-gauge-high text-blue-600"></i>
-                    <span>פרמטר 1: תצוגה ורמת קושי (מחלק הן את המבחנים והן את השאלות לרמות קושי מדויקות)</span>
+                    <span>פרמטר 1: תצוגה ורמת קושי</span>
                 </div>
-                <div class="flex flex-wrap gap-2.5" id="difficulty-pills-container">
-                    <button onclick="setDifficultyFilter('all')" id="diff-pill-all" class="rect-pill active-pill">
-                        <i class="fa-solid fa-layer-group"></i>
-                        <span>מוצג הכל (כל המבחנים והשאלות)</span>
-                        <span class="text-[11px] bg-white/25 px-2 py-0.5 rounded-md font-extrabold">17 מבחנים • 82 שאלות</span>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="difficulty-pills-container">
+                    <button onclick="setDifficultyFilter('all')" id="diff-pill-all" class="rect-pill active-pill justify-between !py-2 !px-3 text-xs w-full">
+                        <span class="flex items-center gap-1.5 truncate">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span class="truncate">הכל (17 מבחנים)</span>
+                        </span>
+                        <span class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded font-extrabold shrink-0">82 שאלות</span>
                     </button>
-                    <button onclick="setDifficultyFilter('easy')" id="diff-pill-easy" class="rect-pill">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <span>קל (דירוג 1–4/10)</span>
-                        <span id="count-diff-easy" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold"></span>
+                    <button onclick="setDifficultyFilter('easy')" id="diff-pill-easy" class="rect-pill justify-between !py-2 !px-3 text-xs w-full">
+                        <span class="flex items-center gap-1.5 truncate">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span class="truncate">קל (1–4)</span>
+                        </span>
+                        <span id="count-diff-easy" class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold shrink-0"></span>
                     </button>
-                    <button onclick="setDifficultyFilter('medium')" id="diff-pill-medium" class="rect-pill">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <span>בינוני (דירוג 5–7/10)</span>
-                        <span id="count-diff-medium" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold"></span>
+                    <button onclick="setDifficultyFilter('medium')" id="diff-pill-medium" class="rect-pill justify-between !py-2 !px-3 text-xs w-full">
+                        <span class="flex items-center gap-1.5 truncate">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                            <span class="truncate">בינוני (5–7)</span>
+                        </span>
+                        <span id="count-diff-medium" class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold shrink-0"></span>
                     </button>
-                    <button onclick="setDifficultyFilter('hard')" id="diff-pill-hard" class="rect-pill">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                        <span>קשה (דירוג 8–10/10)</span>
-                        <span id="count-diff-hard" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold"></span>
+                    <button onclick="setDifficultyFilter('hard')" id="diff-pill-hard" class="rect-pill justify-between !py-2 !px-3 text-xs w-full">
+                        <span class="flex items-center gap-1.5 truncate">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                            <span class="truncate">קשה (8–10)</span>
+                        </span>
+                        <span id="count-diff-hard" class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold shrink-0"></span>
                     </button>
                 </div>
             </div>
 
-            <!-- Parameter 2: General Topic Rectangular Selector -->
+            <!-- Parameter 2: General Topic Rectangular Selector (Spacious Two Rows) -->
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
@@ -506,8 +519,8 @@
                         <span>פרמטר 2: קטגוריית נושא / סוג שאלה (6 קטגוריות הליבה בקורס 20940 – לחצו לסינון או פתחו מדריך לקטגוריה)</span>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2.5" id="topic-pills-container">
-                    <!-- Populated dynamically by JS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="topic-pills-container">
+                    <!-- Populated dynamically by JS in 2 clean, spacious rows -->
                 </div>
             </div>
         </section>
@@ -568,6 +581,10 @@
                         כל המבחן ברצף
                     </button>
                 </div>
+            </div>
+
+            <!-- Sidebar PDF Downloads Section -->
+            <div id="reader-sidebar-pdfs-container" class="hidden px-4 py-2.5 bg-slate-900/60 border-b border-slate-800">
             </div>
 
             <!-- Sidebar Question Navigation List -->
@@ -740,6 +757,38 @@
             }
         }
 
+        const EXAM_PDFS = {
+            "exam_2025a_78": [
+                { title: "שאלון בחינה מקורי (מועד 78)", file: "Exams/מבחן 2025 מועד 78.pdf", type: "exam" }
+            ],
+            "exam_2025a_72_92": [
+                { title: "שאלון בחינה מקורי (מועד 72)", file: "Exams/מבחן 2025 מועד 72.pdf", type: "exam" },
+                { title: "שאלון בחינה מקורי (מועד 92)", file: "Exams/מבחן 2025 מועד 92.pdf", type: "exam" }
+            ],
+            "exam_2025a_81": [
+                { title: "שאלון בחינה מקורי (מועד 81)", file: "Exams/מבחן 2025 מועד 81.pdf", type: "exam" }
+            ],
+            "exam_2024a_89": [
+                { title: "שאלון בחינה מקורי (מועד 89 / א2)", file: "Exams/2024a/מועד א2/מועד א2.pdf", type: "exam" },
+                { title: "פתרון רשמי מלא (מועד 89 / א2)", file: "Exams/2024a/מועד א2/פתרון מועד א2.pdf", type: "solution" }
+            ],
+            "exam_2024a_a1": [
+                { title: "פתרון רשמי ושאלון (מועד 85 / א1)", file: "Exams/2024a/מועד א1/פתרון מועד א1.pdf", type: "solution" }
+            ],
+            "exam_2023a_91": [
+                { title: "שאלון בחינה מקורי (מועד 91)", file: "Exams/2023A/2023a-91.pdf", type: "exam" },
+                { title: "פתרון רשמי מלא (מועד 91)", file: "Exams/2023A/2023a-91-sol.pdf", type: "solution" }
+            ],
+            "exam_2023a_92": [
+                { title: "שאלון בחינה מקורי (מועד 92)", file: "Exams/2023A/2023a-92.pdf", type: "exam" },
+                { title: "מחברת פתרון רשמי – ציון 100", file: "Exams/2023A/2023a-92-sol-grade100.pdf", type: "solution" }
+            ]
+        };
+
+        function getExamPdfs(examId) {
+            return EXAM_PDFS[examId] || [];
+        }
+
         function setExamTypeFilter(type) {
             activeExamType = type;
             renderFilterBar();
@@ -818,24 +867,25 @@
             const medExCount = typeFilteredExams.filter(ex => ex.diff_meta.key === 'medium').length;
             const hardExCount = typeFilteredExams.filter(ex => ex.diff_meta.key === 'hard').length;
 
-            document.getElementById('count-diff-easy').textContent = activeTopic === 'all' ? `${easyExCount} מבחנים • ${easyQCount} שאלות` : `${easyQCount} שאלות`;
-            document.getElementById('count-diff-medium').textContent = activeTopic === 'all' ? `${medExCount} מבחנים • ${medQCount} שאלות` : `${medQCount} שאלות`;
-            document.getElementById('count-diff-hard').textContent = activeTopic === 'all' ? `${hardExCount} מבחנים • ${hardQCount} שאלות` : `${hardQCount} שאלות`;
+            document.getElementById('count-diff-easy').textContent = activeTopic === 'all' ? `${easyExCount} מבח' • ${easyQCount} ש'` : `${easyQCount} שאלות`;
+            document.getElementById('count-diff-medium').textContent = activeTopic === 'all' ? `${medExCount} מבח' • ${medQCount} ש'` : `${medQCount} שאלות`;
+            document.getElementById('count-diff-hard').textContent = activeTopic === 'all' ? `${hardExCount} מבח' • ${hardQCount} ש'` : `${hardQCount} שאלות`;
 
-            document.getElementById('diff-pill-all').className = 'rect-pill ' + (activeDifficulty === 'all' ? 'active-pill' : '');
-            document.getElementById('diff-pill-easy').className = 'rect-pill ' + (activeDifficulty === 'easy' ? 'active-diff-easy' : '');
-            document.getElementById('diff-pill-medium').className = 'rect-pill ' + (activeDifficulty === 'medium' ? 'active-diff-medium' : '');
-            document.getElementById('diff-pill-hard').className = 'rect-pill ' + (activeDifficulty === 'hard' ? 'active-diff-hard' : '');
+            const diffBaseClass = 'rect-pill justify-between !py-2 !px-3 text-xs w-full ';
+            document.getElementById('diff-pill-all').className = diffBaseClass + (activeDifficulty === 'all' ? 'active-pill' : '');
+            document.getElementById('diff-pill-easy').className = diffBaseClass + (activeDifficulty === 'easy' ? 'active-diff-easy' : '');
+            document.getElementById('diff-pill-medium').className = diffBaseClass + (activeDifficulty === 'medium' ? 'active-diff-medium' : '');
+            document.getElementById('diff-pill-hard').className = diffBaseClass + (activeDifficulty === 'hard' ? 'active-diff-hard' : '');
 
             const diffFiltered = activeDifficulty === 'all' ? allQuestions : allQuestions.filter(q => q.diff === activeDifficulty);
             const topicContainer = document.getElementById('topic-pills-container');
             let topicHtml = `
-                <button onclick="setTopicFilter('all')" class="rect-pill justify-between ${activeTopic === 'all' ? 'active-pill' : ''}">
+                <button onclick="setTopicFilter('all')" class="rect-pill justify-between !py-2.5 !px-3.5 text-xs ${activeTopic === 'all' ? 'active-pill' : ''}">
                     <span class="flex items-center gap-2 truncate">
                         <i class="fa-solid fa-border-all"></i>
-                        <span class="truncate">כל הקטגוריות</span>
+                        <span class="truncate font-bold">כל הקטגוריות</span>
                     </span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-md font-bold ${activeTopic === 'all' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'}">${diffFiltered.length}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-md font-extrabold ${activeTopic === 'all' ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'}">${diffFiltered.length}</span>
                 </button>
             `;
 
@@ -845,10 +895,10 @@
                 const isActive = activeTopic === tKey;
                 topicHtml += `
                     <div class="flex items-stretch gap-1">
-                        <button onclick="setTopicFilter('${tKey}')" class="rect-pill flex-1 justify-between !px-3 ${isActive ? 'active-pill' : ''}" title="סנן שאלות בקטגוריה: ${meta.name}">
+                        <button onclick="setTopicFilter('${tKey}')" class="rect-pill flex-1 justify-between !py-2.5 !px-3 text-xs ${isActive ? 'active-pill' : ''}" title="סנן שאלות בקטגוריה: ${meta.name}">
                             <span class="flex items-center gap-1.5 truncate">
                                 <i class="fa-solid ${meta.icon} ${isActive ? 'text-white' : 'text-blue-600'}"></i>
-                                <span class="truncate text-xs">${meta.short}</span>
+                                <span class="truncate font-bold">${meta.short}</span>
                             </span>
                             <span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold ${isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
                         </button>
@@ -1077,24 +1127,53 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-1.5 mb-5">
+                        <div class="flex flex-wrap gap-1.5 mb-4">
                             ${topicBadges}
                         </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100/80">
+                    <div class="mt-auto pt-3 border-t border-slate-100/90 flex flex-col gap-2.5">
+                        ${(() => {
+                            const examPdfs = getExamPdfs(ex.id);
+                            if (!examPdfs || !examPdfs.length) return '';
+                            return examPdfs.map(pdf => {
+                                const isSol = pdf.type === 'solution';
+                                const gradient = isSol
+                                    ? 'bg-gradient-to-l from-amber-600 via-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800'
+                                    : 'bg-gradient-to-l from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800';
+                                const icon = isSol ? 'fa-solid fa-file-circle-check' : 'fa-solid fa-file-pdf';
+                                const subText = isSol ? 'צפייה בפתרון המלא ומחברת הבחינה בלשונית חדשה' : 'צפייה בטופס הבחינה המקורי בלשונית חדשה';
+                                return `
+                                    <a href="${encodeURI(pdf.file)}" target="_blank" onclick="event.stopPropagation()"
+                                        class="w-full flex items-center justify-between p-3 rounded-xl ${gradient} text-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group/pdf"
+                                        title="פתיחת ${pdf.title} (PDF) בלשונית חדשה">
+                                        <div class="flex items-center">
+                                            <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center ml-3 group-hover/pdf:scale-110 transition-transform shrink-0">
+                                                <i class="${icon} text-sm"></i>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="text-xs font-black tracking-tight leading-tight">${pdf.title} (PDF)</div>
+                                                <div class="text-[10px] text-white/90 font-normal leading-tight mt-0.5">${subText}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-xs mr-2 text-white/80 group-hover/pdf:translate-x-0.5 group-hover/pdf:-translate-y-0.5 transition-transform shrink-0"></i>
+                                    </a>
+                                `;
+                            }).join('');
+                        })()}
+
                         <button onclick="openExamReader('${ex.id}')"
-                            class="w-full flex items-center justify-between p-3.5 rounded-xl ${btnGradient} text-white shadow-md hover:shadow-lg transition-all group/solve">
+                            class="w-full flex items-center justify-between p-3.5 rounded-xl ${btnGradient} text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all group/solve">
                             <div class="flex items-center">
-                                <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center ml-3 group-hover/solve:scale-110 transition-transform">
-                                    <i class="fa-solid fa-play text-sm"></i>
+                                <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center ml-3 group-hover/solve:scale-110 transition-transform shrink-0">
+                                    <i class="${isSample ? 'fa-solid fa-flask' : 'fa-solid fa-play'} text-sm"></i>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-sm font-extrabold">${btnTitle}</div>
-                                    <div class="text-[11px] text-blue-100 font-normal">כל השאלות פתוחות • רמז ומודל מנטלי ופתרון עומק בלחיצה</div>
+                                    <div class="text-sm font-extrabold leading-tight">${btnTitle}</div>
+                                    <div class="text-[11px] text-blue-100 font-normal leading-tight mt-0.5">${isSample ? 'מבחן סימולציה ממוקד • 5 שאלות עם פתרונות סגורים' : 'כל השאלות פתוחות • רמז ומודל מנטלי ופתרון עומק בלחיצה'}</div>
                                 </div>
                             </div>
-                            <i class="fa-solid fa-arrow-left text-sm mr-2 group-hover/solve:-translate-x-1 transition-transform"></i>
+                            <i class="fa-solid fa-arrow-left text-sm mr-2 group-hover/solve:-translate-x-1 transition-transform shrink-0"></i>
                         </button>
                     </div>
                 </div>
@@ -1109,29 +1188,33 @@
 
             // Default Mode: Archive Gallery (Official grouped by Year + Sample Exams Section)
             if (isDefaultView) {
-                let galleryHtml = `<div class="space-y-12 fade-in">`;
+                let galleryHtml = `<div class="space-y-8 fade-in">`;
 
-                // 1. Official Exams Section (if not filtered to sample-only)
+                // 1. Official Exams Enclosing Frame
                 if (activeExamType === 'all' || activeExamType === 'official') {
                     const officialExams = EXAMS_DATA.filter(e => !e.is_sample);
                     const yearsOrder = ["2025", "2024", "2023"];
 
                     galleryHtml += `
-                        <div class="bg-gradient-to-l from-blue-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-lg">
-                            <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="rounded-3xl border-2 border-slate-200/90 bg-white/70 backdrop-blur-md p-5 sm:p-7 md:p-8 shadow-sm">
+                            <!-- Refined, Delicate Section Header -->
+                            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200/80">
                                 <div class="flex items-center gap-3.5">
-                                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-xl text-sky-300">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-lg shadow-xs">
                                         <i class="fa-solid fa-stamp"></i>
                                     </div>
                                     <div>
-                                        <div class="text-xs font-bold text-sky-300 uppercase tracking-wider">מאגר מועדים מקוריים</div>
-                                        <h2 class="text-2xl md:text-3xl font-black">מבחני אמת רשמיים (2023–2025)</h2>
-                                        <p class="text-xs md:text-sm text-slate-300 mt-0.5">7 מבחני סמסטר מלאים מועדי א', ב' ומועדים מיוחדים עם שאלונים ופתרונות עומק</p>
+                                        <div class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">מאגר מועדים מקוריים</div>
+                                        <h2 class="text-xl md:text-2xl font-black text-slate-900">מבחני אמת רשמיים (2023–2025)</h2>
+                                        <p class="text-xs text-slate-500 font-normal mt-0.5">7 מועדי סמסטר מלאים מועדי א', ב' ומועדים מיוחדים • שאלונים מקוריים עם פתרונות עומק</p>
                                     </div>
                                 </div>
-                                <span class="px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-extrabold text-white">7 מבחני אמת • 32 שאלות</span>
+                                <span class="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold shadow-xs">
+                                    7 מבחני אמת • 32 שאלות
+                                </span>
                             </div>
-                        </div>
+
+                            <div class="space-y-8">
                     `;
 
                     yearsOrder.forEach(yr => {
@@ -1140,46 +1223,52 @@
 
                         galleryHtml += `
                             <section class="relative">
-                                <div class="flex items-center gap-4 mb-6">
-                                    <h3 class="text-3xl md:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-l from-slate-800 to-slate-500">${yr}</h3>
-                                    <span class="px-3 py-1 text-xs font-bold bg-blue-100/80 text-blue-800 border border-blue-200 rounded-full">${yrExams.length} מבחנים מלאים</span>
-                                    <div class="h-[2px] bg-gradient-to-l from-slate-300 to-transparent flex-grow"></div>
+                                <div class="flex items-center gap-3 mb-4">
+                                    <h3 class="text-2xl md:text-3xl font-black text-slate-800">${yr}</h3>
+                                    <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100/70 text-blue-800 border border-blue-200 rounded-full">${yrExams.length} מבחנים מלאים</span>
+                                    <div class="h-[1.5px] bg-gradient-to-l from-slate-200 to-transparent flex-grow"></div>
                                 </div>
 
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     ${yrExams.map(ex => renderExamCardHTML(ex)).join('')}
                                 </div>
                             </section>
                         `;
                     });
+
+                    galleryHtml += `
+                            </div>
+                        </div>
+                    `;
                 }
 
-                // 2. Sample Exams Section (if not filtered to official-only)
+                // 2. Sample Exams Enclosing Frame
                 if (activeExamType === 'all' || activeExamType === 'sample') {
                     const sampleExams = EXAMS_DATA.filter(e => !!e.is_sample);
                     if (sampleExams.length > 0) {
                         galleryHtml += `
-                            <div class="bg-gradient-to-l from-purple-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 md:p-8 shadow-lg ${activeExamType === 'all' ? 'mt-14' : ''}">
-                                <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="rounded-3xl border-2 border-purple-200/80 bg-purple-50/20 backdrop-blur-md p-5 sm:p-7 md:p-8 shadow-sm ${activeExamType === 'all' ? 'mt-8' : ''}">
+                                <!-- Refined, Delicate Section Header -->
+                                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-purple-200/80">
                                     <div class="flex items-center gap-3.5">
-                                        <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-xl text-purple-300">
+                                        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center text-lg shadow-xs">
                                             <i class="fa-solid fa-flask"></i>
                                         </div>
                                         <div>
-                                            <div class="text-xs font-bold text-purple-300 uppercase tracking-wider">תרגול וסימולציה מקיפה</div>
-                                            <h2 class="text-2xl md:text-3xl font-black">10 מבחנים לדוגמה (סימולציות 1 עד 10)</h2>
-                                            <p class="text-xs md:text-sm text-slate-300 mt-0.5">מאגר 10 מבחנים לדוגמה (50 שאלות) שנאספו וסוננו מתוך שאלוני התרגול וההכנה לקורס 20940</p>
+                                            <div class="text-[11px] font-bold text-purple-600 uppercase tracking-wider">תרגול וסימולציה מקיפה</div>
+                                            <h2 class="text-xl md:text-2xl font-black text-slate-900">10 מבחנים לדוגמה (סימולציות 1 עד 10)</h2>
+                                            <p class="text-xs text-slate-500 font-normal mt-0.5">מאגר 10 מבחנים לדוגמה (50 שאלות) שנאספו וסוננו מתוך שאלוני התרגול וההכנה לקורס 20940</p>
                                         </div>
                                     </div>
-                                    <span class="px-4 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-xs font-extrabold text-purple-200">10 מבחנים לדוגמה • 50 שאלות</span>
+                                    <span class="px-3.5 py-1.5 rounded-full bg-purple-100/80 text-purple-800 border border-purple-200 text-xs font-bold shadow-xs">
+                                        10 מבחנים לדוגמה • 50 שאלות
+                                    </span>
                                 </div>
-                            </div>
 
-                            <section class="relative">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     ${sampleExams.map(ex => renderExamCardHTML(ex)).join('')}
                                 </div>
-                            </section>
+                            </div>
                         `;
                     }
                 }
@@ -1574,6 +1663,54 @@
             const hasPrevQ = activeIdx > 0;
             const hasNextQ = activeIdx < exam.questions.length - 1;
 
+            const examPdfs = getExamPdfs(exam.id);
+            const pdfButtonsHtml = examPdfs.map(pdf => {
+                const isSol = pdf.type === 'solution';
+                const bgClass = isSol
+                    ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/40 text-amber-200'
+                    : 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/40 text-emerald-200';
+                return `
+                    <a href="${encodeURI(pdf.file)}" target="_blank"
+                        class="${bgClass} border text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
+                        title="פתיחת ${pdf.title} (PDF) בלשונית חדשה">
+                        <i class="fa-solid ${isSol ? 'fa-file-circle-check text-amber-400' : 'fa-file-pdf text-emerald-400'}"></i>
+                        <span>${pdf.title}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
+                    </a>
+                `;
+            }).join('');
+
+            const sidebarPdfsEl = document.getElementById('reader-sidebar-pdfs-container');
+            if (sidebarPdfsEl) {
+                if (examPdfs && examPdfs.length > 0) {
+                    sidebarPdfsEl.innerHTML = `
+                        <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf text-rose-400"></i>
+                            <span>קובצי PDF מקוריים:</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${examPdfs.map(pdf => {
+                                const isSol = pdf.type === 'solution';
+                                return `
+                                    <a href="${encodeURI(pdf.file)}" target="_blank"
+                                        class="flex items-center justify-between p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 hover:border-slate-500 text-slate-200 hover:text-white text-xs font-medium transition-all group">
+                                        <span class="flex items-center gap-2 truncate">
+                                            <i class="fa-solid ${isSol ? 'fa-file-circle-check text-amber-400' : 'fa-file-pdf text-emerald-400'}"></i>
+                                            <span class="truncate">${pdf.title}</span>
+                                        </span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400 group-hover:text-white"></i>
+                                    </a>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                    sidebarPdfsEl.classList.remove('hidden');
+                } else {
+                    sidebarPdfsEl.innerHTML = '';
+                    sidebarPdfsEl.classList.add('hidden');
+                }
+            }
+
             const headerEl = document.getElementById('reader-exam-header');
             headerEl.innerHTML = `
                 <div class="bg-gradient-to-l from-slate-900 via-blue-950 to-slate-900 text-white rounded-3xl p-6 shadow-lg">
@@ -1586,6 +1723,7 @@
                             <h1 class="text-2xl md:text-3xl font-black">${exam.title}</h1>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            ${pdfButtonsHtml}
                             <button onclick="setExamDisplayMode('${examDisplayMode === 'single' ? 'all' : 'single'}')"
                                 class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
                                 <i class="fa-solid ${examDisplayMode === 'single' ? 'fa-list-ol' : 'fa-file-lines'}"></i>

@@ -9,7 +9,8 @@
     <title>מבוא לאבטחת המרחב המקוון - מפת הקורס האינטראקטיבית</title>
 
     <!-- Google Font Heebo & Orbitron for Cyber feel -->
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Orbitron:wght@600;800;900&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Orbitron:wght@600;800;900&display=swap"
         rel="stylesheet">
 
     <!-- Tailwind CSS & Lucide Icons -->
@@ -87,7 +88,7 @@
 
         /* Subtle cyber grid overlay */
         .cyber-grid {
-            background-image: 
+            background-image:
                 radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.75) 0%, rgba(248, 250, 252, 0.9) 100%),
                 linear-gradient(0deg, transparent 24%, rgba(16, 185, 129, 0.04) 25%, rgba(16, 185, 129, 0.04) 26%, transparent 27%, transparent 74%, rgba(16, 185, 129, 0.04) 75%, rgba(16, 185, 129, 0.04) 76%, transparent 77%, transparent),
                 linear-gradient(90deg, transparent 24%, rgba(16, 185, 129, 0.04) 25%, rgba(16, 185, 129, 0.04) 26%, transparent 27%, transparent 74%, rgba(16, 185, 129, 0.04) 75%, rgba(16, 185, 129, 0.04) 76%, transparent 77%, transparent);
@@ -115,8 +116,13 @@
 
         /* Silver Waves Animation for Other Courses button */
         @keyframes silver-waves {
-            0% { background-position: 200% center; }
-            100% { background-position: -200% center; }
+            0% {
+                background-position: 200% center;
+            }
+
+            100% {
+                background-position: -200% center;
+            }
         }
 
         .silver-waves-bg {
@@ -135,8 +141,13 @@
 
         /* Spinning & Shifting Dynamic Cyber Green Animation */
         @keyframes spin-rainbow {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         @keyframes shiftingGreenBorder {
@@ -144,10 +155,12 @@
                 background-position: 0% 50%;
                 filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));
             }
+
             50% {
                 background-position: 100% 50%;
                 filter: drop-shadow(0 0 20px rgba(52, 211, 153, 0.7));
             }
+
             100% {
                 background-position: 0% 50%;
                 filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));
@@ -167,7 +180,7 @@
             margin-bottom: 1.5rem;
         }
 
-        .green-shifting-border-card > .glass-card {
+        .green-shifting-border-card>.glass-card {
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -201,13 +214,23 @@
 
         /* Animated Passing Lights (Circuit / Laser energy streams) */
         @keyframes energyStream {
-            0% { stroke-dashoffset: 1200; }
-            100% { stroke-dashoffset: 0; }
+            0% {
+                stroke-dashoffset: 1200;
+            }
+
+            100% {
+                stroke-dashoffset: 0;
+            }
         }
 
         @keyframes energyStreamReverse {
-            0% { stroke-dashoffset: 0; }
-            100% { stroke-dashoffset: 1200; }
+            0% {
+                stroke-dashoffset: 0;
+            }
+
+            100% {
+                stroke-dashoffset: 1200;
+            }
         }
 
         .animated-shield-perimeter {
@@ -252,13 +275,15 @@
             pointer-events: none;
         }
 
-        .chapter-node:hover, .chapter-node.active {
+        .chapter-node:hover,
+        .chapter-node.active {
             transform: translate(-50%, -50%) scale(1.24);
             z-index: 60;
             background: rgba(15, 23, 42, 0.98);
         }
 
-        .chapter-node:hover::before, .chapter-node.active::before {
+        .chapter-node:hover::before,
+        .chapter-node.active::before {
             opacity: 1;
             inset: -8px;
             animation: spin-rainbow 4s linear infinite;
@@ -359,7 +384,8 @@
 
         /* Vector Graphic Layers & Interactive Hitboxes */
 
-        .shield-svg, .swords-svg {
+        .shield-svg,
+        .swords-svg {
             position: absolute;
             top: 0;
             left: 0;
@@ -373,7 +399,10 @@
             pointer-events: none;
         }
 
-        .sword-svg-link, .cyber-sword-group, #svg-sword-exam, #svg-sword-appendix {
+        .sword-svg-link,
+        .cyber-sword-group,
+        #svg-sword-exam,
+        #svg-sword-appendix {
             pointer-events: auto !important;
             cursor: pointer !important;
         }
@@ -527,7 +556,7 @@
             pointer-events: none;
             z-index: 4;
             background-color: #020d09;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 50% 50%, rgba(226, 232, 240, 0.30) 0%, rgba(203, 213, 225, 0.18) 42%, rgba(148, 163, 184, 0.07) 65%, transparent 78%),
                 radial-gradient(circle at 15% 30%, rgba(52, 211, 153, 0.06) 0%, transparent 40%),
                 radial-gradient(circle at 85% 70%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
@@ -540,9 +569,17 @@
         }
 
         @keyframes socGridPulse {
-            0% { filter: brightness(1) hue-rotate(0deg); }
-            50% { filter: brightness(1.14) hue-rotate(10deg); }
-            100% { filter: brightness(0.96) hue-rotate(-8deg); }
+            0% {
+                filter: brightness(1) hue-rotate(0deg);
+            }
+
+            50% {
+                filter: brightness(1.14) hue-rotate(10deg);
+            }
+
+            100% {
+                filter: brightness(0.96) hue-rotate(-8deg);
+            }
         }
 
         /* Tactical Coordinate Crosshairs in Corners */
@@ -552,6 +589,7 @@
             pointer-events: none;
             z-index: 8;
         }
+
         .soc-crosshair-mark {
             position: absolute;
             width: 20px;
@@ -559,10 +597,34 @@
             border-color: rgba(52, 211, 153, 0.65);
             pointer-events: none;
         }
-        .soc-crosshair-mark.tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; }
-        .soc-crosshair-mark.tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; }
-        .soc-crosshair-mark.bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; }
-        .soc-crosshair-mark.br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; }
+
+        .soc-crosshair-mark.tl {
+            top: 0;
+            left: 0;
+            border-top: 2px solid;
+            border-left: 2px solid;
+        }
+
+        .soc-crosshair-mark.tr {
+            top: 0;
+            right: 0;
+            border-top: 2px solid;
+            border-right: 2px solid;
+        }
+
+        .soc-crosshair-mark.bl {
+            bottom: 0;
+            left: 0;
+            border-bottom: 2px solid;
+            border-left: 2px solid;
+        }
+
+        .soc-crosshair-mark.br {
+            bottom: 0;
+            right: 0;
+            border-bottom: 2px solid;
+            border-right: 2px solid;
+        }
 
         /* SOC Top Ticker Strip */
         .soc-top-ticker {
@@ -595,17 +657,16 @@
             height: 760px;
             border-radius: 50%;
             border: 2px solid rgba(255, 255, 255, 0.92);
-            background: radial-gradient(circle at 50% 50%, 
-                rgba(255, 255, 255, 0.92) 0%, 
-                rgba(248, 250, 252, 0.82) 16%, 
-                rgba(226, 232, 240, 0.70) 34%, 
-                rgba(203, 213, 225, 0.56) 52%, 
-                rgba(148, 163, 184, 0.38) 72%, 
-                rgba(100, 116, 139, 0.18) 88%, 
-                rgba(71, 85, 105, 0.05) 96%, 
-                transparent 100%
-            );
-            box-shadow: 
+            background: radial-gradient(circle at 50% 50%,
+                    rgba(255, 255, 255, 0.92) 0%,
+                    rgba(248, 250, 252, 0.82) 16%,
+                    rgba(226, 232, 240, 0.70) 34%,
+                    rgba(203, 213, 225, 0.56) 52%,
+                    rgba(148, 163, 184, 0.38) 72%,
+                    rgba(100, 116, 139, 0.18) 88%,
+                    rgba(71, 85, 105, 0.05) 96%,
+                    transparent 100%);
+            box-shadow:
                 inset 0 0 160px rgba(255, 255, 255, 0.85),
                 inset 0 0 80px rgba(226, 232, 240, 0.65),
                 inset 0 0 35px rgba(255, 255, 255, 0.95),
@@ -619,14 +680,15 @@
 
         @keyframes moltenSilverBreathing {
             0% {
-                box-shadow: 
+                box-shadow:
                     inset 0 0 140px rgba(255, 255, 255, 0.75),
                     inset 0 0 70px rgba(226, 232, 240, 0.55),
                     0 0 70px rgba(248, 250, 252, 0.55),
                     0 0 140px rgba(203, 213, 225, 0.35);
             }
+
             100% {
-                box-shadow: 
+                box-shadow:
                     inset 0 0 180px rgba(255, 255, 255, 0.92),
                     inset 0 0 90px rgba(241, 245, 249, 0.75),
                     0 0 100px rgba(255, 255, 255, 0.85),
@@ -639,25 +701,31 @@
             position: absolute;
             inset: 0;
             border-radius: 50%;
-            background: conic-gradient(
-                from 45deg at 50% 50%,
-                rgba(255, 255, 255, 0.35) 0deg,
-                rgba(203, 213, 225, 0.08) 60deg,
-                rgba(255, 255, 255, 0.45) 120deg,
-                rgba(148, 163, 184, 0.06) 180deg,
-                rgba(255, 255, 255, 0.38) 240deg,
-                rgba(203, 213, 225, 0.10) 300deg,
-                rgba(255, 255, 255, 0.35) 360deg
-            );
+            background: conic-gradient(from 45deg at 50% 50%,
+                    rgba(255, 255, 255, 0.35) 0deg,
+                    rgba(203, 213, 225, 0.08) 60deg,
+                    rgba(255, 255, 255, 0.45) 120deg,
+                    rgba(148, 163, 184, 0.06) 180deg,
+                    rgba(255, 255, 255, 0.38) 240deg,
+                    rgba(203, 213, 225, 0.10) 300deg,
+                    rgba(255, 255, 255, 0.35) 360deg);
             filter: blur(8px);
             mix-blend-mode: overlay;
             animation: moltenLiquidDrift 18s linear infinite;
         }
 
         @keyframes moltenLiquidDrift {
-            0% { transform: rotate(0deg) scale(1); }
-            50% { transform: rotate(180deg) scale(1.03); }
-            100% { transform: rotate(360deg) scale(1); }
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.03);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
         }
 
         .molten-specular-flow {
@@ -671,8 +739,15 @@
         }
 
         @keyframes moltenSpecularGlint {
-            0% { opacity: 0.6; transform: translate(-3%, -3%) scale(0.97); }
-            100% { opacity: 1; transform: translate(3%, 3%) scale(1.04); }
+            0% {
+                opacity: 0.6;
+                transform: translate(-3%, -3%) scale(0.97);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate(3%, 3%) scale(1.04);
+            }
         }
 
         /* Dynamic Expanding Water Ripples on Molten Silver */
@@ -686,20 +761,37 @@
             border-radius: 50%;
             pointer-events: none;
             border: 2px solid rgba(255, 255, 255, 0.95);
-            box-shadow: 
-                0 0 25px rgba(255, 255, 255, 0.95), 
+            box-shadow:
+                0 0 25px rgba(255, 255, 255, 0.95),
                 inset 0 0 18px rgba(255, 255, 255, 0.8),
                 0 0 50px rgba(226, 232, 240, 0.5);
             opacity: 0;
             animation: moltenMetalWaterRipple 9s cubic-bezier(0.15, 0.6, 0.25, 1) infinite;
         }
 
-        .liquid-silver-ripple.ripple-1 { animation-delay: 0s; }
-        .liquid-silver-ripple.ripple-2 { animation-delay: 1.5s; }
-        .liquid-silver-ripple.ripple-3 { animation-delay: 3.0s; }
-        .liquid-silver-ripple.ripple-4 { animation-delay: 4.5s; }
-        .liquid-silver-ripple.ripple-5 { animation-delay: 6.0s; }
-        .liquid-silver-ripple.ripple-6 { animation-delay: 7.5s; }
+        .liquid-silver-ripple.ripple-1 {
+            animation-delay: 0s;
+        }
+
+        .liquid-silver-ripple.ripple-2 {
+            animation-delay: 1.5s;
+        }
+
+        .liquid-silver-ripple.ripple-3 {
+            animation-delay: 3.0s;
+        }
+
+        .liquid-silver-ripple.ripple-4 {
+            animation-delay: 4.5s;
+        }
+
+        .liquid-silver-ripple.ripple-5 {
+            animation-delay: 6.0s;
+        }
+
+        .liquid-silver-ripple.ripple-6 {
+            animation-delay: 7.5s;
+        }
 
         @keyframes moltenMetalWaterRipple {
             0% {
@@ -709,27 +801,32 @@
                 border-color: rgba(255, 255, 255, 1);
                 box-shadow: 0 0 30px rgba(255, 255, 255, 1), inset 0 0 20px rgba(255, 255, 255, 0.9);
             }
+
             8% {
                 opacity: 1;
                 border-color: rgba(255, 255, 255, 0.98);
             }
+
             45% {
                 opacity: 0.90;
                 border-width: 2.5px;
                 border-color: rgba(255, 255, 255, 0.90);
                 box-shadow: 0 0 24px rgba(255, 255, 255, 0.85), inset 0 0 16px rgba(241, 245, 249, 0.7);
             }
+
             75% {
                 opacity: 0.65;
                 border-width: 1.8px;
                 border-color: rgba(241, 245, 249, 0.75);
                 box-shadow: 0 0 18px rgba(226, 232, 240, 0.6), inset 0 0 12px rgba(226, 232, 240, 0.45);
             }
+
             95% {
                 opacity: 0.15;
                 border-width: 1.2px;
                 border-color: rgba(203, 213, 225, 0.3);
             }
+
             100% {
                 transform: translate(-50%, -50%) scale(1.05);
                 opacity: 0;
@@ -775,15 +872,13 @@
             width: 380px;
             height: 380px;
             transform-origin: top left;
-            background: conic-gradient(
-                from 0deg, 
-                rgba(255, 255, 255, 0.75) 0deg, 
-                rgba(248, 250, 252, 0.42) 10deg, 
-                rgba(226, 232, 240, 0.18) 28deg, 
-                rgba(148, 163, 184, 0.05) 50deg, 
-                transparent 75deg, 
-                transparent 360deg
-            );
+            background: conic-gradient(from 0deg,
+                    rgba(255, 255, 255, 0.75) 0deg,
+                    rgba(248, 250, 252, 0.42) 10deg,
+                    rgba(226, 232, 240, 0.18) 28deg,
+                    rgba(148, 163, 184, 0.05) 50deg,
+                    transparent 75deg,
+                    transparent 360deg);
             border-radius: 50%;
             pointer-events: none;
             z-index: 6;
@@ -792,8 +887,13 @@
         }
 
         @keyframes radarRotate {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* SOC Telemetry HUD Consoles on Flanks (Sits in background behind popping tags) */
@@ -867,7 +967,7 @@
             pointer-events: none;
             z-index: 28;
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 35%, transparent 65%),
-                        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 3px);
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 3px);
         }
 
         /* Screen Flash Overlay Layer (Red for Threats / Green for Defenses) */
@@ -894,6 +994,7 @@
                 background: radial-gradient(circle at center, rgba(239, 68, 68, 0.55) 0%, rgba(185, 28, 28, 0.35) 60%, rgba(127, 29, 29, 0.5) 100%);
                 box-shadow: inset 0 0 120px rgba(220, 38, 38, 0.9);
             }
+
             100% {
                 opacity: 0;
                 background: transparent;
@@ -907,6 +1008,7 @@
                 background: radial-gradient(circle at center, rgba(16, 185, 129, 0.55) 0%, rgba(5, 150, 105, 0.35) 60%, rgba(4, 120, 87, 0.5) 100%);
                 box-shadow: inset 0 0 120px rgba(16, 185, 129, 0.9);
             }
+
             100% {
                 opacity: 0;
                 background: transparent;
@@ -989,6 +1091,7 @@
             transition: left 4.8s linear, top 4.8s linear, transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
             will-change: left, top, transform, opacity;
         }
+
         .cyber-concept-tag.is-threat:hover {
             background: rgba(45, 10, 16, 0.98);
             border-color: #f87171;
@@ -997,12 +1100,12 @@
 
         /* Deflecting / Bouncing state when impacting the outermost silver radar ripple */
         .cyber-concept-tag.is-threat.deflecting {
-            transition: left 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
-                        top 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
-                        transform 1.1s cubic-bezier(0.15, 0.85, 0.35, 1), 
-                        opacity 1.1s ease-out, 
-                        filter 1.1s ease,
-                        box-shadow 1.1s ease !important;
+            transition: left 1.1s cubic-bezier(0.15, 0.85, 0.35, 1),
+                top 1.1s cubic-bezier(0.15, 0.85, 0.35, 1),
+                transform 1.1s cubic-bezier(0.15, 0.85, 0.35, 1),
+                opacity 1.1s ease-out,
+                filter 1.1s ease,
+                box-shadow 1.1s ease !important;
             opacity: 0 !important;
             filter: brightness(2.4) drop-shadow(0 0 25px rgba(255, 255, 255, 0.95)) !important;
             box-shadow: 0 0 35px rgba(255, 255, 255, 0.95), 0 0 20px rgba(239, 68, 68, 0.9) !important;
@@ -1017,6 +1120,7 @@
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 14px rgba(16, 185, 129, 0.25);
             color: #a7f3d0;
         }
+
         .cyber-concept-tag.is-defense:hover {
             background: rgba(6, 78, 59, 0.98);
             border-color: #34d399;
@@ -1033,10 +1137,12 @@
                 opacity: 0;
                 transform: scale(0.35) translateY(8px);
             }
+
             70% {
                 opacity: 1;
                 transform: scale(1.08) translateY(-2px);
             }
+
             100% {
                 opacity: 0.96;
                 transform: scale(1) translateY(0);
@@ -1049,11 +1155,13 @@
                 transform: scale(1);
                 filter: brightness(1);
             }
+
             40% {
                 opacity: 1;
                 transform: scale(1.2);
                 filter: brightness(2.2);
             }
+
             100% {
                 opacity: 0;
                 transform: scale(1.35);
@@ -1101,8 +1209,13 @@
         }
 
         @keyframes fadeInModal {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
         @keyframes zoomInModal {
@@ -1110,6 +1223,7 @@
                 opacity: 0;
                 transform: scale(0.9) translateY(12px);
             }
+
             to {
                 opacity: 1;
                 transform: scale(1) translateY(0);
@@ -1162,11 +1276,12 @@
     <!-- Hero Section -->
     <header class="relative w-full flex flex-col items-center justify-center overflow-hidden z-30 pt-20 pb-8 px-4">
         <div class="relative z-10 text-center px-4 w-full flex flex-col items-center max-w-4xl">
-            
+
             <!-- Main Title Glass Bubble with Dynamic Shifting Green Bounding Border -->
             <div class="green-shifting-border-card animate-fade-in-up">
-                <div class="glass-card rounded-[25px] px-6 md:px-12 py-8 md:py-10 w-full transition-all duration-300 hover:shadow-2xl">
-                    
+                <div
+                    class="glass-card rounded-[25px] px-6 md:px-12 py-8 md:py-10 w-full transition-all duration-300 hover:shadow-2xl">
+
                     <!-- Pill Badge (Interactive Trigger) -->
                     <div id="course-badge"
                         class="inline-flex items-center gap-2 cursor-pointer mb-4 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 font-bold tracking-wider text-xs sm:text-sm border border-emerald-500/25 shadow-sm transition-all duration-300 hover:bg-emerald-600 hover:text-white hover:scale-105">
@@ -1175,13 +1290,15 @@
                     </div>
 
                     <!-- Course Title -->
-                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600">
+                    <h1
+                        class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-600">
                         מבוא לאבטחת המרחב המקוון
                     </h1>
 
                     <!-- Subtitle -->
                     <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
-                        ברוכים הבאים לאתר הקורס באבטחת סייבר. כאן תמצאו מפת נושאים חכמה, סיכומי עומק פדגוגיים, שאלות אמריקאיות אינטראקטיביות, מודלי הגנה ותרגול מקיף למבחן!
+                        ברוכים הבאים לאתר הקורס באבטחת סייבר. כאן תמצאו מפת נושאים חכמה, סיכומי עומק פדגוגיים, שאלות
+                        אמריקאיות אינטראקטיביות, מודלי הגנה ותרגול מקיף למבחן!
                     </p>
                 </div>
             </div>
@@ -1196,16 +1313,23 @@
                         אז למה צריך אתר לקורס? הסבר קצר על האתר:
                     </h3>
                     <p class="text-sm md:text-base text-slate-600 leading-relaxed font-normal">
-                        קורס <strong>מבוא לאבטחת המרחב המקוון</strong> הוא אחד הקורסים המרתקים, הפרקטיים והעשירים ביותר במדעי המחשב. הקורס מקיף קשת רחבה של נושאים קריטיים: מעקרונות יסוד ומשולש ה-CIA, דרך צפנים קלאסיים ומודרניים (AES, RSA, ECC), מנגנוני אימות מתקדמים (Kerberos, OTP), מודלי בקרת גישה (DAC, MAC, RBAC, BLP, Biba), הקשחת מערכות הפעלה, חולשות קוד ואבטחת יישומים (Buffer Overflow, ROP, SQLi, XSS), נוזקות ותולעים, ועד חומות אש (Firewalls) ופרוטוקולי רשת מאובטחים (IPsec, TLS).
+                        קורס <strong>מבוא לאבטחת המרחב המקוון</strong> הוא אחד הקורסים המרתקים, הפרקטיים והעשירים ביותר
+                        במדעי המחשב. הקורס מקיף קשת רחבה של נושאים קריטיים: מעקרונות יסוד ומשולש ה-CIA, דרך צפנים
+                        קלאסיים ומודרניים (AES, RSA, ECC), מנגנוני אימות מתקדמים (Kerberos, OTP), מודלי בקרת גישה (DAC,
+                        MAC, RBAC, BLP, Biba), הקשחת מערכות הפעלה, חולשות קוד ואבטחת יישומים (Buffer Overflow, ROP,
+                        SQLi, XSS), נוזקות ותולעים, ועד חומות אש (Firewalls) ופרוטוקולי רשת מאובטחים (IPsec, TLS).
                     </p>
                     <p class="text-sm md:text-base text-slate-600 leading-relaxed font-normal mt-3">
-                        האתר נבנה בקפידה כדי לרכז את כל חומרי הקורס, להמחיש את המנגנונים בצורה חיה ואינטראקטיבית, ולאפשר לכם לתרגל ולבחון את עצמכם לקראת הבחינה. בהצלחה!
+                        האתר נבנה בקפידה כדי לרכז את כל חומרי הקורס, להמחיש את המנגנונים בצורה חיה ואינטראקטיבית, ולאפשר
+                        לכם לתרגל ולבחון את עצמכם לקראת הבחינה. בהצלחה!
                     </p>
                 </div>
             </div>
 
             <!-- Smooth Scroll Chevron Indicator -->
-            <div class="mt-4 animate-bounce cursor-pointer" onclick="document.getElementById('shield-section').scrollIntoView({behavior: 'smooth'})" title="גלול למפת המגן">
+            <div class="mt-4 animate-bounce cursor-pointer"
+                onclick="document.getElementById('shield-section').scrollIntoView({behavior: 'smooth'})"
+                title="גלול למפת המגן">
                 <i data-lucide="chevron-down" class="w-8 h-8 text-emerald-600/80"></i>
             </div>
         </div>
@@ -1213,16 +1337,17 @@
 
     <!-- Main Futuristic Cyber Shield & Lightsabers Section Wrapped in Monitor Frame -->
     <section id="shield-section" class="relative w-full max-w-[98vw] 2xl:max-w-[1720px] mx-auto px-1 sm:px-3 py-6 z-20">
-        
+
         <!-- Monitor Outer Chassis & Stand Wrapper -->
         <div class="cyber-monitor-wrapper flex flex-col items-center">
             <!-- Monitor Bezel Chassis -->
             <div class="cyber-monitor-frame">
-                
+
                 <!-- Monitor Top Header Bar (Sensors, Status & Legend) -->
                 <div class="monitor-top-bar">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                        <span
+                            class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></span>
                         <span class="font-bold tracking-wider text-emerald-300">DEFENSE GRID // SEC-20904</span>
                     </div>
 
@@ -1234,11 +1359,13 @@
                     </div>
 
                     <div class="flex items-center gap-3 text-xs">
-                        <span class="text-rose-400 font-bold flex items-center gap-1 cursor-pointer hover:underline" title="התראות חולשות ופגיעויות מחוץ למגן (באדום)">
+                        <span class="text-rose-400 font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                            title="התראות חולשות ופגיעויות מחוץ למגן (באדום)">
                             <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> חולשות: לחץ להסבר
                         </span>
                         <span class="text-emerald-900/60">|</span>
-                        <span class="text-emerald-300 font-bold flex items-center gap-1 cursor-pointer hover:underline" title="מנגנוני הגנה והצפנה מחוץ למגן (בירוק)">
+                        <span class="text-emerald-300 font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                            title="מנגנוני הגנה והצפנה מחוץ למגן (בירוק)">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> הגנות: לחץ להסבר
                         </span>
                     </div>
@@ -1246,7 +1373,7 @@
 
                 <!-- Monitor Inner Screen Display Canvas -->
                 <div class="cyber-monitor-screen" id="monitor-screen-canvas">
-                    
+
                     <!-- Full Screen Flash Overlay (Red for Threats / Green for Defenses) -->
                     <div id="monitor-flash-overlay" class="monitor-flash-layer"></div>
 
@@ -1294,249 +1421,295 @@
 
                     <!-- The Interactive Cyber Shield Container -->
                     <div class="shield-container animate-float-shield" id="main-container">
-            
-            <!-- Layer 1: Futuristic Crossed Steel Cyber Swords -->
-            <svg class="swords-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <!-- Glow Filters for Sword Fullers & Edge Aura -->
-                    <filter id="amber-sword-glow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1"/>
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur2"/>
-                        <feMerge>
-                            <feMergeNode in="blur1"/>
-                            <feMergeNode in="blur2"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
-                    
-                    <filter id="cyan-sword-glow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1"/>
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur2"/>
-                        <feMerge>
-                            <feMergeNode in="blur1"/>
-                            <feMergeNode in="blur2"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
 
-                    <!-- Metallic Steel Gradients (Bevels) -->
-                    <linearGradient id="blade-steel-light" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#ffffff"/>
-                        <stop offset="35%" stop-color="#f8fafc"/>
-                        <stop offset="70%" stop-color="#e2e8f0"/>
-                        <stop offset="100%" stop-color="#94a3b8"/>
-                    </linearGradient>
+                        <!-- Layer 1: Futuristic Crossed Steel Cyber Swords -->
+                        <svg class="swords-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <!-- Glow Filters for Sword Fullers & Edge Aura -->
+                                <filter id="amber-sword-glow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1" />
+                                    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur2" />
+                                    <feMerge>
+                                        <feMergeNode in="blur1" />
+                                        <feMergeNode in="blur2" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
 
-                    <linearGradient id="blade-steel-dark" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#64748b"/>
-                        <stop offset="40%" stop-color="#475569"/>
-                        <stop offset="75%" stop-color="#334155"/>
-                        <stop offset="100%" stop-color="#1e293b"/>
-                    </linearGradient>
+                                <filter id="cyan-sword-glow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur1" />
+                                    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur2" />
+                                    <feMerge>
+                                        <feMergeNode in="blur1" />
+                                        <feMergeNode in="blur2" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
 
-                    <!-- Gold/Amber Metallic Gradient for Sword 1 Guard & Pommel -->
-                    <linearGradient id="gold-guard-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#fef08a"/>
-                        <stop offset="25%" stop-color="#f59e0b"/>
-                        <stop offset="65%" stop-color="#b45309"/>
-                        <stop offset="90%" stop-color="#78350f"/>
-                        <stop offset="100%" stop-color="#451a03"/>
-                    </linearGradient>
+                                <!-- Metallic Steel Gradients (Bevels) -->
+                                <linearGradient id="blade-steel-light" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="35%" stop-color="#f8fafc" />
+                                    <stop offset="70%" stop-color="#e2e8f0" />
+                                    <stop offset="100%" stop-color="#94a3b8" />
+                                </linearGradient>
 
-                    <!-- Cyan/Titanium Metallic Gradient for Sword 2 Guard & Pommel -->
-                    <linearGradient id="cyan-guard-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#e0f2fe"/>
-                        <stop offset="25%" stop-color="#38bdf8"/>
-                        <stop offset="65%" stop-color="#0284c7"/>
-                        <stop offset="90%" stop-color="#0f172a"/>
-                        <stop offset="100%" stop-color="#020617"/>
-                    </linearGradient>
+                                <linearGradient id="blade-steel-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#64748b" />
+                                    <stop offset="40%" stop-color="#475569" />
+                                    <stop offset="75%" stop-color="#334155" />
+                                    <stop offset="100%" stop-color="#1e293b" />
+                                </linearGradient>
 
-                    <!-- Glowing Fuller Pulses -->
-                    <linearGradient id="amber-fuller-pulse" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#ffffff"/>
-                        <stop offset="25%" stop-color="#fde047"/>
-                        <stop offset="65%" stop-color="#f59e0b"/>
-                        <stop offset="100%" stop-color="#b45309"/>
-                    </linearGradient>
+                                <!-- Gold/Amber Metallic Gradient for Sword 1 Guard & Pommel -->
+                                <linearGradient id="gold-guard-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="25%" stop-color="#f59e0b" />
+                                    <stop offset="65%" stop-color="#b45309" />
+                                    <stop offset="90%" stop-color="#78350f" />
+                                    <stop offset="100%" stop-color="#451a03" />
+                                </linearGradient>
 
-                    <linearGradient id="cyan-fuller-pulse" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#ffffff"/>
-                        <stop offset="25%" stop-color="#67e8f9"/>
-                        <stop offset="65%" stop-color="#00f0ff"/>
-                        <stop offset="100%" stop-color="#0284c7"/>
-                    </linearGradient>
-                </defs>
+                                <!-- Cyan/Titanium Metallic Gradient for Sword 2 Guard & Pommel -->
+                                <linearGradient id="cyan-guard-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e0f2fe" />
+                                    <stop offset="25%" stop-color="#38bdf8" />
+                                    <stop offset="65%" stop-color="#0284c7" />
+                                    <stop offset="90%" stop-color="#0f172a" />
+                                    <stop offset="100%" stop-color="#020617" />
+                                </linearGradient>
 
-                <!-- ================= SWORD 1: GOLDEN CYBER BLADE (הכנה למבחן) ================= -->
-                <!-- Rotated -34° from vertical: Elevated and pushed outward for heroic prominence -->
-                <a href="exams.html" id="link-sword-exam" class="sword-svg-link" style="cursor: pointer; pointer-events: auto;">
-                <g id="svg-sword-exam" transform="translate(465, 385) rotate(-34)" class="cyber-sword-group cursor-pointer">
-                    <!-- Soft Aura -->
-                    <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380" fill="rgba(245, 158, 11, 0.25)" filter="url(#amber-sword-glow)"/>
+                                <!-- Glowing Fuller Pulses -->
+                                <linearGradient id="amber-fuller-pulse" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="25%" stop-color="#fde047" />
+                                    <stop offset="65%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#b45309" />
+                                </linearGradient>
 
-                    <!-- Blade Facets (3D Metallic Bevels - 44px wide heroic steel) -->
-                    <!-- Left Facet (Light Polish) -->
-                    <polygon points="0,-445 -22,-380 -18,220 0,220" fill="url(#blade-steel-light)"/>
-                    <!-- Right Facet (Shadow Polish) -->
-                    <polygon points="0,-445 22,-380 18,220 0,220" fill="url(#blade-steel-dark)"/>
+                                <linearGradient id="cyan-fuller-pulse" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="25%" stop-color="#67e8f9" />
+                                    <stop offset="65%" stop-color="#00f0ff" />
+                                    <stop offset="100%" stop-color="#0284c7" />
+                                </linearGradient>
+                            </defs>
 
-                    <!-- Razor Edge Highlights -->
-                    <polyline points="0,-445 -22,-380 -18,220" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-                    <polyline points="0,-445 22,-380 18,220" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
-                    <line x1="0" y1="-445" x2="0" y2="220" stroke="rgba(255, 255, 255, 0.8)" stroke-width="1.2"/>
+                            <!-- ================= SWORD 1: GOLDEN CYBER BLADE (הכנה למבחן) ================= -->
+                            <!-- Rotated -34° from vertical: Elevated and pushed outward for heroic prominence -->
+                            <a href="exams.html" id="link-sword-exam" class="sword-svg-link"
+                                style="cursor: pointer; pointer-events: auto;">
+                                <g id="svg-sword-exam" transform="translate(465, 385) rotate(-34)"
+                                    class="cyber-sword-group cursor-pointer">
+                                    <!-- Soft Aura -->
+                                    <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380"
+                                        fill="rgba(245, 158, 11, 0.25)" filter="url(#amber-sword-glow)" />
 
-                    <!-- Central Fuller Groove & Glowing Rune Channel -->
-                    <polygon points="0,-360 -5,-350 -4,155 0,165 4,155 5,-350" fill="#090d16" opacity="0.88"/>
-                    <line x1="0" y1="-355" x2="0" y2="160" stroke="url(#amber-fuller-pulse)" stroke-width="5" stroke-linecap="round" filter="url(#amber-sword-glow)"/>
-                    <line x1="0" y1="-355" x2="0" y2="160" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                                    <!-- Blade Facets (3D Metallic Bevels - 44px wide heroic steel) -->
+                                    <!-- Left Facet (Light Polish) -->
+                                    <polygon points="0,-445 -22,-380 -18,220 0,220" fill="url(#blade-steel-light)" />
+                                    <!-- Right Facet (Shadow Polish) -->
+                                    <polygon points="0,-445 22,-380 18,220 0,220" fill="url(#blade-steel-dark)" />
 
-                    <!-- Runic Cyber Gems along Fuller -->
-                    <circle cx="0" cy="-260" r="4" fill="#fef08a" filter="url(#amber-sword-glow)"/>
-                    <circle cx="0" cy="-175" r="4" fill="#fbbf24" filter="url(#amber-sword-glow)"/>
-                    <circle cx="0" cy="-90" r="4" fill="#f59e0b" filter="url(#amber-sword-glow)"/>
-                    <circle cx="0" cy="0" r="4.5" fill="#ffffff" filter="url(#amber-sword-glow)"/>
-                    <circle cx="0" cy="85" r="4" fill="#fbbf24" filter="url(#amber-sword-glow)"/>
+                                    <!-- Razor Edge Highlights -->
+                                    <polyline points="0,-445 -22,-380 -18,220" fill="none" stroke="#ffffff"
+                                        stroke-width="1.6" stroke-linecap="round" />
+                                    <polyline points="0,-445 22,-380 18,220" fill="none" stroke="#cbd5e1"
+                                        stroke-width="1.3" stroke-linecap="round" />
+                                    <line x1="0" y1="-445" x2="0" y2="220" stroke="rgba(255, 255, 255, 0.8)"
+                                        stroke-width="1.2" />
 
-                    <!-- Crossguard (שמורה) - 144px Wide Metallic Cyber Guard -->
-                    <path d="M -72,228 Q -32,214 0,212 Q 32,214 72,228 C 77,232 76,243 68,246 Q 32,236 0,237 Q -32,236 -68,246 C -76,243 -77,232 -72,228 Z" 
-                          fill="url(#gold-guard-grad)" stroke="#78350f" stroke-width="2.5"/>
-                    <!-- Quillon Wingtips -->
-                    <polygon points="-72,228 -84,218 -68,246" fill="url(#gold-guard-grad)"/>
-                    <polygon points="72,228 84,218 68,246" fill="url(#gold-guard-grad)"/>
-                    <!-- Center Shield Chape & Glowing Amber Jewel -->
-                    <polygon points="0,208 16,227 0,246 -16,227" fill="#1e293b" stroke="url(#gold-guard-grad)" stroke-width="2"/>
-                    <polygon points="0,212 10,227 0,242 -10,227" fill="#fde047" filter="url(#amber-sword-glow)"/>
+                                    <!-- Central Fuller Groove & Glowing Rune Channel -->
+                                    <polygon points="0,-360 -5,-350 -4,155 0,165 4,155 5,-350" fill="#090d16"
+                                        opacity="0.88" />
+                                    <line x1="0" y1="-355" x2="0" y2="160" stroke="url(#amber-fuller-pulse)"
+                                        stroke-width="5" stroke-linecap="round" filter="url(#amber-sword-glow)" />
+                                    <line x1="0" y1="-355" x2="0" y2="160" stroke="#ffffff" stroke-width="1.6"
+                                        stroke-linecap="round" />
 
-                    <!-- Grip (קת אחיזה מורחבת) - 42px Wide Heavy High-Grip Cyber Chassis -->
-                    <rect x="-21" y="245" width="42" height="175" rx="10" fill="#090d16" stroke="#334155" stroke-width="2.5"/>
+                                    <!-- Runic Cyber Gems along Fuller -->
+                                    <circle cx="0" cy="-260" r="4" fill="#fef08a" filter="url(#amber-sword-glow)" />
+                                    <circle cx="0" cy="-175" r="4" fill="#fbbf24" filter="url(#amber-sword-glow)" />
+                                    <circle cx="0" cy="-90" r="4" fill="#f59e0b" filter="url(#amber-sword-glow)" />
+                                    <circle cx="0" cy="0" r="4.5" fill="#ffffff" filter="url(#amber-sword-glow)" />
+                                    <circle cx="0" cy="85" r="4" fill="#fbbf24" filter="url(#amber-sword-glow)" />
 
-                    <!-- Top & Bottom Metallic Guard Collars -->
-                    <rect x="-22" y="244" width="44" height="14" rx="4" fill="url(#gold-guard-grad)" stroke="#78350f" stroke-width="1.5"/>
-                    <rect x="-22" y="408" width="44" height="14" rx="4" fill="url(#gold-guard-grad)" stroke="#78350f" stroke-width="1.5"/>
+                                    <!-- Crossguard (שמורה) - 144px Wide Metallic Cyber Guard -->
+                                    <path
+                                        d="M -72,228 Q -32,214 0,212 Q 32,214 72,228 C 77,232 76,243 68,246 Q 32,236 0,237 Q -32,236 -68,246 C -76,243 -77,232 -72,228 Z"
+                                        fill="url(#gold-guard-grad)" stroke="#78350f" stroke-width="2.5" />
+                                    <!-- Quillon Wingtips -->
+                                    <polygon points="-72,228 -84,218 -68,246" fill="url(#gold-guard-grad)" />
+                                    <polygon points="72,228 84,218 68,246" fill="url(#gold-guard-grad)" />
+                                    <!-- Center Shield Chape & Glowing Amber Jewel -->
+                                    <polygon points="0,208 16,227 0,246 -16,227" fill="#1e293b"
+                                        stroke="url(#gold-guard-grad)" stroke-width="2" />
+                                    <polygon points="0,212 10,227 0,242 -10,227" fill="#fde047"
+                                        filter="url(#amber-sword-glow)" />
 
-                    <!-- Inlaid Glowing Cyber Inscription Track directly on the handle -->
-                    <rect x="-16" y="264" width="32" height="138" rx="7" fill="rgba(15, 23, 42, 0.96)" stroke="#f59e0b" stroke-width="2" filter="url(#amber-sword-glow)"/>
-                    <rect x="-14" y="266" width="28" height="134" rx="5" fill="rgba(9, 13, 22, 0.9)" stroke="rgba(254, 240, 138, 0.3)" stroke-width="1"/>
+                                    <!-- Grip (קת אחיזה מורחבת) - 42px Wide Heavy High-Grip Cyber Chassis -->
+                                    <rect x="-21" y="245" width="42" height="175" rx="10" fill="#090d16"
+                                        stroke="#334155" stroke-width="2.5" />
 
-                    <!-- Glowing Runes & Inscription "הכנה למבחן" along the handle length -->
-                    <g transform="translate(0, 333) rotate(90)">
-                        <circle cx="50" cy="0" r="3.5" fill="#fde047" filter="url(#amber-sword-glow)"/>
-                        <text x="-6" y="1" text-anchor="middle" dominant-baseline="central" font-family="'Heebo', sans-serif" font-weight="900" font-size="14.5" fill="#fef08a" letter-spacing="0.8">הכנה למבחן ⚔️</text>
-                    </g>
+                                    <!-- Top & Bottom Metallic Guard Collars -->
+                                    <rect x="-22" y="244" width="44" height="14" rx="4" fill="url(#gold-guard-grad)"
+                                        stroke="#78350f" stroke-width="1.5" />
+                                    <rect x="-22" y="408" width="44" height="14" rx="4" fill="url(#gold-guard-grad)"
+                                        stroke="#78350f" stroke-width="1.5" />
 
-                    <!-- Pommel (תפוח החרב) - Heavy Counterweight with Power Core -->
-                    <circle cx="0" cy="438" r="22" fill="url(#gold-guard-grad)" stroke="#1e293b" stroke-width="2.8"/>
-                    <circle cx="0" cy="438" r="13" fill="#0f172a" stroke="url(#gold-guard-grad)" stroke-width="2"/>
-                    <circle cx="0" cy="438" r="7.5" fill="#fbbf24" filter="url(#amber-sword-glow)"/>
-                    <polygon points="0,460 -7,473 7,473" fill="url(#gold-guard-grad)"/>
-                </g>
-                </a>
+                                    <!-- Inlaid Glowing Cyber Inscription Track directly on the handle -->
+                                    <rect x="-16" y="264" width="32" height="138" rx="7" fill="rgba(15, 23, 42, 0.96)"
+                                        stroke="#f59e0b" stroke-width="2" filter="url(#amber-sword-glow)" />
+                                    <rect x="-14" y="266" width="28" height="134" rx="5" fill="rgba(9, 13, 22, 0.9)"
+                                        stroke="rgba(254, 240, 138, 0.3)" stroke-width="1" />
 
-                <!-- ================= SWORD 2: CYAN CYBER BLADE (סיכום) ================= -->
-                <!-- Rotated +34° from vertical: Elevated and pushed outward for heroic prominence -->
-                <a href="summary.html" id="link-sword-appendix" class="sword-svg-link" style="cursor: pointer; pointer-events: auto;">
-                <g id="svg-sword-appendix" transform="translate(335, 385) rotate(34)" class="cyber-sword-group cursor-pointer">
-                    <!-- Soft Aura -->
-                    <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380" fill="rgba(6, 182, 212, 0.25)" filter="url(#cyan-sword-glow)"/>
+                                    <!-- Glowing Runes & Inscription "הכנה למבחן" along the handle length -->
+                                    <g transform="translate(0, 333) rotate(90)">
+                                        <circle cx="50" cy="0" r="3.5" fill="#fde047" filter="url(#amber-sword-glow)" />
+                                        <text x="-6" y="1" text-anchor="middle" dominant-baseline="central"
+                                            font-family="'Heebo', sans-serif" font-weight="900" font-size="14.5"
+                                            fill="#fef08a" letter-spacing="0.8">הכנה למבחן ⚔️</text>
+                                    </g>
 
-                    <!-- Blade Facets (3D Metallic Bevels - 44px wide heroic steel) -->
-                    <!-- Left Facet (Light Polish) -->
-                    <polygon points="0,-445 -22,-380 -18,220 0,220" fill="url(#blade-steel-light)"/>
-                    <!-- Right Facet (Shadow Polish) -->
-                    <polygon points="0,-445 22,-380 18,220 0,220" fill="url(#blade-steel-dark)"/>
+                                    <!-- Pommel (תפוח החרב) - Heavy Counterweight with Power Core -->
+                                    <circle cx="0" cy="438" r="22" fill="url(#gold-guard-grad)" stroke="#1e293b"
+                                        stroke-width="2.8" />
+                                    <circle cx="0" cy="438" r="13" fill="#0f172a" stroke="url(#gold-guard-grad)"
+                                        stroke-width="2" />
+                                    <circle cx="0" cy="438" r="7.5" fill="#fbbf24" filter="url(#amber-sword-glow)" />
+                                    <polygon points="0,460 -7,473 7,473" fill="url(#gold-guard-grad)" />
+                                </g>
+                            </a>
 
-                    <!-- Razor Edge Highlights -->
-                    <polyline points="0,-445 -22,-380 -18,220" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-                    <polyline points="0,-445 22,-380 18,220" fill="none" stroke="#bae6fd" stroke-width="1.3" stroke-linecap="round"/>
-                    <line x1="0" y1="-445" x2="0" y2="220" stroke="rgba(255, 255, 255, 0.8)" stroke-width="1.2"/>
+                            <!-- ================= SWORD 2: CYAN CYBER BLADE (סיכום) ================= -->
+                            <!-- Rotated +34° from vertical: Elevated and pushed outward for heroic prominence -->
+                            <a href="summary.html" id="link-sword-appendix" class="sword-svg-link"
+                                style="cursor: pointer; pointer-events: auto;">
+                                <g id="svg-sword-appendix" transform="translate(335, 385) rotate(34)"
+                                    class="cyber-sword-group cursor-pointer">
+                                    <!-- Soft Aura -->
+                                    <polygon points="0,-450 -25,-380 -20,220 20,220 25,-380"
+                                        fill="rgba(6, 182, 212, 0.25)" filter="url(#cyan-sword-glow)" />
 
-                    <!-- Central Fuller Groove & Glowing Rune Channel -->
-                    <polygon points="0,-360 -5,-350 -4,155 0,165 4,155 5,-350" fill="#090d16" opacity="0.88"/>
-                    <line x1="0" y1="-355" x2="0" y2="160" stroke="url(#cyan-fuller-pulse)" stroke-width="5" stroke-linecap="round" filter="url(#cyan-sword-glow)"/>
-                    <line x1="0" y1="-355" x2="0" y2="160" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+                                    <!-- Blade Facets (3D Metallic Bevels - 44px wide heroic steel) -->
+                                    <!-- Left Facet (Light Polish) -->
+                                    <polygon points="0,-445 -22,-380 -18,220 0,220" fill="url(#blade-steel-light)" />
+                                    <!-- Right Facet (Shadow Polish) -->
+                                    <polygon points="0,-445 22,-380 18,220 0,220" fill="url(#blade-steel-dark)" />
 
-                    <!-- Runic Cyber Gems along Fuller -->
-                    <circle cx="0" cy="-260" r="4" fill="#a5f3fc" filter="url(#cyan-sword-glow)"/>
-                    <circle cx="0" cy="-175" r="4" fill="#38bdf8" filter="url(#cyan-sword-glow)"/>
-                    <circle cx="0" cy="-90" r="4" fill="#00f0ff" filter="url(#cyan-sword-glow)"/>
-                    <circle cx="0" cy="0" r="4.5" fill="#ffffff" filter="url(#cyan-sword-glow)"/>
-                    <circle cx="0" cy="85" r="4" fill="#38bdf8" filter="url(#cyan-sword-glow)"/>
+                                    <!-- Razor Edge Highlights -->
+                                    <polyline points="0,-445 -22,-380 -18,220" fill="none" stroke="#ffffff"
+                                        stroke-width="1.6" stroke-linecap="round" />
+                                    <polyline points="0,-445 22,-380 18,220" fill="none" stroke="#bae6fd"
+                                        stroke-width="1.3" stroke-linecap="round" />
+                                    <line x1="0" y1="-445" x2="0" y2="220" stroke="rgba(255, 255, 255, 0.8)"
+                                        stroke-width="1.2" />
 
-                    <!-- Crossguard (שמורה) - 144px Wide Metallic Cyber Guard -->
-                    <path d="M -72,228 Q -32,214 0,212 Q 32,214 72,228 C 77,232 76,243 68,246 Q 32,236 0,237 Q -32,236 -68,246 C -76,243 -77,232 -72,228 Z" 
-                          fill="url(#cyan-guard-grad)" stroke="#0f172a" stroke-width="2.5"/>
-                    <!-- Quillon Wingtips -->
-                    <polygon points="-72,228 -84,218 -68,246" fill="url(#cyan-guard-grad)"/>
-                    <polygon points="72,228 84,218 68,246" fill="url(#cyan-guard-grad)"/>
-                    <!-- Center Shield Chape & Glowing Cyan Sapphire -->
-                    <polygon points="0,208 16,227 0,246 -16,227" fill="#0f172a" stroke="url(#cyan-guard-grad)" stroke-width="2"/>
-                    <polygon points="0,212 10,227 0,242 -10,227" fill="#38bdf8" filter="url(#cyan-sword-glow)"/>
+                                    <!-- Central Fuller Groove & Glowing Rune Channel -->
+                                    <polygon points="0,-360 -5,-350 -4,155 0,165 4,155 5,-350" fill="#090d16"
+                                        opacity="0.88" />
+                                    <line x1="0" y1="-355" x2="0" y2="160" stroke="url(#cyan-fuller-pulse)"
+                                        stroke-width="5" stroke-linecap="round" filter="url(#cyan-sword-glow)" />
+                                    <line x1="0" y1="-355" x2="0" y2="160" stroke="#ffffff" stroke-width="1.6"
+                                        stroke-linecap="round" />
 
-                    <!-- Grip (קת אחיזה מורחבת) - 42px Wide Heavy High-Grip Cyber Chassis -->
-                    <rect x="-21" y="245" width="42" height="175" rx="10" fill="#090d16" stroke="#334155" stroke-width="2.5"/>
+                                    <!-- Runic Cyber Gems along Fuller -->
+                                    <circle cx="0" cy="-260" r="4" fill="#a5f3fc" filter="url(#cyan-sword-glow)" />
+                                    <circle cx="0" cy="-175" r="4" fill="#38bdf8" filter="url(#cyan-sword-glow)" />
+                                    <circle cx="0" cy="-90" r="4" fill="#00f0ff" filter="url(#cyan-sword-glow)" />
+                                    <circle cx="0" cy="0" r="4.5" fill="#ffffff" filter="url(#cyan-sword-glow)" />
+                                    <circle cx="0" cy="85" r="4" fill="#38bdf8" filter="url(#cyan-sword-glow)" />
 
-                    <!-- Top & Bottom Metallic Guard Collars -->
-                    <rect x="-22" y="244" width="44" height="14" rx="4" fill="url(#cyan-guard-grad)" stroke="#0f172a" stroke-width="1.5"/>
-                    <rect x="-22" y="408" width="44" height="14" rx="4" fill="url(#cyan-guard-grad)" stroke="#0f172a" stroke-width="1.5"/>
+                                    <!-- Crossguard (שמורה) - 144px Wide Metallic Cyber Guard -->
+                                    <path
+                                        d="M -72,228 Q -32,214 0,212 Q 32,214 72,228 C 77,232 76,243 68,246 Q 32,236 0,237 Q -32,236 -68,246 C -76,243 -77,232 -72,228 Z"
+                                        fill="url(#cyan-guard-grad)" stroke="#0f172a" stroke-width="2.5" />
+                                    <!-- Quillon Wingtips -->
+                                    <polygon points="-72,228 -84,218 -68,246" fill="url(#cyan-guard-grad)" />
+                                    <polygon points="72,228 84,218 68,246" fill="url(#cyan-guard-grad)" />
+                                    <!-- Center Shield Chape & Glowing Cyan Sapphire -->
+                                    <polygon points="0,208 16,227 0,246 -16,227" fill="#0f172a"
+                                        stroke="url(#cyan-guard-grad)" stroke-width="2" />
+                                    <polygon points="0,212 10,227 0,242 -10,227" fill="#38bdf8"
+                                        filter="url(#cyan-sword-glow)" />
 
-                    <!-- Inlaid Glowing Cyber Inscription Track directly on the handle -->
-                    <rect x="-16" y="264" width="32" height="138" rx="7" fill="rgba(15, 23, 42, 0.96)" stroke="#00f0ff" stroke-width="2" filter="url(#cyan-sword-glow)"/>
-                    <rect x="-14" y="266" width="28" height="134" rx="5" fill="rgba(9, 13, 22, 0.9)" stroke="rgba(103, 232, 249, 0.3)" stroke-width="1"/>
+                                    <!-- Grip (קת אחיזה מורחבת) - 42px Wide Heavy High-Grip Cyber Chassis -->
+                                    <rect x="-21" y="245" width="42" height="175" rx="10" fill="#090d16"
+                                        stroke="#334155" stroke-width="2.5" />
 
-                    <!-- Glowing Runes & Inscription "סיכום" along the handle length -->
-                    <g transform="translate(0, 333) rotate(-90)">
-                        <circle cx="38" cy="0" r="3.5" fill="#38bdf8" filter="url(#cyan-sword-glow)"/>
-                        <text x="-6" y="1" text-anchor="middle" dominant-baseline="central" font-family="'Heebo', sans-serif" font-weight="900" font-size="15" fill="#67e8f9" letter-spacing="1">סיכום 📜</text>
-                    </g>
+                                    <!-- Top & Bottom Metallic Guard Collars -->
+                                    <rect x="-22" y="244" width="44" height="14" rx="4" fill="url(#cyan-guard-grad)"
+                                        stroke="#0f172a" stroke-width="1.5" />
+                                    <rect x="-22" y="408" width="44" height="14" rx="4" fill="url(#cyan-guard-grad)"
+                                        stroke="#0f172a" stroke-width="1.5" />
 
-                    <!-- Pommel (תפוח החרב) - Heavy Counterweight with Power Core -->
-                    <circle cx="0" cy="438" r="22" fill="url(#cyan-guard-grad)" stroke="#0f172a" stroke-width="2.8"/>
-                    <circle cx="0" cy="438" r="13" fill="#020617" stroke="url(#cyan-guard-grad)" stroke-width="2"/>
-                    <circle cx="0" cy="438" r="7.5" fill="#00f0ff" filter="url(#cyan-sword-glow)"/>
-                    <polygon points="0,460 -7,473 7,473" fill="url(#cyan-guard-grad)"/>
-                </g>
-                </a>
-            </svg>
+                                    <!-- Inlaid Glowing Cyber Inscription Track directly on the handle -->
+                                    <rect x="-16" y="264" width="32" height="138" rx="7" fill="rgba(15, 23, 42, 0.96)"
+                                        stroke="#00f0ff" stroke-width="2" filter="url(#cyan-sword-glow)" />
+                                    <rect x="-14" y="266" width="28" height="134" rx="5" fill="rgba(9, 13, 22, 0.9)"
+                                        stroke="rgba(103, 232, 249, 0.3)" stroke-width="1" />
 
-            <!-- Layer 2: Futuristic Cyber Shield (Armor, Circuitry, and Perimeter Lights) -->
-            <svg class="shield-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <!-- Shield Core Blur -->
-                    <filter id="shield-core-glow" x="-30%" y="-30%" width="160%" height="160%">
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur"/>
-                        <feMerge>
-                            <feMergeNode in="blur"/>
-                            <feMergeNode in="SourceGraphic"/>
-                        </feMerge>
-                    </filter>
+                                    <!-- Glowing Runes & Inscription "סיכום" along the handle length -->
+                                    <g transform="translate(0, 333) rotate(-90)">
+                                        <circle cx="38" cy="0" r="3.5" fill="#38bdf8" filter="url(#cyan-sword-glow)" />
+                                        <text x="-6" y="1" text-anchor="middle" dominant-baseline="central"
+                                            font-family="'Heebo', sans-serif" font-weight="900" font-size="15"
+                                            fill="#67e8f9" letter-spacing="1">סיכום 📜</text>
+                                    </g>
 
-                    <!-- Hexagon Grid Pattern inside Shield (Tactical Cyber Green) -->
-                    <pattern id="cyber-hex-pattern" width="30" height="52" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
-                        <path d="M15 0 L30 8.66 L30 26 L15 34.64 L0 26 L0 8.66 Z" fill="none" stroke="rgba(16, 185, 129, 0.16)" stroke-width="1"/>
-                        <path d="M15 52 L30 43.34 L30 26 L15 17.36 L0 26 L0 43.34 Z" fill="none" stroke="rgba(16, 185, 129, 0.16)" stroke-width="1"/>
-                    </pattern>
+                                    <!-- Pommel (תפוח החרב) - Heavy Counterweight with Power Core -->
+                                    <circle cx="0" cy="438" r="22" fill="url(#cyan-guard-grad)" stroke="#0f172a"
+                                        stroke-width="2.8" />
+                                    <circle cx="0" cy="438" r="13" fill="#020617" stroke="url(#cyan-guard-grad)"
+                                        stroke-width="2" />
+                                    <circle cx="0" cy="438" r="7.5" fill="#00f0ff" filter="url(#cyan-sword-glow)" />
+                                    <polygon points="0,460 -7,473 7,473" fill="url(#cyan-guard-grad)" />
+                                </g>
+                            </a>
+                        </svg>
 
-                    <!-- Shield Armor Gradient - Luminous High-Tech SOC Mint/Emerald Shield Face -->
-                    <linearGradient id="shield-plate-grad" x1="400" y1="80" x2="400" y2="720" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="rgba(240, 253, 248, 0.98)"/>
-                        <stop offset="35%" stop-color="rgba(209, 250, 229, 0.95)"/>
-                        <stop offset="70%" stop-color="rgba(167, 243, 208, 0.92)"/>
-                        <stop offset="100%" stop-color="rgba(110, 231, 183, 0.94)"/>
-                    </linearGradient>
+                        <!-- Layer 2: Futuristic Cyber Shield (Armor, Circuitry, and Perimeter Lights) -->
+                        <svg class="shield-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <!-- Shield Core Blur -->
+                                <filter id="shield-core-glow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
 
-                    <!-- Neon Perimeter Pulse Gradient - Shifting Multi-Hue Cyber SOC Green Energy Stream -->
-                    <linearGradient id="perimeter-neon-stream" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#a3e635"/>
-                        <stop offset="25%" stop-color="#34d399"/>
-                        <stop offset="50%" stop-color="#10b981"/>
-                        <stop offset="75%" stop-color="#059669"/>
-                        <stop offset="100%" stop-color="#6ee7b7"/>
-                    </linearGradient>
-                </defs>
+                                <!-- Hexagon Grid Pattern inside Shield (Tactical Cyber Green) -->
+                                <pattern id="cyber-hex-pattern" width="30" height="52" patternUnits="userSpaceOnUse"
+                                    patternTransform="scale(1)">
+                                    <path d="M15 0 L30 8.66 L30 26 L15 34.64 L0 26 L0 8.66 Z" fill="none"
+                                        stroke="rgba(16, 185, 129, 0.16)" stroke-width="1" />
+                                    <path d="M15 52 L30 43.34 L30 26 L15 17.36 L0 26 L0 43.34 Z" fill="none"
+                                        stroke="rgba(16, 185, 129, 0.16)" stroke-width="1" />
+                                </pattern>
 
-                <!-- The Exact Mathematical Perimeter Shield Path (Deep Tactical Green Rim) -->
-                <path d="M 400,80 
+                                <!-- Shield Armor Gradient - Luminous High-Tech SOC Mint/Emerald Shield Face -->
+                                <linearGradient id="shield-plate-grad" x1="400" y1="80" x2="400" y2="720"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="rgba(240, 253, 248, 0.98)" />
+                                    <stop offset="35%" stop-color="rgba(209, 250, 229, 0.95)" />
+                                    <stop offset="70%" stop-color="rgba(167, 243, 208, 0.92)" />
+                                    <stop offset="100%" stop-color="rgba(110, 231, 183, 0.94)" />
+                                </linearGradient>
+
+                                <!-- Neon Perimeter Pulse Gradient - Shifting Multi-Hue Cyber SOC Green Energy Stream -->
+                                <linearGradient id="perimeter-neon-stream" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#a3e635" />
+                                    <stop offset="25%" stop-color="#34d399" />
+                                    <stop offset="50%" stop-color="#10b981" />
+                                    <stop offset="75%" stop-color="#059669" />
+                                    <stop offset="100%" stop-color="#6ee7b7" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- The Exact Mathematical Perimeter Shield Path (Deep Tactical Green Rim) -->
+                            <path d="M 400,80 
                          C 490,80 570,95 630,130 
                          C 655,180 670,245 665,310 
                          C 660,380 645,440 610,490 
@@ -1546,14 +1719,11 @@
                          C 265,595 225,545 190,490 
                          C 155,440 140,380 135,310 
                          C 130,245 145,180 170,130 
-                         C 230,95 310,80 400,80 Z"
-                      fill="url(#shield-plate-grad)" 
-                      stroke="#064e3b" 
-                      stroke-width="12" 
-                      filter="url(#shield-core-glow)" />
+                         C 230,95 310,80 400,80 Z" fill="url(#shield-plate-grad)" stroke="#064e3b" stroke-width="12"
+                                filter="url(#shield-core-glow)" />
 
-                <!-- Hexagonal Holographic Grid Fill Layer -->
-                <path d="M 400,80 
+                            <!-- Hexagonal Holographic Grid Fill Layer -->
+                            <path d="M 400,80 
                          C 490,80 570,95 630,130 
                          C 655,180 670,245 665,310 
                          C 660,380 645,440 610,490 
@@ -1563,11 +1733,10 @@
                          C 265,595 225,545 190,490 
                          C 155,440 140,380 135,310 
                          C 130,245 145,180 170,130 
-                         C 230,95 310,80 400,80 Z"
-                      fill="url(#cyber-hex-pattern)" />
+                         C 230,95 310,80 400,80 Z" fill="url(#cyber-hex-pattern)" />
 
-                <!-- Inner Cyber Bevel Ridge (Metallic Emerald Inlay) -->
-                <path d="M 400,105 
+                            <!-- Inner Cyber Bevel Ridge (Metallic Emerald Inlay) -->
+                            <path d="M 400,105 
                          C 480,105 550,118 605,150 
                          C 628,195 640,250 635,305 
                          C 630,370 618,420 588,465 
@@ -1577,38 +1746,37 @@
                          C 280,560 245,515 212,465 
                          C 182,420 170,370 165,305 
                          C 160,250 172,195 195,150 
-                         C 250,118 320,105 400,105 Z"
-                      fill="none" 
-                      stroke="rgba(16, 185, 129, 0.55)" 
-                      stroke-width="3" />
+                         C 250,118 320,105 400,105 Z" fill="none" stroke="rgba(16, 185, 129, 0.55)" stroke-width="3" />
 
-                <!-- Circuit Traces Streaming from Core to Nodes (Emerald Cyber Streams) -->
-                <g stroke="#10b981" stroke-width="1.8" opacity="0.65" stroke-linecap="round">
-                    <path d="M 400,240 L 400,160 L 610,140"/>
-                    <path d="M 400,240 L 400,160 L 190,140"/>
-                    <path d="M 400,320 L 580,320 L 645,310"/>
-                    <path d="M 400,320 L 220,320 L 155,310"/>
-                    <path d="M 400,420 L 520,440 L 590,480"/>
-                    <path d="M 400,420 L 280,440 L 210,480"/>
-                    <path d="M 400,500 L 460,560 L 480,620"/>
-                    <path d="M 400,500 L 340,560 L 320,620"/>
-                    <circle cx="580" cy="320" r="3.5" fill="#34d399"/>
-                    <circle cx="220" cy="320" r="3.5" fill="#34d399"/>
-                    <circle cx="520" cy="440" r="3.5" fill="#34d399"/>
-                    <circle cx="280" cy="440" r="3.5" fill="#34d399"/>
-                </g>
+                            <!-- Circuit Traces Streaming from Core to Nodes (Emerald Cyber Streams) -->
+                            <g stroke="#10b981" stroke-width="1.8" opacity="0.65" stroke-linecap="round">
+                                <path d="M 400,240 L 400,160 L 610,140" />
+                                <path d="M 400,240 L 400,160 L 190,140" />
+                                <path d="M 400,320 L 580,320 L 645,310" />
+                                <path d="M 400,320 L 220,320 L 155,310" />
+                                <path d="M 400,420 L 520,440 L 590,480" />
+                                <path d="M 400,420 L 280,440 L 210,480" />
+                                <path d="M 400,500 L 460,560 L 480,620" />
+                                <path d="M 400,500 L 340,560 L 320,620" />
+                                <circle cx="580" cy="320" r="3.5" fill="#34d399" />
+                                <circle cx="220" cy="320" r="3.5" fill="#34d399" />
+                                <circle cx="520" cy="440" r="3.5" fill="#34d399" />
+                                <circle cx="280" cy="440" r="3.5" fill="#34d399" />
+                            </g>
 
-                <!-- Central Radar Reticle (Green Tactical Grid) -->
-                <g transform="translate(400, 390)" opacity="0.3">
-                    <circle cx="0" cy="0" r="180" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="8 6"/>
-                    <circle cx="0" cy="0" r="120" fill="none" stroke="#10b981" stroke-width="1" stroke-dasharray="4 4"/>
-                    <circle cx="0" cy="0" r="60" fill="none" stroke="#34d399" stroke-width="1.5"/>
-                    <line x1="-190" y1="0" x2="190" y2="0" stroke="#10b981" stroke-width="1"/>
-                    <line x1="0" y1="-190" x2="0" y2="190" stroke="#10b981" stroke-width="1"/>
-                </g>
+                            <!-- Central Radar Reticle (Green Tactical Grid) -->
+                            <g transform="translate(400, 390)" opacity="0.3">
+                                <circle cx="0" cy="0" r="180" fill="none" stroke="#059669" stroke-width="1.5"
+                                    stroke-dasharray="8 6" />
+                                <circle cx="0" cy="0" r="120" fill="none" stroke="#10b981" stroke-width="1"
+                                    stroke-dasharray="4 4" />
+                                <circle cx="0" cy="0" r="60" fill="none" stroke="#34d399" stroke-width="1.5" />
+                                <line x1="-190" y1="0" x2="190" y2="0" stroke="#10b981" stroke-width="1" />
+                                <line x1="0" y1="-190" x2="0" y2="190" stroke="#10b981" stroke-width="1" />
+                            </g>
 
-                <!-- ANIMATED ENERGY BEAM CIRCLING THE SHIELD PERIMETER ("קו ירוק משתנה על כל גווניו") -->
-                <path d="M 400,80 
+                            <!-- ANIMATED ENERGY BEAM CIRCLING THE SHIELD PERIMETER ("קו ירוק משתנה על כל גווניו") -->
+                            <path d="M 400,80 
                          C 490,80 570,95 630,130 
                          C 655,180 670,245 665,310 
                          C 660,380 645,440 610,490 
@@ -1618,201 +1786,226 @@
                          C 265,595 225,545 190,490 
                          C 155,440 140,380 135,310 
                          C 130,245 145,180 170,130 
-                         C 230,95 310,80 400,80 Z"
-                      fill="none" 
-                      stroke="url(#perimeter-neon-stream)" 
-                      stroke-width="5" 
-                      stroke-linecap="round"
-                      class="animated-shield-perimeter" 
-                      filter="url(#shield-core-glow)" />
+                         C 230,95 310,80 400,80 Z" fill="none" stroke="url(#perimeter-neon-stream)" stroke-width="5"
+                                stroke-linecap="round" class="animated-shield-perimeter"
+                                filter="url(#shield-core-glow)" />
 
-                <!-- Socket Plates under each of the 8 chapter stations (Shades of Green) -->
-                <g>
-                    <!-- Ch 1 (630, 130) -->
-                    <circle cx="630" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#6ee7b7" stroke-width="2"/>
-                    <!-- Ch 2 (665, 310) -->
-                    <circle cx="665" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#34d399" stroke-width="2"/>
-                    <!-- Ch 3 (610, 490) -->
-                    <circle cx="610" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#10b981" stroke-width="2"/>
-                    <!-- Ch 4 (490, 635) -->
-                    <circle cx="490" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#059669" stroke-width="2"/>
-                    <!-- Ch 5 (310, 635) -->
-                    <circle cx="310" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#047857" stroke-width="2"/>
-                    <!-- Ch 6 (190, 490) -->
-                    <circle cx="190" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#14b8a6" stroke-width="2"/>
-                    <!-- Ch 7 (135, 310) -->
-                    <circle cx="135" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#84cc16" stroke-width="2"/>
-                    <!-- Ch 8 (170, 130) -->
-                    <circle cx="170" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#22c55e" stroke-width="2"/>
-                </g>
+                            <!-- Socket Plates under each of the 8 chapter stations (Shades of Green) -->
+                            <g>
+                                <!-- Ch 1 (630, 130) -->
+                                <circle cx="630" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#6ee7b7"
+                                    stroke-width="2" />
+                                <!-- Ch 2 (665, 310) -->
+                                <circle cx="665" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#34d399"
+                                    stroke-width="2" />
+                                <!-- Ch 3 (610, 490) -->
+                                <circle cx="610" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#10b981"
+                                    stroke-width="2" />
+                                <!-- Ch 4 (490, 635) -->
+                                <circle cx="490" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#059669"
+                                    stroke-width="2" />
+                                <!-- Ch 5 (310, 635) -->
+                                <circle cx="310" cy="635" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#047857"
+                                    stroke-width="2" />
+                                <!-- Ch 6 (190, 490) -->
+                                <circle cx="190" cy="490" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#14b8a6"
+                                    stroke-width="2" />
+                                <!-- Ch 7 (135, 310) -->
+                                <circle cx="135" cy="310" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#84cc16"
+                                    stroke-width="2" />
+                                <!-- Ch 8 (170, 130) -->
+                                <circle cx="170" cy="130" r="32" fill="rgba(15, 23, 42, 0.6)" stroke="#22c55e"
+                                    stroke-width="2" />
+                            </g>
 
-                <!-- Active Hover Glow along Current Sector -->
-                <path id="active-sector-glow" d="" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" filter="url(#shield-core-glow)" opacity="0" style="transition: opacity 0.25s ease, stroke 0.25s ease; pointer-events: none;"/>
+                            <!-- Active Hover Glow along Current Sector -->
+                            <path id="active-sector-glow" d="" fill="none" stroke="#34d399" stroke-width="8"
+                                stroke-linecap="round" filter="url(#shield-core-glow)" opacity="0"
+                                style="transition: opacity 0.25s ease, stroke 0.25s ease; pointer-events: none;" />
 
-                <!-- The 8 Continuous Mathematical Perimeter Hitbox Sectors -->
-                <g id="perimeter-sectors-group">
-                    <!-- Sector 1: Apex (400,80) to Midpoint 1-2 (655,215) -->
-                    <path data-chapter="1" class="perimeter-sector"
-                          d="M 400,80 C 490,80 570,95 630,130 C 645,165 652,190 655,215"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                            <!-- The 8 Continuous Mathematical Perimeter Hitbox Sectors -->
+                            <g id="perimeter-sectors-group">
+                                <!-- Sector 1: Apex (400,80) to Midpoint 1-2 (655,215) -->
+                                <path data-chapter="1" class="perimeter-sector"
+                                    d="M 400,80 C 490,80 570,95 630,130 C 645,165 652,190 655,215" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 2: Midpoint 1-2 (655,215) to Midpoint 2-3 (645,400) -->
-                    <path data-chapter="2" class="perimeter-sector"
-                          d="M 655,215 C 660,250 668,280 665,310 C 662,350 655,375 645,400"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 2: Midpoint 1-2 (655,215) to Midpoint 2-3 (645,400) -->
+                                <path data-chapter="2" class="perimeter-sector"
+                                    d="M 655,215 C 660,250 668,280 665,310 C 662,350 655,375 645,400" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 3: Midpoint 2-3 (645,400) to Midpoint 3-4 (555,565) -->
-                    <path data-chapter="3" class="perimeter-sector"
-                          d="M 645,400 C 635,435 625,465 610,490 C 592,520 575,545 555,565"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 3: Midpoint 2-3 (645,400) to Midpoint 3-4 (555,565) -->
+                                <path data-chapter="3" class="perimeter-sector"
+                                    d="M 645,400 C 635,435 625,465 610,490 C 592,520 575,545 555,565" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 4: Midpoint 3-4 (555,565) to Bottom Tip (400,715) -->
-                    <path data-chapter="4" class="perimeter-sector"
-                          d="M 555,565 C 530,590 510,615 490,635 C 455,665 425,695 400,715"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 4: Midpoint 3-4 (555,565) to Bottom Tip (400,715) -->
+                                <path data-chapter="4" class="perimeter-sector"
+                                    d="M 555,565 C 530,590 510,615 490,635 C 455,665 425,695 400,715" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 5: Bottom Tip (400,715) to Midpoint 5-6 (245,565) -->
-                    <path data-chapter="5" class="perimeter-sector"
-                          d="M 400,715 C 375,695 345,665 310,635 C 290,615 270,590 245,565"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 5: Bottom Tip (400,715) to Midpoint 5-6 (245,565) -->
+                                <path data-chapter="5" class="perimeter-sector"
+                                    d="M 400,715 C 375,695 345,665 310,635 C 290,615 270,590 245,565" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 6: Midpoint 5-6 (245,565) to Midpoint 6-7 (155,400) -->
-                    <path data-chapter="6" class="perimeter-sector"
-                          d="M 245,565 C 225,545 208,520 190,490 C 175,465 165,435 155,400"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 6: Midpoint 5-6 (245,565) to Midpoint 6-7 (155,400) -->
+                                <path data-chapter="6" class="perimeter-sector"
+                                    d="M 245,565 C 225,545 208,520 190,490 C 175,465 165,435 155,400" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 7: Midpoint 6-7 (155,400) to Midpoint 7-8 (145,215) -->
-                    <path data-chapter="7" class="perimeter-sector"
-                          d="M 155,400 C 145,375 138,350 135,310 C 132,280 140,250 145,215"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
+                                <!-- Sector 7: Midpoint 6-7 (155,400) to Midpoint 7-8 (145,215) -->
+                                <path data-chapter="7" class="perimeter-sector"
+                                    d="M 155,400 C 145,375 138,350 135,310 C 132,280 140,250 145,215" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
 
-                    <!-- Sector 8: Midpoint 7-8 (145,215) to Apex (400,80) -->
-                    <path data-chapter="8" class="perimeter-sector"
-                          d="M 145,215 C 148,190 155,165 170,130 C 230,95 310,80 400,80"
-                          fill="none" stroke="transparent" stroke-width="90" stroke-linecap="round"/>
-                </g>
-            </svg>
+                                <!-- Sector 8: Midpoint 7-8 (145,215) to Apex (400,80) -->
+                                <path data-chapter="8" class="perimeter-sector"
+                                    d="M 145,215 C 148,190 155,165 170,130 C 230,95 310,80 400,80" fill="none"
+                                    stroke="transparent" stroke-width="90" stroke-linecap="round" />
+                            </g>
+                        </svg>
 
-            <!-- Layer 3: Seamless Inner-Shield Intelligence Display (Inside the Shield Face) -->
-            <div class="shield-interior-display active" id="shield-center-content">
-                <!-- Chapter / Module Badge Pill -->
-                <div id="display-badge"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold mb-1 shadow-sm transition-all duration-300">
-                    <i data-lucide="shield-check" class="w-3 h-3" id="badge-icon"></i>
-                    <span id="badge-text">מפת הניווט האינטראקטיבית</span>
-                </div>
+                        <!-- Layer 3: Seamless Inner-Shield Intelligence Display (Inside the Shield Face) -->
+                        <div class="shield-interior-display active" id="shield-center-content">
+                            <!-- Chapter / Module Badge Pill -->
+                            <div id="display-badge"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold mb-1 shadow-sm transition-all duration-300">
+                                <i data-lucide="shield-check" class="w-3 h-3" id="badge-icon"></i>
+                                <span id="badge-text">מפת הניווט האינטראקטיבית</span>
+                            </div>
 
-                <!-- Chapter Title -->
-                <h3 id="display-title" class="text-[13px] sm:text-[13.5px] md:text-[14px] font-black text-slate-900 mb-1 leading-tight tracking-tight max-w-[235px] mx-auto text-center transition-all duration-300">
-                    מבוא לאבטחת המרחב המקוון
-                </h3>
+                            <!-- Chapter Title -->
+                            <h3 id="display-title"
+                                class="text-[13px] sm:text-[13.5px] md:text-[14px] font-black text-slate-900 mb-1 leading-tight tracking-tight max-w-[235px] mx-auto text-center transition-all duration-300">
+                                מבוא לאבטחת המרחב המקוון
+                            </h3>
 
-                <!-- Chapter Description / Key Topics -->
-                <p id="display-text" class="text-slate-600 text-[10.5px] sm:text-[11px] leading-snug max-w-[235px] mx-auto mb-2 font-normal text-center transition-all duration-300">
-                    העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות לחומר, או לחצו על החרבות להכנה למבחן ולסיכום הקורס.
-                </p>
+                            <!-- Chapter Description / Key Topics -->
+                            <p id="display-text"
+                                class="text-slate-600 text-[10.5px] sm:text-[11px] leading-snug max-w-[235px] mx-auto mb-2 font-normal text-center transition-all duration-300">
+                                העבירו את סמן העכבר מעל מספרי הפרקים (1–8) כדי לגלות על מה נלמד בכל פרק ולהיכנס ישירות
+                                לחומר, או לחצו על החרבות להכנה למבחן ולסיכום הקורס.
+                            </p>
 
-                <!-- Action Button to Chapter / Exam / Summary -->
-                <a id="display-action-btn" href="javascript:void(0)"
-                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg font-bold text-[11px] text-white shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
-                    style="pointer-events: none; opacity: 0.9; background: linear-gradient(135deg, #475569, #1e293b);">
-                    <span id="action-btn-text">העבירו עכבר לבחירת פרק 🛡️</span>
-                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                </a>
-            </div>
-
-            <!-- Hidden State Anchor (Preserves JS compatibility, shield interior remains pure and clean) -->
-            <div id="defense-matrix-container" class="hidden"></div>
-
-            <!-- The 8 Chapter Nodes Positioned ON THE EXACT PERIMETER EDGE -->
-            <div id="nodes-container"></div>
-
-            <!-- Interactive Book Portal Node at Top Apex (Between Chapter 1 and Chapter 8) -->
-            <a href="‏‏5תיקיה חדשה (2)/index.html" id="book-portal-node" class="book-portal-node group" title="ספר הקורס המלא (27 פרקים) 📖">
-                <i data-lucide="book-open" class="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform"></i>
-                <span class="book-node-tooltip">ספר הקורס (27 פרקים) 📖</span>
-            </a>
-        </div>
-
-        <!-- Interactive Academic Concept Modal (Inside Monitor Center) -->
-        <div id="concept-modal" class="concept-modal-overlay hidden" onclick="handleModalBackdropClick(event)">
-            <div class="concept-modal-dialog" onclick="event.stopPropagation()">
-                <!-- Modal Header -->
-                <div class="concept-modal-header" id="modal-header-bar">
-                    <div class="flex items-center gap-2.5">
-                        <span id="modal-badge-icon" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shadow-inner"></span>
-                        <div>
-                            <span id="modal-type-badge" class="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md"></span>
-                            <h3 id="modal-title-en" class="text-base sm:text-lg font-black font-mono tracking-tight text-white leading-none mt-1"></h3>
+                            <!-- Action Button to Chapter / Exam / Summary -->
+                            <a id="display-action-btn" href="javascript:void(0)"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg font-bold text-[11px] text-white shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
+                                style="pointer-events: none; opacity: 0.9; background: linear-gradient(135deg, #475569, #1e293b);">
+                                <span id="action-btn-text">העבירו עכבר לבחירת פרק 🛡️</span>
+                                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            </a>
                         </div>
-                    </div>
-                    <button onclick="closeConceptModal()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all" title="סגור חלון (Esc)">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
 
-                <!-- Modal Body -->
-                <div class="concept-modal-body text-right p-5 sm:p-6 space-y-4 max-h-[65vh] overflow-y-auto">
-                    <!-- Hebrew Title & Category -->
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
-                        <div>
-                            <span class="text-xs text-slate-400 font-semibold block">שם המושג בעברית:</span>
-                            <h4 id="modal-title-he" class="text-lg sm:text-xl font-extrabold text-slate-100"></h4>
-                        </div>
-                        <div class="text-left">
-                            <span class="text-[11px] text-slate-400 font-semibold block">קטגוריה אקדמית:</span>
-                            <span id="modal-category" class="text-xs font-mono font-bold text-sky-400"></span>
-                        </div>
-                    </div>
+                        <!-- Hidden State Anchor (Preserves JS compatibility, shield interior remains pure and clean) -->
+                        <div id="defense-matrix-container" class="hidden"></div>
 
-                    <!-- Academic Explanation Card -->
-                    <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
-                        <h5 class="text-xs font-black text-slate-300 mb-1.5 flex items-center gap-1.5">
-                            <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-400"></i>
-                            <span>הסבר אקדמי מעמיק:</span>
-                        </h5>
-                        <p id="modal-description" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal"></p>
-                    </div>
+                        <!-- The 8 Chapter Nodes Positioned ON THE EXACT PERIMETER EDGE -->
+                        <div id="nodes-container"></div>
 
-                    <!-- Mechanism / Mitigation / Impact Card -->
-                    <div id="modal-extra-card" class="rounded-xl p-4 border">
-                        <h5 id="modal-extra-title" class="text-xs font-black mb-1.5 flex items-center gap-1.5"></h5>
-                        <p id="modal-extra-text" class="text-xs sm:text-sm leading-relaxed font-normal"></p>
-                    </div>
-
-                    <!-- Course Chapter Link Banner -->
-                    <div class="flex items-center justify-between pt-2">
-                        <span id="modal-chapter-info" class="text-xs font-mono text-slate-400"></span>
-                        <a id="modal-chapter-btn" href="#" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition-all hover:scale-105">
-                            <span id="modal-chapter-btn-text">מעבר לפרק</span>
-                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <!-- Interactive Book Portal Node at Top Apex (Between Chapter 1 and Chapter 8) -->
+                        <a href="‏‏5תיקיה חדשה (2)/index.html" id="book-portal-node" class="book-portal-node group"
+                            title="ספר הקורס המלא (27 פרקים) 📖">
+                            <i data-lucide="book-open"
+                                class="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform"></i>
+                            <span class="book-node-tooltip">ספר הקורס (27 פרקים) 📖</span>
                         </a>
                     </div>
+
+                    <!-- Interactive Academic Concept Modal (Inside Monitor Center) -->
+                    <div id="concept-modal" class="concept-modal-overlay hidden"
+                        onclick="handleModalBackdropClick(event)">
+                        <div class="concept-modal-dialog" onclick="event.stopPropagation()">
+                            <!-- Modal Header -->
+                            <div class="concept-modal-header" id="modal-header-bar">
+                                <div class="flex items-center gap-2.5">
+                                    <span id="modal-badge-icon"
+                                        class="w-8 h-8 rounded-xl flex items-center justify-center text-base shadow-inner"></span>
+                                    <div>
+                                        <span id="modal-type-badge"
+                                            class="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded-md"></span>
+                                        <h3 id="modal-title-en"
+                                            class="text-base sm:text-lg font-black font-mono tracking-tight text-white leading-none mt-1">
+                                        </h3>
+                                    </div>
+                                </div>
+                                <button onclick="closeConceptModal()"
+                                    class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all"
+                                    title="סגור חלון (Esc)">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- Modal Body -->
+                            <div
+                                class="concept-modal-body text-right p-5 sm:p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+                                <!-- Hebrew Title & Category -->
+                                <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+                                    <div>
+                                        <span class="text-xs text-slate-400 font-semibold block">שם המושג בעברית:</span>
+                                        <h4 id="modal-title-he"
+                                            class="text-lg sm:text-xl font-extrabold text-slate-100"></h4>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="text-[11px] text-slate-400 font-semibold block">קטגוריה
+                                            אקדמית:</span>
+                                        <span id="modal-category"
+                                            class="text-xs font-mono font-bold text-sky-400"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Academic Explanation Card -->
+                                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800">
+                                    <h5 class="text-xs font-black text-slate-300 mb-1.5 flex items-center gap-1.5">
+                                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-400"></i>
+                                        <span>הסבר אקדמי מעמיק:</span>
+                                    </h5>
+                                    <p id="modal-description"
+                                        class="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal"></p>
+                                </div>
+
+                                <!-- Mechanism / Mitigation / Impact Card -->
+                                <div id="modal-extra-card" class="rounded-xl p-4 border">
+                                    <h5 id="modal-extra-title"
+                                        class="text-xs font-black mb-1.5 flex items-center gap-1.5"></h5>
+                                    <p id="modal-extra-text" class="text-xs sm:text-sm leading-relaxed font-normal"></p>
+                                </div>
+
+                                <!-- Course Chapter Link Banner -->
+                                <div class="flex items-center justify-between pt-2">
+                                    <span id="modal-chapter-info" class="text-xs font-mono text-slate-400"></span>
+                                    <a id="modal-chapter-btn" href="#"
+                                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition-all hover:scale-105">
+                                        <span id="modal-chapter-btn-text">מעבר לפרק</span>
+                                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Monitor Bottom Chin -->
+                <div class="monitor-chin">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                        <span>CYBERSHIELD COMMAND OS v2.6</span>
+                    </div>
+                    <div class="font-extrabold text-slate-300 tracking-[0.2em] text-xs flex items-center gap-1.5">
+                        <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span>CYBER OPS DISPLAY</span>
+                    </div>
+                    <div>SEC-20904 // ONLINE</div>
                 </div>
             </div>
-        </div>
 
-    </div>
-
-    <!-- Monitor Bottom Chin -->
-    <div class="monitor-chin">
-        <div class="flex items-center gap-2">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-            <span>CYBERSHIELD COMMAND OS v2.6</span>
+            <!-- Realistic Monitor Stand & Pedestal -->
+            <div class="monitor-stand-neck"></div>
+            <div class="monitor-stand-base"></div>
         </div>
-        <div class="font-extrabold text-slate-300 tracking-[0.2em] text-xs flex items-center gap-1.5">
-            <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-400"></i>
-            <span>CYBER OPS DISPLAY</span>
-        </div>
-        <div>SEC-20904 // ONLINE</div>
-    </div>
-</div>
-
-<!-- Realistic Monitor Stand & Pedestal -->
-<div class="monitor-stand-neck"></div>
-<div class="monitor-stand-base"></div>
-</div>
-</section>
+    </section>
 
     <!-- Footer Section -->
     <footer class="bg-transparent pb-10 relative z-30 mt-auto pt-10">
@@ -1827,27 +2020,21 @@
                 <!-- LinkedIn -->
                 <a href="https://linkedin.com/in/yair-kurtzman-382417247" target="_blank" title="LinkedIn"
                     class="group w-12 h-12 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-sm border border-white/50 hover:border-sky-400 hover:bg-sky-500/20 hover:shadow-lg hover:-translate-y-1.5 hover:scale-105 transition-all duration-300 text-slate-600">
-                    <svg class="w-5 h-5 group-hover:text-sky-600 transition-colors" fill="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 group-hover:text-sky-600 transition-colors" fill="currentColor"
+                        viewBox="0 0 24 24">
                         <path fill-rule="evenodd"
                             d="M12.51 8.796v1.697a3.738 3.738 0 0 1 3.288-1.684c3.455 0 4.202 2.16 4.202 4.97V19.5h-3.2v-5.072c0-1.21-.244-2.766-2.128-2.766-1.827 0-2.139 1.317-2.139 2.676V19.5h-3.19V8.796h3.168ZM7.2 6.106a1.61 1.61 0 0 1-1.61 1.61h-.022A1.61 1.61 0 0 1 3.96 6.106a1.61 1.61 0 1 1 3.24 0ZM7.18 19.5H4V8.796h3.18V19.5Z"
                             clip-rule="evenodd" />
                     </svg>
                 </a>
 
-                <!-- GitHub -->
-                <a href="https://github.com/7267134-boop" target="_blank" title="GitHub"
-                    class="group w-12 h-12 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-sm border border-white/50 hover:border-slate-800 hover:bg-slate-800/20 hover:shadow-lg hover:-translate-y-1.5 hover:scale-105 transition-all duration-300 text-slate-600">
-                    <svg class="w-5 h-5 group-hover:text-slate-800 transition-colors" fill="currentColor" viewBox="0 0 24 24">
-                        <path fill-rule="evenodd"
-                            d="M12.006 2a9.847 9.847 0 0 0-6.484 2.44 10.32 10.32 0 0 0-3.393 6.17 10.48 10.48 0 0 0 1.317 6.955 10.045 10.045 0 0 0 5.4 4.418c.504.095.683-.223.683-.494 0-.245-.01-1.052-.014-1.908-2.78.62-3.366-1.21-3.366-1.21a2.711 2.711 0 0 0-1.11-1.5c-.907-.637.07-.621.07-.621.995.076 1.52 1.05 1.52 1.05a2.12 2.12 0 0 0 2.895.845 2.146 2.146 0 0 1 .637-1.378c-2.22-.26-4.554-1.144-4.554-5.06a3.94 3.94 0 0 1 1.04-2.72 3.73 3.73 0 0 1 .1-2.68s.84-.277 2.75 1.05a9.42 9.42 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05a3.73 3.73 0 0 1 .1 2.68 3.94 3.94 0 0 1 1.04 2.72c0 3.926-2.338 4.8-4.564 5.05.334.298.63.882.63 1.776 0 1.282-.012 2.316-.012 2.632 0 .274.177.595.688.491a10.046 10.046 0 0 0 5.394-4.42A10.48 10.48 0 0 0 22 10.606a10.318 10.318 0 0 0-3.4-6.166A9.845 9.845 0 0 0 12.006 2Z"
-                            clip-rule="evenodd" />
-                    </svg>
-                </a>
+
 
                 <!-- WhatsApp -->
                 <a href="https://wa.me/972586736525" target="_blank" title="WhatsApp"
                     class="group w-12 h-12 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-sm border border-white/50 hover:border-green-400 hover:bg-green-500/20 hover:shadow-lg hover:-translate-y-1.5 hover:scale-105 transition-all duration-300 text-slate-600">
-                    <svg class="w-5 h-5 group-hover:text-green-600 transition-colors" fill="currentColor" viewBox="0 0 448 512">
+                    <svg class="w-5 h-5 group-hover:text-green-600 transition-colors" fill="currentColor"
+                        viewBox="0 0 448 512">
                         <path
                             d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
                     </svg>
@@ -1862,7 +2049,8 @@
                 </p>
                 <div class="w-16 h-1 bg-emerald-400/30 mx-auto rounded-full mb-3"></div>
                 <p class="text-slate-500 text-xs">
-                    © כל הזכויות על חומרי הלימוד והבחינות שמורות לאוניברסיטה הפתוחה. האתר מיועד לשימושם הלימודי של הסטודנטים בקורס.
+                    © כל הזכויות על חומרי הלימוד והבחינות שמורות לאוניברסיטה הפתוחה. האתר מיועד לשימושם הלימודי של
+                    הסטודנטים בקורס.
                 </p>
             </div>
         </div>
@@ -2733,7 +2921,7 @@
                 }, 750);
             }
 
-            window.openConceptModal = function(concept, type) {
+            window.openConceptModal = function (concept, type) {
                 triggerScreenFlash(type === 'threat' ? 'red' : 'green');
                 const modal = document.getElementById('concept-modal');
                 if (!modal) return;
@@ -2796,12 +2984,12 @@
                 if (window.lucide) lucide.createIcons();
             };
 
-            window.closeConceptModal = function() {
+            window.closeConceptModal = function () {
                 const modal = document.getElementById('concept-modal');
                 if (modal) modal.classList.add('hidden');
             };
 
-            window.handleModalBackdropClick = function(e) {
+            window.handleModalBackdropClick = function (e) {
                 if (e.target.id === 'concept-modal') {
                     closeConceptModal();
                 }
@@ -2866,7 +3054,7 @@
                 // Alternate between Vulnerabilities (Red Threats) and Defenses (Green Defenses)
                 conceptCounter++;
                 const isThreat = (conceptCounter % 2 === 1);
-                const concept = isThreat 
+                const concept = isThreat
                     ? vulnerabilitiesData[Math.floor(Math.random() * vulnerabilitiesData.length)]
                     : defensesData[Math.floor(Math.random() * defensesData.length)];
                 const type = isThreat ? 'threat' : 'defense';
