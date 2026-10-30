@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 
 <head>
@@ -19,7 +19,7 @@
 
     <!-- Tailwind Configuration -->
     <script>
-        tailwind.config = {
+        if (typeof tailwind !== 'undefined') tailwind.config = {
             theme: {
                 extend: {
                     colors: {
@@ -1229,6 +1229,478 @@
                 transform: scale(1) translateY(0);
             }
         }
+
+        /* ================= RESPONSIVE & MULTI-DEVICE ADAPTATION ================= */
+        :root {
+            --radar-size: min(760px, 66vw);
+        }
+
+        /* Fallback Dark & Reading Themes when opened standalone without theme-manager.js */
+        body.theme-dark {
+            background-color: #060d18 !important;
+            color: #e2e8f0 !important;
+        }
+        body.theme-dark.cyber-grid {
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(6, 18, 32, 0.88) 0%, rgba(2, 8, 16, 0.96) 100%),
+                linear-gradient(0deg, transparent 24%, rgba(16, 185, 129, 0.07) 25%, rgba(16, 185, 129, 0.07) 26%, transparent 27%, transparent 74%, rgba(16, 185, 129, 0.07) 75%, rgba(16, 185, 129, 0.07) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(16, 185, 129, 0.07) 25%, rgba(16, 185, 129, 0.07) 26%, transparent 27%, transparent 74%, rgba(16, 185, 129, 0.07) 75%, rgba(16, 185, 129, 0.07) 76%, transparent 77%, transparent) !important;
+        }
+        body.theme-dark .green-shifting-border-card > .glass-card,
+        body.theme-dark #why-course-card > .glass-card {
+            background: rgba(15, 23, 42, 0.92) !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+            color: #f1f5f9 !important;
+        }
+        body.theme-dark .green-shifting-border-card p,
+        body.theme-dark #why-course-card p,
+        body.theme-dark footer p {
+            color: #cbd5e1 !important;
+        }
+        body.theme-dark #why-course-card h3,
+        body.theme-dark #why-course-card strong {
+            color: #f8fafc !important;
+        }
+        body.theme-reading {
+            background-color: #fdf6e3 !important;
+            color: #2c241b !important;
+            filter: sepia(0.12);
+        }
+
+        /* Dynamic proportional scaling for radar circles */
+        .soc-radar-circles {
+            width: var(--radar-size) !important;
+            height: var(--radar-size) !important;
+        }
+        .soc-radar-circles::before {
+            width: 76.3% !important;
+            height: 76.3% !important;
+        }
+        .soc-radar-circles::after {
+            width: 51.3% !important;
+            height: 51.3% !important;
+        }
+        .liquid-silver-ripple {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .soc-radar-sweep {
+            width: calc(var(--radar-size) / 2) !important;
+            height: calc(var(--radar-size) / 2) !important;
+        }
+
+        /* Mobile / Tablet Live Radar Bar & Command Dock (Hidden on Desktop >= 1024px) */
+        .mobile-radar-bar {
+            display: none;
+        }
+        .mobile-command-dock {
+            display: none;
+        }
+
+        /* Responsive Top Navigation Controls & Header Clearance */
+        @media (max-width: 1279px) {
+            .other-courses-btn {
+                width: 6.75rem !important;
+                height: 6.75rem !important;
+                top: 0.85rem !important;
+                left: 0.85rem !important;
+            }
+            .other-courses-btn .icon-wrap {
+                width: 2.5rem !important;
+                height: 2.5rem !important;
+                margin-bottom: 0.2rem !important;
+            }
+            .other-courses-btn .btn-label {
+                font-size: 0.72rem !important;
+            }
+            .hero-header {
+                padding-top: 8.25rem !important;
+            }
+        }
+
+        @media (max-width: 1023px) {
+            :root {
+                --radar-size: min(490px, 88vw);
+            }
+
+            /* Switch Monitor Screen from fixed 720px height to fluid vertical stack */
+            .cyber-monitor-screen {
+                height: auto !important;
+                min-height: 0 !important;
+                flex-direction: column !important;
+                justify-content: flex-start !important;
+                align-items: center !important;
+                padding: 0.85rem 0.65rem 1.15rem 0.65rem !important;
+                gap: 0.85rem !important;
+            }
+
+            .soc-top-ticker {
+                position: relative !important;
+                width: calc(100% + 1.3rem);
+                margin: -0.85rem -0.65rem 0 -0.65rem;
+            }
+
+            .shield-stage {
+                position: relative !important;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.35rem 0;
+            }
+
+            /* Hide floating flank radar field on <1024px so tags NEVER cover the shield */
+            #cyber-threats-radar {
+                display: none !important;
+            }
+
+            /* Show dedicated Top Live Radar Strip on <1024px */
+            .mobile-radar-bar {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.5rem;
+                width: 100%;
+                max-width: 560px;
+                z-index: 45;
+                position: relative;
+            }
+
+            .mobile-radar-slot {
+                min-height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .mobile-radar-slot .cyber-concept-tag {
+                position: relative !important;
+                left: auto !important;
+                top: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            }
+
+            /* Shield sizing on tablets */
+            .shield-container {
+                max-width: 450px;
+                width: 92%;
+                margin: 0.25rem auto;
+            }
+
+            /* Show Mobile/Tablet Command Dock below the shield */
+            .mobile-command-dock {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                width: 100%;
+                max-width: 560px;
+                z-index: 45;
+                position: relative;
+            }
+
+            .mobile-active-card {
+                background: rgba(9, 24, 19, 0.92);
+                border: 1.5px solid rgba(52, 211, 153, 0.45);
+                border-radius: 16px;
+                padding: 0.9rem 1rem;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(16, 185, 129, 0.1);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                text-align: center;
+                transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .mobile-portals-row {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.5rem;
+                width: 100%;
+            }
+
+            .mobile-portal-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.25rem;
+                padding: 0.65rem 0.4rem;
+                border-radius: 14px;
+                font-weight: 800;
+                font-size: 0.78rem;
+                text-align: center;
+                text-decoration: none;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                line-height: 1.2;
+            }
+            .mobile-portal-btn:active,
+            .mobile-portal-btn:hover {
+                transform: translateY(-2px) scale(1.02);
+            }
+
+            .mobile-chapters-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.45rem;
+                width: 100%;
+            }
+
+            .mobile-chapter-chip {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.45rem 0.55rem;
+                border-radius: 10px;
+                background: rgba(15, 23, 42, 0.88);
+                border: 1px solid rgba(52, 211, 153, 0.35);
+                color: #e2e8f0;
+                text-decoration: none;
+                font-size: 0.72rem;
+                font-weight: 700;
+                transition: all 0.2s ease;
+                overflow: hidden;
+            }
+            .mobile-chapter-chip:hover,
+            .mobile-chapter-chip:active {
+                background: rgba(6, 78, 59, 0.9);
+                border-color: #34d399;
+                transform: translateY(-1px);
+            }
+            .mobile-chapter-num {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 900;
+                font-size: 0.72rem;
+                flex-shrink: 0;
+                background: rgba(2, 6, 23, 0.8);
+            }
+
+            /* Fix modal positioning on mobile/tablet so it's always centered in the viewport */
+            .concept-modal-overlay {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 9999 !important;
+                padding: 0.85rem !important;
+            }
+        }
+
+        @media (max-width: 639px) {
+            :root {
+                --radar-size: min(350px, 88vw);
+            }
+
+            .other-courses-btn {
+                width: 5.25rem !important;
+                height: 5.25rem !important;
+                top: 0.65rem !important;
+                left: 0.65rem !important;
+            }
+            .other-courses-btn .icon-wrap {
+                width: 2rem !important;
+                height: 2rem !important;
+                margin-bottom: 0.1rem !important;
+            }
+            .other-courses-btn .btn-label {
+                font-size: 0.65rem !important;
+                line-height: 1.05 !important;
+            }
+
+            #theme-toggle-btn {
+                width: 2.85rem !important;
+                height: 2.85rem !important;
+                top: 0.65rem !important;
+                right: 0.65rem !important;
+                padding: 0.5rem !important;
+                font-size: 1.25rem !important;
+                border-radius: 0.85rem !important;
+            }
+
+            .hero-header {
+                padding-top: 6.4rem !important;
+                padding-bottom: 1.25rem !important;
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+            }
+
+            .hero-header > div {
+                padding-left: 0.25rem !important;
+                padding-right: 0.25rem !important;
+            }
+
+            .green-shifting-border-card > .glass-card {
+                padding: 1.35rem 1rem !important;
+                border-radius: 22px !important;
+            }
+
+            #course-badge {
+                font-size: 0.72rem !important;
+                padding: 0.35rem 0.75rem !important;
+                line-height: 1.3 !important;
+                max-width: 100%;
+                white-space: normal;
+            }
+
+            .cyber-monitor-frame {
+                border-radius: 18px !important;
+                padding: 8px 8px 12px 8px !important;
+                border-width: 3px !important;
+            }
+
+            .monitor-top-bar {
+                flex-wrap: wrap;
+                gap: 0.35rem;
+                padding: 0.25rem 0.4rem !important;
+                font-size: 0.65rem !important;
+            }
+
+            .monitor-top-bar .legend-group {
+                width: 100%;
+                justify-content: center;
+                padding-top: 0.25rem;
+                border-top: 1px solid rgba(16, 185, 129, 0.15);
+                font-size: 0.68rem;
+            }
+
+
+
+            .shield-container {
+                max-width: 345px;
+                width: 96%;
+            }
+
+            .chapter-node {
+                width: 42px;
+                height: 42px;
+                font-size: 1.02rem;
+            }
+
+            .book-portal-node {
+                width: 2.75rem;
+                height: 2.75rem;
+            }
+
+            /* Keep inner-shield text crisp and contained on phone screens */
+            .shield-interior-display {
+                top: 41.5%;
+                width: 56%;
+                max-width: 190px;
+                padding: 0.2rem 0.25rem;
+            }
+            #display-badge {
+                font-size: 8.5px !important;
+                padding: 1px 6px !important;
+                margin-bottom: 2px !important;
+            }
+            #display-title {
+                font-size: 11px !important;
+                line-height: 1.18 !important;
+                margin-bottom: 2px !important;
+            }
+            #display-text {
+                font-size: 9.2px !important;
+                line-height: 1.22 !important;
+                margin-bottom: 4px !important;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            #display-action-btn {
+                font-size: 9.5px !important;
+                padding: 2px 7px !important;
+            }
+
+            .mobile-chapters-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .monitor-chin {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.4rem 0.85rem;
+                padding: 0.5rem 0.5rem 0.15rem 0.5rem !important;
+                font-size: 0.58rem !important;
+                letter-spacing: 0.08em !important;
+            }
+
+            .monitor-stand-neck {
+                width: 5.5rem;
+                height: 1.4rem;
+            }
+            .monitor-stand-base {
+                width: 15rem;
+                height: 0.85rem;
+            }
+        }
+
+        @media (max-width: 370px) {
+            .mobile-radar-bar {
+                grid-template-columns: 1fr;
+            }
+            .shield-container {
+                max-width: 300px;
+            }
+            .chapter-node {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+            .book-portal-node {
+                width: 2.35rem;
+                height: 2.35rem;
+            }
+            .mobile-portals-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        .shield-stage {
+            position: static;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .legend-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+        }
+        .legend-btn:hover { text-decoration: underline; }
+        .legend-btn.threat-legend { color: #fb7185; }
+        .legend-btn.defense-legend { color: #6ee7b7; }
+        .mobile-portal-btn.exam-btn {
+            background: rgba(69, 26, 3, 0.92);
+            border: 1.5px solid rgba(251, 191, 36, 0.65);
+            color: #fef08a !important;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+        }
+        .mobile-portal-btn.summary-btn {
+            background: rgba(8, 47, 73, 0.92);
+            border: 1.5px solid rgba(34, 211, 238, 0.65);
+            color: #a5f3fc !important;
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+        }
+        .mobile-portal-btn.book-btn {
+            background: rgba(6, 78, 59, 0.92);
+            border: 1.5px solid rgba(52, 211, 153, 0.65);
+            color: #a7f3d0 !important;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+        }
+
     </style>
 
     <script src="theme-manager.js"></script>
@@ -1250,7 +1722,7 @@
 
     <!-- Top Left Glass Button for Other Courses (with Spinning Rainbow + Silver Waves) -->
     <a href="https://all-the-courses.pages.dev/"
-        class="absolute top-4 left-4 sm:top-6 sm:left-6 z-50 group block bg-transparent rounded-full p-[3px] transition-all duration-500 hover:shadow-2xl hover:shadow-sky-300/30 hover:-translate-y-1 hover:scale-105 w-32 h-32 sm:w-40 sm:h-40 overflow-hidden"
+        class="other-courses-btn absolute top-4 left-4 sm:top-6 sm:left-6 z-50 group block bg-transparent rounded-full p-[3px] transition-all duration-500 hover:shadow-2xl hover:shadow-sky-300/30 hover:-translate-y-1 hover:scale-105 w-32 h-32 sm:w-40 sm:h-40 overflow-hidden"
         title="מעבר לכל הקורסים">
 
         <!-- Spinning Rainbow Border -->
@@ -1263,18 +1735,18 @@
             <div class="absolute inset-0 silver-waves-bg pointer-events-none z-0"></div>
 
             <div
-                class="w-11 h-11 sm:w-14 sm:h-14 mb-1.5 sm:mb-2 rounded-full bg-white/40 flex items-center justify-center text-emerald-700 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-600 group-hover:text-white transition-all duration-500 shadow-inner relative z-20">
+                class="icon-wrap w-11 h-11 sm:w-14 sm:h-14 mb-1.5 sm:mb-2 rounded-full bg-white/40 flex items-center justify-center text-emerald-700 group-hover:bg-gradient-to-br group-hover:from-emerald-400 group-hover:to-teal-600 group-hover:text-white transition-all duration-500 shadow-inner relative z-20">
                 <i data-lucide="library" class="w-5 h-5 sm:w-7 sm:h-7"></i>
             </div>
             <span
-                class="text-xs sm:text-sm font-extrabold text-slate-700 group-hover:text-emerald-800 transition-colors leading-tight relative z-20">
+                class="btn-label text-xs sm:text-sm font-extrabold text-slate-700 group-hover:text-emerald-800 transition-colors leading-tight relative z-20">
                 לקורסים<br>נוספים
             </span>
         </div>
     </a>
 
     <!-- Hero Section -->
-    <header class="relative w-full flex flex-col items-center justify-center overflow-hidden z-30 pt-20 pb-8 px-4">
+    <header class="hero-header relative w-full flex flex-col items-center justify-center overflow-hidden z-30 pt-20 pb-8 px-4">
         <div class="relative z-10 text-center px-4 w-full flex flex-col items-center max-w-4xl">
 
             <!-- Main Title Glass Bubble with Dynamic Shifting Green Bounding Border -->
@@ -1358,16 +1830,18 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-950"></span>
                     </div>
 
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="text-rose-400 font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                    <div class="legend-group flex items-center gap-3 text-xs">
+                        <button type="button" id="legend-threat-btn"
+                            class="legend-btn threat-legend text-rose-400 font-bold flex items-center gap-1 cursor-pointer hover:underline"
                             title="התראות חולשות ופגיעויות מחוץ למגן (באדום)">
                             <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> חולשות: לחץ להסבר
-                        </span>
+                        </button>
                         <span class="text-emerald-900/60">|</span>
-                        <span class="text-emerald-300 font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                        <button type="button" id="legend-defense-btn"
+                            class="legend-btn defense-legend text-emerald-300 font-bold flex items-center gap-1 cursor-pointer hover:underline"
                             title="מנגנוני הגנה והצפנה מחוץ למגן (בירוק)">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> הגנות: לחץ להסבר
-                        </span>
+                        </button>
                     </div>
                 </div>
 
@@ -1379,17 +1853,7 @@
 
                     <!-- SOC Platform Tactical Green HUD & Grid Layers -->
                     <div class="soc-grid-overlay"></div>
-                    <div class="soc-radar-circles" id="soc-radar-circles">
-                        <div class="molten-surface-shimmer"></div>
-                        <div class="molten-specular-flow"></div>
-                        <div class="liquid-silver-ripple ripple-1"></div>
-                        <div class="liquid-silver-ripple ripple-2"></div>
-                        <div class="liquid-silver-ripple ripple-3"></div>
-                        <div class="liquid-silver-ripple ripple-4"></div>
-                        <div class="liquid-silver-ripple ripple-5"></div>
-                        <div class="liquid-silver-ripple ripple-6"></div>
-                    </div>
-                    <div class="soc-radar-sweep"></div>
+
 
                     <!-- SOC Top Ticker Strip (Realtime Metrics) -->
                     <div class="soc-top-ticker hidden md:flex">
@@ -1416,11 +1880,31 @@
                     <!-- Ambient CRT Scanlines & Glass Glare -->
                     <div class="monitor-glass-glare"></div>
 
-                    <!-- Dynamic Ambient Cyber Vulnerabilities Radar (Outside the Shield, Inside the Screen) -->
+                    <!-- Dynamic Ambient Cyber Vulnerabilities Radar (Outside the Shield on Desktop) -->
                     <div id="cyber-threats-radar" class="threats-radar-field"></div>
 
-                    <!-- The Interactive Cyber Shield Container -->
-                    <div class="shield-container animate-float-shield" id="main-container">
+                    <!-- Mobile & Tablet Dedicated Top Radar Strip (Zero overlap with shield) -->
+                    <div id="mobile-radar-bar" class="mobile-radar-bar" aria-label="רדאר איומים והגנות בזמן אמת">
+                        <div id="mobile-radar-slot-threat" class="mobile-radar-slot"></div>
+                        <div id="mobile-radar-slot-defense" class="mobile-radar-slot"></div>
+                    </div>
+
+                    <!-- Shield & Radar Stage -->
+                    <div class="shield-stage">
+                        <div class="soc-radar-circles" id="soc-radar-circles">
+                            <div class="molten-surface-shimmer"></div>
+                            <div class="molten-specular-flow"></div>
+                            <div class="liquid-silver-ripple ripple-1"></div>
+                            <div class="liquid-silver-ripple ripple-2"></div>
+                            <div class="liquid-silver-ripple ripple-3"></div>
+                            <div class="liquid-silver-ripple ripple-4"></div>
+                            <div class="liquid-silver-ripple ripple-5"></div>
+                            <div class="liquid-silver-ripple ripple-6"></div>
+                        </div>
+                        <div class="soc-radar-sweep"></div>
+
+                        <!-- The Interactive Cyber Shield Container -->
+                        <div class="shield-container animate-float-shield" id="main-container">
 
                         <!-- Layer 1: Futuristic Crossed Steel Cyber Swords -->
                         <svg class="swords-svg" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1912,6 +2396,56 @@
                             <span class="book-node-tooltip">ספר הקורס (27 פרקים) 📖</span>
                         </a>
                     </div>
+                    </div>
+
+                    <!-- Mobile & Tablet Interactive Command Dock (Synchronized Preview + Direct Chapter & Portal Links) -->
+                    <div id="mobile-command-dock" class="mobile-command-dock">
+                        <!-- Synchronized Full-Text Chapter / Module Preview Card -->
+                        <div id="mobile-active-card" class="mobile-active-card">
+                            <div id="mobile-display-badge"
+                                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold mb-1.5 border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+                                <span id="mobile-badge-text">מפת הניווט האינטראקטיבית</span>
+                            </div>
+                            <h4 id="mobile-display-title" class="text-base sm:text-lg font-black text-white mb-1 leading-snug">
+                                מבוא לאבטחת המרחב המקוון
+                            </h4>
+                            <p id="mobile-display-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3 font-normal">
+                                הקישו על מספרי הפרקים (1–8), על החרבות או על סמל הספר במגן להצגת תקציר הפרק, או היכנסו ישירות לכל יחידת לימוד מהכפתורים למטה:
+                            </p>
+                            <a id="mobile-display-action-btn" href="#mobile-quick-chapters"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-white shadow-lg transition-all duration-300 w-full sm:w-auto"
+                                style="background: linear-gradient(135deg, #10b981, #065f46);">
+                                <span id="mobile-action-btn-text">בחרו פרק מהמגן או מהרשימה 🛡️</span>
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+
+                        <!-- 3 Main Course Portals (Exam Sword, Summary Sword, Full 27-Chapter Book) -->
+                        <div class="mobile-portals-row">
+                            <a href="exams.html"
+                                class="mobile-portal-btn exam-btn">
+                                <span class="text-base">⚔️</span>
+                                <span>הכנה למבחן</span>
+                            </a>
+                            <a href="summary.html"
+                                class="mobile-portal-btn summary-btn">
+                                <span class="text-base">📜</span>
+                                <span>סיכום הקורס</span>
+                            </a>
+                            <a href="‏‏5תיקיה חדשה (2)/index.html"
+                                class="mobile-portal-btn book-btn">
+                                <span class="text-base">📖</span>
+                                <span>ספר הקורס (27)</span>
+                            </a>
+                        </div>
+
+                        <!-- Direct Quick-Access Grid for All 8 Chapters -->
+                        <div id="mobile-quick-chapters" class="mobile-chapters-grid"></div>
+                    </div>
+
+                    <!-- Hidden SOC log containers to preserve script compatibility -->
+                    <div id="soc-left-logs" class="hidden" aria-hidden="true"></div>
+                    <div id="soc-right-logs" class="hidden" aria-hidden="true"></div>
 
                     <!-- Interactive Academic Concept Modal (Inside Monitor Center) -->
                     <div id="concept-modal" class="concept-modal-overlay hidden"
@@ -2211,6 +2745,23 @@
                 lucide.createIcons();
             }
 
+            // Fallback theme toggle if theme-manager.js is unavailable when opened standalone
+            if (typeof window.toggleTheme !== 'function') {
+                const themes = ['light', 'dark', 'reading'];
+                const icons = { light: '☀️', dark: '🌙', reading: '📖' };
+                let currentThemeIdx = 0;
+                window.toggleTheme = function () {
+                    currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+                    const mode = themes[currentThemeIdx];
+                    document.body.classList.remove('theme-dark', 'theme-reading');
+                    if (mode === 'dark') document.body.classList.add('theme-dark');
+                    if (mode === 'reading') document.body.classList.add('theme-reading');
+                    const btn = document.getElementById('theme-toggle-btn');
+                    if (btn) btn.textContent = icons[mode];
+                    try { localStorage.setItem('site_theme_mode', mode); } catch (e) {}
+                };
+            }
+
             const container = document.getElementById('nodes-container');
             const displayTitle = document.getElementById('display-title');
             const displayText = document.getElementById('display-text');
@@ -2219,23 +2770,47 @@
             const actionBtn = document.getElementById('display-action-btn');
             const actionBtnText = document.getElementById('action-btn-text');
             const centerDisplay = document.getElementById('shield-center-content');
-            let hideTimer = null;
 
-            // Function to smoothly show chapter or module content inside the shield
-            function showCenter(item) {
+            // Mobile / Tablet Synchronized Preview Elements
+            const mobileActiveCard = document.getElementById('mobile-active-card');
+            const mobileDisplayBadge = document.getElementById('mobile-display-badge');
+            const mobileBadgeText = document.getElementById('mobile-badge-text');
+            const mobileDisplayTitle = document.getElementById('mobile-display-title');
+            const mobileDisplayText = document.getElementById('mobile-display-text');
+            const mobileActionBtn = document.getElementById('mobile-display-action-btn');
+            const mobileActionBtnText = document.getElementById('mobile-action-btn-text');
+            const mobileQuickChapters = document.getElementById('mobile-quick-chapters');
+
+            let hideTimer = null;
+            let activeItemKey = null;
+            let isTouchInteraction = false;
+
+            window.addEventListener('touchstart', () => {
+                isTouchInteraction = true;
+            }, { passive: true });
+
+            function isTouchOrCompactScreen() {
+                return isTouchInteraction || window.innerWidth < 1024 || window.matchMedia('(hover: none), (pointer: coarse)').matches;
+            }
+
+            // Function to smoothly show chapter or module content inside the shield AND in the mobile dock
+            function showCenter(item, itemKey) {
                 if (!item) item = contentData.defaultState;
                 clearTimeout(hideTimer);
+                activeItemKey = item.isDefault ? null : (itemKey || item.link || item.title);
 
                 const defenseContainer = document.getElementById('defense-matrix-container');
                 if (defenseContainer) {
                     defenseContainer.classList.add('hidden-mode');
                 }
 
+                const resolvedActionText = item.linkText || ("כניסה לפרק " + (item.num || "") + " ◄");
+
                 displayTitle.textContent = item.title;
                 displayText.textContent = item.desc;
                 badgeText.textContent = item.badge;
                 actionBtn.href = item.link || 'javascript:void(0)';
-                actionBtnText.textContent = item.linkText || ("כניסה לפרק " + (item.num || "") + " ◄");
+                actionBtnText.textContent = resolvedActionText;
 
                 if (item.isDefault) {
                     displayBadge.style.backgroundColor = 'rgba(100, 116, 139, 0.15)';
@@ -2253,6 +2828,29 @@
                     actionBtn.style.opacity = '1';
                 }
 
+                // Update synchronized Mobile / Tablet Inspector Card
+                if (mobileDisplayTitle && mobileDisplayText && mobileBadgeText && mobileActionBtn) {
+                    mobileDisplayTitle.textContent = item.title;
+                    mobileDisplayText.textContent = item.desc;
+                    mobileBadgeText.textContent = item.badge;
+                    if (item.isDefault) {
+                        mobileActionBtn.href = '#mobile-quick-chapters';
+                        mobileActionBtnText.textContent = 'בחרו פרק מהמגן או מהרשימה למטה 🛡️';
+                        mobileActionBtn.style.background = 'linear-gradient(135deg, #10b981, #065f46)';
+                        if (mobileActiveCard) mobileActiveCard.style.borderColor = 'rgba(52, 211, 153, 0.45)';
+                    } else {
+                        mobileActionBtn.href = item.link || '#mobile-quick-chapters';
+                        mobileActionBtnText.textContent = resolvedActionText;
+                        const accent = item.badgeColor || '#10b981';
+                        mobileActionBtn.style.background = 'linear-gradient(135deg, ' + accent + ', #0f172a)';
+                        if (mobileDisplayBadge) {
+                            mobileDisplayBadge.style.borderColor = accent + '66';
+                            mobileDisplayBadge.style.color = accent;
+                        }
+                        if (mobileActiveCard) mobileActiveCard.style.borderColor = accent;
+                    }
+                }
+
                 centerDisplay.classList.add('active');
                 if (window.lucide) lucide.createIcons();
             }
@@ -2260,8 +2858,9 @@
             // Show initial default state inside shield
             showCenter(contentData.defaultState);
 
-            // Smoothly return to default idle state when not hovering
+            // Smoothly return to default idle state when not hovering on desktop
             function hideCenter() {
+                if (isTouchOrCompactScreen()) return;
                 clearTimeout(hideTimer);
                 hideTimer = setTimeout(() => {
                     showCenter(contentData.defaultState);
@@ -2289,10 +2888,11 @@
             // Function to activate a chapter from either its node or its perimeter sector
             function activateChapter(index) {
                 const chapter = contentData.chapters[index];
-                showCenter(chapter);
-                if (nodeElements[index]) {
-                    nodeElements[index].classList.add('active');
-                }
+                nodeElements.forEach((el, idx) => {
+                    if (idx === index) el.classList.add('active');
+                    else el.classList.remove('active');
+                });
+                showCenter(chapter, 'ch-' + chapter.id);
                 const sector = document.querySelector(`.perimeter-sector[data-chapter="${index + 1}"]`);
                 if (sector && activeSectorGlow) {
                     activeSectorGlow.setAttribute('d', sector.getAttribute('d'));
@@ -2301,8 +2901,9 @@
                 }
             }
 
-            // Function to deactivate a chapter
+            // Function to deactivate a chapter on desktop mouseleave
             function deactivateChapter(index) {
+                if (isTouchOrCompactScreen()) return;
                 hideCenter();
                 if (nodeElements[index]) {
                     nodeElements[index].classList.remove('active');
@@ -2312,7 +2913,7 @@
                 }
             }
 
-            // Generate the 8 Chapter Nodes dynamically right on the perimeter path
+            // Generate the 8 Chapter Nodes dynamically right on the perimeter path + Mobile Quick Grid
             contentData.chapters.forEach((chapter, index) => {
                 const pos = nodePositions[index];
                 const nodeLink = document.createElement('a');
@@ -2325,34 +2926,62 @@
                 nodeLink.style.color = chapter.badgeColor;
                 nodeLink.style.boxShadow = '0 0 15px ' + chapter.badgeColor + '66, inset 0 0 10px ' + chapter.badgeColor + '33';
 
-                // Hover & Interaction on the node itself
+                // Hover on desktop mouse
                 nodeLink.addEventListener('mouseenter', () => {
-                    activateChapter(index);
+                    if (!isTouchInteraction) activateChapter(index);
                 });
 
                 nodeLink.addEventListener('mouseleave', () => {
-                    deactivateChapter(index);
+                    if (!isTouchInteraction) deactivateChapter(index);
+                });
+
+                // On touch/mobile: 1st tap previews chapter in shield & mobile dock; 2nd tap navigates
+                nodeLink.addEventListener('click', (e) => {
+                    if (isTouchOrCompactScreen() && activeItemKey !== ('ch-' + chapter.id)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        activateChapter(index);
+                    }
                 });
 
                 container.appendChild(nodeLink);
                 nodeElements.push(nodeLink);
+
+                // Also populate the Mobile/Tablet Quick-Access Chapter Grid with direct 1-tap links
+                if (mobileQuickChapters) {
+                    const chip = document.createElement('a');
+                    chip.href = chapter.link;
+                    chip.className = 'mobile-chapter-chip';
+                    const shortLabel = chapter.badge.replace(/^פרק \d+:\s*/, '');
+                    chip.innerHTML = `
+                        <span class="mobile-chapter-num" style="border: 1.5px solid ${chapter.badgeColor}; color: ${chapter.badgeColor};">${chapter.num}</span>
+                        <span class="truncate">${shortLabel}</span>
+                    `;
+                    mobileQuickChapters.appendChild(chip);
+                }
             });
 
             // Continuous Perimeter Sector Navigation (50/50 partition between chapters)
             perimeterSectors.forEach((sector) => {
                 const chNum = parseInt(sector.getAttribute('data-chapter'), 10);
                 const chIndex = chNum - 1;
+                const chapter = contentData.chapters[chIndex];
 
                 sector.addEventListener('mouseenter', () => {
-                    activateChapter(chIndex);
+                    if (!isTouchInteraction) activateChapter(chIndex);
                 });
 
                 sector.addEventListener('mouseleave', () => {
-                    deactivateChapter(chIndex);
+                    if (!isTouchInteraction) deactivateChapter(chIndex);
                 });
 
-                sector.addEventListener('click', () => {
-                    const chapter = contentData.chapters[chIndex];
+                sector.addEventListener('click', (e) => {
+                    if (isTouchOrCompactScreen() && activeItemKey !== ('ch-' + chapter.id)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        activateChapter(chIndex);
+                        return;
+                    }
                     if (chapter && chapter.link) {
                         window.location.href = chapter.link;
                     }
@@ -2362,9 +2991,20 @@
             // Sword Hover & Click Interactions (with multi-target binding & direct navigation)
             const swordExamElements = [document.getElementById('svg-sword-exam'), document.getElementById('link-sword-exam')].filter(Boolean);
             swordExamElements.forEach(el => {
-                el.addEventListener('mouseenter', () => showCenter(contentData.exam));
-                el.addEventListener('mouseleave', () => hideCenter());
+                el.addEventListener('mouseenter', () => {
+                    if (!isTouchInteraction) showCenter(contentData.exam, 'sword-exam');
+                });
+                el.addEventListener('mouseleave', () => {
+                    if (!isTouchInteraction) hideCenter();
+                });
                 el.addEventListener('click', (e) => {
+                    if (isTouchOrCompactScreen() && activeItemKey !== 'sword-exam') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        nodeElements.forEach(n => n.classList.remove('active'));
+                        showCenter(contentData.exam, 'sword-exam');
+                        return;
+                    }
                     e.stopPropagation();
                     window.location.href = 'exams.html';
                 });
@@ -2372,9 +3012,20 @@
 
             const swordAppendixElements = [document.getElementById('svg-sword-appendix'), document.getElementById('link-sword-appendix')].filter(Boolean);
             swordAppendixElements.forEach(el => {
-                el.addEventListener('mouseenter', () => showCenter(contentData.summary || contentData.appendix));
-                el.addEventListener('mouseleave', () => hideCenter());
+                el.addEventListener('mouseenter', () => {
+                    if (!isTouchInteraction) showCenter(contentData.summary || contentData.appendix, 'sword-summary');
+                });
+                el.addEventListener('mouseleave', () => {
+                    if (!isTouchInteraction) hideCenter();
+                });
                 el.addEventListener('click', (e) => {
+                    if (isTouchOrCompactScreen() && activeItemKey !== 'sword-summary') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        nodeElements.forEach(n => n.classList.remove('active'));
+                        showCenter(contentData.summary || contentData.appendix, 'sword-summary');
+                        return;
+                    }
                     e.stopPropagation();
                     window.location.href = 'summary.html';
                 });
@@ -2383,9 +3034,20 @@
             // Interactive Book Portal Node (between Chapter 1 and Chapter 8 at Top Apex)
             const bookNode = document.getElementById('book-portal-node');
             if (bookNode) {
-                bookNode.addEventListener('mouseenter', () => showCenter(contentData.fullBook));
-                bookNode.addEventListener('mouseleave', () => hideCenter());
+                bookNode.addEventListener('mouseenter', () => {
+                    if (!isTouchInteraction) showCenter(contentData.fullBook, 'book-portal');
+                });
+                bookNode.addEventListener('mouseleave', () => {
+                    if (!isTouchInteraction) hideCenter();
+                });
                 bookNode.addEventListener('click', (e) => {
+                    if (isTouchOrCompactScreen() && activeItemKey !== 'book-portal') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        nodeElements.forEach(n => n.classList.remove('active'));
+                        showCenter(contentData.fullBook, 'book-portal');
+                        return;
+                    }
                     e.stopPropagation();
                     window.location.href = '‏‏5תיקיה חדשה (2)/index.html';
                 });
@@ -3041,8 +3703,86 @@
             const activeSlots = new Set();
             let conceptCounter = 0;
 
+            // Wire Monitor Top Bar Legend Buttons to open sample Threat / Defense explanations
+            const legendThreatBtn = document.getElementById('legend-threat-btn');
+            const legendDefenseBtn = document.getElementById('legend-defense-btn');
+            if (legendThreatBtn) {
+                legendThreatBtn.addEventListener('click', () => {
+                    const c = vulnerabilitiesData[Math.floor(Math.random() * vulnerabilitiesData.length)];
+                    openConceptModal(c, 'threat');
+                });
+            }
+            if (legendDefenseBtn) {
+                legendDefenseBtn.addEventListener('click', () => {
+                    const c = defensesData[Math.floor(Math.random() * defensesData.length)];
+                    openConceptModal(c, 'defense');
+                });
+            }
+
+            function buildConceptTagInnerHtml(concept, isThreat) {
+                if (isThreat) {
+                    return `
+                        <div class="flex items-center gap-1.5 leading-none" dir="ltr">
+                            <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-rose-500"></span>
+                            </span>
+                            <i data-lucide="${concept.icon || 'shield-alert'}" class="w-3 h-3 text-rose-400 flex-shrink-0"></i>
+                            <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-rose-300 tracking-tight truncate">${concept.en}</span>
+                        </div>
+                        <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3 truncate" dir="rtl">
+                            ${concept.he}
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center gap-1.5 leading-none" dir="ltr">
+                        <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                        </span>
+                        <i data-lucide="${concept.icon || 'shield-check'}" class="w-3 h-3 text-emerald-400 flex-shrink-0"></i>
+                        <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-emerald-300 tracking-tight truncate">${concept.en}</span>
+                    </div>
+                    <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3 truncate" dir="rtl">
+                        ${concept.he}
+                    </div>
+                `;
+            }
+
+            // Dedicated Mobile / Tablet Live Radar Bar (< 1024px) - Zero overlap with shield
+            const mobileSlotThreat = document.getElementById('mobile-radar-slot-threat');
+            const mobileSlotDefense = document.getElementById('mobile-radar-slot-defense');
+
+            function updateMobileRadarSlot(slotEl, isThreat) {
+                if (!slotEl || window.innerWidth >= 1024) return;
+                const concept = isThreat
+                    ? vulnerabilitiesData[Math.floor(Math.random() * vulnerabilitiesData.length)]
+                    : defensesData[Math.floor(Math.random() * defensesData.length)];
+                const type = isThreat ? 'threat' : 'defense';
+
+                slotEl.innerHTML = '';
+                const tag = document.createElement('div');
+                tag.className = 'cyber-concept-tag ' + (isThreat ? 'is-threat' : 'is-defense');
+                tag.title = 'לחץ להסבר מפורט על ' + concept.he;
+                tag.innerHTML = buildConceptTagInnerHtml(concept, isThreat);
+                tag.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openConceptModal(concept, type);
+                });
+                slotEl.appendChild(tag);
+                if (window.lucide) lucide.createIcons();
+            }
+
+            if (mobileSlotThreat && mobileSlotDefense) {
+                updateMobileRadarSlot(mobileSlotThreat, true);
+                updateMobileRadarSlot(mobileSlotDefense, false);
+                setInterval(() => updateMobileRadarSlot(mobileSlotThreat, true), 5200);
+                setInterval(() => updateMobileRadarSlot(mobileSlotDefense, false), 6100);
+            }
+
             function spawnAmbientConcept() {
-                if (!threatsRadar) return;
+                if (!threatsRadar || window.innerWidth < 1024) return;
 
                 const availableSlots = radarSlots.map((slot, i) => i).filter(i => !activeSlots.has(i));
                 if (availableSlots.length === 0) return;
@@ -3070,9 +3810,10 @@
                 const centerX = screenW / 2;
                 const centerY = screenH / 2;
 
+                const tagW = 185;
                 let startX, startY;
                 if (slot.right !== undefined) {
-                    startX = screenW - ((slot.right / 100) * screenW) - 170;
+                    startX = screenW - ((slot.right / 100) * screenW) - tagW;
                 } else {
                     startX = (slot.left / 100) * screenW;
                 }
@@ -3080,37 +3821,7 @@
 
                 tag.style.left = startX + 'px';
                 tag.style.top = startY + 'px';
-
-                // Two-line layout: Line 1 = English title + icon/ping, Line 2 = Hebrew name below
-                if (isThreat) {
-                    tag.innerHTML = `
-                        <div class="flex items-center gap-1.5 leading-none" dir="ltr">
-                            <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-rose-500"></span>
-                            </span>
-                            <i data-lucide="${concept.icon || 'shield-alert'}" class="w-3 h-3 text-rose-400 flex-shrink-0"></i>
-                            <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-rose-300 tracking-tight whitespace-nowrap">${concept.en}</span>
-                        </div>
-                        <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3" dir="rtl">
-                            ${concept.he}
-                        </div>
-                    `;
-                } else {
-                    tag.innerHTML = `
-                        <div class="flex items-center gap-1.5 leading-none" dir="ltr">
-                            <span class="relative flex h-1.5 w-1.5 flex-shrink-0">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
-                            </span>
-                            <i data-lucide="${concept.icon || 'shield-check'}" class="w-3 h-3 text-emerald-400 flex-shrink-0"></i>
-                            <span class="text-[10px] sm:text-[10.5px] font-mono font-bold text-emerald-300 tracking-tight whitespace-nowrap">${concept.en}</span>
-                        </div>
-                        <div class="text-[9px] sm:text-[9.5px] text-slate-300 font-medium leading-tight text-right w-full pr-3" dir="rtl">
-                            ${concept.he}
-                        </div>
-                    `;
-                }
+                tag.innerHTML = buildConceptTagInnerHtml(concept, isThreat);
 
                 threatsRadar.appendChild(tag);
                 if (window.lucide) lucide.createIcons();
@@ -3132,38 +3843,42 @@
 
                 tag.addEventListener('click', burstConcept);
 
-                // RED THREATS: Gentle inward drift -> Impact on outer silver ripple (380px radius) -> Deflection bounce -> Fade out
+                // RED THREATS: Gentle inward drift -> Impact on outer silver ripple -> Deflection bounce -> Fade out
                 if (isThreat) {
-                    // Tag center coordinates
-                    const tagCenterX = startX + 85;
+                    const tagCenterX = startX + tagW / 2;
                     const tagCenterY = startY + 20;
 
-                    // Vector towards screen center
                     const dx = centerX - tagCenterX;
                     const dy = centerY - tagCenterY;
                     const currentDist = Math.hypot(dx, dy);
 
-                    // Radius of the outermost silver ripple barrier
-                    const silverBarrierRadius = 380;
-                    const travelDist = Math.max(45, currentDist - silverBarrierRadius);
+                    // Dynamically ensure tags NEVER cross into the central shield container on any laptop/desktop width
+                    const shieldEl = document.getElementById('main-container');
+                    const shieldHalfW = shieldEl ? (shieldEl.offsetWidth / 2) : 252;
+                    const silverBarrierRadius = Math.max(shieldHalfW + 55, Math.min(380, screenW * 0.34));
+                    const travelDist = Math.max(18, currentDist - silverBarrierRadius);
 
                     const ux = dx / (currentDist || 1);
                     const uy = dy / (currentDist || 1);
 
-                    const impactX = startX + ux * travelDist;
+                    let impactX = startX + ux * travelDist;
                     const impactY = startY + uy * travelDist;
 
-                    // Repelled outward bounce by ~45px
-                    const bounceX = impactX - ux * 45;
-                    const bounceY = impactY - uy * 45;
+                    // Strict horizontal guard so left/right flank tags never touch the shield
+                    if (slot.right !== undefined) {
+                        impactX = Math.max(impactX, centerX + shieldHalfW + 20);
+                    } else {
+                        impactX = Math.min(impactX, centerX - shieldHalfW - tagW - 20);
+                    }
 
-                    // Start gentle inward drift towards the silver barrier
+                    const bounceX = impactX - ux * 38;
+                    const bounceY = impactY - uy * 38;
+
                     requestAnimationFrame(() => {
                         tag.style.left = impactX + 'px';
                         tag.style.top = impactY + 'px';
                     });
 
-                    // At 4.8s: Collision with silver shield occurs! Deflect & bounce off!
                     setTimeout(() => {
                         if (!isBursting && tag.parentNode) {
                             tag.classList.add('deflecting');
@@ -3171,7 +3886,6 @@
                             tag.style.top = bounceY + 'px';
                             tag.style.transform = `scale(0.85) rotate(${Math.random() > 0.5 ? 8 : -8}deg)`;
 
-                            // After 1.1s deflection bounce, fade out and remove
                             setTimeout(() => {
                                 if (tag.parentNode) {
                                     tag.remove();
@@ -3182,7 +3896,6 @@
                     }, 4800);
 
                 } else {
-                    // GREEN DEFENSES: Friendly protective nodes that remain calm for ~7.5 seconds
                     const lifespan = 6500 + Math.random() * 2000;
                     setTimeout(() => {
                         if (!isBursting && tag.parentNode) {
@@ -3203,7 +3916,8 @@
                     setTimeout(() => spawnAmbientConcept(), i * 450);
                 }
                 setInterval(() => {
-                    if (activeSlots.size < 8) {
+                    const maxTags = window.innerWidth < 1280 ? 5 : 8;
+                    if (activeSlots.size < maxTags) {
                         spawnAmbientConcept();
                     }
                 }, 900);
@@ -3260,27 +3974,39 @@
 
             setInterval(rotateSocLogs, 3400);
 
-            // Accordion Hover & Click Logic for Course Explanation Badge
+            // Accordion Hover & Click Logic for Course Explanation Badge (Mobile & Desktop Safe)
             const badge = document.getElementById('course-badge');
             const card = document.getElementById('why-course-card');
             if (badge && card) {
-                badge.addEventListener('mouseenter', () => {
+                const openAccordion = () => {
                     card.classList.remove('max-h-0', 'opacity-0');
-                    card.classList.add('max-h-[600px]', 'opacity-100');
+                    card.classList.add('max-h-[1200px]', 'opacity-100');
+                    card.style.maxHeight = '1200px';
+                    card.style.opacity = '1';
+                };
+                const closeAccordion = () => {
+                    card.classList.remove('max-h-[1200px]', 'opacity-100');
+                    card.classList.add('max-h-0', 'opacity-0');
+                    card.style.maxHeight = '0px';
+                    card.style.opacity = '0';
+                };
+                badge.addEventListener('mouseenter', () => {
+                    if (!isTouchInteraction && window.matchMedia('(hover: hover)').matches) {
+                        openAccordion();
+                    }
                 });
                 badge.addEventListener('mouseleave', () => {
-                    card.classList.remove('max-h-[600px]', 'opacity-100');
-                    card.classList.add('max-h-0', 'opacity-0');
+                    if (!isTouchInteraction && window.matchMedia('(hover: hover)').matches) {
+                        closeAccordion();
+                    }
                 });
                 badge.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const isHidden = card.classList.contains('max-h-0');
                     if (isHidden) {
-                        card.classList.remove('max-h-0', 'opacity-0');
-                        card.classList.add('max-h-[600px]', 'opacity-100');
+                        openAccordion();
                     } else {
-                        card.classList.remove('max-h-[600px]', 'opacity-100');
-                        card.classList.add('max-h-0', 'opacity-0');
+                        closeAccordion();
                     }
                 });
             }
