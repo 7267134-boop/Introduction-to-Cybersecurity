@@ -2,10 +2,11 @@
 <html lang="he" dir="rtl">
 
 <head>
+    <script src="theme-manager.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="ai-document-summary" content="סיכום קורס מקיף: מבוא לאבטחת המרחב המקוון (20940) - האוניברסיטה הפתוחה. כולל תיאוריה, אלגוריתמים, פרוטוקולים, מודלים ומתכוני פתרון למבחן.">
-    <title>סיכום קורס: מבוא לאבטחת המרחב המקוון (20940)</title>
+        <meta name="ai-document-summary" content="סיכום קורס מקיף: מבוא לאבטחת המרחב המקוון (20940) - האוניברסיטה הפתוחה. כולל חוברת סיכום מרוכזת של כל 8 פרקי הקורס: תיאוריה מלאה, עקרונות CIA ו-OECD, קריפטוגרפיה סימטרית ואסימטרית, מנגנוני אימות וקרברוס, מודלי בקרת גישה (HRU, Take-Grant, Bell-LaPadula, Biba, RBAC), אבטחת מערכות הפעלה וזיכרון, פגיעויות תוכנה וגלישת חוצץ (ROP, SQLi, Buffer Overflow), תוכנות זדוניות ואי-כריעות, אבטחת רשתות, הצפות SYN Flood, חומות אש ו-IDS/IPS, ומתכוני פתרון מקיפים לבחינה.">
+    <title>אבטחת המרחב המקוון (20940)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -525,6 +526,7 @@
         }
 
     </style>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230891b2'%3E%3Cpath d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z'/%3E%3C/svg%3E">
 </head>
 
 <body id="top" class="bg-amber-50/20 min-h-screen text-slate-800 font-sans relative antialiased flex">
@@ -674,14 +676,11 @@
 
         <div class="p-3 border-t border-amber-200/80 bg-[#fbf9f3] text-center text-xs text-slate-500 font-medium space-y-2">
             <div class="flex items-center gap-2">
-                <a href="#top" id="sidebar-top-link" class="inline-flex items-center justify-center gap-1.5 flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-100 to-orange-100 hover:from-amber-200 hover:to-orange-200 text-amber-950 font-bold text-xs shadow-sm transition border border-amber-300/80 text-center">
+                <a href="#top" id="sidebar-top-link" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-100 to-orange-100 hover:from-amber-200 hover:to-orange-200 text-amber-950 font-bold text-xs shadow-sm transition border border-amber-300/80 text-center">
                     <span>⬆️</span>
                     <span>חזרה לראש העמוד</span>
                 </a>
-                <button id="theme-toggle-btn" type="button" class="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-white hover:bg-amber-50 text-slate-700 font-bold text-xs shadow-sm transition border border-amber-300/80">
-                    <span id="theme-icon">🌙</span>
-                    <span id="theme-label">מצב לילה</span>
-                </button>
+                
             </div>
             <div>סיכום קורס מלא • מבוא לאבטחת המרחב המקוון (20940)</div>
         </div>
@@ -2710,9 +2709,7 @@ SQLiteDataReader reader = cmd.ExecuteReader();</code></pre>
             const closeBtn = document.getElementById('toggle-sidebar-close');
             const backdrop = document.getElementById('sidebar-backdrop');
             const searchInput = document.getElementById('sidebar-search');
-            const themeBtn = document.getElementById('theme-toggle-btn');
-            const themeIcon = document.getElementById('theme-icon');
-            const themeLabel = document.getElementById('theme-label');
+
             const sidebarLinks = document.querySelectorAll('#sidebar-links a, #sidebar-top-link');
 
             function safeGetStorage(key) {
@@ -2722,29 +2719,7 @@ SQLiteDataReader reader = cmd.ExecuteReader();</code></pre>
                 try { localStorage.setItem(key, val); } catch (e) {}
             }
 
-            // Theme toggle (null-safe)
-            function applyTheme(isDark) {
-                if (isDark) {
-                    document.body.classList.add('dark-mode');
-                    if (themeIcon) themeIcon.textContent = '☀️';
-                    if (themeLabel) themeLabel.textContent = 'מצב מחברת';
-                } else {
-                    document.body.classList.remove('dark-mode');
-                    if (themeIcon) themeIcon.textContent = '🌙';
-                    if (themeLabel) themeLabel.textContent = 'מצב לילה';
-                }
-            }
-
-            let isDark = safeGetStorage('cyber-summary-dark') === 'true';
-            applyTheme(isDark);
-
-            if (themeBtn) {
-                themeBtn.addEventListener('click', () => {
-                    isDark = !isDark;
-                    applyTheme(isDark);
-                    safeSetStorage('cyber-summary-dark', isDark ? 'true' : 'false');
-                });
-            }
+            // Theme handled globally by theme-manager.js
 
             // Sidebar search filter
             if (searchInput) {
@@ -2848,6 +2823,13 @@ SQLiteDataReader reader = cmd.ExecuteReader();</code></pre>
             }
         });
     </script>
+    <script src="ai_widget.js"></script>
+
+    <!-- Cloudflare Web Analytics -->
+    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
+        data-cf-beacon='{"token": "fab402e416394c6a8707acf4035691b6"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+
 </body>
 
 </html>
