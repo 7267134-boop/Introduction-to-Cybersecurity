@@ -5363,7 +5363,7 @@ end</code></pre>
 <p class="text-slate-700 leading-relaxed">
                 • <b>ש' 1–2:</b> סיווג מדיניות ב-7 הקטגוריות והדגמת 5 פעולות בקרה במטריצה (<code>create, grant, transfer, delete, destroy</code>).<br/>
                 • <b>ש' 3–4 (HWM):</b> מימוש א' (רמת נושא דינמית $L_{\text{curr}}$ המתחילה בבלמ"ס ועולה בקריאה) מאפשר כתיבה לבלמ"ס לפני קריאת סוד; מימוש ב' (העלאת סיווג הקובץ) נועל קבצים משותפים.<br/>
-                • <b>ש' 5 ($v_1..v_3, f_1..f_3$):</b> קיימת זליגה $f_1 \to f_2 \to f_3$; מתאים ל-BLP עם $L(1)<l(2)<l(3)$ $i(1)="" (עבור="" append)="" ול-biba="" עם="">I(2)&gt;I(3)$ בשילוב DS.<br/>
+                • <b>ש' 5 ($v_1..v_3, f_1..f_3$):</b> קיימת זליגה $f_1 \to f_2 \to f_3$; מתאים ל-BLP עם $L(1) < L(2) < L(3)$, $I(1) = I(2) > I(3)$ (עבור append) ול-Biba עם $I(2) > I(3)$ בשילוב DS.<br/>
                 • <b>ש' 6 (חוק 3 ב-Biba):</b> <code>Invocation</code> ($I(S_1)\ge I(S_2)$) מונע מתהליך נמוך להפעיל תהליך גבוה כ"שליח" לכתיבה למעלה.<br/>
                 • <b>ש' 7 (Tranquility):</b> אוסר הורדת סיווג בזמן ריצה (מונע העתקת סוד לקובץ גבוה והורדת סיווגו לבלמ"ס).<br/>
                 • <b>ש' 8 (Granularity):</b> גסה (קובץ/טבלה – יעילה אך פוגעת ב-Least Privilege) מול עדינה (שורה/תא – מדויקת אך יקרה).<br/>
@@ -7663,7 +7663,7 @@ end</code></pre>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. החיסרון המכריע של מימוש ב\' הוא הפגיעה בשימושיות עקב העלאת סיווגם של קבצים משותפים.')">
 <span>משום שמימוש ב' אינו מונע זליגת מידע מסודי ביותר לבלמ\"ס.</span>
 </button>
-<button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. במימוש א\' הרמה בפועל מתחילה ברמה הנמוכה ביותר (בלמ" בהתאם="" המסמך="" ועולה="" לרמת="" ס)="" שנקרא.')"="">
+<button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. במימוש א\' הרמה בפועל מתחילה ברמה הנמוכה ביותר (בלמ\'ס) בהתאם לרמת המסמך ועולה לרמת המסמך שנקרא.')">
 <span>משום שבמימוש א' הרמה בפועל של התהליך מתחילה תמיד ב"סודי ביותר" ויורדת ל"בלמ\"ס" אחרי קריאת קובץ סודי.</span>
 </button>
 </div>
@@ -7884,10 +7884,10 @@ end</code></pre>
 <strong class="text-xs md:text-sm text-slate-900">באילו מהמערכות הבאות עדיף להשתמש במודל Biba על פני מודל BLP (שאלה 22)?</strong>
 </div>
 <div class="space-y-2 pt-1">
-<button (biba)="" class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! במערכת בקרת טילים או מכשור רפואי, שיבוש נתונים ע" אמין="" הגנת="" הנתונים.')"="" התקינות="" ולכן="" חשובה="" י="" יגרום="" יותר="" לא="" לאסון,="" מהסתרת="" תהליך="">
+<button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! במערכת בקרת טילים או מכשור רפואי, שיבוש נתונים ע\'י תהליך לא אמין יגרום לאסון, ולכן הגנת התקינות (Biba) חשובה יותר מהסתרת הנתונים.')">
 <span>במערכת בקרת טילים או מערכת בקרת מינון הקרנות רדיואקטיביות בבית חולים, שבהן מניעת שיבוש לא מורשה של הפקודות והנתונים (תקינות) קריטית לחיי אדם.</span>
 </button>
-<button biba="" class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. דריסת קובצי ליבה ע" אנושות="" בדיוק="" בתקינות,="" ומודל="" זאת.')"="" י="" לחסום="" נועד="" נמוך="" פוגעת="" תהליך="">
+<button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. דריסת קובצי ליבה ע\'י תהליך נמוך פוגעת אנושות בתקינות, ומודל Biba נועד בדיוק לחסום זאת.')">
 <span>במערכת שבה כל תהליך ברמת אמינות נמוכה חייב להיות מסוגל לדרוס ולשנות את קובצי התצורה של ליבת המערכת.</span>
 </button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. ניגוד אינטרסים בין חברות מתחרות מטופל במודל החומה הסינית.')">
@@ -7951,7 +7951,7 @@ end</code></pre>
 <button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! כלל E4 קובע שרק הגורם המסמיך רשאי לשנות את שיוכי ה-TPs והמשתמשים, ואסור לו עצמו להחזיק בזכות הרצה שלהם.')">
 <span>כלל האכיפה E4 (יחד עם כלל ההסמכה C3 להפרדת תפקידים).</span>
 </button>
-<button class="q-option-btn" ivp.')"="" onclick="handleOptionClick(this, false, 'שגוי. כלל C1 עוסק באימות המצב ההתחלתי ע" י="">
+<button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. כלל C1 עוסק באימות המצב ההתחלתי ע\'י IVP.')">
 <span>כלל C1 הבודק שפרוצדורת ה-IVP רצה בהצלחה.</span>
 </button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. כלל C4 עוסק בתיעוד ביומן (Audit Log).')">
@@ -8343,7 +8343,7 @@ end</code></pre>
 <strong class="text-xs md:text-sm text-slate-900">כיצד מתפשט וירוס בין רמות סיווג במערכת האוכפת את מודל BLP (שאלה 15)?</strong>
 </div>
 <div class="space-y-2 pt-1">
-<button (ופוגעת="" class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! הרצת קובץ מרמה נמוכה ע" ב-blp="" ברמה="" בתקינות),="" גבוהה="" הגבוהות.')"="" הווירוס="" הסיווג="" וכך="" י="" לרמות="" מותרת="" מטפס="" תהליך="">
+<button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! הרצת קובץ מרמה נמוכה ע\'י תהליך ברמה גבוהה מותרת ב-BLP (ופוגעת בתקינות), וכך הווירוס מטפס לרמות הסיווג הגבוהות.')">
 <span>בכיוון העולה (מרמה נמוכה לרמה גבוהה): משתמש ברמה גבוהה רשאי לקרוא/להריץ קובץ נגוע מרמה נמוכה (No Read Up מתיר קריאה מלמטה!), ואז הווירוס רץ בסיווג הגבוה של המשתמש ומדביק את הקבצים ברמה הגבוהה.</span>
 </button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'שגוי. תכונת הכוכב (No Write Down) חוסמת כתיבה מרמה גבוהה לרמה נמוכה.')">

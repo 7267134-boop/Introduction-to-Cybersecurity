@@ -2610,7 +2610,7 @@ body.study-mode-fast .content-wrapper {
 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-700 leading-relaxed">
 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
 <strong>האם לכל מטריצת גישה קיים מודל MLS / BLP?</strong><br/>
-<strong>לא!</strong> מודל BLP (מדיניות <code>MAC</code>) אוכף סדר חלקי קשיח בין רמות סיווג (<code>No Read Up</code>: $L(U) \ge L(F)$, ו-<code>No Write Down</code>: $L(U) \le L(F)$). לכן באותה רמת סיווג ($L(U)=L(F)$) ההרשאה היא <code>RW</code>, מעל הקובץ ($L(U)&gt;L(F)$) ההרשאה היא <code>R</code> בלבד, ומתחת לקובץ ($L(U)<l(f)$) <code="" ההרשאה="" היא="">W בלבד. מטריצה שבה יש זרימת מידע דו-כיוונית או מעגלית בין רמות שונות (למשל $U_1$ כותב ל-$F_1$ ו-$U_2$ קורא מ-$F_1$, ובמקביל $U_2$ כותב ל-$F_2$ ו-$U_1$ קורא מ-$F_2$ ללא שוויון סיווגים) אינה ניתנת לייצוג ב-BLP.
+<strong>לא!</strong> מודל BLP (מדיניות <code>MAC</code>) אוכף סדר חלקי קשיח בין רמות סיווג (<code>No Read Up</code>: $L(U) \ge L(F)$, ו-<code>No Write Down</code>: $L(U) \le L(F)$). לכן באותה רמת סיווג ($L(U)=L(F)$) ההרשאה היא <code>RW</code>, מעל הקובץ ($L(U)&gt;L(F)$) ההרשאה היא <code>R</code> בלבד, ומתחת לקובץ ($L(U) < L(F)$) ההרשאה היא <code>W</code> בלבד. מטריצה שבה יש זרימת מידע דו-כיוונית או מעגלית בין רמות שונות (למשל $U_1$ כותב ל-$F_1$ ו-$U_2$ קורא מ-$F_1$, ובמקביל $U_2$ כותב ל-$F_2$ ו-$U_1$ קורא מ-$F_2$ ללא שוויון סיווגים) אינה ניתנת לייצוג ב-BLP.
 </l(f)$)></div>
 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
 <strong>מנגנון קו המים העליון (<code>High Water Mark – HWM</code>):</strong><br/>
@@ -6749,7 +6749,7 @@ return 1;
 <div class="q-item-box bg-white p-5 md:p-6 rounded-2xl border border-slate-200 shadow-xs">
 <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">שאלה 3: כיצד פועל שירות העלייה המאומתת (Authenticated Boot Service) של שבב ה-TPM?</h4>
 <div class="space-y-2.5">
-<button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! כל שלב ב-Boot מאומת דיגיטלית ע" type="button" אליו.')"="" ה-tpm="" העברת="" השליטה="" י="" לפני=""><span class="font-mono font-bold text-slate-500">א.</span><span>תהליך ה-Boot מתבצע בשלבים החל מה-ROM, ובכל שלב ה-TPM מוודא שמתבצע הקוד הנכון לפי בדיקת חתימה דיגיטלית עם מפתחות השמורים על הצ'יפ.</span></button>
+<button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! כל שלב ב-Boot מאומת דיגיטלית ע\'י ה-TPM לפני העברת השליטה אליו.')"><span class="font-mono font-bold text-slate-500">א.</span><span>תהליך ה-Boot מתבצע בשלבים החל מה-ROM, ובכל שלב ה-TPM מוודא שמתבצע הקוד הנכון לפי בדיקת חתימה דיגיטלית עם מפתחות השמורים על הצ'יפ.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'ה-TPM מאמת את החתימה הדיגיטלית של שלבי ה-Boot המקומיים.')" type="button"><span class="font-mono font-bold text-slate-500">ב.</span><span>ה-TPM מוחק את מערכת ההפעלה מהדיסק בכל הפעלה ומוריד אותה מחדש מהאינטרנט.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'הבדיקה נעשית בזמן ה-Boot, החל מהשלב הראשון ב-ROM.')" type="button"><span class="font-mono font-bold text-slate-500">ג.</span><span>ה-TPM בודק את הקוד רק לאחר שהמשתמש כבר נכנס לשולחן העבודה והריץ דפדפן.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'ה-TPM מבטיח עלייה בטוחה (Boot), ואילו ה-TCB וה-RM מבטיחים שימוש בטוח בזמן ריצה.')" type="button"><span class="font-mono font-bold text-slate-500">ד.</span><span>ה-TPM מחליף את הצורך ב-TCB וב-Reference Monitor בזמן ריצה.</span></button>
@@ -6906,7 +6906,7 @@ return 1;
 <div class="space-y-2.5">
 <button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! SELinux [Security Enhanced Linux) מוסיף לגרעין של Linux יכולות אכיפה של מדיניות גישה מחייבת (MAC).')" type="button"><span class="font-mono font-bold text-slate-500">א.</span><span>סט כלים שניתן להוסיף לגרעין ההגנה של Linux והמאפשר בין היתר שימוש בארכיטקטורת MAC (בקרת גישה מחייבת).</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'SELinux הוא מנגנון אבטחה בגרעין מערכת ההפעלה.')" type="button"><span class="font-mono font-bold text-slate-500">ב.</span><span>תוכנה גרפית לעריכת קובצי תצורה ומסמכים.</span></button>
-<button class="q-option-btn" onclick="handleOptionClick(this, false, 'אימות זיהוי מנוהל ע" pam,="" type="button" הגנה="" ו-selinux="" י="" מוסיף="" מחייבת.')"="" שכבת=""><span class="font-mono font-bold text-slate-500">ג.</span><span>כלי המבטל את הצורך בסיסמאות ובאימות זיהוי ב-Linux.</span></button>
+<button class="q-option-btn" onclick="handleOptionClick(this, false, 'אימות זיהוי מנוהל ע\'י PAM, ו-SELinux מוסיף שכבת הגנה מחייבת.')"><span class="font-mono font-bold text-slate-500">ג.</span><span>כלי המבטל את הצורך בסיסמאות ובאימות זיהוי ב-Linux.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'newgrp ו-chgrp משמשות לשינוי קבוצה.')" type="button"><span class="font-mono font-bold text-slate-500">ד.</span><span>פקודה להחלפת הקבוצה הנוכחית של המשתמש בדומה ל-newgrp.</span></button>
 </div>
 <div class="q-feedback-box hidden mt-3 p-3.5 rounded-xl border text-xs font-medium"></div>
@@ -7164,7 +7164,7 @@ return 1;
 <div class="q-item-box bg-white p-5 md:p-6 rounded-2xl border border-slate-200 shadow-xs">
 <h4 class="font-bold text-slate-900 text-sm md:text-base mb-4">שאלה 6: מהו תפקידה של רשימת ה-SACL (System Access Control List) במתאר ההגנה (Security Descriptor) של Windows-NT?</h4>
 <div class="space-y-2.5">
-<button class="q-option-btn" logger.')"="" onclick="handleOptionClick(this, true, 'מדויק! בעוד ה-DACL קובעת למי יש גישה לעצם, ה-SACL קובעת אילו גישות יתועדו ב-Log ע" type="button" ה-srm="" וה-event="" י=""><span class="font-mono font-bold text-slate-500">א.</span><span>לציין לאילו פעולות ומשתמשים יש לבצע ניטור ותיעוד ביומן המעקב (Log / Auditing).</span></button>
+<button class="q-option-btn" onclick="handleOptionClick(this, true, 'מדויק! בעוד ה-DACL קובעת למי יש גישה לעצם, ה-SACL קובעת אילו גישות יתועדו ב-Log ע\'י ה-SRM וה-Event Logger.')"><span class="font-mono font-bold text-slate-500">א.</span><span>לציין לאילו פעולות ומשתמשים יש לבצע ניטור ותיעוד ביומן המעקב (Log / Auditing).</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'הסיסמאות המקומיות נשמרות ב-SAM ולא ב-SACL.')" type="button"><span class="font-mono font-bold text-slate-500">ב.</span><span>לשמור את הסיסמאות המוצפנות של המשתמשים במקום קובץ ה-SAM.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'ה-SACL עוסקת בניטור וביקורת (Auditing) של עצמים.')" type="button"><span class="font-mono font-bold text-slate-500">ג.</span><span>להגדיר את גודל הדפים בזיכרון הווירטואלי של המעבד.</span></button>
 <button class="q-option-btn" onclick="handleOptionClick(this, false, 'קרברוס משמש לאימות זיהוי ברשת, ואילו SACL משמשת ל-Auditing.')" type="button"><span class="font-mono font-bold text-slate-500">ד.</span><span>להחליף את פרוטוקול קרברוס באימות מול Active Directory.</span></button>

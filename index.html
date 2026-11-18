@@ -1904,6 +1904,7 @@
     </style>
 
     <script src="theme-manager.js"></script>
+    <script src="course-modals.js?v=20261116"></script>
     <!-- KaTeX Math Rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
@@ -2772,6 +2773,22 @@
             <h4 class="text-center text-slate-500 font-extrabold text-xs uppercase tracking-widest mb-4">
                 קישורים מהירים ויצירת קשר
             </h4>
+
+            <!-- Quick Access Buttons for Welcome Roadmap & Share Modal -->
+            <div class="flex flex-wrap justify-center items-center gap-3 mb-4">
+                <button type="button" onclick="window.showCourseWelcomeModal()"
+                    title="פתיחת מדריך האתר ומגן הסייבר"
+                    class="px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-cyan-200/90 hover:border-cyan-500 hover:bg-cyan-50 text-cyan-800 hover:text-cyan-900 text-xs sm:text-sm font-bold transition-all duration-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                    <span>🛡️</span>
+                    <span>מדריך ומפת האתר</span>
+                </button>
+                <button type="button" onclick="window.showCourseShareModal()"
+                    title="פתיחת חלון שיתוף הקורס ומאגר הקורסים הראשי"
+                    class="px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-blue-200/90 hover:border-blue-500 hover:bg-blue-50 text-blue-800 hover:text-blue-900 text-xs sm:text-sm font-bold transition-all duration-300 shadow-xs hover:shadow-md hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                    <span>💙</span>
+                    <span>שיתוף האתר ומאגר הקורסים</span>
+                </button>
+            </div>
 
             <!-- Social / Network Glass Buttons -->
             <div class="flex justify-center items-center gap-5 mb-8">
