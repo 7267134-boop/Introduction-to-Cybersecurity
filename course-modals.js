@@ -1,70 +1,82 @@
 /**
- * course-modals.js - אבטחת המרחב המקוון (20940)
- * מערכת מודאלים אוטונומית ב-Vanilla JS לניהול חוויית משתמש:
- * 1. מדריך כניסה ראשונה (Welcome Roadmap Modal) - מותאם אישית לפדגוגיה, לצבעי ה-Neon Cyan/Emerald ולמפת מגן הסייבר של הקורס.
- * 2. חלון שיתוף ומאגר הקורסים הראשי (Share Modal) - מופיע לגולשים חוזרים מעל 24 שעות וחוזר מדי 5 ימים בלבד.
- * 
- * הכל מנוהל בצורה פרטית ב-localStorage ללא מעקב חיצוני וללא שום שרת.
+ * ==============================================================================
+ * course-modals.js — מנוע ההדרכה והפצת הקורס
+ * מבוא לאבטחת המרחב המקוון (20940 / 20609) • האוניברסיטה הפתוחה
+ * ==============================================================================
+ * 1. חלון מדריך ומפת האתר (מוצג אוטומטית בכניסה ראשונה אי-פעם לעמוד הראשי בלבד)
+ * 2. חלון שיתוף ומאגר הקורסים (מוצג בעמוד הראשי בלבד החל מ-24 שעות לאחר כניסה ראשונה וכל 5 ימים)
+ * מנוהל במלואו באמצעות localStorage ללא איסוף מידע וללא שרת.
+ * ==============================================================================
  */
 
 (function () {
     'use strict';
 
+    if (window.__CYBER_MODALS_INITIALIZED__) return;
+    window.__CYBER_MODALS_INITIALIZED__ = true;
+
+    const COURSE_URL = 'https://introduction-to-cybersecurity.pages.dev/';
+    const PORTAL_URL = 'https://all-the-courses.pages.dev/';
+
     const STORAGE_KEYS = {
-        FIRST_SEEN: 'cyber_modal_first_seen_ts',
+        FIRST_VISIT: 'cyber_modal_first_seen_ts',
         WELCOME_SHOWN: 'cyber_welcome_modal_shown',
-        LAST_SHARE_POPUP: 'cyber_last_share_popup_ts',
-        SHARE_DISMISSED: 'cyber_share_modal_dismissed'
+        SHARE_LAST_SHOWN: 'cyber_last_share_popup_ts'
     };
 
-    const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
-    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const FIVE_DAYS_MS = 5 * ONE_DAY_MS;
 
-        function isMainPage() {
+    let activeWelcomeEscHandler = null;
+    let activeShareEscHandler = null;
+
+    function isMainPage() {
         try {
-            const path = (window.location.pathname || '').toLowerCase().replace(/\\/g, '/');
-            const segments = path.split('/').filter(Boolean);
+            const pathname = (window.location.pathname || '').toLowerCase().replace(/\\/g, '/');
+            if (pathname === '' || pathname === '/' || pathname.endsWith('/')) return true;
+            const segments = pathname.split('/').filter(Boolean);
             if (segments.length === 0) return true;
             const lastSegment = segments[segments.length - 1];
-            return lastSegment === '' || lastSegment === 'index.html' || lastSegment === 'index';
+            return lastSegment === 'index.html' || lastSegment === 'index.htm' || lastSegment === 'index';
         } catch (e) {
-            return true;
+            return false;
         }
     }
 
-function injectStyles() {
+    function isStorageAvailable() {
+        try {
+            const testKey = '__cyber_ls_test__';
+            localStorage.setItem(testKey, '1');
+            localStorage.removeItem(testKey);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function injectStyles() {
         if (document.getElementById('cyber-modals-styles')) return;
 
         const styleEl = document.createElement('style');
         styleEl.id = 'cyber-modals-styles';
         styleEl.textContent = `
-            /* אנימציות כניסה ויציאה */
             @keyframes cyberFadeInBackdrop {
                 from { opacity: 0; }
                 to { opacity: 1; }
             }
             @keyframes cyberScaleInModal {
-                from { opacity: 0; transform: scale(0.93) translateY(18px); }
+                from { opacity: 0; transform: scale(0.94) translateY(16px); }
                 to { opacity: 1; transform: scale(1) translateY(0); }
-            }
-            @keyframes cyberPulseGlow {
-                0%, 100% { box-shadow: 0 0 20px rgba(185, 28, 28, 0.22); }
-                50% { box-shadow: 0 0 35px rgba(185, 28, 28, 0.35); }
-            }
-            @keyframes cyberRainbowSpin {
-                0% { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
             }
             @keyframes cyberToastSlide {
                 from { opacity: 0; transform: translate(-50%, -20px); }
                 to { opacity: 1; transform: translate(-50%, 0); }
             }
 
-            /* מעטפת הרקע (Backdrop) */
             .cyber-backdrop {
                 position: fixed;
                 inset: 0;
-                background: rgba(15, 23, 42, 0.68);
+                background: rgba(15, 23, 42, 0.72);
                 backdrop-filter: blur(4px);
                 -webkit-backdrop-filter: blur(4px);
                 z-index: 99999;
@@ -81,37 +93,32 @@ function injectStyles() {
                 -webkit-font-smoothing: antialiased;
                 -moz-osx-font-smoothing: grayscale;
             }
-
             .cyber-backdrop * {
                 box-sizing: border-box;
             }
 
-            /* כרטיס המודאל - מותאם באופן מלא לפלטת הצבעים של הקורס */
             .cyber-modal-card {
                 position: relative;
                 width: 100%;
                 background: #ffffff;
+                color: #0f172a;
                 border: 1.5px solid #fecaca;
                 border-radius: 22px;
-                box-shadow: 0 20px 50px -10px rgba(15, 23, 42, 0.4), 0 0 25px rgba(185, 28, 28, 0.22);
+                box-shadow: 0 24px 54px -12px rgba(15, 23, 42, 0.42), 0 0 28px rgba(185, 28, 28, 0.22);
                 display: flex;
                 flex-direction: column;
                 max-height: 88vh;
                 opacity: 0;
-                animation: cyberScaleInModal 0.3s ease-out forwards;
+                animation: cyberScaleInModal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                 overflow: hidden;
-                transform: none !important;
             }
-
-            /* גדלים מותאמים */
             .cyber-modal-card.welcome-size {
                 max-width: 800px;
             }
             .cyber-modal-card.share-size {
-                max-width: 520px;
+                max-width: 560px;
             }
 
-            /* כפתור סגירה X */
             .cyber-close-btn {
                 position: absolute;
                 top: 14px;
@@ -122,7 +129,7 @@ function injectStyles() {
                 background: #f1f5f9;
                 border: 1px solid #cbd5e1;
                 color: #334155;
-                font-size: 18px;
+                font-size: 17px;
                 font-weight: 700;
                 line-height: 1;
                 cursor: pointer;
@@ -139,15 +146,13 @@ function injectStyles() {
                 transform: rotate(90deg);
             }
 
-            /* כותרת עליונה */
             .cyber-header {
-                padding: 22px 26px 14px 26px;
+                padding: 20px 26px 14px 56px;
                 border-bottom: 1px solid #fecaca;
                 background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
                 position: relative;
                 flex-shrink: 0;
             }
-
             .cyber-badge {
                 display: inline-flex;
                 align-items: center;
@@ -161,7 +166,6 @@ function injectStyles() {
                 border: 1px solid #fecaca;
                 margin-bottom: 8px;
             }
-
             .cyber-title {
                 margin: 0 0 4px 0;
                 font-size: 20px;
@@ -169,7 +173,6 @@ function injectStyles() {
                 color: #991b1b;
                 line-height: 1.3;
             }
-
             .cyber-subtitle {
                 margin: 0;
                 font-size: 13.5px;
@@ -177,7 +180,6 @@ function injectStyles() {
                 line-height: 1.45;
             }
 
-            /* גוף המודאל עם גלילה נעימה */
             .cyber-body {
                 padding: 18px 26px;
                 overflow-y: auto;
@@ -185,15 +187,13 @@ function injectStyles() {
                 flex-grow: 1;
             }
 
-            /* כרטיס מדריך ראשי מעוצב */
             .cyber-guide-card {
                 background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
                 border: 1px solid #fecaca;
                 border-radius: 14px;
                 padding: 14px 16px;
-                margin-bottom: 18px;
+                margin-bottom: 16px;
             }
-
             .cyber-guide-title {
                 font-size: 14.5px;
                 font-weight: 800;
@@ -203,7 +203,6 @@ function injectStyles() {
                 align-items: center;
                 gap: 8px;
             }
-
             .cyber-guide-text {
                 font-size: 13.5px;
                 color: #334155;
@@ -211,14 +210,12 @@ function injectStyles() {
                 margin: 0;
             }
 
-            /* רשימת האקורדיונים - פריטים סגורים במבנה מעטפה ("תיבת מכתב") */
             .cyber-acc-container {
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
-                margin-bottom: 12px;
+                margin-bottom: 10px;
             }
-
             .cyber-acc-item {
                 border: 1.5px solid #e2e8f0;
                 background: #ffffff;
@@ -230,15 +227,13 @@ function injectStyles() {
             .cyber-acc-item:hover {
                 border-color: #fecaca;
                 background: #fef2f2;
-                box-shadow: 0 4px 14px rgba(185, 28, 28, 0.22);
+                box-shadow: 0 4px 14px rgba(185, 28, 28, 0.16);
             }
             .cyber-acc-item.open {
                 border-color: #b91c1c;
-                box-shadow: 0 4px 18px rgba(185, 28, 28, 0.22);
+                box-shadow: 0 4px 18px rgba(185, 28, 28, 0.18);
                 background: #ffffff;
             }
-
-            /* כפתור כותרת אקורדיון */
             .cyber-acc-header {
                 width: 100%;
                 background: none;
@@ -251,9 +246,7 @@ function injectStyles() {
                 text-align: right;
                 gap: 12px;
                 font-family: inherit;
-                transition: background-color 0.15s ease;
             }
-
             .cyber-acc-header-left {
                 display: flex;
                 align-items: center;
@@ -261,7 +254,6 @@ function injectStyles() {
                 flex: 1;
                 min-width: 0;
             }
-
             .cyber-acc-icon {
                 font-size: 20px;
                 width: 38px;
@@ -274,12 +266,10 @@ function injectStyles() {
                 justify-content: center;
                 flex-shrink: 0;
             }
-
             .cyber-acc-header-text {
                 flex: 1;
                 min-width: 0;
             }
-
             .cyber-acc-name {
                 font-size: 14.5px;
                 font-weight: 800;
@@ -290,7 +280,6 @@ function injectStyles() {
             .cyber-acc-item.open .cyber-acc-name {
                 color: #991b1b;
             }
-
             .cyber-acc-snippet {
                 font-size: 12.5px;
                 color: #64748b;
@@ -299,7 +288,6 @@ function injectStyles() {
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
-
             .cyber-acc-chevron {
                 font-size: 12px;
                 color: #94a3b8;
@@ -318,7 +306,6 @@ function injectStyles() {
                 background: #fef2f2;
             }
 
-            /* תוכן אקורדיון מורחב */
             .cyber-acc-content {
                 display: none;
                 padding: 0 18px 16px 18px;
@@ -327,7 +314,6 @@ function injectStyles() {
             .cyber-acc-item.open .cyber-acc-content {
                 display: block;
             }
-
             .cyber-acc-desc {
                 font-size: 13.5px;
                 color: #0f172a;
@@ -335,14 +321,21 @@ function injectStyles() {
                 padding-top: 12px;
                 border-top: 1px dashed #fecaca;
             }
-
+            .cyber-acc-desc code {
+                background: #f1f5f9;
+                padding: 1px 5px;
+                border-radius: 5px;
+                font-size: 12px;
+                color: #0f172a;
+                direction: ltr;
+                unicode-bidi: isolate;
+            }
             .cyber-acc-tags {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
                 margin: 12px 0 8px 0;
             }
-
             .cyber-tag {
                 font-size: 11.5px;
                 font-weight: 700;
@@ -352,7 +345,6 @@ function injectStyles() {
                 padding: 2px 10px;
                 border-radius: 9999px;
             }
-
             .cyber-acc-action-btn {
                 display: inline-flex;
                 align-items: center;
@@ -361,8 +353,8 @@ function injectStyles() {
                 font-weight: 800;
                 color: #ffffff;
                 background: #b91c1c;
-                padding: 6px 14px;
-                border-radius: 8px;
+                padding: 7px 14px;
+                border-radius: 9px;
                 text-decoration: none;
                 margin-top: 6px;
                 transition: background 0.15s ease, transform 0.15s ease;
@@ -372,7 +364,6 @@ function injectStyles() {
                 transform: translateX(-2px);
             }
 
-            /* חלק תחתון (Footer) */
             .cyber-footer {
                 padding: 14px 26px;
                 border-top: 1px solid #e2e8f0;
@@ -384,22 +375,19 @@ function injectStyles() {
                 flex-wrap: wrap;
                 flex-shrink: 0;
             }
-
             .cyber-footer-notice {
                 font-size: 12.5px;
                 color: #475569;
                 font-weight: 600;
                 line-height: 1.45;
                 flex: 1;
-                min-width: 220px;
+                min-width: 200px;
             }
-
             .cyber-btn-row {
                 display: flex;
                 gap: 8px;
                 align-items: center;
             }
-
             .cyber-btn-primary {
                 background: #b91c1c;
                 color: #ffffff;
@@ -411,14 +399,15 @@ function injectStyles() {
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
                 gap: 6px;
+                text-decoration: none;
                 transition: background 0.15s ease, transform 0.15s ease;
             }
             .cyber-btn-primary:hover {
                 background: #991b1b;
                 transform: translateY(-1px);
             }
-
             .cyber-btn-secondary {
                 background: #ffffff;
                 border: 1.5px solid #cbd5e1;
@@ -430,39 +419,66 @@ function injectStyles() {
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
                 gap: 6px;
+                text-decoration: none;
                 transition: all 0.15s ease;
             }
             .cyber-btn-secondary:hover {
                 background: #f1f5f9;
                 border-color: #94a3b8;
             }
-
             .cyber-btn-success {
                 background: #10b981 !important;
                 border-color: #10b981 !important;
                 color: #ffffff !important;
             }
 
-            /* כרטיס שיתוף מיוחד */
-            .cyber-share-hub-card {
-                display: flex;
-                align-items: center;
-                gap: 14px;
-                padding: 14px 16px;
+            .cyber-share-box {
                 background: #fef2f2;
                 border: 1.5px solid #fecaca;
                 border-radius: 14px;
-                text-decoration: none;
-                margin-top: 14px;
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                padding: 14px 16px;
+                margin-bottom: 14px;
             }
-            .cyber-share-hub-card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 6px 18px rgba(185, 28, 28, 0.22);
+            .cyber-share-text {
+                margin: 0;
+                font-size: 13.5px;
+                color: #1e293b;
+                line-height: 1.6;
+                font-weight: 600;
+            }
+            .cyber-share-hub-card {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                padding: 14px 16px;
+                background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+                border: 1.5px solid #bbf7d0;
+                border-radius: 14px;
+                flex-wrap: wrap;
+            }
+            .cyber-hub-btn {
+                padding: 8px 16px;
+                background: #16a34a;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 10px;
+                font-weight: 800;
+                font-size: 13px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+                white-space: nowrap;
+                transition: background 0.15s ease, transform 0.15s ease;
+            }
+            .cyber-hub-btn:hover {
+                background: #15803d;
+                transform: translateY(-1px);
             }
 
-            /* הודעת טוסט (Toast) */
             .cyber-toast {
                 position: fixed;
                 top: 24px;
@@ -470,10 +486,10 @@ function injectStyles() {
                 transform: translateX(-50%);
                 background: #0f172a;
                 color: #ffffff;
-                padding: 12px 24px;
+                padding: 11px 22px;
                 border-radius: 9999px;
-                font-size: 14px;
-                font-weight: 600;
+                font-size: 13.5px;
+                font-weight: 700;
                 display: flex;
                 align-items: center;
                 gap: 8px;
@@ -483,19 +499,18 @@ function injectStyles() {
                 animation: cyberToastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             }
 
-            /* רספונסיביות למובייל */
             @media (max-width: 640px) {
                 .cyber-header {
-                    padding: 20px 20px 14px 20px;
+                    padding: 18px 18px 12px 52px;
                 }
                 .cyber-title {
-                    font-size: 18px;
+                    font-size: 17.5px;
                 }
                 .cyber-body {
-                    padding: 16px 18px;
+                    padding: 14px 16px;
                 }
                 .cyber-footer {
-                    padding: 14px 18px 18px 18px;
+                    padding: 12px 16px 16px 16px;
                 }
                 .cyber-btn-row {
                     flex-direction: column;
@@ -509,45 +524,42 @@ function injectStyles() {
         document.head.appendChild(styleEl);
     }
 
-    function showToast(message, emoji = '✓') {
+    function showToast(message, emoji) {
         const existing = document.querySelector('.cyber-toast');
         if (existing) existing.remove();
 
         const toast = document.createElement('div');
-        toast.className = 'cyber-toast';
-        toast.innerHTML = `<span>${emoji}</span> <span>${message}</span>`;
+        toast.className = 'cyber-toast no-invert';
+        toast.innerHTML = `<span>${emoji || '✅'}</span><span>${message}</span>`;
         document.body.appendChild(toast);
 
         setTimeout(() => {
             toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.3s ease';
-            setTimeout(() => toast.remove(), 300);
-        }, 3200);
+            toast.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => toast.remove(), 260);
+        }, 3000);
     }
 
     function copyCourseLink(btnElement) {
-        // קישור ישיר לדף הראשי של האתר - נטו קישור בלבד ללא טקסט נלווה
-        const baseUrl = 'https://introduction-to-cybersecurity.pages.dev/';
-
         const handleSuccess = () => {
-            showToast('הקישור הועתק ללוח: ' + baseUrl, '📋');
+            showToast('הקישור הועתק ללוח: ' + COURSE_URL, '📋');
             if (btnElement) {
                 const origHtml = btnElement.innerHTML;
                 btnElement.classList.add('cyber-btn-success');
-                btnElement.innerHTML = `<span>✓</span> <span>הקישור הועתק!</span>`;
+                btnElement.innerHTML = '<span>✓</span><span>הקישור הועתק!</span>';
                 setTimeout(() => {
                     btnElement.classList.remove('cyber-btn-success');
                     btnElement.innerHTML = origHtml;
-                }, 2500);
+                }, 2200);
             }
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(baseUrl).then(handleSuccess).catch(() => {
-                fallbackCopy(baseUrl, handleSuccess);
+            navigator.clipboard.writeText(COURSE_URL).then(handleSuccess).catch(() => {
+                fallbackCopy(COURSE_URL, handleSuccess);
             });
         } else {
-            fallbackCopy(baseUrl, handleSuccess);
+            fallbackCopy(COURSE_URL, handleSuccess);
         }
     }
 
@@ -564,23 +576,38 @@ function injectStyles() {
             document.execCommand('copy');
             if (callback) callback();
         } catch (e) {
-            alert('העתק את הקישור מטה:\n\n' + text);
+            showToast('הקישור הישיר: ' + text, '🔗');
         }
         document.body.removeChild(textArea);
+    }
+
+    function removeWelcomeModal() {
+        if (activeWelcomeEscHandler) {
+            document.removeEventListener('keydown', activeWelcomeEscHandler);
+            activeWelcomeEscHandler = null;
+        }
+        const existing = document.getElementById('cyber-welcome-backdrop');
+        if (existing) existing.remove();
+    }
+
+    function removeShareModal() {
+        if (activeShareEscHandler) {
+            document.removeEventListener('keydown', activeShareEscHandler);
+            activeShareEscHandler = null;
+        }
+        const existing = document.getElementById('cyber-share-backdrop');
+        if (existing) existing.remove();
     }
 
     function createWelcomeModal() {
         try { localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true'); } catch (e) {}
 
         injectStyles();
-
-        // הסרת מודאל קיים אם פתוח
-        const existing = document.getElementById('cyber-welcome-backdrop');
-        if (existing) existing.remove();
+        removeWelcomeModal();
 
         const backdrop = document.createElement('div');
         backdrop.id = 'cyber-welcome-backdrop';
-        backdrop.className = 'cyber-backdrop';
+        backdrop.className = 'cyber-backdrop no-invert';
 
         backdrop.innerHTML = `
             <div class="cyber-modal-card welcome-size" role="dialog" aria-modal="true" aria-labelledby="cyber-welcome-title">
@@ -588,85 +615,82 @@ function injectStyles() {
 
                 <div class="cyber-header">
                     <div class="cyber-badge">
-                        <span>🧭</span>
+                        <span>🛡️</span>
                         <span>מדריך התמצאות ולמידה בקורס</span>
                     </div>
-                    <h2 class="cyber-title" id="cyber-welcome-title">מבוא לאבטחת המרחב המקוון (20940)</h2>
-                    <p class="cyber-subtitle">הסבר על מבנה האתר, מצבי הלימוד ביחידות, תרגול השאלות ומאגרי הבחינות</p>
+                    <h2 class="cyber-title" id="cyber-welcome-title">מבוא לאבטחת המרחב המקוון (20940 / 20609)</h2>
+                    <p class="cyber-subtitle">מפת האתר העדכנית: פרקי הלימוד, סימולציות אינטראקטיביות, תרגול ומאגרי בחינות</p>
                 </div>
 
                 <div class="cyber-body">
                     <div class="cyber-guide-card">
                         <div class="cyber-guide-title">
-                            <span>💡</span>
-                            <span>איך ללמוד ולהצליח בקורס</span>
+                            <span>🧭</span>
+                            <span>ברוכים הבאים! איך מפיקים את המקסימום מהאתר:</span>
                         </div>
                         <p class="cyber-guide-text">
-                            כל הסעיפים מטה מוצגים כתיבות מכתב סגורות ומסודרות. לחצו על כל סעיף כדי לפתוח אותו ולקבל פירוט מלא על אופן הפעולה, הכלים והיתרונות המובנים בו:
+                            כל אחד מ-5 הכלים והמרכזים מטה סגור ומסודר לנוחיותכם. לחצו על כל סעיף כדי לפתוח פירוט מלא ולקפוץ ישר לחלק הרלוונטי באתר:
                         </p>
                     </div>
 
                     <div class="cyber-acc-container">
-                        <!-- פריט 1: פרקי הלימוד (סגור בהתחלה) -->
+                        <!-- פריט 1 (סגור בהתחלה) -->
                         <div class="cyber-acc-item" id="cyber-acc-1">
                             <button type="button" class="cyber-acc-header" onclick="window.__cyberToggleAcc(1)">
                                 <div class="cyber-acc-header-left">
                                     <div class="cyber-acc-icon">📚</div>
                                     <div class="cyber-acc-header-text">
-                                        <div class="cyber-acc-name">1. פרקי הלימוד ואופן הלמידה המובנה</div>
-                                        <div class="cyber-acc-snippet">כיסוי מלא של סילבוס הקורס, מצבי תצוגה מותאמים ושאלות הכוונה עצמית</div>
+                                        <div class="cyber-acc-name">1. יחידה 0, 8 פרקי הלימוד ו-3 מצבי הלימוד</div>
+                                        <div class="cyber-acc-snippet">פרק מבוא (0.html) + 8 פרקי הקורס עם 3 מצבי לימוד (מעמיק/בסיסי/מהיר), Flashcards ומצגות PDF</div>
                                     </div>
                                 </div>
                                 <div class="cyber-acc-chevron">▼</div>
                             </button>
                             <div class="cyber-acc-content">
                                 <div class="cyber-acc-desc">
-                                    8 פרקי לימוד מקיפים (עקרונות CIA וסיכונים, הצפנה סימטרית וא-סימטרית ו-PKI, בקרת גישה ואימות, אבטחת רשתות ו-Firewalls, נוזקות ולוחמת סייבר Stuxnet, מתקפות Web, פרטיות, ואתיקה ומשפט).
-                                    
-                                <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 12px 14px; margin: 10px 0;">
-                                    <strong style="color: #991b1b; font-size: 14px; display: block; margin-bottom: 6px;">📑 מבנה הלימוד המודולרי:</strong>
-                                    <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.55; color: #334155;">
-                                        הפרקים בנויים בלמידה מודולרית הדרגתית: מעבר מתפיסה עיונית, דרך פירוק מנגנונים ותרשימי זרימה, ועד תרגול מעשי של שאלות מבחן מוטמעות בכל נושא.
-                                    </p>
-                                </div>
+                                    מסלול לימוד מסודר מיחידת המבוא <a href="0.html" style="color: #b91c1c; font-weight: 700; text-decoration: underline;">0.html</a> ועד <strong>8 פרקי הליבה</strong> (<code>chapter_1.html</code> עד <code>chapter_8.html</code>):
+                (1) סכנות ושיטות להגנה על נתונים (משולש CIA, עקרונות OECD, פרטיות, חוק ואתיקה), (2) כלים קריפטוגרפיים, (3) בקרת כניסה ואימות זיהוי, (4) בקרת גישה ומודלים, (5) הגנה במערכות הפעלה, (6) פגיעויות וכתיבת קוד בטוח (Buffer Overflow, SQLi, XSS), (7) תוכנות זדוניות (כולל Stuxnet), ו-(8) הגנה ברשתות תקשורת ובאינטרנט.
+                <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 10px 14px; margin-top: 8px;">
+                    <strong style="color: #991b1b; font-size: 13px; display: block; margin-bottom: 4px;">🎚️ 3 מצבי הלימוד + כרטיסיות שינון (Flashcards) ומצגות PDF בכל פרק:</strong>
+                    <span style="font-size: 12.5px; color: #1e293b;"><strong>📚 מעמיק</strong> • <strong>📖 בסיסי</strong> • <strong>⚡ מהיר</strong> — לצד מילון מושגים, כרטיסיות זיכרון ומצגת סיכום PDF לכל פרק.</span>
+                </div>
                                 </div>
                                 <div class="cyber-acc-tags">
-                                    <span class="cyber-tag">כיסוי מלא של הסילבוס</span>
-                                    <span class="cyber-tag">מצבי תצוגה מובנים</span>
-                                    <span class="cyber-tag">שאלות הכוונה עצמית ❓</span>
+                                    <span class="cyber-tag">יחידה 0 + 8 פרקים</span>
+                                    <span class="cyber-tag">3 מצבי לימוד</span>
+                                    <span class="cyber-tag">Flashcards ומצגות PDF</span>
                                 </div>
                                 <a href="chapter_1.html" class="cyber-acc-action-btn">
-                                    <span>כניסה לפרק 1: עקרונות אבטחה ומודל CIA</span>
+                                    <span>כניסה לפרק 1: משולש CIA והגנה</span>
                                     <span>←</span>
                                 </a>
                             </div>
                         </div>
 
-                        <!-- פריט 2: הסימולציות והעזרים הגרפיים (סגור בהתחלה) -->
+                        <!-- פריט 2 (סגור בהתחלה) -->
                         <div class="cyber-acc-item" id="cyber-acc-2">
                             <button type="button" class="cyber-acc-header" onclick="window.__cyberToggleAcc(2)">
                                 <div class="cyber-acc-header-left">
                                     <div class="cyber-acc-icon">🌊</div>
                                     <div class="cyber-acc-header-text">
-                                        <div class="cyber-acc-name">2. הסימולציות והעזרים הגרפיים — מה לומדים מהם ואיך לתפעל</div>
-                                        <div class="cyber-acc-snippet">המחשת מנגנונים דינמיים, חקירת פרמטרים ומקרי קצה בזמן אמת במקום שינון יבש</div>
+                                        <div class="cyber-acc-name">2. עשרות סימולטורים ומעבדות אבטחה חיות</div>
+                                        <div class="cyber-acc-snippet">משולש CIA, הצפנה ו-RSA, מודלי בקרת גישה, מחסנית Buffer Overflow, SQLi/XSS ו-Stuxnet</div>
                                     </div>
                                 </div>
                                 <div class="cyber-acc-chevron">▼</div>
                             </button>
                             <div class="cyber-acc-content">
                                 <div class="cyber-acc-desc">
-                                    העזרים הוויזואליים והמעבדות האינטראקטיביות שזורים ישירות בתוך פרקי הלימוד:
-                                    <ul style="margin: 6px 0; padding-right: 20px; line-height: 1.65; font-size: 13.5px; color: #1e293b;">
-                                        <li><strong>🎯 מה הערך הפדגוגי שלהם:</strong> הסימולציות נועדו להמחיש את המנגנונים הדינמיים (התנהגות תהליכים, תנועת נתונים, פעולת אלגוריתמים, שינויים במרחב וגבולות) שקשה לתפוס מטקסט סטטי בלבד.</li>
-                                        <li><strong>💡 איך ללמוד מהם נכון:</strong> אל תסתפקו בהתבוננות פסיבית! שנו ערכים בסליידרים, הזינו קלטים שונים, הריצו תהליכים צעד-אחר-צעד, ובדקו מקרי קצה כדי לראות את התגובה בזמן אמת.</li>
-                                        <li><strong>🔍 בקורס זה:</strong> סימולציות חיות של חישובי מפתחות RSA, תרשים זרימת מתקפת Man-in-the-Middle, הדמיית הזרקות SQL ו-XSS בסביבה מבוקרת, ותרשים כרונולוגי של תולעת Stuxnet.</li>
-                                    </ul>
+                                    סימולציות אינטראקטיביות המשולבות בתוך הפרקים להמחשת תקיפות והגנות בזמן אמת:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>🎯 מה מודגם בקורס:</strong> איזון משולש ה-CIA, מתקפות פסיביות מול אקטיביות, הצפנת בלוקים ו-RSA, מודלי בקרת גישה (BLP/Biba), מבנה המחסנית ב-Buffer Overflow, הזרקות SQL ו-XSS, כרונולוגיית תולעת Stuxnet והגנת רשתות.</li>
+                    <li><strong>💡 איך לתרגל:</strong> שנו קלטים, הריצו שלבי תקיפה והגנה וראו איך כשלים מתהווים בזיכרון וברשת.</li>
+                </ul>
                                 </div>
                                 <div class="cyber-acc-tags">
-                                    <span class="cyber-tag">המחשה ויזואלית חיה</span>
-                                    <span class="cyber-tag">שינוי פרמטרים ומקרי קצה</span>
-                                    <span class="cyber-tag">הבנה אינטואיטיבית עמוקה</span>
+                                    <span class="cyber-tag">עשרות סימולציות ומעבדות</span>
+                                    <span class="cyber-tag">Buffer Overflow ו-RSA</span>
+                                    <span class="cyber-tag">SQLi / XSS / Stuxnet</span>
                                 </div>
                                 <a href="chapter_1.html" class="cyber-acc-action-btn">
                                     <span>למעבדות בפרק הראשון</span>
@@ -675,38 +699,31 @@ function injectStyles() {
                             </div>
                         </div>
 
-                        <!-- פריט 3: תרגול שאלות ומצבי התשובה (סגור בהתחלה) -->
+                        <!-- פריט 3 (סגור בהתחלה) -->
                         <div class="cyber-acc-item" id="cyber-acc-3">
                             <button type="button" class="cyber-acc-header" onclick="window.__cyberToggleAcc(3)">
                                 <div class="cyber-acc-header-left">
                                     <div class="cyber-acc-icon">🎯</div>
                                     <div class="cyber-acc-header-text">
-                                        <div class="cyber-acc-name">3. תרגול שאלות, מצבי הפתרון וניתוח מסיחים</div>
-                                        <div class="cyber-acc-snippet">שאלות הכוונה ❓ בפרקים, דרגות פתרון מדורגות (רמז, שלד, פתרון מלא) ופירוק מלכודות</div>
+                                        <div class="cyber-acc-name">3. תרגול שאלות ❓, אמריקאיות וניתוח מסיחים</div>
+                                        <div class="cyber-acc-snippet">שאלות ❓ בסרגל הצד של כל פרק, רב-ברירה עם משוב מיידי ופתרון תלת-שלבי</div>
                                     </div>
                                 </div>
                                 <div class="cyber-acc-chevron">▼</div>
                             </button>
                             <div class="cyber-acc-content">
                                 <div class="cyber-acc-desc">
-                                    המערכת מעודדת תרגול אקטיבי ולא רק קריאה פסיבית:
-                                    <ul style="margin: 6px 0; padding-right: 20px; line-height: 1.65; font-size: 13.5px; color: #1e293b;">
-                                        <li><strong>❓ שאלות הכוונה (Active Recall):</strong> לצד תת-סעיפים מוטמע כפתור ❓. לפני שאתם קוראים את ההסבר או הפתרון, לחצו עליו ונסו לנסח את התשובה בעצמכם כדי לוודא שאתם מסוגלים לשחזר את החומר לבד.</li>
-                                        <li><strong>🎚️ מצבי התשובה והפתרון בשאלות:</strong>
-                                            <div style="margin-top: 4px; padding: 6px 12px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; font-size: 12.5px; line-height: 1.6;">
-                                                • <strong>רמז (Hint):</strong> כיוון מחשבה ראשוני להתמודדות עצמאית מבלי לחשוף את התשובה.<br>
-                                                • <strong>שלד פתרון (Solution Outline):</strong> ראשי הפרקים ושלבי העבודה המרכזיים של התשובה.<br>
-                                                • <strong>פתרון מלא ומנומק (Full Solution):</strong> פתרון פורמלי ומלא שלב-אחר-שלב ברמת בחינה.
-                                            </div>
-                                        </li>
-                                        <li><strong>🧠 ניתוח מסיחים מעמיק:</strong> בשאלות רב-ברירה, המערכת מפרקת עבורכם כל אחד מהמסיחים השגויים: למה הוא נראה מפתה, איזו טעות חישוב או הנחה מוטעית הובילה אליו, ואיך להיזהר מהמלכודת של כותבי הבחינה.</li>
-                                        
-                                    </ul>
+                                    תרגול אקטיבי לבניית דיוק והנמקה ברמת בחינה:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>❓ שאלות הכוונה בסרגל הצד:</strong> לצד תתי-הסעיפים מופיע כפתור ❓ לשליפה פעילה של עקרונות והבדלים.</li>
+                    <li><strong>🧠 אמריקאיות וניתוח מסיחים:</strong> משוב מיידי ופירוט מדוע כל מסיח שגוי או מבלבל.</li>
+                    <li><strong>🎚️ פתרון תלת-שלבי במאגר הבחינות:</strong> מודל מנטלי, תשובה פורמלית מבוססת מחברות 95–100 והרחבה לעומק.</li>
+                </ul>
                                 </div>
                                 <div class="cyber-acc-tags">
-                                    <span class="cyber-tag">שאלות הכוונה ❓</span>
-                                    <span class="cyber-tag">רמז / שלד / פתרון מלא</span>
-                                    <span class="cyber-tag">ניתוח מעמיק לכל מסיח</span>
+                                    <span class="cyber-tag">שאלות ❓</span>
+                                    <span class="cyber-tag">ניתוח מסיחים</span>
+                                    <span class="cyber-tag">פתרון תלת-שלבי</span>
                                 </div>
                                 <a href="chapter_1.html" class="cyber-acc-action-btn">
                                     <span>לתרגול בפרקים</span>
@@ -715,68 +732,63 @@ function injectStyles() {
                             </div>
                         </div>
 
-                        <!-- פריט 4: מאגר הבחינות והדרייב (סגור בהתחלה) -->
+                        <!-- פריט 4 (סגור בהתחלה) -->
                         <div class="cyber-acc-item" id="cyber-acc-4">
                             <button type="button" class="cyber-acc-header" onclick="window.__cyberToggleAcc(4)">
                                 <div class="cyber-acc-header-left">
                                     <div class="cyber-acc-icon">📑</div>
                                     <div class="cyber-acc-header-text">
-                                        <div class="cyber-acc-name">4. מאגר הבחינות, קובצי המקור ב-Google Drive ומחברות (91–100)</div>
-                                        <div class="cyber-acc-snippet">עשרות בחינות משוחזרות, קישורים לטפסי מקור בדרייב, פתרונות רשמיים והשוואה למחברות שקיבלו 100</div>
+                                        <div class="cyber-acc-name">4. מאגר 28 הבחינות, מקבצי השאלות ו-Google Drive</div>
+                                        <div class="cyber-acc-snippet">28 בחינות ומקבצי תרגול (2013ב–2025א + מבחנים מדורגים), מחברות 94–99 ו-55 קישורי דרייב</div>
                                     </div>
                                 </div>
                                 <div class="cyber-acc-chevron">▼</div>
                             </button>
                             <div class="cyber-acc-content">
                                 <div class="cyber-acc-desc">
-                                    הכנה מעשית ממוקדת לבחינת הגמר של האוניברסיטה הפתוחה:
-                                    <ul style="margin: 6px 0; padding-right: 20px; line-height: 1.65; font-size: 13.5px; color: #1e293b;">
-                                        <li><strong>📁 מה כולל מאגר ה-Google Drive:</strong>
-                                            <div style="margin-top: 4px; padding: 6px 12px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; font-size: 12.5px; line-height: 1.6;">
-                                                • <strong>טפסי בחינה סרוקים מקוריים</strong> של האוניברסיטה הפתוחה ממועדי א', ב' ומיוחדים.<br>
-                                                • <strong>פתרונות רשמיים</strong> מלאים ומפורטים.<br>
-                                                • <strong>מחברות בחינה אמיתיות של סטודנטים שקיבלו ציונים 91–100:</strong> מאפשר להשוות את דרך הכתיבה, הפירוט והנימוק שלכם לכתיבה שקיבלה ניקוד מלא במבחן.
-                                            </div>
-                                        </li>
-                                        <li><strong>🎯 מצב מיקוד לבחינה:</strong> בדפי המבחנים ניתן להפעיל מצב מיקוד (קיפול תפריטים והסחות דעת) ולתרגל עם שעון עצר כדי להתרגל לזמני הבחינה האמיתיים.</li>
-                                    </ul>
+                                    מרכז ההכנה לבחינה בקורס 20940 / 20609:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>📝 28 בחינות ומקבצי תרגול:</strong> מועדי אמת מסמסטרים 2013ב–2025א, מבחני תרגול מדורגים (רמה קלה, בינונית וקשה) ומאגרי שאלות מורחבים לפי חטיבות הקורס.</li>
+                    <li><strong>📁 55 קישורי Google Drive ומצב מיקוד:</strong> שאלונים רשמיים, מחברות בחינה אמיתיות (94–99), קישור לקובץ המאגר הרשמי (123 עמ׳) בדרייב, ותרגול במצב מיקוד נקי עם פתרון תלת-שלבי.</li>
+                </ul>
                                 </div>
                                 <div class="cyber-acc-tags">
-                                    <span class="cyber-tag">עשרות בחינות</span>
-                                    <span class="cyber-tag">קובצי מקור ב-Google Drive</span>
-                                    <span class="cyber-tag">מחברות מצטיינים (91–100)</span>
-                                    <span class="cyber-tag">מצב מיקוד וטיימר</span>
+                                    <span class="cyber-tag">28 בחינות ומקבצים</span>
+                                    <span class="cyber-tag">מחברות 94–99</span>
+                                    <span class="cyber-tag">55 קישורי Google Drive</span>
                                 </div>
                                 <a href="exams.html" class="cyber-acc-action-btn">
-                                    <span>מאגר הבחינות, קייס סטאדיז וארכיון הדרייב</span>
+                                    <span>מאגר 28 הבחינות והדרייב</span>
                                     <span>←</span>
                                 </a>
                             </div>
                         </div>
 
-                        <!-- פריט 5: חומרי הסיכום והעזרים המשלימים (סגור בהתחלה) -->
+                        <!-- פריט 5 (סגור בהתחלה) -->
                         <div class="cyber-acc-item" id="cyber-acc-5">
                             <button type="button" class="cyber-acc-header" onclick="window.__cyberToggleAcc(5)">
                                 <div class="cyber-acc-header-left">
                                     <div class="cyber-acc-icon">📝</div>
                                     <div class="cyber-acc-header-text">
-                                        <div class="cyber-acc-name">5. חומרי הסיכום והעזרים המשלימים</div>
-                                        <div class="cyber-acc-snippet">מחברת סיכום מקיפה עם מרקרים פסטליים וטבלאות השוואה לחזרה מהירה לפני המבחן</div>
+                                        <div class="cyber-acc-name">5. סיכום הקורס, ספר הקורס (27 פרקים) ועוזר AI</div>
+                                        <div class="cyber-acc-snippet">מחברת סיכום דיגיטלית ל-8 הפרקים (summary.html), גישה לספר הקורס מהבית ועוזר AI</div>
                                     </div>
                                 </div>
                                 <div class="cyber-acc-chevron">▼</div>
                             </button>
                             <div class="cyber-acc-content">
                                 <div class="cyber-acc-desc">
-                                    כלי עיון וחזרה מרוכזת לשלבי הסיום של הלמידה:
-                                    <ul style="margin: 6px 0; padding-right: 20px; line-height: 1.65; font-size: 13.5px; color: #1e293b;">
-                                        <li><strong>📝 סיכום הקורס המקיף:</strong> זמין בדף <a href="summary.html" style="color: #b91c1c; font-weight: bold; text-decoration: underline;">סיכום הקורס המקיף (מחברת דיגיטלית עם מרקרים)</a> — מחברת סיכום דיגיטלית מסודרת עם הדגשות צבעוניות וטבלאות השוואה מהירות.</li>
-                                    </ul>
+                                    חומרי הסיכום והעיון המורחבים באתר:
+                <ul style="margin: 6px 0; padding-right: 18px; line-height: 1.6; font-size: 12.5px; color: #1e293b;">
+                    <li><strong>📝 <a href="summary.html" style="color: #b91c1c; font-weight: 700; text-decoration: underline;">סיכום הקורס המקיף (summary.html)</a>:</strong> מחברת סיכום דיגיטלית עם מרקרים פסטליים וטבלאות השוואה לכל 8 הפרקים.</li>
+                    <li><strong>📖 ספר הקורס (27 פרקים):</strong> נגיש ישירות מכפתורי הניווט בדף הבית להעמקה מורחבת בנושאי הליבה.</li>
+                    <li><strong>🤖 עוזר AI מובנה:</strong> מלווה אתכם בכל עמוד באתר למענה מהיר על חולשות, פרוטוקולים ומקרי בוחן.</li>
+                </ul>
                                 </div>
                                 <div class="cyber-acc-tags">
-                                    <span class="cyber-tag">סיכום מקיף ומסודר</span>
-                                    <span class="cyber-tag">מרקרים פסטליים</span>
-                                    <span class="cyber-tag">טבלאות השוואה מהירות</span>
+                                    <span class="cyber-tag">סיכום 8 הפרקים</span>
+                                    <span class="cyber-tag">גישה לספר (27 פרקים)</span>
+                                    <span class="cyber-tag">עוזר AI מובנה</span>
                                 </div>
                                 <a href="summary.html" class="cyber-acc-action-btn">
                                     <span>לסיכום הקורס המקיף</span>
@@ -785,20 +797,19 @@ function injectStyles() {
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- פוטר עם העתקת קישור בלבד -->
-                    <div class="cyber-footer">
-                        <div class="cyber-footer-notice">
-                            💬 מכירים חברים שלומדים את הקורס? נשמח שתשתפו אותם בקישור הישיר לאתר.
-                        </div>
-                        <div class="cyber-btn-row">
-                            <button type="button" class="cyber-btn-secondary" id="cyber-welcome-copy-btn">
-                                📋 העתקת קישור לאתר
-                            </button>
-                            <button type="button" class="cyber-btn-primary" id="cyber-welcome-start-btn">
-                                🚀 הבנתי, בואו נתחיל
-                            </button>
-                        </div>
+                <div class="cyber-footer">
+                    <div class="cyber-footer-notice">
+                        💬 מכירים חברים שלומדים את הקורס? נשמח שתשתפו אותם בקישור הישיר לאתר.
+                    </div>
+                    <div class="cyber-btn-row">
+                        <button type="button" class="cyber-btn-secondary" id="cyber-welcome-copy-btn">
+                            📋 העתקת קישור לאתר
+                        </button>
+                        <button type="button" class="cyber-btn-primary" id="cyber-welcome-start-btn">
+                            🚀 הבנתי, בואו נתחיל
+                        </button>
                     </div>
                 </div>
             </div>
@@ -806,130 +817,138 @@ function injectStyles() {
 
         document.body.appendChild(backdrop);
 
-        const closeModal = () => {
-            try { localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true'); } catch (e) {}
+        const closeBtnX = document.getElementById('cyber-welcome-close-x');
+        const startBtn = document.getElementById('cyber-welcome-start-btn');
+        const copyBtn = document.getElementById('cyber-welcome-copy-btn');
 
-            backdrop.style.opacity = '0';
-            backdrop.style.transition = 'opacity 0.25s ease';
-            setTimeout(() => backdrop.remove(), 250);
-        };
+        if (closeBtnX) closeBtnX.addEventListener('click', window.closeCourseWelcomeModal);
+        if (startBtn) startBtn.addEventListener('click', window.closeCourseWelcomeModal);
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                copyCourseLink(this);
+            });
+        }
 
-        // אירועים
-        document.getElementById('cyber-welcome-close-x').addEventListener('click', closeModal);
-        document.getElementById('cyber-welcome-start-btn').addEventListener('click', closeModal);
-        document.getElementById('cyber-welcome-copy-btn').addEventListener('click', function () {
-            copyCourseLink(this);
-        });
-
-        // סגירה בלחיצה על הרקע החיצוני
         backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) closeModal();
+            if (e.target === backdrop) window.closeCourseWelcomeModal();
         });
 
-        // סגירה ב-Escape
-        const handleEsc = (e) => {
-            if (e.key === 'Escape') {
-                closeModal();
-                document.removeEventListener('keydown', handleEsc);
-            }
+        activeWelcomeEscHandler = (e) => {
+            if (e.key === 'Escape') window.closeCourseWelcomeModal();
         };
-        document.addEventListener('keydown', handleEsc);
+        document.addEventListener('keydown', activeWelcomeEscHandler);
     }
 
     function createShareModal() {
         injectStyles();
-
-        const existing = document.getElementById('cyber-share-backdrop');
-        if (existing) existing.remove();
+        removeShareModal();
 
         const backdrop = document.createElement('div');
         backdrop.id = 'cyber-share-backdrop';
-        backdrop.className = 'cyber-backdrop';
+        backdrop.className = 'cyber-backdrop no-invert';
 
         backdrop.innerHTML = `
             <div class="cyber-modal-card share-size" role="dialog" aria-modal="true" aria-labelledby="cyber-share-title">
-                <button class="cyber-close-btn" id="cyber-share-close-x" title="סגור חלון" aria-label="סגור חלון">✕</button>
+                <button type="button" class="cyber-close-btn" id="cyber-share-close-x" aria-label="סגור חלון">✕</button>
 
-                <div class="cyber-header" style="text-align: center;">
-                    <div class="cyber-badge" style="margin: 0 auto 8px auto;">
+                <div class="cyber-header">
+                    <div class="cyber-badge">
                         <span>💙</span>
-                        <span>אוהבים את האתר? עוזרים לחברים!</span>
+                        <span>לומדים ונהנים? עוזרים גם לחברים!</span>
                     </div>
-                    <h2 class="cyber-title" id="cyber-share-title" style="font-size: 20px;">
-                        נהנים מהלימוד בסייבר? שתפו והמליצו! 😊
-                    </h2>
-                    <p class="cyber-subtitle">
-                        מאגר הקורסים והסיכומים שלנו מתעדכן באופן שוטף. אם האתר מסייע לכם בלמידה, או אם אתם מכירים סטודנטים שמחפשים דרך יעילה להבין את החומר ולהתכונן למבחן — נשמח שתשתפו אותם בקישור הישיר לאתר.
-                    </p>
+                    <h2 class="cyber-title" id="cyber-share-title">נהנים מהלימוד באבטחת המרחב המקוון? שתפו והמליצו! 😊</h2>
+                    <p class="cyber-subtitle">שיתוף קורס מבוא לאבטחת המרחב המקוון (20940) ומאגר הקורסים החינמי</p>
                 </div>
 
-                <div class="cyber-body" style="padding-top: 14px; padding-bottom: 14px; gap: 14px;">
-                    <!-- כרטיס קישור ישיר להעתקה -->
-                    <div style="background: #ffffff; border: 1.5px solid #a5f3fc; border-radius: 16px; padding: 14px 16px;">
-                        <label style="display: block; font-size: 13px; font-weight: 800; color: #164e63; margin-bottom: 8px;">
+                <div class="cyber-body">
+                    <div class="cyber-share-box">
+                        <p class="cyber-share-text">מאגר הקורסים והסיכומים שלנו מתעדכן באופן שוטף לרווחת הסטודנטים. אם האתר עוזר לכם להבין קריפטוגרפיה, בקרת גישה, Buffer Overflow, פגיעויות Web ו-Stuxnet — נשמח שתשתפו את הקישור הישיר עם חברים!</p>
+                    </div>
+
+                    <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;">
+                        <label for="cyber-share-link-input" style="display: block; font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
                             📋 קישור ישיר לאתר (נטו קישור):
                         </label>
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <input id="cyber-share-link-input" type="text" readonly value="https://introduction-to-cybersecurity.pages.dev/"
-                                style="flex: 1; padding: 10px 14px; border: 1.5px solid #67e8f9; border-radius: 10px; font-size: 13.5px; background: #ecfeff; color: #164e63; direction: ltr; text-align: left; font-family: monospace; font-weight: 600; outline: none;">
-                            <button type="button" class="cyber-btn-primary" id="cyber-share-copy-btn" style="min-width: unset; padding: 10px 18px; font-size: 13.5px; white-space: nowrap; display: flex; align-items: center; gap: 6px;">
+                                style="flex: 1; padding: 9px 12px; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 12.5px; background: #f8fafc; color: #0f172a; direction: ltr; text-align: left; font-family: monospace; font-weight: 600; outline: none;">
+                            <button type="button" class="cyber-btn-primary" id="cyber-share-copy-btn" style="padding: 9px 15px; font-size: 13px; white-space: nowrap;">
                                 <span>📋</span>
                                 <span>העתק קישור</span>
                             </button>
                         </div>
                     </div>
 
-                    <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px;">
-                        <div style="font-weight: 800; color: #0f172a; font-size: 14.5px; margin-bottom: 4px; display: flex; items-center; gap: 6px;">
-                            <span>🌐</span> <span>מאגר כל הקורסים הראשי:</span>
+                    <div class="cyber-share-hub-card">
+                        <div style="flex: 1; min-width: 210px;">
+                            <h4 style="margin: 0; font-size: 14px; font-weight: 800; color: #166534;">
+                                🌐 מחפשים קורסים נוספים במדעי המחשב ומתמטיקה?
+                            </h4>
+                            <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #15803d; line-height: 1.45;">
+                                כל 11 הקורסים בפורטל הראשי: מתמטיקה (אינפי 1–2, ליניארית 1–2), שפות תכנות, OOP, מודלים חישוביים, בינה מלאכותית, מערכות הפעלה, רשתות וסייבר!
+                            </p>
                         </div>
-                        <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px 0; line-height: 1.45;">
-                            מחפשים קורסים נוספים במדעי המחשב ובמתמטיקה? היכנסו לפורטל הראשי המרכז את כל האתרים האינטראקטיביים שלנו.
-                        </p>
-                        <a href="https://all-the-courses.pages.dev/" target="_blank" rel="noopener noreferrer" class="cyber-btn-secondary" style="width: 100%; min-width: unset; padding: 10px 16px; font-size: 13.5px; text-decoration: none;">
-                            <span>למעבר למאגר הקורסים הראשי</span>
+                        <a href="https://all-the-courses.pages.dev/" target="_blank" rel="noopener noreferrer" class="cyber-hub-btn">
+                            <span>למאגר הקורסים הראשי</span>
                             <span>←</span>
                         </a>
                     </div>
                 </div>
 
-                <div class="cyber-footer" style="padding-top: 12px; padding-bottom: 14px;">
-                    <button type="button" class="cyber-btn-secondary" id="cyber-share-dismiss-btn" style="width: 100%; min-width: unset; padding: 9px 16px; font-size: 13px; border-color: transparent; background: transparent; color: #64748b;">
-                        <span>המשך בלימוד (סגור חלון)</span>
-                    </button>
+                <div class="cyber-footer">
+                    <div class="cyber-footer-notice">
+                        הכל פתוח וחינמי לחלוטין לטובת כל הסטודנטים באוניברסיטה הפתוחה.
+                    </div>
+                    <div class="cyber-btn-row">
+                        <button type="button" class="cyber-btn-secondary" id="cyber-share-dismiss-btn">
+                            סגור חלון
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
 
         document.body.appendChild(backdrop);
 
-        const closeShare = () => {
-            const now = Date.now();
-            localStorage.setItem(STORAGE_KEYS.LAST_SHARE_POPUP, now.toString());
-            backdrop.style.opacity = '0';
-            backdrop.style.transition = 'opacity 0.25s ease';
-            setTimeout(() => backdrop.remove(), 250);
-        };
+        const closeBtnX = document.getElementById('cyber-share-close-x');
+        const dismissBtn = document.getElementById('cyber-share-dismiss-btn');
+        const copyBtn = document.getElementById('cyber-share-copy-btn');
 
-        document.getElementById('cyber-share-close-x').addEventListener('click', closeShare);
-        document.getElementById('cyber-share-dismiss-btn').addEventListener('click', closeShare);
-        document.getElementById('cyber-share-copy-btn').addEventListener('click', function () {
-            copyCourseLink(this);
-        });
+        if (closeBtnX) closeBtnX.addEventListener('click', window.closeCourseShareModal);
+        if (dismissBtn) dismissBtn.addEventListener('click', window.closeCourseShareModal);
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                const input = document.getElementById('cyber-share-link-input');
+                if (input) {
+                    input.select();
+                    if (input.setSelectionRange) input.setSelectionRange(0, 99999);
+                }
+                copyCourseLink(this);
+            });
+        }
 
         backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) closeShare();
+            if (e.target === backdrop) window.closeCourseShareModal();
         });
+
+        activeShareEscHandler = (e) => {
+            if (e.key === 'Escape') window.closeCourseShareModal();
+        };
+        document.addEventListener('keydown', activeShareEscHandler);
     }
 
     window.__cyberToggleAcc = function (index) {
         const item = document.getElementById(`cyber-acc-${index}`);
         if (!item) return;
-
         const isOpen = item.classList.contains('open');
-        document.querySelectorAll('.cyber-acc-item').forEach(el => el.classList.remove('open'));
 
-        if (!isOpen) {
+        document.querySelectorAll('.cyber-acc-item').forEach(el => {
+            if (el !== item) el.classList.remove('open');
+        });
+
+        if (isOpen) {
+            item.classList.remove('open');
+        } else {
             item.classList.add('open');
         }
     };
@@ -937,67 +956,86 @@ function injectStyles() {
     window.showCourseWelcomeModal = function () {
         createWelcomeModal();
     };
+
+    window.closeCourseWelcomeModal = function () {
+        try { localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true'); } catch (e) {}
+        if (activeWelcomeEscHandler) {
+            document.removeEventListener('keydown', activeWelcomeEscHandler);
+            activeWelcomeEscHandler = null;
+        }
+        const backdrop = document.getElementById('cyber-welcome-backdrop');
+        if (!backdrop) return;
+        backdrop.style.opacity = '0';
+        backdrop.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => {
+            if (backdrop.parentNode) backdrop.remove();
+        }, 220);
+    };
+
     window.showCourseShareModal = function () {
         createShareModal();
     };
 
-    function checkAndTriggerModals() {
-        try {
-            const isMain = isMainPage();
-            const welcomeShown = localStorage.getItem(STORAGE_KEYS.WELCOME_SHOWN) === 'true';
+    window.closeCourseShareModal = function () {
+        try { localStorage.setItem(STORAGE_KEYS.SHARE_LAST_SHOWN, Date.now().toString()); } catch (e) {}
+        if (activeShareEscHandler) {
+            document.removeEventListener('keydown', activeShareEscHandler);
+            activeShareEscHandler = null;
+        }
+        const backdrop = document.getElementById('cyber-share-backdrop');
+        if (!backdrop) return;
+        backdrop.style.opacity = '0';
+        backdrop.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => {
+            if (backdrop.parentNode) backdrop.remove();
+        }, 220);
+    };
 
-            // מניעת הקפצה חוזרת בעמודים פנימיים (פרקים, מבחנים, סיכומים)
-            if (!isMain && welcomeShown) {
-                return;
-            }
+
+    function evaluateTriggers() {
+        try {
+            if (!isMainPage()) return;
+            if (!isStorageAvailable()) return;
 
             const now = Date.now();
-            let firstSeen = localStorage.getItem(STORAGE_KEYS.FIRST_SEEN);
-            if (!firstSeen) {
-                firstSeen = now.toString();
-                try {
-                    localStorage.setItem(STORAGE_KEYS.FIRST_SEEN, firstSeen);
-                } catch (e) {}
-            } else {
-                firstSeen = parseInt(firstSeen, 10);
+            let firstVisitTs = parseInt(localStorage.getItem(STORAGE_KEYS.FIRST_VISIT) || '0', 10);
+            if (!firstVisitTs || isNaN(firstVisitTs)) {
+                firstVisitTs = now;
+                localStorage.setItem(STORAGE_KEYS.FIRST_VISIT, firstVisitTs.toString());
             }
 
-            // תרחיש 1: כניסה ראשונה אי-פעם לאתר (בכל עמוד שהוא)
+            const welcomeShown = localStorage.getItem(STORAGE_KEYS.WELCOME_SHOWN) === 'true';
+
+            // תרחיש 1: כניסה ראשונה אי-פעם לעמוד הראשי של האתר בלבד
             if (!welcomeShown) {
-                try {
-                    localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true');
-                } catch (e) {}
+                localStorage.setItem(STORAGE_KEYS.WELCOME_SHOWN, 'true');
                 setTimeout(() => {
                     createWelcomeModal();
                 }, 800);
                 return;
             }
 
-            // תרחיש 2: גולש חוזר (חלון שיתוף 5 ימים) - באופן בלעדי בעמוד הראשי בלבד!
-            if (!isMain) {
-                return;
-            }
+            // תרחיש 2: משתמש חוזר (לאחר 24 שעות ומחזורי כל 5 ימים) - בעמוד הראשי בלבד
+            const timeSinceFirstVisit = now - firstVisitTs;
+            const lastShareTs = parseInt(localStorage.getItem(STORAGE_KEYS.SHARE_LAST_SHOWN) || '0', 10);
 
-            const timeSinceFirstSeen = now - firstSeen;
-            const lastSharePopup = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_SHARE_POPUP) || '0', 10);
-
-            if (timeSinceFirstSeen >= TWENTY_FOUR_HOURS_MS) {
-                const timeSinceLastShare = now - lastSharePopup;
-                if (lastSharePopup === 0 || timeSinceLastShare >= FIVE_DAYS_MS) {
+            if (timeSinceFirstVisit >= ONE_DAY_MS) {
+                const timeSinceLastShare = now - lastShareTs;
+                if (!lastShareTs || isNaN(lastShareTs) || timeSinceLastShare >= FIVE_DAYS_MS) {
+                    localStorage.setItem(STORAGE_KEYS.SHARE_LAST_SHOWN, now.toString());
                     setTimeout(() => {
                         createShareModal();
                     }, 1200);
                 }
             }
         } catch (e) {
-            console.error('Error in checkAndTriggerModals:', e);
+            console.error('[cyberModals] Error evaluating triggers:', e);
         }
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', checkAndTriggerModals);
+        document.addEventListener('DOMContentLoaded', evaluateTriggers);
     } else {
-        checkAndTriggerModals();
+        evaluateTriggers();
     }
-
 })();
