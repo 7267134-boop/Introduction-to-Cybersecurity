@@ -6,6 +6,7 @@
     <script src="theme-manager.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>אבטחת המרחב המקוון - פרק 5: הגנה במערכות הפעלה</title>
     <meta name="ai-document-summary" content="סיכום פרק 5: הגנה במערכות הפעלה (Operating System Security) בקורס מבוא לאבטחת המרחב המקוון (20940). כולל: תפקידי מערכת ההפעלה באבטחה, מנגנוני הגנת זיכרון ברמת חומרה (טבלאות דפים, זיכרון וירטואלי, רגיסטרי בסיס וגבול, Data Execution Prevention / W^X), מצבי עבודה של מעבד (Kernel Mode / Ring 0 מול User Mode / Ring 3), הגנה על תהליכים, תקשורת בין תהליכים (IPC), התקני I/O ומערכות קבצים, מודל בקרת גישה ב-UNIX/Linux (משתמשים, קבוצות, 9 ביטי הרשאה rwx, ביט דביק Sticky Bit, מנגנוני SetUID ו-SetGID), ארכיטקטורת האבטחה ב-Windows (רכיבי SRM, LSA, SAM, אסימון אבטחה Access Token, מתארי אבטחה DACL ו-SACL), מימוש מטריצת הגישה (ACL מול Capabilities), עקרונות Saltzer & Schroeder, בסיס המחשוב המהימן (TCB), וצג הפניות (Reference Monitor).">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&amp;display=swap" rel="stylesheet"/>
@@ -135,6 +136,10 @@ transition: all 0.2s ease;
 text-align: right;
 cursor: pointer;
 }
+
+        .nav-btn.has-video-btn {
+            padding-left: 4.35rem !important;
+        }
 .nav-btn:hover {
 background: rgba(240, 253, 244, 0.9);
 color: #047857;
@@ -1141,40 +1146,94 @@ body.study-mode-fast .content-wrapper {
 <div class="nav-group-desc" id="sidebar-part-a-desc">הסברים בהירים, אינפוגרפיקות מונפשות, 23 מעבדות וסימולציות עומק אינטראקטיביות ושאלות תרגול (❓)</div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn active-nav" id="btn-tab-memory" onclick="showTab('tab-memory')">
+<button class="nav-btn active-nav has-video-btn" id="btn-tab-memory" onclick="showTab('tab-memory')">
 <span class="truncate">🧠 5.1 מבוא והגנה על הזיכרון</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-memory', '🧠 5.1 מבוא והגנה על הזיכרון', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=rWywKC-FZ2c&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.1"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.1">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-memory', '🧠 5.1 מבוא והגנה על הזיכרון', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn" id="btn-tab-processes-io" onclick="showTab('tab-processes-io')">
+<button class="nav-btn has-video-btn" id="btn-tab-processes-io" onclick="showTab('tab-processes-io')">
 <span class="truncate">⚙️ 5.2–5.3 תהליכים, קלט/פלט וקבצים</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-processes-io', '⚙️ 5.2–5.3 הגנה על תהליכים, קלט/פלט וקבצים', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=0fNO6t58g2s&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.2–5.3"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.2–5.3">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-processes-io', '⚙️ 5.2–5.3 הגנה על תהליכים, קלט/פלט וקבצים', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn" id="btn-tab-matrix-caps" onclick="showTab('tab-matrix-caps')">
+<button class="nav-btn has-video-btn" id="btn-tab-matrix-caps" onclick="showTab('tab-matrix-caps')">
 <span class="truncate">🗄️ 5.4 מטריצת הגישה: ACL ויכולות</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-matrix-caps', '🗄️ 5.4 מימוש מודל מטריצת הגישה – ACL ויכולות', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=KXhsQDhW-SM&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.4"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.4">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-matrix-caps', '🗄️ 5.4 מימוש מודל מטריצת הגישה – ACL ויכולות', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn" id="btn-tab-trusted-hardening" onclick="showTab('tab-trusted-hardening')">
+<button class="nav-btn has-video-btn" id="btn-tab-trusted-hardening" onclick="showTab('tab-trusted-hardening')">
 <span class="truncate">🛡️ 5.5 תכנון בטוח, TCB, VM והקשחה</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-trusted-hardening', '🛡️ 5.5 תכנון מערכות הפעלה בטוחות והקשחתן', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=OhzCTRozpZs&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.5"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.5">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-trusted-hardening', '🛡️ 5.5 תכנון מערכות הפעלה בטוחות והקשחתן', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn" id="btn-tab-unix" onclick="showTab('tab-unix')">
+<button class="nav-btn has-video-btn" id="btn-tab-unix" onclick="showTab('tab-unix')">
 <span class="truncate">🐧 5.6 הגנה ב-Unix ו-Linux</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-unix', '🐧 5.6 הגנה במערכות הפעלה קיימות – Unix ו-Linux', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=VZ8JbAugKd4&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.6"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.6">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-unix', '🐧 5.6 הגנה במערכות הפעלה קיימות – Unix ו-Linux', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
-<button class="nav-btn" id="btn-tab-windows" onclick="showTab('tab-windows')">
+<button class="nav-btn has-video-btn" id="btn-tab-windows" onclick="showTab('tab-windows')">
 <span class="truncate">🪟 5.7 הגנה ב-Windows-NT</span>
 </button>
-<button class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer z-10" onclick="showQuestions('tab-windows', '🪟 5.7 הגנה והקשחה ב-Windows-NT', event)" title="שאלות מנחות ותרגול">❓</button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=nXd-11YyUj8&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 5.7"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 5.7">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button class="q-btn-hint w-6 h-6 rounded-md bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center text-xs font-bold transition-all border border-emerald-500/20 shadow-xs cursor-pointer" onclick="showQuestions('tab-windows', '🪟 5.7 הגנה והקשחה ב-Windows-NT', event)" title="שאלות מנחות ותרגול">❓</button>
+                </div>
 </div>
 <div class="relative group/nav mb-1">
 <button class="nav-btn" id="btn-tab-exercises" onclick="showTab('tab-exercises')">
@@ -1652,7 +1711,54 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.1</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.1 הגנה במערכת ההפעלה – הגנת זיכרון, דפים, סגמנטים ו-Buffer Overflow
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=rWywKC-FZ2c&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="rWywKC-FZ2c"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.1 הגנה במערכת ההפעלה – הגנת זיכרון, דפים, סגמנטים ו-Buffer Overflow - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.1 הגנה במערכת ההפעלה – הגנת זיכרון, דפים, סגמנטים ו-Buffer Overflow - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <div class="subchapter-nav-placeholder"><span class="text-xs font-bold text-slate-400">ראשית הפרק</span></div>
 <button class="subchapter-nav-btn subchapter-next-btn" onclick="showTab('tab-processes-io')" title="ליחידה הבאה: 5.2–5.3 תהליכים וקבצים" type="button">
 <span class="truncate">ליחידה הבאה: 5.2–5.3 תהליכים וקבצים</span>
@@ -1807,7 +1913,7 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <span class="text-xs font-bold text-slate-400">ראשית הפרק</span>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-processes-io')" type="button"><span>הבא: 5.2–5.3 תהליכים, קלט/פלט וקבצים</span><span>←</span></button>
 </div>
@@ -1842,7 +1948,7 @@ body.study-mode-fast .content-wrapper {
 <p class="text-slate-700 leading-relaxed">• <b>סדר המחסנית (מנמוך לגבוה):</b> <code>buf[N]</code> $	o$ משתנים מקומיים (<code>int var</code>) $	o$ <b><code>Stack Canary</code></b> $	o$ <code>Saved EBP</code> $	o$ <b><code>Return Address</code></b>. (גלישת 1–3 בתים מ-<code>char input[16]</code> לתוך <code>int var</code> בן 4 בתים <b>אינה דורסת את ה-Canary</b> ו-<code>printf("%s")</code> תדפיס הכל!).<br/>• <b>3 ההגנות ועקיפתן:</b> (1) <b><code>Canary</code></b> (נעקף בדריסת משתנה מקומי לפניו, הדלפת <code>%p</code> או ניחוש בית-אחר-בית בשרת <code>fork()</code>); (2) <b><code>DEP / NX</code></b> (חוסם הרצה במחסנית/ערימה; נעקף ע"י <code>Return-to-libc</code> או <code>ROP</code>); (3) <b><code>ASLR</code></b> (מגריל כתובות בסיס; מול <code>NOP-Slide</code> או היסט יחסי).</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <span class="text-xs font-bold text-slate-400">ראשית הפרק</span>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-processes-io')" type="button"><span>הבא: 5.2–5.3 תהליכים, קלט/פלט וקבצים</span><span>←</span></button>
 </div>
@@ -2016,7 +2122,54 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.2–5.3</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.2–5.3 הגנה על תהליכים, קלט/פלט וקבצים
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=0fNO6t58g2s&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="0fNO6t58g2s"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.2–5.3 הגנה על תהליכים, קלט/פלט וקבצים - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.2–5.3 הגנה על תהליכים, קלט/פלט וקבצים - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <button class="subchapter-nav-btn subchapter-prev-btn" onclick="showTab('tab-memory')" title="ליחידה הקודמת: 5.1 מבוא והגנה על הזיכרון" type="button">
 <span class="nav-arrow">→</span>
 <span class="truncate">ליחידה הקודמת: 5.1 מבוא והגנה על הזיכרון</span>
@@ -2109,7 +2262,7 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <button class="basic-nav-btn-secondary" onclick="showTab('tab-memory')" type="button"><span>→</span><span>הקודם: 5.1 מבוא והגנה על הזיכרון</span></button>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-matrix-caps')" type="button"><span>הבא: 5.4 מטריצת הגישה: ACL ויכולות</span><span>←</span></button>
 </div>
@@ -2143,7 +2296,7 @@ body.study-mode-fast .content-wrapper {
 <p class="text-slate-700 leading-relaxed">• (1) פקודות I/O פיזיות מוגנות ל-<code>Kernel-Mode</code> בלבד; (2) פנייה דרך <code>SVC</code> ובדיקת הרשאות בעת <code>Open</code>; (3) שמירת מצב הקובץ והרשאותיו ב<b>טבלת הקבצים הפתוחה (Open Files Table)</b> בזיכרון הקרנל המוגן; (4) הגנת זיכרון על <b>וקטור הפסיקות (Interrupt Vector)</b> למניעת ניתוב פסיקת סיום I/O לקוד זדוני.</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <button class="fast-nav-btn-secondary" onclick="showTab('tab-memory')" type="button"><span>→</span><span>הקודם: 5.1 מבוא והגנה על הזיכרון</span></button>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-matrix-caps')" type="button"><span>הבא: 5.4 מטריצת הגישה: ACL ויכולות</span><span>←</span></button>
 </div>
@@ -2628,7 +2781,54 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.4</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.4 תחומי הגנה, ACL מול Capabilities ו-HYDRA
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=KXhsQDhW-SM&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="KXhsQDhW-SM"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.4 תחומי הגנה, ACL מול Capabilities ו-HYDRA - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.4 תחומי הגנה, ACL מול Capabilities ו-HYDRA - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <button class="subchapter-nav-btn subchapter-prev-btn" onclick="showTab('tab-processes-io')" title="ליחידה הקודמת: 5.2–5.3 תהליכים וקבצים" type="button">
 <span class="nav-arrow">→</span>
 <span class="truncate">ליחידה הקודמת: 5.2–5.3 תהליכים וקבצים</span>
@@ -2743,7 +2943,7 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <button class="basic-nav-btn-secondary" onclick="showTab('tab-processes-io')" type="button"><span>→</span><span>הקודם: 5.2–5.3 תהליכים, קלט/פלט וקבצים</span></button>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-trusted-hardening')" type="button"><span>הבא: 5.5 תכנון בטוח, TCB, VM והקשחה</span><span>←</span></button>
 </div>
@@ -2777,7 +2977,7 @@ body.study-mode-fast .content-wrapper {
 <p class="text-slate-700 leading-relaxed">• <b>BLP במטריצה:</b> <code>No Read Up</code> ($L(U)\ge L(F)$) ו-<code>No Write Down</code> ($L(U)\le L(F)$) $\implies$ באותה רמה <code>RW</code>, מעל <code>R</code>, מתחת <code>W</code>. <b>לא לכל מטריצה קיים BLP</b> (מעגל זרימה מפריך קיום סולם סיווגים).<br/>• <b>High Water Mark (HWM):</b> סיווג נוכחי מתחיל בבלמ"ס ועולה בקריאה; מאפשר למשתמש גבוה לכתוב לקובץ בלמ"ס כל עוד <b>טרם קרא מקובץ גבוה מבלמ"ס בסשן</b>.<br/>• <b>ערוץ נסתר (Covert Channel):</b> הדלפת ביטים דרך נעילת קובץ משותף (נעול=1, פנוי=0) למרות BLP.</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <button class="fast-nav-btn-secondary" onclick="showTab('tab-processes-io')" type="button"><span>→</span><span>הקודם: 5.2–5.3 תהליכים, קלט/פלט וקבצים</span></button>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-trusted-hardening')" type="button"><span>הבא: 5.5 תכנון בטוח, TCB, VM והקשחה</span><span>←</span></button>
 </div>
@@ -3028,7 +3228,54 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.5</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.5 תכנון מערכת הפעלה בטוחה, וירטואליזציה, הקשחה ותקני הערכה
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=OhzCTRozpZs&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="OhzCTRozpZs"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.5 תכנון מערכת הפעלה בטוחה, וירטואליזציה, הקשחה ותקני הערכה - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.5 תכנון מערכת הפעלה בטוחה, וירטואליזציה, הקשחה ותקני הערכה - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <button class="subchapter-nav-btn subchapter-prev-btn" onclick="showTab('tab-matrix-caps')" title="ליחידה הקודמת: 5.4 מטריצת הגישה: ACL ויכולות" type="button">
 <span class="nav-arrow">→</span>
 <span class="truncate">ליחידה הקודמת: 5.4 מטריצת הגישה: ACL ויכולות</span>
@@ -3154,7 +3401,7 @@ body.study-mode-fast .content-wrapper {
 </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <button class="basic-nav-btn-secondary" onclick="showTab('tab-matrix-caps')" type="button"><span>→</span><span>הקודם: 5.4 מטריצת הגישה: ACL ויכולות</span></button>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-unix')" type="button"><span>הבא: 5.6 הגנה ב-Unix ו-Linux</span><span>←</span></button>
 </div>
@@ -3189,7 +3436,7 @@ body.study-mode-fast .content-wrapper {
 <p class="text-slate-700 leading-relaxed">• <b>4 פעולות ההקשחה:</b> הסרת שירותים/חשבונות מיותרים, התקנת <code>Patches</code>, הקשחת הרשאות קבצים, ובקרת כניסה/ניטור שלמות (<code>Tripwire</code>).<br/>• <b>הספר הכתום:</b> <code>D</code> (ללא הגנה), <code>C1–C2</code> (DAC וניטור – Windows-NT ב-C2), <code>B1–B3</code> (MAC ותוויות סיווג), <code>A1</code> (אימות מתמטי פורמלי).<br/>• <b>Common Criteria (CC):</b> <code>TOE</code>, <code>PP</code>, <code>ST</code> ברמות <b><code>EAL 1–7</code></b> (מערכות הפעלה מסחריות נעצרות ב-<b><code>EAL 4</code></b> כי EAL 5–7 דורשים תכנון ואימות מתמטי פורמלי).</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <button class="fast-nav-btn-secondary" onclick="showTab('tab-matrix-caps')" type="button"><span>→</span><span>הקודם: 5.4 מטריצת הגישה: ACL ויכולות</span></button>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-unix')" type="button"><span>הבא: 5.6 הגנה ב-Unix ו-Linux</span><span>←</span></button>
 </div>
@@ -3518,7 +3765,54 @@ read(file, data, 80);</code></pre>
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.6</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.6 הגנה במערכות UNIX ו-Linux – הרשאות, SetUID, PAM ו-SELinux
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=VZ8JbAugKd4&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="VZ8JbAugKd4"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.6 הגנה במערכות UNIX ו-Linux – הרשאות, SetUID, PAM ו-SELinux - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.6 הגנה במערכות UNIX ו-Linux – הרשאות, SetUID, PAM ו-SELinux - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <button class="subchapter-nav-btn subchapter-prev-btn" onclick="showTab('tab-trusted-hardening')" title="ליחידה הקודמת: 5.5 תכנון בטוח, TCB ו-VM" type="button">
 <span class="nav-arrow">→</span>
 <span class="truncate">ליחידה הקודמת: 5.5 תכנון בטוח, TCB ו-VM</span>
@@ -3629,7 +3923,7 @@ read(file, data, 80);</code></pre>
         </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <button class="basic-nav-btn-secondary" onclick="showTab('tab-trusted-hardening')" type="button"><span>→</span><span>הקודם: 5.5 תכנון בטוח, TCB, VM והקשחה</span></button>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-windows')" type="button"><span>הבא: 5.7 הגנה ב-Windows-NT</span><span>←</span></button>
 </div>
@@ -3663,7 +3957,7 @@ read(file, data, 80);</code></pre>
 <p class="text-slate-700 leading-relaxed">• <b>סוס טרויאני ב-<code>su</code> (או <code>du</code>):</b> ניצול <code>.</code> ב-<code>PATH</code> לגניבת סיסמת root עם <code>stty -echo</code>. <b>הגנה:</b> נתיב מלא <code>/usr/bin/su</code> ושימוש ב-<b><code>sudo</code></b>.<br/>• <b>פונקציות C והורדת זכויות:</b> בדיקת <code>getuid()</code> מול <code>geteuid()</code> והורדת זכויות לצמיתות ב-<code>setuid(getuid())</code>.<br/>• <b>הקשחת Linux:</b> <code>fsuid/fsgid</code> (שרתי קבצים ללא חשיפה ל-<code>kill</code>), <b><code>PAM</code></b> (אימות מודולרי), <b><code>SELinux</code></b> (MAC בגרעין), ו-<b><code>chroot</code></b> (+ הורדת הרשאות מ-root).</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <button class="fast-nav-btn-secondary" onclick="showTab('tab-trusted-hardening')" type="button"><span>→</span><span>הקודם: 5.5 תכנון בטוח, TCB, VM והקשחה</span></button>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-windows')" type="button"><span>הבא: 5.7 הגנה ב-Windows-NT</span><span>←</span></button>
 </div>
@@ -4055,7 +4349,54 @@ read(file, data, 80);</code></pre>
 </div>
 </div>
 </div>
-<div class="subchapter-nav-row deep-only-nav">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 5.7</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    5.7 הגנה במערכת ההפעלה Windows – ארכיטקטורה, DACL, EFS, MIC ו-UAC
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=nXd-11YyUj8&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="nXd-11YyUj8"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="5.7 הגנה במערכת ההפעלה Windows – ארכיטקטורה, DACL, EFS, MIC ו-UAC - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="5.7 הגנה במערכת ההפעלה Windows – ארכיטקטורה, DACL, EFS, MIC ו-UAC - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row deep-only-nav">
 <button class="subchapter-nav-btn subchapter-prev-btn" onclick="showTab('tab-unix')" title="ליחידה הקודמת: 5.6 הגנה ב-Unix ו-Linux" type="button">
 <span class="nav-arrow">→</span>
 <span class="truncate">ליחידה הקודמת: 5.6 הגנה ב-Unix ו-Linux</span>
@@ -4142,7 +4483,7 @@ read(file, data, 80);</code></pre>
 </div>
 </div>
 <!-- Bottom Nav -->
-<div class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
+<div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#cde4d8] flex justify-between items-center">
 <button class="basic-nav-btn-secondary" onclick="showTab('tab-unix')" type="button"><span>→</span><span>הקודם: 5.6 הגנה ב-Unix ו-Linux</span></button>
 <button class="basic-nav-btn-primary" onclick="showTab('tab-exercises')" type="button"><span>הבא: 5.8 תרגילים ופתרונות</span><span>←</span></button>
 </div>
@@ -4176,7 +4517,7 @@ read(file, data, 80);</code></pre>
 <p class="text-slate-700 leading-relaxed">• <b>הערה 1 (<code>Full Control</code> על ספרייה):</b> מאפשר למחוק כל קובץ בספרייה <b>ללא קשר להרשאות הקובץ עצמו</b> (בגלל <code>Delete Subfolders and Files</code>).<br/>• <b>הערה 2 (<code>List Folder Contents</code> מול <code>Read &amp; Execute</code>):</b> הראשונה עוברת בירושה <b>לספריות בלבד</b>; השנייה עוברת בירושה <b>גם לקבצים וגם לספריות</b>.<br/>• <b>לבעלים פחות זכויות מלקבוצתו (שאלה 25):</b> ב-Unix נעצר ב-Owner ומקבל פחות; ב-Windows מתאחד עם הקבוצה (ולחסימת חבר יחיד בקבוצה שמים לו <code>Deny</code> בראש ה-DACL).</p>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+<div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
 <button class="fast-nav-btn-secondary" onclick="showTab('tab-unix')" type="button"><span>→</span><span>הקודם: 5.6 הגנה ב-Unix ו-Linux</span></button>
 <button class="fast-nav-btn-primary" onclick="showTab('tab-exercises')" type="button"><span>הבא: 5.8 שאלות ותרגילי הפרק (1–30)</span><span>←</span></button>
 </div>
@@ -7383,7 +7724,72 @@ b.className = active
 });
 try { localStorage.setItem('ch5_display_theme', valid); } catch (e) {}
 }
-function showTab(tabId) {
+        function syncSummaryVideoPlacement(mode) {
+            document.querySelectorAll('section.tab-content').forEach(sec => {
+                const card = sec.querySelector('.video-summary-card');
+                const targetFooter = sec.querySelector('[data-nav-footer="' + mode + '"]');
+                if (card && targetFooter && card.nextElementSibling !== targetFooter) {
+                    targetFooter.parentNode.insertBefore(card, targetFooter);
+                }
+            });
+        }
+
+        function pauseAllSummaryVideos() {
+            document.querySelectorAll('.yt-summary-iframe').forEach(frame => {
+                try {
+                    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+                } catch (e) { }
+            });
+        }
+
+        function initYouTubeSummaryPlayers() {
+            const isHttpOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+                && window.location.origin && window.location.origin !== 'null';
+
+            document.querySelectorAll('.yt-player-slot[data-yt-id]').forEach(slot => {
+                const videoId = slot.getAttribute('data-yt-id');
+                const listId = slot.getAttribute('data-yt-list') || '';
+                const title = slot.getAttribute('data-yt-title') || 'סרטון סיכום';
+                const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId) + (listId ? '&list=' + encodeURIComponent(listId) : '');
+                const iframe = slot.querySelector('.yt-summary-iframe');
+
+                if (isHttpOrigin && iframe) {
+                    const params = new URLSearchParams({
+                        rel: '0',
+                        enablejsapi: '1',
+                        origin: window.location.origin
+                    });
+                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    if (!iframe.getAttribute('src')) {
+                        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?' + params.toString();
+                    }
+                } else if (!isHttpOrigin) {
+                    slot.innerHTML = `
+                        <a href="${watchUrl}" target="_blank" rel="noopener noreferrer"
+                            class="group absolute inset-0 block w-full h-full overflow-hidden"
+                            title="${title}">
+                            <img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg"
+                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg';}"
+                                alt="${title}"
+                                class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10 flex flex-col items-center justify-center p-4">
+                                <div class="w-16 h-12 md:w-20 md:h-14 rounded-2xl bg-red-600/95 group-hover:bg-red-600 group-hover:scale-110 text-white flex items-center justify-center shadow-2xl transition-all duration-200">
+                                    <svg viewBox="0 0 24 24" class="w-8 h-8 md:w-10 md:h-10" fill="currentColor" aria-hidden="true">
+                                        <path d="M8 5.14v14l11-7-11-7z"/>
+                                    </svg>
+                                </div>
+                                <div class="mt-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-xs text-white text-xs font-bold border border-white/20 text-center">
+                                    לחצו לצפייה ב-YouTube (בפתיחת קובץ מקומי file:// YouTube חוסם הטמעה — שגיאה 153)
+                                </div>
+                            </div>
+                        </a>`;
+                }
+            });
+        }
+        initYouTubeSummaryPlayers();
+
+        function showTab(tabId) {
+            pauseAllSummaryVideos();
 currentActiveTabId = tabId;
 TABS.forEach(id => {
 const el = document.getElementById(id);
@@ -8990,6 +9396,8 @@ function setStudyMode(mode, silent) {
     if (mode === 'quick') mode = 'fast';
     if (!['deep', 'basic', 'fast'].includes(mode)) mode = 'deep';
     currentStudyMode = mode;
+            pauseAllSummaryVideos();
+            syncSummaryVideoPlacement(mode);
     window.currentStudyMode = mode;
 
     // 1. Update body classes & attributes

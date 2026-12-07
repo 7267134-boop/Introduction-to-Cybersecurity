@@ -4,6 +4,7 @@
     <script src="theme-manager.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>אבטחת המרחב המקוון (20940) — פרק 3: בקרת כניסה (אימות הזיהוי)</title>
 <meta name="ai-document-summary" content="סיכום פרק 3: בקרת כניסה ואימות הזיהוי (Authentication) בקורס מבוא לאבטחת המרחב המקוון (20940). כולל: 4 ממדי אימות (מה שאתה יודע, יש לך, אתה, עושה ו-MFA), מנגנוני אחסון סיסמאות במערכות הפעלה (קובץ shadow בלינוקס, SAM ו-NTLM ב-Windows), וקטורי תקיפה והגנה על סיסמאות (Rainbow Tables, Salt, Pepper, Key Stretching), סיסמאות חד-פעמיות (OTP של למפורט ופרוטוקול S/KEY), פרוטוקול אימות הדדי Needham-Schroeder וחולשת Replay, ופרוטוקול קרברוס (Kerberos) במלואו (AS, TGS, TGT, כרטיסים ושלבי הזרימה).">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
@@ -146,6 +147,10 @@ transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 text-align: right;
 line-height: 1.35;
 }
+
+        .nav-btn.has-video-btn {
+            padding-left: 4.35rem !important;
+        }
 .nav-btn:hover {
 background: rgba(209, 250, 229, 0.6);
 color: #065f46;
@@ -731,28 +736,82 @@ body.mode-quick .subchapter-nav-row {
         <p id="sidebar-part-1-desc" class="text-[10.5px] text-slate-500 leading-snug">הבנה מעמיקה ופורמלית של מנגנוני הזיהוי, מלווה בתרשימים ובמעבדות סימולציה חיות.</p>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-passwords-a')" id="btn-tab-passwords-a" class="nav-btn active-nav"><span>🔑 3.1 א' מבוא וסיסמאות: Unix ו-Salt</span></button>
-        <button onclick="showQuestions('tab-passwords-a', '🔑 3.1 א\' מבוא וסיסמאות: Unix ו-Salt', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-passwords-a')" id="btn-tab-passwords-a" class="nav-btn active-nav has-video-btn"><span>🔑 3.1 א' מבוא וסיסמאות: Unix ו-Salt</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=O6SS6HG_bZA&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.1 א&#x27;"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.1 א&#x27;">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-passwords-a', '🔑 3.1 א\' מבוא וסיסמאות: Unix ו-Salt', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-passwords-b')" id="btn-tab-passwords-b" class="nav-btn"><span>🛡️ 3.1 ב' סיסמאות: התקפות ו-Windows</span></button>
-        <button onclick="showQuestions('tab-passwords-b', '🛡️ 3.1 ב\' סיסמאות: התקפות ו-Windows', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-passwords-b')" id="btn-tab-passwords-b" class="nav-btn has-video-btn"><span>🛡️ 3.1 ב' סיסמאות: התקפות ו-Windows</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=UoC6eRZpoXk&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.1 ב&#x27;"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.1 ב&#x27;">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-passwords-b', '🛡️ 3.1 ב\' סיסמאות: התקפות ו-Windows', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-challenge-response')" id="btn-tab-challenge-response" class="nav-btn"><span>⚡ 3.2 אתגר-תגובה וסיסמאות חד-פעמיות</span></button>
-        <button onclick="showQuestions('tab-challenge-response', '⚡ 3.2 אתגר-תגובה וסיסמאות חד-פעמיות', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-challenge-response')" id="btn-tab-challenge-response" class="nav-btn has-video-btn"><span>⚡ 3.2 אתגר-תגובה וסיסמאות חד-פעמיות</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=Q1RR8BYyPf8&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.2"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.2">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-challenge-response', '⚡ 3.2 אתגר-תגובה וסיסמאות חד-פעמיות', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-additional-methods')" id="btn-tab-additional-methods" class="nav-btn"><span>💳 3.3 שיטות נוספות לזיהוי</span></button>
-        <button onclick="showQuestions('tab-additional-methods', '💳 3.3 שיטות נוספות לזיהוי', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-additional-methods')" id="btn-tab-additional-methods" class="nav-btn has-video-btn"><span>💳 3.3 שיטות נוספות לזיהוי</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=Y8qvqDoJmeg&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.3"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.3">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-additional-methods', '💳 3.3 שיטות נוספות לזיהוי', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-threats-mfa')" id="btn-tab-threats-mfa" class="nav-btn"><span>🚨 3.4 סכנות לזיהוי ואימות רב-שלבי</span></button>
-        <button onclick="showQuestions('tab-threats-mfa', '🚨 3.4 סכנות לזיהוי ואימות רב-שלבי', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-threats-mfa')" id="btn-tab-threats-mfa" class="nav-btn has-video-btn"><span>🚨 3.4 סכנות לזיהוי ואימות רב-שלבי</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=9nBce6YeyUo&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.4"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.4">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-threats-mfa', '🚨 3.4 סכנות לזיהוי ואימות רב-שלבי', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <div class="relative group/nav mb-1">
-        <button onclick="showTab('tab-entropy-information')" id="btn-tab-entropy-information" class="nav-btn"><span>📊 3.5 אנטרופיה וזרימת אינפורמציה</span></button>
-        <button onclick="showQuestions('tab-entropy-information', '📊 3.5 אנטרופיה וזרימת אינפורמציה', event)" class="q-btn-hint absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer z-10" title="שאלות מנחות ותרגול">&#10067;</button>
+        <button onclick="showTab('tab-entropy-information')" id="btn-tab-entropy-information" class="nav-btn has-video-btn"><span>📊 3.5 אנטרופיה וזרימת אינפורמציה</span></button>
+                <div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1 z-20">
+                    <a href="https://www.youtube.com/watch?v=UrOz8GcVX2s&list=PLJ6qkFd2vPKQ"
+                        target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                        class="video-btn-hint w-6 h-6 rounded-lg bg-white/95 hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-200 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                        title="צפייה בסרטון הסיכום ב-YouTube - פרק 3.5"
+                        aria-label="צפייה בסרטון הסיכום ב-YouTube - פרק 3.5">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                    </a>
+                    <button onclick="showQuestions('tab-entropy-information', '📊 3.5 אנטרופיה וזרימת אינפורמציה', event)" class="q-btn-hint w-6 h-6 rounded-lg bg-white/90 hover:bg-emerald-500 hover:text-white text-emerald-700 group-hover/nav:text-emerald-800 hover:border-emerald-400 flex items-center justify-center text-xs font-bold transition-all border border-emerald-200/80 shadow-xs cursor-pointer" title="שאלות מנחות ותרגול">&#10067;</button>
+                </div>
     </div>
     <hr id="sidebar-hr-part-2" class="border-t border-emerald-200/90 my-2.5 rounded-full">
     <div id="sidebar-group-part-2" class="space-y-1">
@@ -1371,7 +1430,54 @@ $$(n+1) \cdot E[L] = N \quad \Longrightarrow \quad E[M] = E[L] = \frac{N}{n+1}$$
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.1 א&#x27;</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.1 א&#x27; בקרת כניסה, סיסמאות והמתמטיקה של Unix ו-Salt
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=O6SS6HG_bZA&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="O6SS6HG_bZA"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.1 א&#x27; בקרת כניסה, סיסמאות והמתמטיקה של Unix ו-Salt - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.1 א&#x27; בקרת כניסה, סיסמאות והמתמטיקה של Unix ו-Salt - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <div class="subchapter-nav-placeholder"><span class="text-xs font-bold text-slate-400">ראשית הפרק</span></div>
     <button type="button" onclick="showTab('tab-passwords-b')" class="subchapter-nav-btn subchapter-next-btn" title="ליחידה הבאה: 3.1 ב' התקפות ו-Windows">
             <span class="truncate">ליחידה הבאה: 3.1 ב' התקפות ו-Windows</span>
@@ -1498,7 +1604,7 @@ $$(n+1) \cdot E[L] = N \quad \Longrightarrow \quad E[M] = E[L] = \frac{N}{n+1}$$
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <span class="text-xs font-bold text-slate-400">ראשית הפרק</span>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-passwords-b')"><span>הבא: 3.1 ב' התקפות על סיסמאות ו-Windows</span><span>←</span></button>
     </div>
@@ -1535,7 +1641,7 @@ $$(n+1) \cdot E[L] = N \quad \Longrightarrow \quad E[M] = E[L] = \frac{N}{n+1}$$
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <span class="text-xs font-bold text-slate-400">ראשית הפרק</span>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-passwords-b')"><span>הבא: 3.1 ב' התקפות על סיסמאות ו-Windows</span><span>←</span></button>
     </div>
@@ -1937,7 +2043,54 @@ title="מעבדה 2.4: פיצול הסיסמאות ב-Windows — אלגורית
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.1 ב&#x27;</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.1 ב&#x27; התקפות Online/Offline, מסנן בלום ומנגנוני Windows
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=UoC6eRZpoXk&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="UoC6eRZpoXk"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.1 ב&#x27; התקפות Online/Offline, מסנן בלום ומנגנוני Windows - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.1 ב&#x27; התקפות Online/Offline, מסנן בלום ומנגנוני Windows - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <button type="button" onclick="showTab('tab-passwords-a')" class="subchapter-nav-btn subchapter-prev-btn" title="ליחידה הקודמת: 3.1 א' Unix ו-Salt">
             <span class="nav-arrow">→</span>
             <span class="truncate">ליחידה הקודמת: 3.1 א' Unix ו-Salt</span>
@@ -2093,7 +2246,7 @@ title="מעבדה 2.4: פיצול הסיסמאות ב-Windows — אלגורית
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <button type="button" class="basic-nav-btn-secondary" onclick="showTab('tab-passwords-a')"><span>→</span><span>הקודם: 3.1 א' Unix ו-Salt</span></button>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-challenge-response')"><span>הבא: 3.2 אתגר-תגובה, למפורט וקרברוס</span><span>←</span></button>
     </div>
@@ -2131,7 +2284,7 @@ title="מעבדה 2.4: פיצול הסיסמאות ב-Windows — אלגורית
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <button type="button" class="fast-nav-btn-secondary" onclick="showTab('tab-passwords-a')"><span>→</span><span>הקודם: 3.1 א' Unix ו-Salt</span></button>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-challenge-response')"><span>הבא: 3.2 אתגר-תגובה, למפורט וקרברוס</span><span>←</span></button>
     </div>
@@ -2593,7 +2746,54 @@ Host &rarr; (r, x, E) &nbsp;|&nbsp; Client &rarr; E(r', BS'(x')) &nbsp;[Live Seq
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.2</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.2 אתגר-תגובה, שרשרת למפורט, Needham-Schroeder וקרברוס
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=Q1RR8BYyPf8&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="Q1RR8BYyPf8"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.2 אתגר-תגובה, שרשרת למפורט, Needham-Schroeder וקרברוס - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.2 אתגר-תגובה, שרשרת למפורט, Needham-Schroeder וקרברוס - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <button type="button" onclick="showTab('tab-passwords-b')" class="subchapter-nav-btn subchapter-prev-btn" title="ליחידה הקודמת: 3.1 ב' התקפות ו-Windows">
             <span class="nav-arrow">→</span>
             <span class="truncate">ליחידה הקודמת: 3.1 ב' התקפות ו-Windows</span>
@@ -2718,7 +2918,7 @@ Host &rarr; (r, x, E) &nbsp;|&nbsp; Client &rarr; E(r', BS'(x')) &nbsp;[Live Seq
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <button type="button" class="basic-nav-btn-secondary" onclick="showTab('tab-passwords-b')"><span>→</span><span>הקודם: 3.1 ב' התקפות ו-Windows</span></button>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-additional-methods')"><span>הבא: 3.3 שיטות נוספות לזיהוי</span><span>←</span></button>
     </div>
@@ -2755,7 +2955,7 @@ Host &rarr; (r, x, E) &nbsp;|&nbsp; Client &rarr; E(r', BS'(x')) &nbsp;[Live Seq
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <button type="button" class="fast-nav-btn-secondary" onclick="showTab('tab-passwords-b')"><span>→</span><span>הקודם: 3.1 ב' התקפות ו-Windows</span></button>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-additional-methods')"><span>הבא: 3.3 שיטות נוספות לזיהוי</span><span>←</span></button>
     </div>
@@ -3081,7 +3281,54 @@ title="מעבדה 4.3: סיסמאות גרפיות (PassPoints), כשל הנקו
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.3</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.3 כרטיסים חכמים, אימות ביומטרי, ROC וסיסמאות גרפיות
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=Y8qvqDoJmeg&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="Y8qvqDoJmeg"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.3 כרטיסים חכמים, אימות ביומטרי, ROC וסיסמאות גרפיות - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.3 כרטיסים חכמים, אימות ביומטרי, ROC וסיסמאות גרפיות - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <button type="button" onclick="showTab('tab-challenge-response')" class="subchapter-nav-btn subchapter-prev-btn" title="ליחידה הקודמת: 3.2 אתגר-תגובה וקרברוס">
             <span class="nav-arrow">→</span>
             <span class="truncate">ליחידה הקודמת: 3.2 אתגר-תגובה וקרברוס</span>
@@ -3198,7 +3445,7 @@ title="מעבדה 4.3: סיסמאות גרפיות (PassPoints), כשל הנקו
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <button type="button" class="basic-nav-btn-secondary" onclick="showTab('tab-challenge-response')"><span>→</span><span>הקודם: 3.2 אתגר-תגובה וקרברוס</span></button>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-threats-mfa')"><span>הבא: 3.4 סכנות לזיהוי ואימות רב-שלבי</span><span>←</span></button>
     </div>
@@ -3235,7 +3482,7 @@ title="מעבדה 4.3: סיסמאות גרפיות (PassPoints), כשל הנקו
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <button type="button" class="fast-nav-btn-secondary" onclick="showTab('tab-challenge-response')"><span>→</span><span>הקודם: 3.2 אתגר-תגובה וקרברוס</span></button>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-threats-mfa')"><span>הבא: 3.4 סכנות לזיהוי ואימות רב-שלבי</span><span>←</span></button>
     </div>
@@ -3445,7 +3692,54 @@ title="מעבדה 5.2: אימות דו/רב-שלבי (MFA) ומבחן השימו
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.4</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.4 6 הסכנות לתהליך הזיהוי, כספומטים, MFA ושימושיות
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=9nBce6YeyUo&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="9nBce6YeyUo"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.4 6 הסכנות לתהליך הזיהוי, כספומטים, MFA ושימושיות - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.4 6 הסכנות לתהליך הזיהוי, כספומטים, MFA ושימושיות - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <button type="button" onclick="showTab('tab-additional-methods')" class="subchapter-nav-btn subchapter-prev-btn" title="ליחידה הקודמת: 3.3 שיטות נוספות לזיהוי">
             <span class="nav-arrow">→</span>
             <span class="truncate">ליחידה הקודמת: 3.3 שיטות נוספות לזיהוי</span>
@@ -3561,7 +3855,7 @@ title="מעבדה 5.2: אימות דו/רב-שלבי (MFA) ומבחן השימו
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <button type="button" class="basic-nav-btn-secondary" onclick="showTab('tab-additional-methods')"><span>→</span><span>הקודם: 3.3 שיטות נוספות לזיהוי</span></button>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-entropy-information')"><span>הבא: 3.5 אנטרופיה וזרימת אינפורמציה</span><span>←</span></button>
     </div>
@@ -3597,7 +3891,7 @@ title="מעבדה 5.2: אימות דו/רב-שלבי (MFA) ומבחן השימו
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <button type="button" class="fast-nav-btn-secondary" onclick="showTab('tab-additional-methods')"><span>→</span><span>הקודם: 3.3 שיטות נוספות לזיהוי</span></button>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-entropy-information')"><span>הבא: 3.5 אנטרופיה וזרימת אינפורמציה</span><span>←</span></button>
     </div>
@@ -3982,7 +4276,54 @@ $$H(\text{PTY}_W) = 0.75\log_2(1/0.75) + 0.25\log_2(4) = 0.311 + 0.500 = \mathbf
 
 </div>
 </div>
-<div class="subchapter-nav-row">
+
+                <!-- Sub-Chapter Summary Video Card (Embedded YouTube) -->
+                <div class="video-summary-card bg-white rounded-3xl border border-emerald-200/90 shadow-sm overflow-hidden mt-6 mb-5">
+                    <div class="px-5 py-4 md:px-6 md:py-4 bg-gradient-to-l from-emerald-50/90 via-white to-teal-50/60 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-black">
+                                        <span>🎬</span>
+                                        <span>סרטון סיכום • פרק 3.5</span>
+                                    </span>
+                                    <span class="text-[11px] font-semibold text-slate-500">צפייה ישירה בתוך האתר</span>
+                                </div>
+                                <h3 class="text-base md:text-lg font-black text-slate-900 leading-snug mt-0.5">
+                                    3.5 אנטרופיה, קוד הופמן וזרימת אינפורמציה
+                                </h3>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com/watch?v=UrOz8GcVX2s&list=PLJ6qkFd2vPKQ"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-extrabold shadow-2xs transition-all shrink-0 cursor-pointer">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.25v-6.5L15.45 12 10 15.25Z"/></svg>
+                            <span>פתיחה ב-YouTube</span>
+                            <span class="text-[11px]">↗</span>
+                        </a>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-50/70">
+                        <div class="yt-player-slot relative w-full overflow-hidden rounded-2xl border border-emerald-200/80 shadow-md"
+                            style="padding-top: 56.25%; background-color: #020617;"
+                            data-yt-id="UrOz8GcVX2s"
+                            data-yt-list="PLJ6qkFd2vPKQ"
+                            data-yt-title="3.5 אנטרופיה, קוד הופמן וזרימת אינפורמציה - סרטון סיכום">
+                            <iframe
+                                class="yt-summary-iframe absolute inset-0 w-full h-full border-0"
+                                title="3.5 אנטרופיה, קוד הופמן וזרימת אינפורמציה - סרטון סיכום"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-nav-footer="deep" class="subchapter-nav-row">
     <button type="button" onclick="showTab('tab-threats-mfa')" class="subchapter-nav-btn subchapter-prev-btn" title="ליחידה הקודמת: 3.4 סכנות ואימות רב-שלבי">
             <span class="nav-arrow">→</span>
             <span class="truncate">ליחידה הקודמת: 3.4 סכנות ואימות רב-שלבי</span>
@@ -4094,7 +4435,7 @@ $$H(\text{PTY}_W) = 0.75\log_2(1/0.75) + 0.25\log_2(4) = 0.311 + 0.500 = \mathbf
         </div>
     </div>
 
-    <div class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
+    <div data-nav-footer="basic" class="mt-6 pt-4 border-t border-[#c5dcd0] flex justify-between items-center">
         <button type="button" class="basic-nav-btn-secondary" onclick="showTab('tab-threats-mfa')"><span>→</span><span>הקודם: 3.4 סכנות ואימות רב-שלבי</span></button>
         <button type="button" class="basic-nav-btn-primary" onclick="showTab('tab-exercises')"><span>הבא: 3.6 שאלות ותרגילים</span><span>←</span></button>
     </div>
@@ -4131,7 +4472,7 @@ $$H(\text{PTY}_W) = 0.75\log_2(1/0.75) + 0.25\log_2(4) = 0.311 + 0.500 = \mathbf
         </div>
     </div>
 
-    <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
+    <div data-nav-footer="fast" class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
         <button type="button" class="fast-nav-btn-secondary" onclick="showTab('tab-threats-mfa')"><span>→</span><span>הקודם: 3.4 סכנות ואימות רב-שלבי</span></button>
         <button type="button" class="fast-nav-btn-primary" onclick="showTab('tab-exercises')"><span>הבא: 3.6 שאלות ותרגילים</span><span>←</span></button>
     </div>
@@ -8207,7 +8548,72 @@ localStorage.setItem('ch3_theme_mode', currentThemeMode);
 } catch (e) {}
 }
 window.setThemeMode = setThemeMode;
-function showTab(tabId) {
+        function syncSummaryVideoPlacement(mode) {
+            document.querySelectorAll('section.tab-content').forEach(sec => {
+                const card = sec.querySelector('.video-summary-card');
+                const targetFooter = sec.querySelector('[data-nav-footer="' + mode + '"]');
+                if (card && targetFooter && card.nextElementSibling !== targetFooter) {
+                    targetFooter.parentNode.insertBefore(card, targetFooter);
+                }
+            });
+        }
+
+        function pauseAllSummaryVideos() {
+            document.querySelectorAll('.yt-summary-iframe').forEach(frame => {
+                try {
+                    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+                } catch (e) { }
+            });
+        }
+
+        function initYouTubeSummaryPlayers() {
+            const isHttpOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+                && window.location.origin && window.location.origin !== 'null';
+
+            document.querySelectorAll('.yt-player-slot[data-yt-id]').forEach(slot => {
+                const videoId = slot.getAttribute('data-yt-id');
+                const listId = slot.getAttribute('data-yt-list') || '';
+                const title = slot.getAttribute('data-yt-title') || 'סרטון סיכום';
+                const watchUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId) + (listId ? '&list=' + encodeURIComponent(listId) : '');
+                const iframe = slot.querySelector('.yt-summary-iframe');
+
+                if (isHttpOrigin && iframe) {
+                    const params = new URLSearchParams({
+                        rel: '0',
+                        enablejsapi: '1',
+                        origin: window.location.origin
+                    });
+                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    if (!iframe.getAttribute('src')) {
+                        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?' + params.toString();
+                    }
+                } else if (!isHttpOrigin) {
+                    slot.innerHTML = `
+                        <a href="${watchUrl}" target="_blank" rel="noopener noreferrer"
+                            class="group absolute inset-0 block w-full h-full overflow-hidden"
+                            title="${title}">
+                            <img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg"
+                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${videoId}/hqdefault.jpg';}"
+                                alt="${title}"
+                                class="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10 flex flex-col items-center justify-center p-4">
+                                <div class="w-16 h-12 md:w-20 md:h-14 rounded-2xl bg-red-600/95 group-hover:bg-red-600 group-hover:scale-110 text-white flex items-center justify-center shadow-2xl transition-all duration-200">
+                                    <svg viewBox="0 0 24 24" class="w-8 h-8 md:w-10 md:h-10" fill="currentColor" aria-hidden="true">
+                                        <path d="M8 5.14v14l11-7-11-7z"/>
+                                    </svg>
+                                </div>
+                                <div class="mt-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-xs text-white text-xs font-bold border border-white/20 text-center">
+                                    לחצו לצפייה ב-YouTube (בפתיחת קובץ מקומי file:// YouTube חוסם הטמעה — שגיאה 153)
+                                </div>
+                            </div>
+                        </a>`;
+                }
+            });
+        }
+        initYouTubeSummaryPlayers();
+
+        function showTab(tabId) {
+            pauseAllSummaryVideos();
 currentActiveTabId = tabId;
 window.currentActiveTabId = tabId;
 document.querySelectorAll('.tab-content').forEach(tab => {
@@ -10902,6 +11308,8 @@ function setStudyMode(mode, silent) {
     if (mode === 'quick') mode = 'fast';
     if (!['deep', 'basic', 'fast'].includes(mode)) mode = 'deep';
     currentStudyMode = mode;
+            pauseAllSummaryVideos();
+            syncSummaryVideoPlacement(mode);
     window.currentStudyMode = mode;
 
     document.body.classList.remove('study-mode-deep', 'study-mode-basic', 'study-mode-fast');
