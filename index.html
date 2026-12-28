@@ -1904,7 +1904,7 @@
     </style>
 
     <script src="theme-manager.js"></script>
-    <script src="course-modals.js?v=20261130"></script>
+    <script src="course-modals.js?v=20261228"></script>
     <!-- KaTeX Math Rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
@@ -4572,12 +4572,14 @@
                     }
 
                     const shouldShow = (
+                        window.__courseModalScheduledThisLoad !== true &&
                         state.visits >= CONFIG.minVisitToShow &&
                         state.shownCount < CONFIG.maxShows &&
                         state.lastShownDay !== today
                     );
 
                     if (shouldShow) {
+                        window.__chromeExtPopupShownThisLoad = true;
                         state.shownCount += 1;
                         state.lastShownDay = today;
                     }
